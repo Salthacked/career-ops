@@ -3,66 +3,54 @@
 # This is the single source of truth for your personal data across all modes.
 
 candidate:
-  full_name: "Jane Smith"
-  # Optional. Professional headline shown directly under the name on the CV
-  # (modes/pdf.md's candidate.title). Tailor it to the JD's own title wording
-  # when your real level supports it — never inflate. Omit or leave blank for
-  # no title element.
-  # title: "Senior Backend Engineer"
-  email: "jane@example.com"
-  # Optional. Total years of professional experience. portals.yml
-  # experience_filter compares it with the minimum each JD states; nothing
-  # reads it unless that filter is on. A number (2.5 is fine).
-  # years_of_experience: 6
-  # Optional. Any other mailboxes that are also you. Follow-up contact extraction uses these to
-  # avoid reporting your own address as somebody to chase, when a tracker note happens to cite it.
-  # alternate_emails:
-  #   - "jane@previous-employer.example"
-  phone: "+1-555-0123"
-  # Optional. Used by `/career-ops email` contact blocks in markets where WeChat
-  # is an expected recruiting channel. Omit or leave blank if not applicable.
-  wechat: ""
-  location: "San Francisco, CA"
-  linkedin: "linkedin.com/in/janesmith"
+  full_name: "Oluwatobi Salami"
+  email: "salamitobimi@gmail.com"
+  phone: "+234-9019613810"
+  location: "Lagos, NG"
+  linkedin: "linkedin.com/in/oluwatobisalt"
   portfolio_url: "https://janesmith.dev"
-  github: "github.com/janesmith"
-  twitter: "https://x.com/janesmith"
-  # Optional profile photo for the PDF CV (opt-in, #264). Leave empty to omit it
-  # entirely: US/UK and many-market ATS penalize photos, so the photoless layout
-  # is the default. Set it only for DACH/European markets (Germany, Austria,
-  # Switzerland) where a professional photo is expected. Use a local file path or
-  # a data: URL — the PDF renderer inlines local images.
-  photo: ""
-  # Optional framing for the CV photo: rounded (default), circle, or square.
-  photo_style: rounded
+  github: "github.com/salthacked"
+  twitter: "https://x.com/boredpageof"
+  # (Optional) Canva resume design ID for visual CV generation via /career-ops pdf.
+  # Find it in your Canva design URL: https://www.canva.com/design/DAxxxxxxx/...
+  # The ID starts with "D" and is 11 characters long.
+  # canva_resume_design_id: "DAxxxxxxxxx"
 
 target_roles:
   # Your North Star roles — what you're optimizing for
   primary:
-    - "Senior AI Engineer"
-    - "Staff ML Engineer"
+    - "Product Manager"
+    - "Project Manager"
+    - "Senior Product Manager"
   # Archetypes help the evaluation system score fit
-  archetypes:
-    - name: "AI/ML Engineer"
-      level: "Senior/Staff"
-      fit: "primary"        # primary = dream role, secondary = good fit, adjacent = stretch
+  archetypes: # primary = dream role, secondary = good fit, adjacent = stretch
     - name: "AI Product Manager"
       level: "Senior"
       fit: "secondary"
-    - name: "Solutions Architect"
-      level: "Mid-Senior"
+    - name: "Technical PM"
+      level: "Senior"
+      fit: "primary"
+    - name: "AI Strategy & Governance"
+      level: "Lead/Manager"
+      fit: "secondary" # Leveraging your NESREA/Safeguards background
+    - name: "Operations Lead"
+      level: "Head of Ops"
       fit: "adjacent"
 
 narrative:
   # Your professional headline (1 line)
-  headline: "ML Engineer turned AI product builder"
+  headline: "Principal Engineer turned AI Product Builder & Governance Expert"
   # Your exit story — what makes you unique
-  exit_story: "Built and sold my SaaS after 5 years. Now focused on applied AI at scale."
+  exit_story: "8+ years managing national-scale safeguards at NESREA, followed by launching 0-to-1 AI platforms at Mavik Labs. I bridge the gap between technical complexity and enforceable policy."
   # Your top 3-5 superpowers
   superpowers:
     - "End-to-end ML pipelines"
     - "Fast prototyping (idea to prod in 2 weeks)"
     - "Cross-functional communication"
+    - "Technical Backlog Grooming (Translating Vision to Dev Tasks)"
+    - "Regulatory Hacking & Safeguard Implementation"
+    - "Cross-functional Leadership (Research, Engineering, Policy)"
+    - "Agile Lifecycle Management (Jira/ClickUp/Notion)"
   # Proof points — projects, articles, case studies with measurable impact
   proof_points:
     - name: "Project Alpha"
@@ -77,9 +65,9 @@ narrative:
   #   password: "demo-2026"
 
 compensation:
-  target_range: "$150K-200K"     # Your target total comp
+  target_range: "$150K-200K" # Your target total comp
   currency: "USD"
-  minimum: "$120K"               # Walk-away number
+  minimum: "$120K" # Walk-away number
   location_flexibility: "Remote preferred, 1 week/month on-site possible"
 
 location:
