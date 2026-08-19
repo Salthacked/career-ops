@@ -17,9 +17,15 @@
 // sandbox instead of the developer's real batch run. Every case below picks a
 // threshold that matches NO job, so the script always exits before spawning a
 // worker.
+<<<<<<< HEAD
 import { pass, fail, rmSync, ROOT } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, writeFileSync, readFileSync } from 'fs';
+=======
+import { pass, fail, ROOT } from './helpers.mjs';
+import { execFileSync } from 'child_process';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'fs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { join } from 'path';
 import { tmpdir } from 'os';
 

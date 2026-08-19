@@ -396,6 +396,7 @@ func TestDeriveNoteFields(t *testing.T) {
 			last:     "2026-06-14",
 			postedOn: "2026-05-20",
 		},
+<<<<<<< HEAD
 		{
 			// #4600: "L4 EUR" used to be misread as pay "4 EUR".
 			name: "level code digit before currency does not steal the real range",
@@ -428,6 +429,8 @@ func TestDeriveNoteFields(t *testing.T) {
 			payRange: "¥8M",
 			last:     "2026-01-10",
 		},
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	for _, tc := range cases {
@@ -494,27 +497,47 @@ func TestBuildMoneySpanRegex(t *testing.T) {
 		{
 			name:    "single bare symbol ($)",
 			input:   []string{"$"},
+<<<<<<< HEAD
 			wantPat: `(~?(?:\$)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:\$)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?)|(?:^|[^\p{L}\p{N}])(~?\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:\$))`,
+=======
+			wantPat: `~?(?:(?:\$)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:\$)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?|\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:\$))`,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		},
 		{
 			name:    "single ISO code (PLN)",
 			input:   []string{"PLN"},
+<<<<<<< HEAD
 			wantPat: `(~?(?:PLN ?)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:PLN ?)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?)|(?:^|[^\p{L}\p{N}])(~?\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:PLN))`,
+=======
+			wantPat: `~?(?:(?:PLN ?)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:PLN ?)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?|\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:PLN))`,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		},
 		{
 			name:    "two ISO codes (PLN, UAH)",
 			input:   []string{"PLN", "UAH"},
+<<<<<<< HEAD
 			wantPat: `(~?(?:PLN ?|UAH ?)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:PLN ?|UAH ?)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?)|(?:^|[^\p{L}\p{N}])(~?\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:PLN|UAH))`,
+=======
+			wantPat: `~?(?:(?:PLN ?|UAH ?)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:PLN ?|UAH ?)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?|\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:PLN|UAH))`,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		},
 		{
 			name:    "mixed bare + ISO ($ bare, PLN ISO)",
 			input:   []string{"$", "PLN"},
+<<<<<<< HEAD
 			wantPat: `(~?(?:\$|PLN ?)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:\$|PLN ?)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?)|(?:^|[^\p{L}\p{N}])(~?\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:\$|PLN))`,
+=======
+			wantPat: `~?(?:(?:\$|PLN ?)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:\$|PLN ?)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?|\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:\$|PLN))`,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		},
 		{
 			name:    "metachar token (escaped via QuoteMeta)",
 			input:   []string{"A.B"},
+<<<<<<< HEAD
 			wantPat: `(~?(?:A\.B ?)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:A\.B ?)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?)|(?:^|[^\p{L}\p{N}])(~?\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:A\.B))`,
+=======
+			wantPat: `~?(?:(?:A\.B ?)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*(?:A\.B ?)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?|\d[\d,]*(?:\.\d+)?[KkMmBb]?(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?\s+(?:A\.B))`,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		},
 	}
 	for _, tc := range cases {
@@ -548,6 +571,7 @@ func TestBuildMoneySpanRegex_SuffixNoTrailingSpace(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+<<<<<<< HEAD
 			// Group 2: amount-first span; group 0 also has the boundary char.
 			m := re.FindStringSubmatch(tc.input)
 			if m == nil || m[2] == "" {
@@ -557,6 +581,12 @@ func TestBuildMoneySpanRegex_SuffixNoTrailingSpace(t *testing.T) {
 			if got[0] == ' ' {
 				t.Errorf("matched span %q has leading space", got)
 			}
+=======
+			got := re.FindString(tc.input)
+			if got == "" {
+				t.Fatalf("no match for %q", tc.input)
+			}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			if got[len(got)-1] == ' ' {
 				t.Errorf("matched span %q has trailing space", got)
 			}

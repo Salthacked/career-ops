@@ -4,12 +4,18 @@
  * reserve-report-num.mjs - shared atomic report-number allocator.
  *
  * The CLI and every evaluator use the exported API below. Reservations account
+<<<<<<< HEAD
  * for report files, reservation sentinels, tracker row IDs, report links in
  * the tracker, and tracker numbers the ledgers still name after their row was
  * deleted or merged away (status-log.tsv, follow-ups.md,
  * salary-observations.tsv, contacts.tsv). The tracker scan and sentinel
  * creation run under the same lock as tracker writers, while O_CREAT|O_EXCL
  * keeps claims atomic across processes.
+=======
+ * for report files, reservation sentinels, tracker row IDs, and report links in
+ * the tracker. The tracker scan and sentinel creation run under the same lock
+ * as tracker writers, while O_CREAT|O_EXCL keeps claims atomic across processes.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Usage:
  *   node reserve-report-num.mjs
@@ -17,8 +23,11 @@
  *   node reserve-report-num.mjs --release 035
  *   node reserve-report-num.mjs --release 042-049
  *   node reserve-report-num.mjs --gc
+<<<<<<< HEAD
  *
  * Unrecognized arguments are rejected (exit 1, nothing reserved).
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 
 import {
@@ -28,20 +37,29 @@ import {
 import { randomUUID } from 'crypto';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { getCareerOpsRoot, resolveBatchStatePaths } from './path-resolver.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import {
   extractTrackerReportNumbers, parseTrackerRow, resolveColumns,
 } from './tracker-parse.mjs';
 import {
   acquireTrackerLock, canonicalizeTrackerPath, resolveTrackerPath, trackerLockDirFor,
 } from './tracker-utils.mjs';
+<<<<<<< HEAD
 import { isMainModule } from './lib/is-main-module.mjs';
 
 const ROOT = getCareerOpsRoot();
+=======
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const MAX_SENTINEL_AGE_MS = 4 * 60 * 60 * 1000;
 const MAX_RETRIES = 50;
 const MAX_COUNT = 50;
 const RESERVATION_TOKEN = Symbol('career-ops-report-reservation-token');
+<<<<<<< HEAD
 const USAGE_LINES = [
   'Usage: node reserve-report-num.mjs [--count <1-N>] [--release <NNN>[-<MMM>]] [--gc]',
   '',
@@ -51,6 +69,8 @@ const USAGE_LINES = [
   '  --gc                      Garbage-collect stale reservation sentinels',
   '',
 ];
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /** Format a report ID with a minimum width of three digits. */
 export function formatReportNumber(num) {
@@ -72,6 +92,7 @@ function trackerPathFor(options = {}) {
     : resolveTrackerPath(options.rootDir || ROOT);
 }
 
+<<<<<<< HEAD
 // Read where batch-runner.sh writes it, in the checkout, and the data root's
 // copy too, as merge-tracker.mjs reads them. With the data root elsewhere, a
 // reservation made by hand read a file that never exists and handed out
@@ -128,6 +149,29 @@ function occupiedFromReports(reportsDir) {
     const num = parseInt(match[1], 10);
     if (Number.isInteger(num) && num > 0) occupied.add(num);
   }
+=======
+// A bare date file is not a report. `scan-ats-full.mjs --md-out reports/` writes
+// its digest as `reports/YYYY-MM-DD.md`, which matches `/^(\d+)-/` and is read
+// as report #2026 — pushing every later reservation to 2027+, silently and
+// permanently.
+//
+// Deliberately narrow: report filenames in the wild are not all
+// `NNN-slug-DATE.md` (`1001-taken.md` and `NNN-RESERVED.md` are both real), so
+// requiring a trailing date would drop legitimate occupancy. Exclude only names
+// that are *entirely* a date. See tests/reserve-report-num.test.mjs.
+const BARE_DATE_FILE_RE = /^\d{4}-\d{2}-\d{2}\.md$/;
+
+function occupiedFromReports(reportsDir) {
+  const occupied = new Set();
+  if (!existsSync(reportsDir)) return occupied;
+  for (const name of readdirSync(reportsDir)) {
+    if (BARE_DATE_FILE_RE.test(name)) continue;
+    const match = name.match(/^(\d+)-/);
+    if (!match) continue;
+    const num = parseInt(match[1], 10);
+    if (Number.isInteger(num) && num > 0) occupied.add(num);
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return occupied;
 }
 
@@ -148,6 +192,7 @@ function occupiedFromTracker(trackerPath) {
   return occupied;
 }
 
+<<<<<<< HEAD
 // Tracker numbers the ledgers still key on. `tracker.mjs delete` and
 // dedup-tracker.mjs remove a row but leave its status-log lines, follow-ups,
 // salary observations and contacts under its old number. Handing that number
@@ -232,6 +277,11 @@ function collectOccupied(reportsDir, trackerPath, batchStateFiles, options) {
   for (const num of occupiedFromTracker(trackerPath)) occupied.add(num);
   for (const num of occupiedFromFailedBatchState(batchStateFiles)) occupied.add(num);
   for (const num of occupiedTrackerNumbersFromLedgers(trackerPath, options)) occupied.add(num);
+=======
+function collectOccupied(reportsDir, trackerPath) {
+  const occupied = occupiedFromReports(reportsDir);
+  for (const num of occupiedFromTracker(trackerPath)) occupied.add(num);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return occupied;
 }
 
@@ -304,7 +354,10 @@ export async function reserveReportNumbers(count = 1, options = {}) {
 
   const reportsDir = reportsDirFor(options);
   const trackerPath = trackerPathFor(options);
+<<<<<<< HEAD
   const batchStateFiles = batchStateFilesFor(options);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   mkdirSync(reportsDir, { recursive: true });
 
   const lock = await acquireTrackerLock(trackerLockDirFor(trackerPath), {
@@ -316,7 +369,11 @@ export async function reserveReportNumbers(count = 1, options = {}) {
   });
 
   try {
+<<<<<<< HEAD
     let occupied = collectOccupied(reportsDir, trackerPath, batchStateFiles, options);
+=======
+    let occupied = collectOccupied(reportsDir, trackerPath);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     let base = highestNumber(occupied) + 1;
     const token = randomUUID();
 
@@ -341,7 +398,11 @@ export async function reserveReportNumbers(count = 1, options = {}) {
       }
 
       for (const num of claimed) releaseSlot(reportsDir, num, { token });
+<<<<<<< HEAD
       occupied = collectOccupied(reportsDir, trackerPath, batchStateFiles, options);
+=======
+      occupied = collectOccupied(reportsDir, trackerPath);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       base = Math.max(failedAt + 1, highestNumber(occupied) + 1);
     }
   } finally {
@@ -429,6 +490,7 @@ export async function gcStaleReportReservations(options = {}) {
 }
 
 async function runCli() {
+<<<<<<< HEAD
   const args = process.argv.slice(2);
   const [cmd, arg] = args;
   const options = {};
@@ -475,6 +537,37 @@ async function runCli() {
     return 0;
   }
 
+=======
+  const [,, cmd, arg] = process.argv;
+  const options = {};
+
+  if (cmd === '--release') {
+    const match = (arg || '').match(/^(\d+)(?:-(\d+))?$/);
+    if (!match) {
+      process.stderr.write('Usage: node reserve-report-num.mjs --release <NNN>[-<MMM>]\n');
+      return 1;
+    }
+    const start = parseInt(match[1], 10);
+    const end = match[2] ? parseInt(match[2], 10) : start;
+    const rangeCount = end - start + 1;
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)
+        || start < 1 || end < start || rangeCount > MAX_COUNT) {
+      process.stderr.write(`reserve-report-num: --release requires a safe ascending range of at most ${MAX_COUNT} slots\n`);
+      return 1;
+    }
+    await releaseReportNumbers(
+      Array.from({ length: rangeCount }, (_, index) => start + index),
+      { ...options, force: true },
+    );
+    return 0;
+  }
+
+  if (cmd === '--gc') {
+    await gcStaleReportReservations(options);
+    return 0;
+  }
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let count = 1;
   if (cmd === '--count') {
     if (!/^\d+$/.test(arg || '')) {
@@ -500,6 +593,21 @@ async function runCli() {
   }
 }
 
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
   process.exitCode = await runCli();
 }
+=======
+function isDirectInvocation() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+  }
+}
+
+if (isDirectInvocation()) {
+  process.exitCode = await runCli();
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

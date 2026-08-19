@@ -45,8 +45,13 @@
 
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { LIVENESS_CONTEXT_OPTIONS, rejectPrivateOrInvalid } from './liveness-browser.mjs';
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
 import { resolveAtsApi, JD_TEXT_API_ATS } from './liveness-api.mjs';
@@ -131,6 +136,7 @@ export function compactText(s, cap = JD_TEXT_CAP) {
  * @param {string} finalUrl
  */
 export function normalizeJd(raw, finalUrl, textCap = JD_TEXT_CAP) {
+<<<<<<< HEAD
   // A schema.org JobPosting, when the page ships one, beats the rendered DOM:
   // it is the posting body as the employer published it, not as their template
   // happened to lay it out. On Phenom boards (careers.roche.com) the rendered
@@ -169,6 +175,12 @@ export function normalizeJd(raw, finalUrl, textCap = JD_TEXT_CAP) {
     // stripped, and an expired-posting banner often sits in one of them. Never
     // emitted on the success path.
     bodyText: compactText(raw?.bodyText || '', 4100),
+=======
+  return {
+    url: finalUrl,
+    title: compactText(raw?.title || '', 300),
+    text: compactText(raw?.text || '', textCap),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   };
 }
 
@@ -1424,6 +1436,7 @@ const USAGE = `Usage:
  * @param {string[]} argv - process.argv.slice(2)
  */
 export function parseArgs(argv) {
+<<<<<<< HEAD
   const args = Array.isArray(argv) ? argv : [];
 
   // A value token consumed by a space-separated flag is not the URL. Mirrors
@@ -1434,6 +1447,25 @@ export function parseArgs(argv) {
   args.forEach((a, i) => {
     if (VALUE_FLAGS.includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith('--')) {
       consumed.add(i + 1);
+=======
+  const FLAGS = new Set(['--mode', '--max', '--max-chars', '--timeout']);
+  let url;
+  let mode = 'jd';
+  let max = DEFAULT_LISTING_MAX;
+  let maxChars = JD_TEXT_CAP;
+  let timeout = DEFAULT_TIMEOUT_MS;
+  for (let i = 0; i < argv.length; i++) {
+    const tok = argv[i];
+    if (FLAGS.has(tok)) {
+      const val = argv[++i]; // consume the next token as this flag's value
+      const n = Number(val);
+      if (tok === '--mode' && val != null) mode = val;
+      else if (tok === '--max' && Number.isInteger(n) && n >= 0) max = n;
+      else if (tok === '--max-chars' && Number.isInteger(n) && n > 0) maxChars = n;
+      else if (tok === '--timeout' && Number.isInteger(n) && n > 0) timeout = n;
+    } else if (!tok.startsWith('--') && url === undefined) {
+      url = tok;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   });
 
@@ -1443,6 +1475,7 @@ export function parseArgs(argv) {
     if (typeof tok !== 'string' || consumed.has(i)) continue;
     if (!tok.startsWith('-') && url === undefined) url = tok;
   }
+<<<<<<< HEAD
 
   // Each numeric read keeps its own range rule: `--max` admits 0 (a listing
   // capped at nothing is a meaningful request), the other two do not.
@@ -1463,6 +1496,9 @@ export function parseArgs(argv) {
     maxChars: num('--max-chars', (n) => n > 0, JD_TEXT_CAP),
     timeout: num('--timeout', (n) => n > 0, DEFAULT_TIMEOUT_MS),
   };
+=======
+  return { url, mode, max, maxChars, timeout };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Read the raw DOM inside the page: title, main visible text, and visible
@@ -1575,6 +1611,7 @@ export async function readDom(page) {
 }
 
 async function main() {
+<<<<<<< HEAD
   const args = process.argv.slice(2);
 
   // Before anything launches a browser, because each of these used to fail in a
@@ -1595,6 +1632,12 @@ async function main() {
 
   if (!url) {
     console.error(JSON.stringify({ error: `usage: ${USAGE_SYNOPSIS}`, code: 'no_url' }));
+=======
+  const { url, mode, max, maxChars, timeout } = parseArgs(process.argv.slice(2));
+
+  if (!url) {
+    console.error(JSON.stringify({ error: 'usage: browser-extract.mjs <url> [--mode jd|listing] [--max N] [--max-chars N]', code: 'no_url' }));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     process.exit(1);
   }
   if (mode !== 'jd' && mode !== 'listing') {
@@ -1715,6 +1758,7 @@ async function main() {
     const loadedAnotherDocument = Boolean(readDocument?.url)
       && (!sameDocumentUrl(readDocument.url, postingUrl) || reloaded || readDocument.type === 'reload');
 
+<<<<<<< HEAD
     if (mode === 'listing') {
       process.stdout.write(JSON.stringify(normalizeListing(raw.anchors, finalUrl, max)));
     } else {
@@ -1733,6 +1777,12 @@ async function main() {
         emitJd(result, maxChars, loadedAnotherDocument ? documentStatus : 0);
       }
     }
+=======
+    const result = mode === 'listing'
+      ? normalizeListing(raw.anchors, finalUrl, max)
+      : normalizeJd(raw, finalUrl, maxChars);
+    process.stdout.write(JSON.stringify(result));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (err) {
     console.error(JSON.stringify({ error: `navigation error: ${String(err.message).split('\n')[0]}`, code: 'navigation_error' }));
     process.exitCode = 1;

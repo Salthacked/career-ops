@@ -1,9 +1,13 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { replaceScriptStyleBlocks, stripHtmlComments } from './_html-to-text.mjs';
 import { fetchTextWithRetry, isRetryableError, sleep } from './_http.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+import { sleep } from './_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Avature provider — parses the public Avature career-site job list.
 // Auto-detects from a careers_url on `*.avature.net`; a branded custom domain
@@ -109,6 +113,7 @@ function resolveConfig(entry) {
   return { searchUrl: `${origin}${searchPath}`, origin, extraParams };
 }
 
+<<<<<<< HEAD
 // The result-list toolbar (`<div class="list-controls ...">`, sort and pagination),
 // rendered on every Avature listing page including one whose only card says
 // "No jobs found". Matched as a class token in an attribute, outside <script>,
@@ -123,6 +128,8 @@ function isListingPage(html) {
   return LISTING_PAGE.test(replaceScriptStyleBlocks(markup, ' '));
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** @param {string} s */
 function clean(s) {
   return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
@@ -343,6 +350,7 @@ export default {
 
     const jobs = [];
     const seen = new Set();
+<<<<<<< HEAD
 
     // Exhaustion policy: a request that still fails transiently after
     // fetchTextWithRetry (429, 5xx, transport) on a page past the first keeps the
@@ -359,6 +367,8 @@ export default {
       fetchError = err;
       return true;
     };
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     const getPage = async (param, page) => {
       const usp = new URLSearchParams(cfg.extraParams);
@@ -423,6 +433,7 @@ export default {
     let capped = false;
     for (let page = 0; page < maxPages; page++) {
       if (page > 0) await sleep(INTER_PAGE_DELAY_MS, ctx);
+<<<<<<< HEAD
       let result;
       try {
         result = await getPage(offsetParam, page);
@@ -432,6 +443,10 @@ export default {
       }
       let fresh = absorb(result.articles);
       absorbRejected(result);
+=======
+      let articles = await getPage(offsetParam, page);
+      let fresh = absorb(articles);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
       // Self-heal: the first paginated page didn't advance — either it repeated
       // page 0 (all-dup) or came back empty because the primary key is inert
@@ -444,6 +459,7 @@ export default {
       if (stalled(result, fresh) && canHeal && page === 1) {
         canHeal = false;
         await sleep(INTER_PAGE_DELAY_MS, ctx);
+<<<<<<< HEAD
         let altResult;
         try {
           altResult = await getPage(FALLBACK_OFFSET_PARAM, page);
@@ -454,6 +470,11 @@ export default {
         const altFresh = absorb(altResult.articles);
         absorbRejected(altResult);
         if (altFresh > 0 || altResult.freshRejected > 0) {
+=======
+        const altArticles = await getPage(FALLBACK_OFFSET_PARAM, page);
+        const altFresh = absorb(altArticles);
+        if (altFresh > 0) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           offsetParam = FALLBACK_OFFSET_PARAM;
           result = altResult;
           fresh = altFresh;

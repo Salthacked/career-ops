@@ -174,6 +174,7 @@ const mkCtx = (pages) => ({
   if (job.postedAt === undefined) pass('enrichDate tolerates malformed JSON-LD without throwing');
   else fail(`postedAt unexpectedly set: ${job.postedAt}`);
 }
+<<<<<<< HEAD
 {
   const job = { title: 'X', url: `${ORIGIN}/jobs/1234/x/job`, company: 'acmefreight', location: 'US' };
   const detail = `<script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-07-20","validThrough":"2026-11-11T23:59:59"}</script>`;
@@ -224,6 +225,8 @@ const mkCtx = (pages) => ({
     fail(`postedAt=${job.postedAt} closesAt=${JSON.stringify(job.closesAt)}`);
   }
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── attribute ordering must not change what we extract ──────────────
 // Tenants theme their portals, so `field-label` is one token in a class list,
@@ -242,6 +245,7 @@ const mkCtx = (pages) => ({
   }
 }
 
+<<<<<<< HEAD
 // Some tenants suffix the label ("Location : Country") and put the value in
 // the next span, including a leading newline. A second "Location : Location"
 // field lives in a <dt> with its value in a later <dd>, not the next span.
@@ -272,6 +276,8 @@ Oslo</span></div>
   else fail(`Locations label → ${JSON.stringify(j?.location)}`);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Same failure mode on the detail page. A tenant running Content-Security-
 // Policy emits a nonce on every inline script, which pushes `type` off the
 // front of the tag. If the matcher requires `type` first, enrichment finds no
@@ -292,6 +298,7 @@ Oslo</span></div>
     else fail(`JSON-LD with ${label}: postedAt ${job.postedAt}`);
   }
 }
+<<<<<<< HEAD
 
 // Location enrichment. Several tenants render the search card with no location
 // span, so the list-page location arrives empty. An empty location cannot match
@@ -359,3 +366,5 @@ Oslo</span></div>
   if (job.location === '') pass('enrichDate leaves location empty when jobLocation is absent');
   else fail(`location: ${job.location}`);
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

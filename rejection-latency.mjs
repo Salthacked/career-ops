@@ -42,11 +42,16 @@
  *      node rejection-latency.mjs --tracker path/to/applications.md
  *      node rejection-latency.mjs --self-test
  *
+<<<<<<< HEAD
  * Issue #2013 — github.com/career-ops-hq/career-ops
+=======
+ * Issue #2013 — github.com/santifer/career-ops
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 
@@ -68,6 +73,24 @@ const DEFAULT_ACTIVE_INTERVIEWS_PATH = existsSync(join(DATA_ROOT, 'data/active-i
   : join(DATA_ROOT, 'active-interviews.md');
 export const DEFAULT_TRACKER_PATH = resolveTrackerPath(DATA_ROOT);
 const PROFILE_FILE = getProfilePath();
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+
+import { parseActiveInterviews } from './process-quality.mjs';
+import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+import { roleFuzzyMatch } from './role-matcher.mjs';
+import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+const DEFAULT_ACTIVE_INTERVIEWS_PATH = existsSync(join(CAREER_OPS, 'data/active-interviews.md'))
+  ? join(CAREER_OPS, 'data/active-interviews.md')
+  : join(CAREER_OPS, 'active-interviews.md');
+const DEFAULT_TRACKER_PATH = existsSync(join(CAREER_OPS, 'data/applications.md'))
+  ? join(CAREER_OPS, 'data/applications.md')
+  : join(CAREER_OPS, 'applications.md');
+const PROFILE_FILE = process.env.CAREER_OPS_PROFILE || join(CAREER_OPS, 'config/profile.yml');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 export const DEFAULT_COURTESY_DAYS = 30;
 
@@ -132,6 +155,17 @@ const cliCourtesyDays = argValue('--courtesy-days');
 const cliToday = argValue('--today');
 
 // --- Date helpers (same conventions as detect-reposts.mjs) ---
+<<<<<<< HEAD
+=======
+export function parseDate(dateStr) {
+  const iso = String(dateStr || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const date = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso) return null;
+  return date;
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Extract a YYYY-MM-DD date from a free-form Date/Time cell
 // (e.g. "2026-06-01 14:00 EST" → 2026-06-01). Returns null when the cell
 // contains no valid date.
@@ -154,6 +188,7 @@ function isoDay(date) {
 }
 
 // --- Company key ---
+<<<<<<< HEAD
 // Case-folded, punctuation-free, script-preserving — so "Acme Corp." in
 // active-interviews.md matches "Acme Corp" in the tracker without depending on
 // the candidate's punctuation habits.
@@ -207,13 +242,32 @@ export function groupIdentity(company, via) {
   if (!channel || isPlaceholderCompany(channel)) return null;
   const label = `? (via ${channel})`;
   return { key: `?via:${companyKey(channel)}`, label };
+=======
+// Case-folded, punctuation-free, script-preserving (NFKC first) — the same
+// normalization idea as tracker-parse.mjs's normalizeVia, applied to company
+// names so "Acme Corp." in active-interviews.md matches "Acme Corp" in the
+// tracker without depending on the candidate's punctuation habits.
+export function companyKey(name) {
+  return String(name || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+// Case-insensitive column lookup for candidate-edited markdown headers
+// ("Notes" vs "notes" vs " Notes ") — same convention as process-quality.mjs.
+function findColumn(row, name) {
+  const key = Object.keys(row || {}).find(k => k.trim().toLowerCase() === name);
+  return key ? String(row[key] ?? '') : '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // --- Profile / jurisdiction resolution ---
 export function loadProfile(profilePath = PROFILE_FILE) {
   if (!profilePath || !existsSync(profilePath)) return {};
   try {
+<<<<<<< HEAD
     return loadYaml(readFileSync(profilePath, 'utf-8')) || {};
+=======
+    return yaml.load(readFileSync(profilePath, 'utf-8')) || {};
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch {
     return {};
   }
@@ -233,6 +287,7 @@ export function parseTrackerInterviewRows(content) {
     if (!row) continue;
     const status = String(row.status || '').replace(/\*\*/g, '').trim().toLowerCase();
     if (status !== 'interview') continue;
+<<<<<<< HEAD
     // A placeholder employer that names its channel groups under that channel;
     // one that names neither identifies nothing and is reported by
     // placeholderInterviewRows instead of being dropped in silence.
@@ -240,10 +295,17 @@ export function parseTrackerInterviewRows(content) {
     if (!identity) continue;
     if (!byCompany.has(identity.key)) byCompany.set(identity.key, []);
     byCompany.get(identity.key).push({ ...row, groupLabel: identity.label });
+=======
+    const key = companyKey(row.company);
+    if (!key) continue;
+    if (!byCompany.has(key)) byCompany.set(key, []);
+    byCompany.get(key).push(row);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return byCompany;
 }
 
+<<<<<<< HEAD
 /**
  * Interview-state tracker rows this signal CANNOT see, because their employer
  * cell is a placeholder rather than a name.
@@ -291,6 +353,8 @@ export function placeholderInterviewRows(content) {
   return excluded;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // --- Blacklist suggestion (suggestion-only, #1742/#1856) ---
 // Mirrors data/blacklist.md's table format (templates/blacklist.example.md):
 // | Company | Since | Scope | Reason |
@@ -308,6 +372,7 @@ export function buildBlacklistSuggestion(company, todayStr, reason) {
  * @returns {{ flags: object[], warnings: string[], companiesChecked: number }}
  */
 export function computeRejectionLatency(interviewRows, trackerByCompany, opts = {}) {
+<<<<<<< HEAD
   // The default is the LOCAL calendar day at UTC midnight, not `new Date()`.
   // daysBetween() reduces both operands to their UTC date, so a bare clock read
   // west of Greenwich counts one extra day all evening: a company crosses the
@@ -318,6 +383,11 @@ export function computeRejectionLatency(interviewRows, trackerByCompany, opts = 
   const today = opts.today instanceof Date && !Number.isNaN(opts.today.getTime())
     ? opts.today
     : parseDate(localToday());
+=======
+  const today = opts.today instanceof Date && !Number.isNaN(opts.today.getTime())
+    ? opts.today
+    : new Date();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const courtesyDays = Number.isFinite(opts.courtesyDays) && opts.courtesyDays > 0
     ? opts.courtesyDays
     : DEFAULT_COURTESY_DAYS;
@@ -339,13 +409,17 @@ export function computeRejectionLatency(interviewRows, trackerByCompany, opts = 
   // on each individual interview-round line (#2014 CodeRabbit).
   const byApplication = new Map(); // key: sorted tracker row numbers joined with ','
   const companiesSeen = new Set();
+<<<<<<< HEAD
   // Interview rounds whose employer AND channel are both placeholders. They
   // cannot be attributed, and the caller has to be able to say so.
   const placeholderRounds = [];
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   for (const row of rows) {
     if (!row || typeof row !== 'object') continue;
     const company = findColumn(row, 'company').trim();
     if (!company) continue;
+<<<<<<< HEAD
     // Same treatment as the tracker side, because THIS is the side the flags
     // come from: a `?` round dropped here produces no flag even when its
     // tracker row grouped fine. Reported rather than skipped, for the same
@@ -356,6 +430,10 @@ export function computeRejectionLatency(interviewRows, trackerByCompany, opts = 
       continue;
     }
     const cKey = identity.key;
+=======
+    const cKey = companyKey(company);
+    if (!cKey) continue;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     const dateCell = findColumn(row, 'date/time') || findColumn(row, 'date');
     const date = extractDate(dateCell);
@@ -367,10 +445,14 @@ export function computeRejectionLatency(interviewRows, trackerByCompany, opts = 
 
     const role = findColumn(row, 'role').trim();
 
+<<<<<<< HEAD
     const companyRows = tracker.get(cKey)
       ?? [...tracker.values()]
         .filter(group => companiesMatchIgnoringCorporateForm(company, group[0].company))
         .flat();
+=======
+    const companyRows = tracker.get(cKey);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (!companyRows || companyRows.length === 0) {
       // No tracker row still in Interview state for this company at all →
       // either a response was recorded (Responded/Offer/Rejected — nothing
@@ -403,11 +485,15 @@ export function computeRejectionLatency(interviewRows, trackerByCompany, opts = 
 
     const appKey = trackerRows.map(r => r.num).sort((a, b) => a - b).join(',');
     if (!byApplication.has(appKey)) {
+<<<<<<< HEAD
       // identity.label, not the raw cell. For a placeholder employer that is
       // `? (via Hays)`, which is what the report prints AND what the blacklist
       // suggestion row carries — a bare `?` there would be a do-not-apply entry
       // naming no company, and data/blacklist.md is matched by name.
       byApplication.set(appKey, { company: identity.label, role, lastDate: date, trackerRows });
+=======
+      byApplication.set(appKey, { company, role, lastDate: date, trackerRows });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } else {
       const entry = byApplication.get(appKey);
       if (date > entry.lastDate) {
@@ -451,6 +537,7 @@ export function computeRejectionLatency(interviewRows, trackerByCompany, opts = 
     return a.company.localeCompare(b.company);
   });
 
+<<<<<<< HEAD
   if (placeholderRounds.length) {
     warnings.push(
       `${placeholderRounds.length} interview round${placeholderRounds.length === 1 ? '' : 's'} in `
@@ -459,6 +546,9 @@ export function computeRejectionLatency(interviewRows, trackerByCompany, opts = 
     );
   }
   return { flags, warnings, companiesChecked: companiesSeen.size, placeholderRounds: placeholderRounds.length };
+=======
+  return { flags, warnings, companiesChecked: companiesSeen.size };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // --- File loading (CRLF normalized at read time — this repo's CRLF bug class) ---
@@ -475,6 +565,7 @@ function printSummary(result, meta) {
   console.log(`${'='.repeat(78)}\n`);
 
   if (result.flags.length === 0) {
+<<<<<<< HEAD
     // An all-clear only where everything was actually assessed. With rows this
     // check could not attribute, "nothing exceeded the thresholds" is a claim
     // about a subset printed as though it covered the whole file — the exact
@@ -485,6 +576,9 @@ function printSummary(result, meta) {
     } else {
       console.log(`  Nothing flagged among the applications this check could assess — ${unassessed} could not be (see below).\n`);
     }
+=======
+    console.log('  No post-interview silence exceeded the configured thresholds.\n');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     const header =
       '  ' +
@@ -681,11 +775,16 @@ function runSelfTest() {
 }
 
 // --- Run (CLI only; guarded so the module is safely importable for tests) ---
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
+=======
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (selfTestMode) {
     runSelfTest();
   }
 
+<<<<<<< HEAD
   // A non-numeric --courtesy-days used to hit Number.parseInt's trailing-junk
   // tolerance or NaN fallback, so `--courtesy-days abc` and `--courtesy-days -5`
   // ran at the default 30, and `--courtesy-days 2.5` / `--courtesy-days 10x`
@@ -714,6 +813,16 @@ if (isMainModule(import.meta.url)) {
   // the UTC day and flagged (or missed) a company a day early everywhere the
   // two days differ.
   let today = parseDate(localToday());
+=======
+  const profile = loadProfile();
+  const profileCourtesy = Number.parseInt(profile.rejection_latency?.courtesy_days, 10);
+  const cliCourtesy = Number.parseInt(cliCourtesyDays, 10);
+  const courtesyDays = Number.isFinite(cliCourtesy) && cliCourtesy > 0
+    ? cliCourtesy
+    : (Number.isFinite(profileCourtesy) && profileCourtesy > 0 ? profileCourtesy : DEFAULT_COURTESY_DAYS);
+
+  let today = new Date();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (cliToday) {
     const parsed = parseDate(cliToday);
     if (!parsed) {
@@ -723,6 +832,7 @@ if (isMainModule(import.meta.url)) {
     today = parsed;
   }
 
+<<<<<<< HEAD
   // An explicit --file or --tracker names the data to report on, so a path
   // that does not exist is an error. Only the default paths may be absent.
   for (const flag of ['--file', '--tracker']) {
@@ -739,11 +849,16 @@ if (isMainModule(import.meta.url)) {
   // Applications this signal cannot see. Reported, not dropped: see
   // placeholderInterviewRows for why counting beats inventing an identity.
   const excluded = placeholderInterviewRows(trackerMd);
+=======
+  const interviewRows = parseActiveInterviews(readNormalized(ACTIVE_INTERVIEWS_PATH));
+  const trackerByCompany = parseTrackerInterviewRows(readNormalized(TRACKER_PATH));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const result = computeRejectionLatency(interviewRows, trackerByCompany, {
     today, courtesyDays,
   });
 
+<<<<<<< HEAD
   if (excluded.length) {
     const nums = excluded.map(r => `#${r.num}`).join(', ');
     result.warnings.push(
@@ -753,13 +868,18 @@ if (isMainModule(import.meta.url)) {
     );
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const metadata = {
     today: isoDay(today),
     courtesyDays,
     interviewRows: interviewRows.length,
     companiesChecked: result.companiesChecked,
+<<<<<<< HEAD
     // Distinguishes "nothing is overdue" from "I did not look at these".
     placeholderApplicationsExcluded: excluded.length,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     flagged: result.flags.length,
     disclaimer: DISCLAIMER,
   };

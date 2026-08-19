@@ -34,11 +34,16 @@
  * Default range: the current ISO week (Monday–Sunday), matching the
  * `isoWeek` convention already used by `stats.mjs`'s scan-run trends.
  *
+<<<<<<< HEAD
  * Issue #2129 — github.com/career-ops-hq/career-ops
+=======
+ * Issue #2129 — github.com/santifer/career-ops
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 
 import { readFileSync, existsSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 
@@ -54,6 +59,18 @@ import { getCareerOpsRoot } from './path-resolver.mjs';
 const DATA_ROOT = getCareerOpsRoot();
 const DEFAULT_SESSIONS_DIR = join(DATA_ROOT, 'interview-prep', 'sessions');
 const DEFAULT_QUESTION_BANK_PATH = join(DATA_ROOT, 'interview-prep', 'question-bank.md');
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+
+// Only validateFlags: this module keeps its own flagValue (see below), so
+// importing the shared one too would shadow it.
+import { validateFlags } from './lib/cli-flags.mjs';
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+const DEFAULT_SESSIONS_DIR = join(CAREER_OPS, 'interview-prep', 'sessions');
+const DEFAULT_QUESTION_BANK_PATH = join(CAREER_OPS, 'interview-prep', 'question-bank.md');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const ROUND_ENUM = ['screen', 'hiring-manager', 'technical', 'system-design', 'behavioral', 'onsite', 'final'];
 
@@ -69,6 +86,7 @@ function isValidDateStr(s) {
  * Current ISO week (Monday–Sunday) containing `now`, as {from, to} strings.
  * `now` is injectable so callers (and tests) never depend on wall-clock time
  * implicitly.
+<<<<<<< HEAD
  *
  * WHICH day `now` falls on is read from the LOCAL calendar; the arithmetic that
  * follows stays anchored at UTC midnight. That is the split lib/local-today.mjs
@@ -80,6 +98,11 @@ function isValidDateStr(s) {
  */
 export function computeDefaultRange(now = new Date()) {
   const d = new Date(`${localToday(now)}T00:00:00Z`);
+=======
+ */
+export function computeDefaultRange(now = new Date()) {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const dayIdx = (d.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
   d.setUTCDate(d.getUTCDate() - dayIdx); // roll back to Monday
   const from = d.toISOString().slice(0, 10);
@@ -93,6 +116,32 @@ function inRange(dateStr, from, to) {
   return isValidDateStr(dateStr) && dateStr >= from && dateStr <= to;
 }
 
+<<<<<<< HEAD
+=======
+/**
+ * Value of a value-taking flag, accepting BOTH `--flag value` and `--flag=value`.
+ *
+ * `args.indexOf('--from')` is -1 for the `=` form, so a space-separated-only
+ * lookup silently DISCARDS the bound the caller supplied and the digest then
+ * reports a different week than the one that was asked for — the same silent
+ * discard `computeWeeklyDigest` already refuses to perform for a half-supplied
+ * range. company-history.mjs carries this same note and the same fix.
+ *
+ * @param {string[]} args - argv slice.
+ * @param {string} flag - Flag name including leading dashes, e.g. '--from'.
+ * @returns {string|undefined} The value, or undefined when the flag is absent.
+ */
+export function flagValue(args, flag) {
+  // `--flag=value` first: indexOf() can't see it, so checking it second would
+  // let the space-separated lookup fall through and drop the value.
+  const eq = args.find((a) => a.startsWith(`${flag}=`));
+  if (eq) return eq.slice(flag.length + 1);
+  const idx = args.indexOf(flag);
+  if (idx === -1) return undefined;
+  return args[idx + 1];
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── Session file parsing ────────────────────────────────────────────
 
 /**
@@ -104,12 +153,20 @@ function inRange(dateStr, from, to) {
  * @param {string} content - Raw session file text.
  */
 export function parseSessionFile(content) {
+<<<<<<< HEAD
   const text = String(content ?? '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+=======
+  const text = String(content ?? '').replace(/\r\n/g, '\n');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!match) return null;
   let front;
   try {
+<<<<<<< HEAD
     front = loadYaml(match[1]) || {};
+=======
+    front = yaml.load(match[1]) || {};
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch {
     return null;
   }
@@ -354,8 +411,11 @@ function printSummary(result) {
       ? '(interview-prep/sessions/ not found)'
       : '(no session files fall inside this range)';
     console.log(`No interviews recorded in this range ${reason}.`);
+<<<<<<< HEAD
     console.log('This reads interview notes in interview-prep/sessions, not job-scan results. A scan saves new roles to data/pipeline.md, or to CAREER_OPS_PIPELINE when set.');
     console.log('Example: node scan.mjs');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     console.log('');
     return;
   }
@@ -401,6 +461,7 @@ async function runSelfTest() {
 
   // computeDefaultRange: a known Wednesday (2026-07-22) should yield Mon
   // 2026-07-20 .. Sun 2026-07-26.
+<<<<<<< HEAD
   //
   // Built with the LOCAL Date constructor, not a Z instant. The range is the
   // week containing the caller's own calendar day, so `new Date('...T00:00:00Z')`
@@ -428,6 +489,14 @@ async function runSelfTest() {
     check(r.from <= localToday(now) && localToday(now) <= r.to,
       `computeDefaultRange contains the caller's own day (${label})`);
   }
+=======
+  const wed = computeDefaultRange(new Date('2026-07-22T12:00:00Z'));
+  check(wed.from === '2026-07-20' && wed.to === '2026-07-26', 'computeDefaultRange resolves the containing Mon-Sun week');
+  const mon = computeDefaultRange(new Date('2026-07-20T00:00:00Z'));
+  check(mon.from === '2026-07-20' && mon.to === '2026-07-26', 'computeDefaultRange handles Monday itself as the range start');
+  const sun = computeDefaultRange(new Date('2026-07-26T23:00:00Z'));
+  check(sun.from === '2026-07-20' && sun.to === '2026-07-26', 'computeDefaultRange handles Sunday itself as the range end');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // flagValue: both CLI spellings must reach the same value. The `=` form used
   // to be invisible to indexOf(), so `--from=2020-01-01` silently produced the
@@ -448,10 +517,13 @@ async function runSelfTest() {
     'date: 2026-07-21',
     'interviewer_role: Senior HR Partner',
     'source: debrief',
+<<<<<<< HEAD
     'format: panel',
     'people_on_call: 3',
     'tone: structured-formal',
     'candidate_comfort: "3/5, a bit stiff"',
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     '---',
     '',
     '## Q1',
@@ -471,7 +543,10 @@ async function runSelfTest() {
     check(parsed.role === 'Instructional Designer', 'role extracted');
     check(parsed.round === 'behavioral' && ROUND_ENUM.includes(parsed.round), 'round extracted and in enum');
     check(parsed.date === '2026-07-21', 'date extracted');
+<<<<<<< HEAD
     check(parsed.company === 'Acme Corp', 'optional format/tone front-matter keys do not break parsing');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     check(parsed.competencyTags.length === 3, 'all competency tags collected across Q&A pairs');
     check(parsed.competencyTags.filter((t) => t === 'stakeholder-management').length === 2, 'repeated tag counted once per occurrence');
   }
@@ -684,6 +759,7 @@ const USAGE = `Usage:
   node weekly-digest.mjs --self-test            # run the built-in fixtures
   node weekly-digest.mjs --help                 # show this message
 
+<<<<<<< HEAD
 Reads interview notes in interview-prep/sessions. It does not list jobs from a scan.
 node scan.mjs saves new roles to data/pipeline.md (or CAREER_OPS_PIPELINE).
 node scan.mjs --dry-run previews them and saves nothing.
@@ -692,6 +768,12 @@ Both bounds are optional; supplying one without the other is rejected rather
 than silently widened.`;
 
 if (isMainModule(import.meta.url)) {
+=======
+Both bounds are optional; supplying one without the other is rejected rather
+than silently widened.`;
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const args = process.argv.slice(2);
 
   // The script had no --help and no unrecognized-flag check at all, so a
@@ -699,6 +781,7 @@ if (isMainModule(import.meta.url)) {
   // interview-prep/sessions instead of the directory that was asked for —
   // the same silent discard #2402 already fixed here for the `--from=` form
   // (#2919). Inside the main-module guard so importers are unaffected.
+<<<<<<< HEAD
   // requireOperand: --from/--to already reject a swallowed flag indirectly
   // (isValidDateStr fails on e.g. "--dir" below), but --dir has no validation
   // at all — `--dir --from 2020-01-01` would silently scan a directory
@@ -730,6 +813,9 @@ if (isMainModule(import.meta.url)) {
     console.error(`  --dir not found: ${dirValue}`);
     process.exit(1);
   }
+=======
+  validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (args.includes('--self-test')) {
     await runSelfTest();
@@ -738,6 +824,10 @@ if (isMainModule(import.meta.url)) {
   const summaryMode = args.includes('--summary');
   const from = flagValue(args, '--from');
   const to = flagValue(args, '--to');
+<<<<<<< HEAD
+=======
+  const dirValue = flagValue(args, '--dir');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const sessionsDir = dirValue ? dirValue : DEFAULT_SESSIONS_DIR;
 
   // `!== undefined`, not truthiness: an explicitly EMPTY bound (`--from=`) is a
@@ -746,7 +836,10 @@ if (isMainModule(import.meta.url)) {
   // session — silently widening the window instead of reporting the mistake.
   if ((from !== undefined && !isValidDateStr(from)) || (to !== undefined && !isValidDateStr(to))) {
     console.error('  Invalid --from/--to date — expected YYYY-MM-DD');
+<<<<<<< HEAD
     console.error('  Example: node weekly-digest.mjs --summary --from 2026-07-20 --to 2026-07-26');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     process.exit(1);
   }
 

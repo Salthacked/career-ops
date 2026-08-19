@@ -18,6 +18,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { matchCandidates, classifyReply } from './reply-matcher.mjs';
+<<<<<<< HEAD
 import { resolveColumns, parseTrackerRow, trackerRowIdentity } from './tracker-parse.mjs';
 import { resolveTrackerPath, loadCanonicalStates } from './tracker-utils.mjs';
 import { readReplyProposals, hasProposalReceipt } from './lib/reply-proposals.mjs';
@@ -40,6 +41,18 @@ const CODE_ROOT = path.dirname(fileURLToPath(import.meta.url));
 // time and forwards tracker.mjs's parse/ledger/write timing), and a sync slower
 // than 5s is reported on stderr even without it.
 const DEBUG = process.env.CAREER_OPS_DEBUG === '1';
+=======
+import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+import {
+  openTrackerTransaction, rebuildRow, resolveTrackerPath,
+} from './tracker-utils.mjs';
+import { validateFlags } from './lib/cli-flags.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_CANDIDATES_PATH = path.join(__dirname, 'data', 'reply-candidates.json');
+const APPS_FILE = resolveTrackerPath(__dirname);
+const FOLLOWUPS_FILE = path.join(__dirname, 'data', 'follow-ups.md');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Helper to ask a question in the CLI
 function askQuestion(query) {
@@ -149,9 +162,14 @@ function groupStatusRecommendations(recommendations) {
     const existing = transitions.get(key);
     if (existing) {
       existing.count++;
+<<<<<<< HEAD
       existing.proposals.push(...(recommendation.proposals ?? []));
     } else {
       transitions.set(key, { ...recommendation, proposals: [...(recommendation.proposals ?? [])], count: 1 });
+=======
+    } else {
+      transitions.set(key, { ...recommendation, count: 1 });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   }
 
@@ -165,6 +183,7 @@ function groupStatusRecommendations(recommendations) {
   return { updates, conflicts };
 }
 
+<<<<<<< HEAD
 // Every accepted update is written by set-status.mjs, the canonical writer, so
 // it runs the same status hooks as any other status change: the status-log
 // row, the JD archive on a move into Interview, follow-up seeding on Applied
@@ -190,6 +209,60 @@ function runSetStatus(args) {
     return { error: { ...failure, exitCode: err.status ?? null } };
   }
 }
+=======
+async function updateTrackerStatuses(updates) {
+  const trackerTransaction = await openTrackerTransaction(APPS_FILE);
+
+  try {
+    const content = trackerTransaction.read();
+    const lines = content.split('\n');
+    const colmap = resolveColumns(lines);
+    const grouped = groupStatusRecommendations(updates);
+    const updatesByNum = new Map(grouped.updates.map(update => [update.num, update]));
+    const applied = new Set();
+    const alreadyCurrent = new Set();
+    const conflicts = new Map();
+    const missing = new Set(updatesByNum.keys());
+
+    for (let i = 0; i < lines.length; i++) {
+      const row = parseTrackerRow(lines[i], colmap);
+      if (!row) continue;
+      const update = updatesByNum.get(row.num);
+      if (!update) continue;
+      missing.delete(update.num);
+      if (row.status === update.newStatus) {
+        alreadyCurrent.add(update.num);
+        continue;
+      }
+      if (row.status !== update.oldStatus) {
+        conflicts.set(update.num, row.status);
+        continue;
+      }
+      const parts = lines[i].split('|').map(s => s.trim());
+      parts[colmap.status] = update.newStatus;
+      lines[i] = rebuildRow(parts);
+      applied.add(update.num);
+    }
+
+    if (applied.size > 0) trackerTransaction.replace(lines.join('\n'));
+    return { applied, alreadyCurrent, conflicts, missing, recommendationConflicts: grouped.conflicts };
+  } finally {
+    trackerTransaction.close();
+  }
+}
+
+const KNOWN_FLAGS = ['--help', '-h'];
+const USAGE = 'Usage: node reply-watch.mjs [path/to/candidates.json]';
+
+async function main() {
+  const args = process.argv.slice(2);
+
+  const positional = args.filter(a => !a.startsWith('-'));
+  validateFlags(args, KNOWN_FLAGS, USAGE);
+
+  const candidatesPath = positional[0] || DEFAULT_CANDIDATES_PATH;
+  ensureCandidatesFile(candidatesPath);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // What the hooks did, from set-status's JSON. Under --json it prints only
 // failures (to the stderr passed through above), so successes are reported
@@ -364,6 +437,7 @@ async function main() {
     }
   });
 
+<<<<<<< HEAD
   const proposals = readReplyProposals(DATA_ROOT, APPS_FILE, apps,
     loadCanonicalStates(path.join(CODE_ROOT, 'templates', 'states.yml')));
   for (const warning of proposals.warnings) console.warn(warning);
@@ -376,6 +450,8 @@ async function main() {
   }
   recommendations.push(...proposals.recommendations);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const groupedRecommendations = groupStatusRecommendations(recommendations);
   if (groupedRecommendations.conflicts.length > 0) {
     console.warn('Conflicting status recommendations require manual review:');
@@ -397,6 +473,7 @@ async function main() {
     });
     console.log('');
 
+<<<<<<< HEAD
     const answer = (await askQuestion(`Apply recommended status updates to ${APPS_FILE}? (y/N, or comma-separated row IDs): `)).trim().toLowerCase();
     const rowIds = /^\d+(?:\s*,\s*\d+)*$/.test(answer) ? answer.split(',').map(Number) : [];
     const acceptAll = answer === 'y' || answer === 'yes';
@@ -415,6 +492,23 @@ async function main() {
         process.exitCode = 1;
         return;
       }
+=======
+    const answer = await askQuestion(`Apply recommended status updates to ${APPS_FILE}? (y/N): `);
+    if (answer.toLowerCase() === 'y' || answer.toLowerCase() === 'yes') {
+      const result = await updateTrackerStatuses(updates);
+      for (const r of updates) {
+        const count = r.count > 1 ? ` (${r.count} replies)` : '';
+        if (result.applied.has(r.num)) {
+          console.log(`Updated #${r.num} to ${r.newStatus}${count}`);
+        } else if (result.alreadyCurrent.has(r.num)) {
+          console.log(`No change for #${r.num}: already ${r.newStatus}${count}`);
+        } else if (result.conflicts.has(r.num)) {
+          console.warn(`Skipped #${r.num}: status changed from ${r.oldStatus} to ${result.conflicts.get(r.num)} during review`);
+        } else if (result.missing.has(r.num)) {
+          console.warn(`Skipped #${r.num}: row no longer exists in the tracker`);
+        }
+      }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       console.log('\n✅ Tracker review complete');
 
       // Sync tracker DB if tracker.mjs exists. Time the call so a stall shows

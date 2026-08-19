@@ -98,6 +98,7 @@ func buildMoneySpanRegex(currencies []string) *regexp.Regexp {
 			suffixParts = append(suffixParts, q)
 		}
 	}
+<<<<<<< HEAD
 	// Left boundary guard (RE2 has no lookbehind) on the amount-first branch
 	// only: stops "G18 EUR" / "IC4 EUR" level codes from being read as tiny
 	// money spans that shadow the real amount later in the string (#4600).
@@ -108,6 +109,12 @@ func buildMoneySpanRegex(currencies []string) *regexp.Regexp {
 		`(~?(?:%s)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?`+
 			`(?:\s*[-–]\s*(?:%s)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?)`+
 			`|(?:^|[^\p{L}\p{N}])(~?\d[\d,]*(?:\.\d+)?[KkMmBb]?`+
+=======
+	pattern := fmt.Sprintf(
+		`~?(?:(?:%s)\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?`+
+			`(?:\s*[-–]\s*(?:%s)?\d[\d,]*(?:\.\d+)?[KkMmBb]?)?`+
+			`|\d[\d,]*(?:\.\d+)?[KkMmBb]?`+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			`(?:\s*[-–]\s*\d[\d,]*(?:\.\d+)?[KkMmBb]?)?`+
 			`\s+(?:%s))`,
 		strings.Join(prefixParts, "|"),
@@ -158,6 +165,7 @@ func payCeiling(span string) float64 {
 func deriveNoteFields(app *model.CareerApplication) {
 	lower := strings.ToLower(app.Role + " " + app.Notes + " " + app.Location)
 
+<<<<<<< HEAD
 	// Location: an explicit value (tracker Location column, already set by the
 	// reader, then a "Location: ..." segment in the notes ending at ";" or a
 	// newline) is kept whatever the town. Otherwise infer the first "City, ST" in
@@ -174,6 +182,14 @@ func deriveNoteFields(app *model.CareerApplication) {
 		if m := reCityState.FindStringSubmatch(app.Notes); m != nil {
 			app.Location = CanonicalizeLocation(m[1] + ", " + m[2])
 		}
+=======
+	// Location: first "City, ST" in the notes, falling back to the role title
+	// (some tracker rows carry the city there, e.g. "... — Charlotte, NC"). When
+	// no US "City, ST" is present, fall back to an international city/country so
+	// European and other non-US roles still show a Location.
+	if m := reCityState.FindStringSubmatch(app.Notes); m != nil {
+		app.Location = CanonicalizeLocation(m[1] + ", " + m[2])
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 	if app.Location == "" {
 		if m := reCityState.FindStringSubmatch(app.Role); m != nil {
@@ -214,6 +230,7 @@ func deriveNoteFields(app *model.CareerApplication) {
 	// (e.g. "$170K min floor") only when no range exists. Skip money spans
 	// that are actually funding/valuation figures ("$600M valuation", "$70M
 	// Series C") — they describe the company, not compensation.
+<<<<<<< HEAD
 	// Submatch group 1 or 2: the real span, without reMoneySpan's boundary guard.
 	var matches []string
 	for _, m := range reMoneySpan.FindAllStringSubmatchIndex(app.Notes, -1) {
@@ -225,6 +242,14 @@ func deriveNoteFields(app *model.CareerApplication) {
 			continue
 		}
 		matches = append(matches, app.Notes[start:end])
+=======
+	var matches []string
+	for _, idx := range reMoneySpan.FindAllStringIndex(app.Notes, -1) {
+		if reFundingContext.MatchString(app.Notes[idx[1]:]) {
+			continue
+		}
+		matches = append(matches, app.Notes[idx[0]:idx[1]])
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 	for _, mm := range matches {
 		if strings.ContainsAny(mm, "-–") {

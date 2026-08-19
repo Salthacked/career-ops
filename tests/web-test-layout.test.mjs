@@ -89,6 +89,7 @@ function globToRegExp(pattern) {
   return new RegExp(`^${out}$`);
 }
 
+<<<<<<< HEAD
 const order = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
 
 /**
@@ -111,6 +112,23 @@ const order = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
  * as "any version"), `>=22.0.0 garbage` (trailing junk), `^0.5.0` (caret on
  * major 0 has different semantics), `~22.13` / `22.x` / `>22` (operators this
  * guard does not parse).
+=======
+/**
+ * Lowest Node version an `engines` range provably admits, as [major, minor, patch].
+ *
+ * Validates the WHOLE range against one deliberately narrow grammar:
+ * whitespace-separated comparators, each `>=`/`<=`/`<` followed by a 1-to-3
+ * component version, with exactly one `>=` lower bound. Every upper bound must
+ * leave that bound satisfiable, so `>=22 <25` and `>=22 <=22` are accepted
+ * while `>=22.0.0 <20.0.0` and `>=22.0.0 <22.0.0` are not.
+ *
+ * Anything outside the grammar returns null and is reported as unverifiable
+ * rather than guessed at, because guessing silently blesses a Node that cannot
+ * run the suite. Refused, with the reason: `^22.0.0 || >=20.0.0` and
+ * `^24 || ^20` (unions admitting 20), `<=23.0.0` (no lower bound at all),
+ * `>=22.0.0 garbage` (trailing junk), `^22.0.0` / `22.x` (caret and x-range
+ * semantics this guard does not parse).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Evaluating the full npm range grammar properly needs a semver evaluator.
  * `semver` is not a dependency of this repo and is not installed, Node ships no
@@ -119,6 +137,7 @@ const order = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
  * So the burden is inverted: prove the floor or refuse the range.
  *
  * @param {string} range - An `engines.node` value.
+<<<<<<< HEAD
  * @returns {{lower: number[], uppers: number[][]}[]|null} Alternatives, or null if not provable.
  */
 function parseRange(range) {
@@ -189,6 +208,28 @@ function admits(range, version) {
   const v = version.split('.').map(Number);
   return alternatives.some(({ lower, uppers }) =>
     order(v, lower) >= 0 && uppers.every((u) => order(v, u) < 0));
+=======
+ * @returns {number[]|null} [major, minor, patch], or null if not provable.
+ */
+function floorOf(range) {
+  const terms = range.trim().split(/\s+/).filter(Boolean);
+  const parsed = [];
+  for (const term of terms) {
+    const m = term.match(/^(>=|<=|<)(\d+)(?:\.(\d+))?(?:\.(\d+))?$/);
+    if (!m) return null;   // unknown operator, `||`, caret/x-range, or junk
+    parsed.push({ op: m[1], version: [Number(m[2]), Number(m[3] ?? 0), Number(m[4] ?? 0)] });
+  }
+  const lowerBounds = parsed.filter((t) => t.op === '>=');
+  if (lowerBounds.length !== 1) return null;
+  const floor = lowerBounds[0].version;
+  const order = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
+  for (const { op, version } of parsed) {
+    // An upper bound at or below the floor makes the range unsatisfiable.
+    if (op === '<' && order(version, floor) <= 0) return null;
+    if (op === '<=' && order(version, floor) < 0) return null;
+  }
+  return floor;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // web/ is NOT in update-system.mjs's SYSTEM_PATHS but tests/ is, so this file
@@ -206,6 +247,7 @@ if (!existsSync(WEB_PKG)) {
   // without a loader, so one would sit in the tree looking like coverage and
   // never execute.
   const TEST_FILE = /(?:\.test\.(?:mjs|js|ts|tsx)|^test-.*\.(?:mjs|js|ts|tsx))$/;
+<<<<<<< HEAD
   // Scoped to what web/ TRACKS (#3890): walkFiles enumerates the index now, so
   // `node_modules`, `.next`, `out`, `dist` and `coverage` drop out because git
   // does not track them, not because this file remembered to list them. That
@@ -215,6 +257,13 @@ if (!existsSync(WEB_PKG)) {
   // populated web/node_modules is ~400 MB (see test-all.mjs's copy-exclusion
   // note), and the index never walks into it at all.
   const found = walkFiles(WEB, TEST_FILE)
+=======
+  // node_modules matters for speed, not just noise: a populated
+  // web/node_modules is ~400 MB (see test-all.mjs's copy-exclusion note).
+  const SKIP_DIRS = new Set(['node_modules', '.next', '.git', 'out', 'dist', 'coverage']);
+
+  const found = walkFiles(WEB, TEST_FILE, SKIP_DIRS)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     .map((p) => relative(WEB, p).split(sep).join('/'));
 
   const pkg = JSON.parse(readFileSync(WEB_PKG, 'utf8'));
@@ -291,6 +340,7 @@ if (!existsSync(WEB_PKG)) {
   // ── The floor parser itself, so a subtle range can't slip past ──
   // Regression table for the #2468 review: every entry here once passed, or
   // could plausibly be written by hand, and each would bless a Node that
+<<<<<<< HEAD
   // cannot run the suite if its floor were misread. A union is judged by its
   // LOWEST alternative (#5929), so `^24 || ^20` is provable — at 20, which the
   // glob check below then rejects.
@@ -330,10 +380,25 @@ if (!existsSync(WEB_PKG)) {
       '^0.5.0',               // caret on major 0 bounds the minor, not parsed here
       '~22.13.0',             // tilde semantics, not parsed here
       '>22',                  // exclusive lower bound, not parsed here
+=======
+  // cannot run the suite.
+  scenario('that floorOf only accepts provable floors', () => {
+    const PROVABLE = ['>=22', '>=22.0', '>=22.0.0', '>=22 <25', '>=22 <=22'];
+    const REFUSED = [
+      '^22.0.0 || >=20.0.0',  // union — admits Node 20
+      '^24 || ^20',           // union — admits Node 20
+      '<=23.0.0',             // no lower bound at all
+      '>=22.0.0 <20.0.0',     // unsatisfiable
+      '>=22.0.0 <22.0.0',     // unsatisfiable
+      '>=22.0.0 garbage',     // trailing junk
+      '>=22 >=24',            // two lower bounds — ambiguous
+      '^22.0.0',              // caret semantics, not parsed here
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       '22.x',                 // x-range semantics, not parsed here
       '',                     // absent
     ];
     const wrong = [
+<<<<<<< HEAD
       ...Object.entries(PROVABLE)
         .filter(([r, want]) => floorOf(r)?.join('.') !== want)
         .map(([r, want]) => `${JSON.stringify(r)} should have floor ${want} (got ${floorOf(r)?.join('.') ?? 'null'})`),
@@ -341,11 +406,19 @@ if (!existsSync(WEB_PKG)) {
     ];
     if (wrong.length === 0) {
       pass(`floorOf accepts ${Object.keys(PROVABLE).length} provable floors, refuses ${REFUSED.length} unprovable ranges`);
+=======
+      ...PROVABLE.filter((r) => floorOf(r) === null).map((r) => `${JSON.stringify(r)} should be provable`),
+      ...REFUSED.filter((r) => floorOf(r) !== null).map((r) => `${JSON.stringify(r)} should be refused`),
+    ];
+    if (wrong.length === 0) {
+      pass(`floorOf accepts ${PROVABLE.length} provable floors, refuses ${REFUSED.length} unprovable ranges`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } else {
       fail(`floorOf misjudged engines ranges (#2360): ${wrong.join('; ')}`);
     }
   });
 
+<<<<<<< HEAD
   // ── ...and reads web's declared range at its edges (#5929) ──
   // node:sqlite needs no flag from 22.13 on the 22.x line but only from 23.4 on
   // the 23.x line, so 23.0–23.3 sit numerically above the floor yet outside
@@ -368,6 +441,8 @@ if (!existsSync(WEB_PKG)) {
     }
   });
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // ── The declared glob must be runnable on the declared engines floor ──
   scenario("that web's engines floor can run a glob", () => {
     const engines = pkg.engines?.node ?? '';
@@ -375,12 +450,24 @@ if (!existsSync(WEB_PKG)) {
     const required = GLOB_FLOOR.join('.');
     if (!declaredFloor) {
       fail(`web/package.json declares no verifiable engines.node floor (#2360, got ${JSON.stringify(engines)})`
+<<<<<<< HEAD
         + ` — its test script discovers by glob, which needs >=${required}. State it with \`>=\` or`
         + ' `^` lower bounds, optionally joined by `||` (`<`/`<=` upper bounds may follow each);'
         + ' tilde, x-ranges and `^0.x` are refused because this guard cannot prove their floor');
       return;
     }
     if (order(declaredFloor, GLOB_FLOOR) >= 0) {
+=======
+        + ` — its test script discovers by glob, which needs >=${required}. State it as a single`
+        + ` \`>=<version>\` lower bound (an upper bound may follow); \`||\` alternatives are refused`
+        + ' because they can admit an older Node than the first term suggests');
+      return;
+    }
+    const [dMajor, dMinor, dPatch] = declaredFloor;
+    const [rMajor, rMinor, rPatch] = GLOB_FLOOR;
+    const order = (dMajor - rMajor) || (dMinor - rMinor) || (dPatch - rPatch);
+    if (order >= 0) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       pass(`web engines.node ${engines} can run the declared glob (>= ${required})`);
     } else {
       fail(`web engines.node ${engines} is below >=${required} (#2360) — \`node --test\``

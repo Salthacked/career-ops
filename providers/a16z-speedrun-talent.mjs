@@ -1,9 +1,13 @@
 // @ts-check
+<<<<<<< HEAD
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
 import { coerceId } from './_ids.mjs';
 import { workplaceField } from './_workplace-type.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+import { fetchJsonWithRetry } from './_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /** @typedef {import('./_types.js').Provider} Provider */
 
@@ -21,6 +25,7 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 // server-side with `q:` (the feed runs full-text search with synonym
 // expansion, e.g. "ml", "swe", "nyc").
 //
+<<<<<<< HEAD
 // Optional feed filters, passed through to the same query (documented
 // parameters only; see FILTER_PARAMS below for each name and its values):
 //
@@ -39,6 +44,8 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 //
 // Detail reads are skipped while verify-portals probes (ctx.maxPages is set).
 //
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Every request carries `source=career-ops` — the feed's documented optional
 // attribution param, echoed in the response; it does not change results.
 //
@@ -50,13 +57,19 @@ const TRUSTED_HOST = 'speedrun-talent-network.com';
 const PER_PAGE = 50;
 const DEFAULT_MAX_PAGES = 6; // × PER_PAGE = the 300-job default scan
 // Runaway bound, not a coverage target: iteration already stops at the
+<<<<<<< HEAD
 // feed's reported total_pages (or, when the feed omits it, a short page), so
 // on an honest feed the cap costs nothing and full-board sweeps keep working
 // as the board grows.
+=======
+// feed's reported total_pages (or a short page), so on an honest feed the
+// cap costs nothing and full-board sweeps keep working as the board grows.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // It only bites a misbehaving feed or an absurd max_pages entry — so it
 // sits well above plausible board size (~353 pages / ~17.6k jobs as of
 // 2026-08), same policy as workday.mjs's cap.
 const MAX_PAGES_CAP = 1000;
+<<<<<<< HEAD
 const DETAIL_BATCH = 5;
 // Pause between detail batches, so a long read does not hit the feed in a burst.
 const INTER_BATCH_DELAY_MS = 250;
@@ -85,6 +98,8 @@ const ENUM_FILTERS = /** @type {Record<string, string[]>} */ ({
 // `metro` takes at most 5 keys, per the feed's documentation.
 const MAX_METROS = 5;
 const SETTINGS = new Set(['filters', 'fetchDetails', 'detailLimit']);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /** @param {string} url */
 function assertFeedUrl(url) {
@@ -118,6 +133,7 @@ function resolveQuery(entry) {
   return null;
 }
 
+<<<<<<< HEAD
 /**
  * The entry's `a16z_speedrun_talent` settings, or an empty object.
  * @param {any} entry
@@ -251,6 +267,8 @@ function salaryOf(j) {
   };
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // NaN-safe Date.parse — `|| undefined` would also coerce a valid epoch 0.
 function toEpochMs(value) {
   if (typeof value !== 'string' || !value) return undefined;
@@ -271,6 +289,7 @@ function toEpochMs(value) {
  *               "speedrun talent network". Unannounced roles arrive already
  *               masked as "Stealth" by the feed.
  *   - location: `location`; "Remote" is appended when `remote` is true.
+<<<<<<< HEAD
  *   - workplaceType: `workplace_type` (Remote, Hybrid, OnSite); omitted when null.
  *   - postedAt: `published_at` ISO date → epoch ms (omitted when absent or
  *               unparseable).
@@ -281,6 +300,14 @@ function toEpochMs(value) {
  * @param {any} j
  * @param {string} [fallbackCompany]
  * @returns {{ title: string, url: string, company: string, location: string, workplaceType?: 'remote' | 'hybrid' | 'onsite', postedAt?: number, externalId?: string, salary?: object } | null}
+=======
+ *   - postedAt: `published_at` ISO date → epoch ms (omitted when absent or
+ *               unparseable).
+ *
+ * @param {any} j
+ * @param {string} [fallbackCompany]
+ * @returns {{ title: string, url: string, company: string, location: string, postedAt?: number } | null}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 export function normalizeSpeedrunJob(j, fallbackCompany) {
   if (!j || typeof j !== 'object') return null;
@@ -310,6 +337,7 @@ export function normalizeSpeedrunJob(j, fallbackCompany) {
   const base = typeof j.location === 'string' ? j.location.trim() : '';
   const location = [base, j.remote === true ? 'Remote' : ''].filter(Boolean).join(', ');
 
+<<<<<<< HEAD
   /** @type {{ title: string, url: string, company: string, location: string, workplaceType?: 'remote' | 'hybrid' | 'onsite', postedAt?: number, externalId?: string, salary?: object }} */
   const job = { title, url, company, location };
   // `workplace_type` is "Remote", "Hybrid", "OnSite" or "Onsite", and null when
@@ -361,6 +389,15 @@ async function enrichFromDetails(jobs, limit, ctx, name) {
   }
 }
 
+=======
+  /** @type {{ title: string, url: string, company: string, location: string, postedAt?: number }} */
+  const job = { title, url, company, location };
+  const postedAt = toEpochMs(j.published_at);
+  if (postedAt !== undefined) job.postedAt = postedAt;
+  return job;
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** @type {Provider} */
 export default {
   id: 'a16z-speedrun-talent',
@@ -383,6 +420,7 @@ export default {
   async fetch(entry, ctx) {
     assertFeedUrl(FEED_BASE);
     const maxPages = resolveMaxPages(entry);
+<<<<<<< HEAD
     // verify-portals' and audit-portals' health probe sets ctx.maxPages (1): it
     // only needs to know the feed is live, so it reads that many pages and is
     // never warned about or marked as a max_pages cut. Kept apart from
@@ -400,6 +438,15 @@ export default {
       const params = new URLSearchParams({ page: String(page), source: 'career-ops' });
       if (q) params.set('q', q);
       for (const [key, value] of filters) params.set(key, value);
+=======
+    const q = resolveQuery(entry);
+    const fallbackCompany = entry?.name;
+    const out = [];
+
+    for (let page = 0; page < maxPages; page++) {
+      const params = new URLSearchParams({ page: String(page), source: 'career-ops' });
+      if (q) params.set('q', q);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const url = `${FEED_BASE}?${params}`;
       // redirect:'error' prevents SSRF via server-side redirects.
       // Retried on transient upstream failures (429/5xx/timeout): this board
@@ -417,6 +464,7 @@ export default {
         const normalized = normalizeSpeedrunJob(j, fallbackCompany);
         if (normalized) out.push(normalized);
       }
+<<<<<<< HEAD
       // Stop at the last page. Termination priority (#2547):
       //   1. An empty page always ends iteration — nothing left to read, and
       //      it bounds a feed that over-reports total_pages instead of burning
@@ -444,10 +492,19 @@ export default {
       // Cap warning (same pattern as jibeapply/workday): the feed had more
       // pages than we were allowed to read — surface it, with the fix.
       if (!probing && page + 1 >= maxPages && Number.isInteger(json.total_pages) && json.total_pages > maxPages) {
+=======
+      // Stop at the last page: a short page, or past the reported total_pages.
+      if (json.jobs.length < PER_PAGE) break;
+      if (Number.isInteger(json.total_pages) && page + 1 >= json.total_pages) break;
+      // Cap warning (same pattern as jibeapply/workday): the feed had more
+      // pages than we were allowed to read — surface it, with the fix.
+      if (page + 1 >= maxPages && Number.isInteger(json.total_pages) && json.total_pages > maxPages) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         const name = typeof fallbackCompany === 'string' && fallbackCompany ? fallbackCompany : 'a16z speedrun talent network';
         console.error(
           `⚠️  a16z-speedrun-talent: ${name} truncated at max_pages=${maxPages} (${out.length} of ${Number.isInteger(json.total) ? json.total : 'many'} jobs) — raise max_pages on this entry or narrow with q: for more`,
         );
+<<<<<<< HEAD
         // The same cut marks the result, so scan.mjs logs the board partial
         // instead of reachable (lib/board-truncation.mjs).
         markTruncated(out, 'page-cap', { fetched: out.length });
@@ -457,6 +514,10 @@ export default {
     // Detail enrichment answers "what does this job say", not "is this feed
     // alive": skipped while probing, like smartrecruiters and vdab.
     if (fetchDetails && !probing) await enrichFromDetails(out, detailLimit, ctx, fallbackCompany);
+=======
+      }
+    }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return out;
   },
 };

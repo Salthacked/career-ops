@@ -20,7 +20,12 @@
  *      exits — so a direct run returns 0 even when assertions fail.
  */
 
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
 import { detectReposts, parseScanHistory, companyKey, titleIdentityKey } from '../detect-reposts.mjs';
+=======
+import { detectReposts, parseScanHistory, companyKey } from './detect-reposts.mjs';
+import { roleFuzzyMatch } from './role-matcher.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
 import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdtempSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -852,6 +857,7 @@ eq('SW: distinct roles not grouped', detectReposts([
 // ============================================================================
 console.log('\n--- 10.6 grouping equivalence (#2383) ---');
 
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
 // A second, independently written implementation of the whole detector. The
 // clusters coming out of detect-reposts.mjs must be byte-identical to what this
 // one produces, including their order and the order of appearances inside them.
@@ -871,6 +877,20 @@ console.log('\n--- 10.6 grouping equivalence (#2383) ---');
 // computes it, this copy must be updated in the same commit. A silent
 // divergence failing here is the intended behaviour, not a nuisance.
 function legacyBuildRepostCluster(clusterRows, windowDays, minSpan) {
+=======
+// #2383 replaced the nested title loop in detectRepostsInGroup with a
+// bucket-by-lowercased-title Map plus an inverted token index. That was a pure
+// speed change, so the only thing worth testing is that it is in fact pure:
+// the clusters coming out must be byte-identical to what the old loop produced,
+// including their order and the order of appearances inside them.
+//
+// The reference below is the pre-#2383 file, copied verbatim. It is frozen on
+// purpose. If detect-reposts.mjs ever changes what it computes (window rules,
+// cluster shape, dedup policy) rather than how fast it computes it, this copy
+// must be updated in the same commit. A silent divergence failing here is the
+// intended behaviour, not a nuisance.
+function legacyBuildRepostCluster(clusterRows, windowDays) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
   const byUrl = new Map();
   for (const r of clusterRows) {
     if (!byUrl.has(r.url) || r.date < byUrl.get(r.url).date) byUrl.set(r.url, r);
@@ -882,7 +902,10 @@ function legacyBuildRepostCluster(clusterRows, windowDays, minSpan) {
   const last = sorted[sorted.length - 1];
   const span = daysBetween(first.date, last.date);
   if (span > windowDays) return null;
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
   if (span < minSpan) return null;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
   return {
     company: clusterRows[0].company,
     role: last.title,
@@ -894,10 +917,16 @@ function legacyBuildRepostCluster(clusterRows, windowDays, minSpan) {
   };
 }
 
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
 function legacyDetectRepostsInGroup(rows, windowDays, minSpan) {
   // Grouping by title identity, written as the naive quadratic scan: every row
   // is compared against every other with a freshly recomputed key. The real
   // file does this with a single-pass Map; agreeing here is the point.
+=======
+function legacyDetectRepostsInGroup(rows, windowDays) {
+  // The quadratic loop this change removed: every row is compared against every
+  // other row with a fresh toLowerCase() and a fresh roleFuzzyMatch().
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
   const titleGroups = [];
   const used = new Set();
   for (const r of rows) {
@@ -906,7 +935,11 @@ function legacyDetectRepostsInGroup(rows, windowDays, minSpan) {
     used.add(r);
     for (const other of rows) {
       if (used.has(other)) continue;
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
       if (titleIdentityKey(r.title) === titleIdentityKey(other.title)) {
+=======
+      if (r.title.toLowerCase() === other.title.toLowerCase() || roleFuzzyMatch(r.title, other.title)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
         group.push(other);
         used.add(other);
       }
@@ -926,7 +959,11 @@ function legacyDetectRepostsInGroup(rows, windowDays, minSpan) {
         cluster.push(r);
       } else {
         if (cluster.length >= 2) {
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
           const built = legacyBuildRepostCluster(cluster, windowDays, minSpan);
+=======
+          const built = legacyBuildRepostCluster(cluster, windowDays);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
           if (built) results.push(built);
         }
         cluster = cluster.filter(cr => daysBetween(cr.date, r.date) <= windowDays);
@@ -934,14 +971,22 @@ function legacyDetectRepostsInGroup(rows, windowDays, minSpan) {
       }
     }
     if (cluster.length >= 2) {
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
       const built = legacyBuildRepostCluster(cluster, windowDays, minSpan);
+=======
+      const built = legacyBuildRepostCluster(cluster, windowDays);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
       if (built) results.push(built);
     }
   }
   return results;
 }
 
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
 function legacyDetectReposts(rows, windowDays = 90, minSpan = 1) {
+=======
+function legacyDetectReposts(rows, windowDays = 90) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
   if (!Array.isArray(rows)) return [];
   const valid = rows
     .filter(r =>
@@ -964,7 +1009,11 @@ function legacyDetectReposts(rows, windowDays = 90, minSpan = 1) {
   const clusters = [];
   for (const [, groupRows] of byCompany) {
     if (groupRows.length < 2) continue;
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
     clusters.push(...legacyDetectRepostsInGroup(groupRows, windowDays, minSpan));
+=======
+    clusters.push(...legacyDetectRepostsInGroup(groupRows, windowDays));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
   }
   return clusters.sort((a, b) => (a.lastSeen < b.lastSeen ? 1 : -1));
 }
@@ -972,8 +1021,13 @@ function legacyDetectReposts(rows, windowDays = 90, minSpan = 1) {
 // Compares full cluster output, not just cluster counts: eq() stringifies, so
 // this catches a changed cluster order, a changed appearance order inside a
 // cluster, or a different `role`/`company` representative being picked.
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
 function sameAsLegacy(label, rows, windowDays = 90, minSpan = 1) {
   eq(label, detectReposts(rows, windowDays, minSpan), legacyDetectReposts(rows, windowDays, minSpan));
+=======
+function sameAsLegacy(label, rows, windowDays = 90) {
+  eq(label, detectReposts(rows, windowDays), legacyDetectReposts(rows, windowDays));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
 }
 
 // Compact row builder for the corpora below.
@@ -1090,12 +1144,16 @@ const mixedCorpus = Array.from({ length: 300 }, (_, i) => {
 });
 sameAsLegacy('equivalence: 300-row mixed corpus (seeded)', mixedCorpus);
 sameAsLegacy('equivalence: same mixed corpus at window=30', mixedCorpus, 30);
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
 // window=0 needs the span floor lowered to 0 as well, or both sides return an
 // empty list and the comparison confirms nothing.
 sameAsLegacy('equivalence: same mixed corpus at window=0, span floor 0', mixedCorpus, 0, 0);
 // The span floor itself, compared against the reference on the full corpus.
 sameAsLegacy('equivalence: same mixed corpus at span floor 0', mixedCorpus, 90, 0);
 sameAsLegacy('equivalence: same mixed corpus at span floor 30', mixedCorpus, 90, 30);
+=======
+sameAsLegacy('equivalence: same mixed corpus at window=0', mixedCorpus, 0);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
 
 // The mixed corpus is only meaningful if it actually produces clusters — an
 // all-empty comparison would pass no matter what the grouping did.
@@ -1253,6 +1311,7 @@ ok('--help documents --min-span', helpOut.includes('--min-span'));
 ok('--help documents --self-test', helpOut.includes('--self-test'));
 ok('--help documents --help', helpOut.includes('--help'));
 
+<<<<<<< HEAD:tests/detect-reposts.test.mjs
 // --min-span in both accepted forms, since it reads through flagValue. The
 // `=` form is the one a hand-rolled indexOf() lookup drops silently.
 const spanEqOut = execFileSync('node', [scriptPath, '--min-span=30'], {
@@ -1291,6 +1350,34 @@ for (const [flag, value, field, expected, label] of flagFallbackCases) {
     cwd: dirname(scriptPath),
   });
   eq(label, JSON.parse(out).metadata[field], expected);
+=======
+// Test --help flag
+const helpOut = execFileSync('node', [scriptPath, '--help'], {
+  encoding: 'utf-8', timeout: 10000,
+  cwd: dirname(scriptPath),
+});
+ok('--help prints usage', helpOut.includes('Usage:'));
+ok('--help documents --summary', helpOut.includes('--summary'));
+ok('--help documents --window', helpOut.includes('--window'));
+ok('--help documents --self-test', helpOut.includes('--self-test'));
+ok('--help documents --help', helpOut.includes('--help'));
+
+// Test -h flag
+const hOut = execFileSync('node', [scriptPath, '-h'], {
+  encoding: 'utf-8', timeout: 10000,
+  cwd: dirname(scriptPath),
+});
+ok('-h prints usage', hOut.includes('Usage:'));
+
+// ============================================================================
+// RESULTS
+// ============================================================================
+console.log(`\n${'='.repeat(78)}`);
+console.log(`  Results: ${passed} passed, ${failed} failed`);
+if (failed > 0) {
+  console.log(`\n  Failed tests:`);
+  for (const f of failures) console.log(`    - ${f}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):detect-reposts.test.mjs
 }
 
 // `--min-span=` supplies an EMPTY value, which is rejected as a missing operand (#5127).

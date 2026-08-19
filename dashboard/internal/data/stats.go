@@ -5,12 +5,16 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+<<<<<<< HEAD
 	"unicode/utf8"
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 	"github.com/santifer/career-ops/dashboard/internal/i18n"
 	"github.com/santifer/career-ops/dashboard/internal/model"
 )
 
+<<<<<<< HEAD
 // containsWord reports whether s contains word bounded by non-letter/non-digit runes,
 // preventing short acronyms and stems ("pm", "ai", "intern", "head", "vp") from
 // colliding inside unrelated words ("development", "internal", "headless", "mvp").
@@ -60,6 +64,8 @@ func containsWord(s, word string) bool {
 	return false
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // CanonicalizeArchetype maps raw, noisy LLM-extracted archetype strings
 // into structured canonical categories for high-signal analytics.
 func CanonicalizeArchetype(raw string) string {
@@ -75,7 +81,11 @@ func CanonicalizeArchetype(raw string) string {
 	if strings.Contains(r, "solutions architect") || strings.Contains(r, "forward deployed") || strings.Contains(r, "deployment architect") {
 		return "AI Solutions & FDE"
 	}
+<<<<<<< HEAD
 	if strings.Contains(r, "technical ai pm") || (containsWord(r, "ai") && (containsWord(r, "pm") || strings.Contains(r, "product manager"))) {
+=======
+	if strings.Contains(r, "technical ai pm") || (strings.Contains(r, "ai") && strings.Contains(r, "pm")) || (strings.Contains(r, "ai") && strings.Contains(r, "product manager")) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		return "Technical AI PM"
 	}
 	if strings.Contains(r, "llmops") || strings.Contains(r, "mlops") || strings.Contains(r, "platform") || strings.Contains(r, "infrastructure") {
@@ -87,6 +97,7 @@ func CanonicalizeArchetype(raw string) string {
 	if strings.Contains(r, "transformation") || strings.Contains(r, "strategy") || strings.Contains(r, "consultant") || strings.Contains(r, "governance") || strings.Contains(r, "policy") {
 		return "AI Transformation & Governance"
 	}
+<<<<<<< HEAD
 	if containsWord(r, "product") || containsWord(r, "project") || containsWord(r, "program") || containsWord(r, "programme") || containsWord(r, "pm") || strings.Contains(r, "projektkoordin") {
 		return "Product & Program Mgmt"
 	}
@@ -94,6 +105,15 @@ func CanonicalizeArchetype(raw string) string {
 		return "Data & Analytics"
 	}
 	if containsWord(r, "support") || strings.Contains(r, "helpdesk") || strings.Contains(r, "service desk") || strings.Contains(r, "customer service") || containsWord(r, "onboarding") || containsWord(r, "administrator") || containsWord(r, "operations") || containsWord(r, "admin") {
+=======
+	if strings.Contains(r, "product") || strings.Contains(r, "project") || strings.Contains(r, "program") || strings.Contains(r, "pm") || strings.Contains(r, "projektkoordin") {
+		return "Product & Program Mgmt"
+	}
+	if strings.Contains(r, "data") || strings.Contains(r, "analytics") || strings.Contains(r, "business intelligence") {
+		return "Data & Analytics"
+	}
+	if strings.Contains(r, "support") || strings.Contains(r, "helpdesk") || strings.Contains(r, "service desk") || strings.Contains(r, "customer service") || strings.Contains(r, "onboarding") || strings.Contains(r, "administrator") || strings.Contains(r, "operations") || strings.Contains(r, "admin") {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		return "IT & Technical Operations"
 	}
 	if strings.Contains(r, "research") || strings.Contains(r, "wissenschaft") || strings.Contains(r, "universit") || strings.Contains(r, "bildung") {
@@ -170,6 +190,7 @@ func CanonicalizeLocation(raw string) string {
 			return "Dublin"
 		case "vienna", "wien":
 			return "Vienna"
+<<<<<<< HEAD
 		case "usa":
 			return "USA"
 		case "uk":
@@ -190,6 +211,8 @@ func CanonicalizeLocation(raw string) string {
 			return "APAC"
 		case "latam":
 			return "LATAM"
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		default:
 			return titleCase(c)
 		}
@@ -245,6 +268,7 @@ func CanonicalizeLocation(raw string) string {
 	return strings.Join(normalized, ", ")
 }
 
+<<<<<<< HEAD
 // ScoreTierLabels names the fit-quality tiers, best first. ComputeStatsMetrics
 // emits ScoreTiers in this order but omits a tier with no applications, so a
 // tier's position in ScoreTiers does not identify it; its label does. The
@@ -257,6 +281,8 @@ var ScoreTierLabels = []string{
 	"Below Bar (<3.0)",
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ComputeStatsMetrics builds dimension-based breakdowns (archetype, work
 // mode, location, pay, pay histogram, and insight captions) from parsed applications.
 func ComputeStatsMetrics(apps []model.CareerApplication) model.StatsMetrics {
@@ -410,11 +436,19 @@ func ComputeStatsMetrics(apps []model.CareerApplication) model.StatsMetrics {
 
 	// 5. Score Quality Tiers for Pie Chart breakdown
 	tierCounts := map[string]int{
+<<<<<<< HEAD
 		"Elite (≥4.5)":       0,
 		"Strong (4.0-4.4)":   0,
 		"Viable (3.5-3.9)":   0,
 		"Moderate (3.0-3.4)": 0,
 		"Below Bar (<3.0)":   0,
+=======
+		"Elite (≥4.5)":      0,
+		"Strong (4.0-4.4)":  0,
+		"Viable (3.5-3.9)":  0,
+		"Moderate (3.0-3.4)": 0,
+		"Below Bar (<3.0)":  0,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 	scoreTotal := 0
 	for _, app := range apps {
@@ -436,8 +470,20 @@ func ComputeStatsMetrics(apps []model.CareerApplication) model.StatsMetrics {
 		}
 	}
 	if scoreTotal > 0 {
+<<<<<<< HEAD
 		qualityBarCount := 0
 		for _, t := range ScoreTierLabels {
+=======
+		orderedTiers := []string{
+			"Elite (≥4.5)",
+			"Strong (4.0-4.4)",
+			"Viable (3.5-3.9)",
+			"Moderate (3.0-3.4)",
+			"Below Bar (<3.0)",
+		}
+		qualityBarCount := 0
+		for _, t := range orderedTiers {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			count := tierCounts[t]
 			if count > 0 {
 				sm.ScoreTiers = append(sm.ScoreTiers, model.LabelCountStat{
@@ -520,7 +566,11 @@ func GenerateInsights(sm model.StatsMetrics) []string {
 	if len(sm.WorkModes) > 0 {
 		topMode := sm.WorkModes[0]
 		insights = append(insights, fmt.Sprintf(i18n.Current.InsightWorkMode,
+<<<<<<< HEAD
 			topMode.Pct, i18n.Current.WorkModeLabel(topMode.Label)))
+=======
+			topMode.Pct, topMode.Label))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	// Pay insight
@@ -561,6 +611,7 @@ func median(sorted []float64) float64 {
 // deriveSeniority extracts the seniority level from a raw job title.
 func deriveSeniority(role string) string {
 	r := strings.ToLower(role)
+<<<<<<< HEAD
 	if containsWord(r, "chief") || containsWord(r, "vp") || containsWord(r, "svp") || containsWord(r, "evp") || strings.Contains(r, "vice president") || containsWord(r, "head") || containsWord(r, "director") {
 		return "Executive"
 	}
@@ -574,6 +625,21 @@ func deriveSeniority(role string) string {
 		return "Lead / Manager"
 	}
 	if containsWord(r, "junior") || containsWord(r, "jr") || containsWord(r, "intern") || containsWord(r, "interns") || containsWord(r, "internship") || containsWord(r, "internships") || containsWord(r, "student") || containsWord(r, "students") || containsWord(r, "graduate") || containsWord(r, "graduates") {
+=======
+	if strings.Contains(r, "chief") || strings.Contains(r, "vp ") || strings.Contains(r, "vice president") || strings.Contains(r, "head") || strings.Contains(r, "director") {
+		return "Executive"
+	}
+	if strings.Contains(r, "staff") || strings.Contains(r, "principal") || strings.Contains(r, "architect") || strings.Contains(r, "founding") {
+		return "Staff / Principal"
+	}
+	if strings.Contains(r, "senior") || strings.Contains(r, "sr.") || strings.Contains(r, "sr ") {
+		return "Senior"
+	}
+	if strings.Contains(r, "lead") || strings.Contains(r, "manager") {
+		return "Lead / Manager"
+	}
+	if strings.Contains(r, "junior") || strings.Contains(r, "jr.") || strings.Contains(r, "intern") || strings.Contains(r, "student") || strings.Contains(r, "graduate") {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		return "Junior / Entry"
 	}
 	return "Mid-Level"

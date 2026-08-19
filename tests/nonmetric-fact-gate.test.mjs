@@ -1,5 +1,9 @@
 import { pass, fail } from './helpers.mjs';
+<<<<<<< HEAD
 import { assertFacts, delegatedAuthorshipClaims, factClaims, verifyFacts } from '../verify-cv-facts.mjs';
+=======
+import { factClaims, verifyFacts } from '../verify-cv-facts.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -92,6 +96,7 @@ try {
     fail(`connector-separated tool claims were not extracted: ${JSON.stringify(connectorTools)}`);
   }
 
+<<<<<<< HEAD
   // #4394, documented limit. The connector split above is correct for a tool
   // list, but the same `using X in Y` shape carries a place name just as
   // often, and a capitalized proper noun clears isLikelyTool either way. No
@@ -222,6 +227,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const proseTools = factClaims('I worked with the team in London.');
   const contextualTool = factClaims('I built using React in production.');
   if (contextualTool.some(claim => claim.value === 'react')
@@ -238,6 +245,7 @@ try {
     fail(`ordinary prose produced a false title claim: ${JSON.stringify(proseTitle)}`);
   }
 
+<<<<<<< HEAD
   // #3907 — "role:" or "title:" immediately followed by a bare capitalised
   // pronoun ("I") satisfied the old `[A-Z][\w/-]*` first-token class (the
   // `*` allows zero extra characters), so ordinary prose like a cover-letter
@@ -283,6 +291,8 @@ try {
     fail(`#3907 fix regressed real title detection: ${JSON.stringify(unsupportedRealTitle)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const boundary = verifyFacts('I am using Go and Google Cloud.', {
     sourcePaths: [source], configPath: config,
   });
@@ -291,6 +301,7 @@ try {
   } else {
     fail(`fact matching accepted an embedded substring: ${JSON.stringify(boundary)}`);
   }
+<<<<<<< HEAD
 
   // #3639 — concrete false positives hit in one real session: ordinary
   // gerund/abstract-noun prose after a "using"/"with"/"in" trigger word was
@@ -1028,6 +1039,8 @@ Cut latency by 33\%.
   } else {
     fail(`folded title after an unspaced dash read as unsourced: ${JSON.stringify(gluedAndFolded)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

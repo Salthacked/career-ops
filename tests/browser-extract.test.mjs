@@ -82,6 +82,7 @@ try {
     fail(`normalizeJd => ${JSON.stringify(jd)}`);
   }
 
+<<<<<<< HEAD
   // normalizeJd prefers a schema.org JobPosting from JSON-LD when the page
   // ships one, over the rendered DOM text — but the comparison must be on
   // NORMALIZED length, not raw length. Phenom-style chrome ("Apply now / Save
@@ -110,6 +111,8 @@ try {
     fail(`normalizeJd dom-vs-stub-ld => ${JSON.stringify(domWins.text)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // normalizeJd honors a custom text cap (a long JD is truncated at the cap, not
   // silently at the 12000 default) while leaving the default behavior unchanged.
   const longText = 'y'.repeat(20000);
@@ -122,6 +125,7 @@ try {
     fail(`normalizeJd textCap => raised=${raised.text.length} default=${defaulted.text.length}`);
   }
 
+<<<<<<< HEAD
   // workdayCxsUrl — Workday posting URLs map to the per-job CXS endpoint;
   // everything else (including a Workday BOARD url with no /job/ segment) is
   // left to the browser path.
@@ -790,6 +794,8 @@ try {
     else fail(`normalizeAshbyJob status facts => ${JSON.stringify(result)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // normalizeListing — resolve relatives, drop nav/short labels, dedup, cap
   const anchors = [
     { href: '/jobs/1', label: 'Staff Engineer' },

@@ -51,6 +51,7 @@ function extractUrls(text) {
   });
 }
 
+<<<<<<< HEAD
 // A path segment that names a job listing: /careers, /career, /jobs.
 const JOBS_PATH_RE = /\/(?:careers?|jobs)(?:\/|$)/i;
 
@@ -90,12 +91,15 @@ function cleanCompany(field) {
   return COMPANY_PLACEHOLDER_RE.test(name) ? '' : name;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Shared decoder instead of a local map (#2487, #2921). The local ENTITY_RE
 // was a literal alternation of seven forms, so it decoded &#39; but left every
 // OTHER numeric entity (&#8211;, &#232;, &#x2013;) and every other named one
 // (&uuml;, &eacute;) sitting in the title — where an undecoded entity does not
 // just look wrong, it fails the user's title_filter and the posting is dropped.
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { ATS_HOST_PATTERNS } from '../ats-vendor.mjs';
 
 /**
@@ -192,6 +196,8 @@ export function replaceAnchorsWithHref(text) {
   }
   return from === 0 ? text : out + text.slice(from);
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * Parse a single HN comment text into a normalized job object.
@@ -222,9 +228,16 @@ export function parseHnComment(text, fallbackUrl = '') {
   // Strip HTML. Anchors: keep the href value in place so URL extraction works.
   // Block-level tags (<p>, <br>, <div>, <li>, headings) become newlines so that
   // body paragraphs never bleed into the first header line after the join.
+<<<<<<< HEAD
   const plain = decodeEntities(replaceAnchorsWithHref(text)
     .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*(>?)/gi, (tag, close) => (close ? '\n' : tag))
     .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)))
+=======
+  const plain = decodeEntities(text
+    .replace(/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi, (_, href) => href)
+    .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' '))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n');
 

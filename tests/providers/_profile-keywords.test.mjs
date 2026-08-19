@@ -2,14 +2,21 @@
 import { writeFileSync, mkdtempSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
+<<<<<<< HEAD
 import { pass, fail, ROOT, rmSync } from '../helpers.mjs';
+=======
+import { pass, fail, ROOT } from '../helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider helper — _profile-keywords');
 
+<<<<<<< HEAD
 // Declared outside the try so the finally below can remove it: a step that
 // throws after mkdtempSync used to skip the rmSync and leave the dir in tmp.
 let tmp;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 try {
   const mod = await import(pathToFileURL(join(ROOT, 'providers/_profile-keywords.mjs')).href);
   const { profileTargetKeywords, resolveProfileKeywords } = mod;
@@ -42,7 +49,11 @@ try {
     fail('profileTargetKeywords should return [] for a profile with no target_roles');
   }
 
+<<<<<<< HEAD
   tmp = mkdtempSync(join(tmpdir(), 'career-ops-profile-keywords-'));
+=======
+  const tmp = mkdtempSync(join(tmpdir(), 'career-ops-profile-keywords-'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const profilePath = join(tmp, 'profile.yml');
   writeFileSync(profilePath, [
     'target_roles:',
@@ -75,6 +86,9 @@ try {
   }
 } catch (e) {
   fail(`_profile-keywords tests crashed: ${e.message}`);
+<<<<<<< HEAD
 } finally {
   if (tmp) rmSync(tmp, { recursive: true, force: true });
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

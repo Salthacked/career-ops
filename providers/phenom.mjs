@@ -1,15 +1,22 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
 
+<<<<<<< HEAD
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
+=======
+import { fetchJsonWithRetry } from './_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Titles arrive HTML-escaped, so the tag strip below is not enough on its own:
 // an undecoded "R&amp;D Engineer" fails the user's own title_filter positive
 // "r&d" and is silently dropped, and a negative like "sales & marketing" never
 // vetoes "Sales &amp; Marketing Lead". Shared decoder, same as softgarden and
 // radancy (#2487, #2921).
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Phenom People provider — the "CareerConnect" career sites many large
 // enterprises run (branded domains like careers.exampleco.com). The search
@@ -122,7 +129,11 @@ export function parsePhenomDate(raw) {
 // and collapses whitespace.
 /** @param {any} job @returns {string} */
 export function jobLocation(job) {
+<<<<<<< HEAD
   const direct = decodeEntities(String(job?.location || job?.cityStateCountry || job?.cityState || '').replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
+=======
+  const direct = decodeEntities(String(job?.location || job?.cityStateCountry || job?.cityState || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (direct) return direct;
   const parts = [job?.city, job?.state, job?.country].map((p) => String(p || '').trim()).filter(Boolean);
   return [...new Set(parts)].join(', ');
@@ -141,8 +152,13 @@ export function parseRefineSearch(json, cfg) {
   const rows = [];
   for (const job of list) {
     if (!job || typeof job !== 'object') continue;
+<<<<<<< HEAD
     const id = job.jobId != null ? String(job.jobId).trim() : '';
     const title = decodeEntities(String(job.title || '').replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
+=======
+    const id = job.jobId != null ? String(job.jobId) : '';
+    const title = decodeEntities(String(job.title || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (!id || !title) continue;
     // A lone surrogate in id throws URIError out of encodeURIComponent and
     // aborts this loop; id is also the dedup key. Drop just this one.
@@ -195,7 +211,11 @@ export default {
     let page = 0;
     let anyPageSucceeded = false;
     for (; page < pagesToFetch; page++) {
+<<<<<<< HEAD
       if (page > 0) await sleep(PAGE_DELAY_MS, ctx);
+=======
+      if (page > 0) await wait(PAGE_DELAY_MS);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       let json;
       try {
         // Retries transient failures (429/5xx/timeout) with backoff before
@@ -247,7 +267,11 @@ export default {
         break;
       }
       anyPageSucceeded = true;
+<<<<<<< HEAD
       const { total: pageTotal, rows, rawCount } = parseRefineSearch(json, cfg);
+=======
+      const { total: pageTotal, rows } = parseRefineSearch(json, cfg);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (total === null) total = pageTotal;
       // Exhaustion follows the rows the source returned, not the ones kept: a page
       // whose rows were all dropped (blank jobId or title) must not end the walk
@@ -274,15 +298,20 @@ export default {
       if (total !== null && (page + 1) * PAGE_SIZE >= total) break;
       if (rawCount < PAGE_SIZE) break; // short page: the board ended
     }
+<<<<<<< HEAD
     // Never during a probe: on a max_pages: 1 entry the probe's one page is also
     // the entry's last, so maxPages === ctxCap cannot distinguish them (#7180).
     if (stopReason === 'complete' && page === maxPages && maxPages < ctxCap) stopReason = 'cap';
+=======
+    if (stopReason === 'complete' && page === maxPages) stopReason = 'cap';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     // The cap is a safety net, not a working limit — silent by design, but a
     // tenant that actually hits it needs to be surfaced (mirrors
     // providers/workday.mjs's identical "raise max_pages" warning).
     if (stopReason === 'cap') {
       const jobsSummary = `${jobs.length}${total !== null ? ` of ${total}` : ''} jobs`;
+<<<<<<< HEAD
       console.error(`⚠️  phenom: ${entry?.name} truncated at max_pages=${maxPages} (${jobsSummary}) — raise max_pages on this entry for more`);
     }
 
@@ -295,6 +324,9 @@ export default {
         fetched: jobs.length,
         ...(total === null ? {} : { total }),
       });
+=======
+      console.error(`⚠️  phenom: ${entry.name} truncated at max_pages=${maxPages} (${jobsSummary}) — raise max_pages on this entry for more`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
 
     return jobs;

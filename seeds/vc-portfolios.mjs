@@ -24,10 +24,14 @@
  *   const companies = await fetchYCCompanies();
  */
 
+<<<<<<< HEAD
 import { isIP } from 'node:net';
 import { DEFAULT_USER_AGENT } from '../user-agent.mjs';
 import { decodeEntities } from '../providers/_html-entities.mjs';
 import { isBlockedAddress, blockedAddressError } from '../providers/_ip-guard.mjs';
+=======
+import { DEFAULT_USER_AGENT } from '../user-agent.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── Constants ────────────────────────────────────────────────────────
 
@@ -40,10 +44,16 @@ export const SLUG_RE = /^[A-Za-z0-9._-]+$/;
 const DEFAULT_TIMEOUT_MS = 20_000;
 
 // Runaway guard for the YC pagination walk, NOT the stop condition: the walk
+<<<<<<< HEAD
 // normally ends at the API's own `totalPages`, which grows with every batch
 // (read it from the API rather than from here). This guard exists only for the
 // case where the API stops reporting pagination metadata at all. Sized well
 // clear of the real total on purpose - a ceiling that sits
+=======
+// normally ends at the API's own `totalPages` (246 as of Aug 2026, 25 per page).
+// It exists only for the case where the API stops reporting pagination metadata
+// at all. Sized well clear of the real total on purpose - a ceiling that sits
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // close to today's page count stops being a guard and becomes a silent truncation
 // the day the catalogue grows past it, which is the exact failure this file was
 // fixed for. Exported so the walk is clamped to it as a hard ceiling and tests
@@ -417,9 +427,14 @@ export function toPortalEntry(company) {
  *
  * Uses the public YC API (no auth, no API key). The response is a JSON object
  * with a `companies` array plus `page`/`totalPages` pagination fields. The API
+<<<<<<< HEAD
  * sets the page size server-side and ignores `per_page`, so the whole
  * portfolio is walked page by page, newest batches first. The API carries no
  * ATS field, so every company is probed by slug (see toPortalEntries).
+=======
+ * caps page size server-side (~30/page; `per_page` is ignored), so the whole
+ * portfolio is walked page by page, newest batches first.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * @param {{ timeoutMs?: number, maxPages?: number }} [opts] - `maxPages` is
  *   clamped to YC_MAX_PAGES, which is a hard ceiling; pagination normally stops
@@ -437,7 +452,11 @@ export async function fetchYCCompanies({ timeoutMs = DEFAULT_TIMEOUT_MS, maxPage
 
   let page = 1;
   for (let fetched = 0; fetched < limit; fetched++) {
+<<<<<<< HEAD
     const url = `${YC_API_BASE}?page=${page}`;
+=======
+    const url = `https://api.ycombinator.com/v0.1/companies?page=${page}&per_page=1000`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     let payload;
     try {
       const res = await fetchSeedPage(url, { timeoutMs });
@@ -448,12 +467,16 @@ export async function fetchYCCompanies({ timeoutMs = DEFAULT_TIMEOUT_MS, maxPage
     }
 
     const entries = parseYCPayload(payload);
+<<<<<<< HEAD
     if (entries.length === 0) {
       // An empty first page means the response shape changed, not that YC has
       // no companies; fail the same way a network error on page 1 does.
       if (page === 1) throw new Error('vc-portfolios: YC API page 1 parsed to 0 companies — the response shape has probably changed');
       break; // No more companies.
     }
+=======
+    if (entries.length === 0) break; // No more companies.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     for (const e of entries) {
       if (!seen.has(e.slug)) {
@@ -462,8 +485,13 @@ export async function fetchYCCompanies({ timeoutMs = DEFAULT_TIMEOUT_MS, maxPage
       }
     }
 
+<<<<<<< HEAD
     // The API sets the page size server-side (per_page is ignored) and reports
     // totalPages — follow its signal instead of guessing from batch size.
+=======
+    // The API caps page size server-side (~30/page; per_page is ignored) and
+    // reports totalPages — follow its signal instead of guessing from batch size.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const raw = /** @type {any} */ (payload);
     if (Number.isInteger(raw?.totalPages) && raw.totalPages > 0) {
       if (page >= raw.totalPages) break;

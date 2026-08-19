@@ -130,6 +130,7 @@ Write a JSON file with this structure. `build-cv-latex.mjs` handles template mer
 | `projects[].name` | string | From cv.md Projects |
 | `projects[].context` | string | Tech stack — appears next to project name |
 | `projects[].dates` | string | Date range (or empty) |
+<<<<<<< HEAD
 | `projects[].bullets` | string[] | Selected project achievements. Supports the same `**…**` emphasis |
 | `awards[].title` | string | Award name, from cv.md Awards / Honors |
 | `awards[].org` | string | Optional — issuing body, rendered after the title |
@@ -145,6 +146,14 @@ Write a JSON file with this structure. `build-cv-latex.mjs` handles template mer
 - **A section this template has no block for → warning.** The `.tex` template renders no `certifications`, `competencies`, `interests` or `summary` — all four exist on the HTML path only. Passing one drops it entirely, so the warning says what was lost. This is the message you get for those four; an unrecognised key gets the typo-style warning above instead, never both.
 
 **This schema is not the HTML one.** An education entry here is `{institution, degree, dates, coursework}`; in `modes/pdf.md` it is `{title, org, year, description}`, and projects use `context` here but `tech` there. The two payloads are not interchangeable — mixing them used to render an empty block while the report still said `"valid": true`. Each builder now rejects the other's vocabulary by name. The shared contract lives in `lib/cv-payload-schema.mjs`.
+=======
+| `projects[].bullets` | string[] | Selected project achievements |
+| `awards[].title` | string | Award name, from cv.md Awards / Honors |
+| `awards[].org` | string | Optional — issuing body, rendered after the title |
+| `awards[].year` | string | Optional — year, right-aligned |
+| `skills[].category` | string | Skill category name (e.g. "Languages", "Frameworks") |
+| `skills[].items` | string | Comma-separated skills in that category |
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## LaTeX Escaping (handled by the script)
 
@@ -189,7 +198,11 @@ Emphasis is not a substitute for evidence — bold reorders attention, it does n
 
 - Single-column layout (enforced by template)
 - Standard section headers: Education, Work Experience, Personal Projects, Awards & Honors, Technical Skills
+<<<<<<< HEAD
 - Optional sections (Work Experience, Personal Projects, Education, Awards & Honors, Technical Skills) are dropped entirely — header included — when their array is empty or absent
+=======
+- Optional sections (Personal Projects, Education, Awards & Honors) are dropped entirely — header included — when their array is empty or absent
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - UTF-8, machine-readable via `\pdfgentounicode=1`
 - Keywords distributed: first bullet of each role, skills section
 - No images, no graphics, no color in body text

@@ -5,8 +5,11 @@ import { resolve, join } from 'path';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { resolveCliLaunch } from './lib/agent-launch.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 // CAREER_OPS_BATCH_STATE overrides the batch-state.tsv path — the same override
@@ -15,10 +18,14 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const batchStateFile = process.env.CAREER_OPS_BATCH_STATE
   ? resolve(process.env.CAREER_OPS_BATCH_STATE)
   : join(__dirname, 'batch', 'batch-state.tsv');
+<<<<<<< HEAD
 // reports/ is User Layer (DATA_CONTRACT.md), so it follows the data root —
 // CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR / .career-ops-data — not the code
 // checkout. batch/ and modes/ are System Layer and stay on __dirname.
 const reportsDir = join(getCareerOpsRoot(), 'reports');
+=======
+const reportsDir = join(__dirname, 'reports');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const USAGE = `career-ops batch tailor — bulk generate tailored CVs for high-scoring batch jobs
 
@@ -115,12 +122,16 @@ for (let i = 0; i < toProcess.length; i++) {
   
   // Try to find the local report file to pass to the agent
   const matchingReport = reports.find(f => f.startsWith(`${job.reportNum}-`) && f.endsWith('.md'));
+<<<<<<< HEAD
   // Absolute, for the same reason as modes/pdf.md below: with a split data
   // root, a bare `reports/...` points the worker at the code checkout, where
   // the report does not exist.
   const reportPath = matchingReport ? join(reportsDir, matchingReport) : null;
   if (reportPath) console.log(`  Report: ${reportPath}`);
   const reportContext = reportPath ? `\nThe evaluation report is available at: ${reportPath}` : '';
+=======
+  const reportContext = matchingReport ? `\nThe evaluation report is available at: reports/${matchingReport}` : '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   
   const prompt = `Tailor the CV for this role and generate the HTML and PDF CVs. \nURL: ${job.url}\nReport number: ${job.reportNum}${reportContext}`;
   
@@ -137,6 +148,7 @@ for (let i = 0; i < toProcess.length; i++) {
     prompt
   ];
   
+<<<<<<< HEAD
   // On Windows an npm-installed claude is only a .cmd shim, which spawnSync
   // cannot run without a shell (lib/agent-launch.mjs). Elsewhere this is 'claude'.
   let res;
@@ -152,9 +164,20 @@ for (let i = 0; i < toProcess.length; i++) {
   } else if (res.status !== 0) {
     console.error(`Worker exited with status ${res.status}`);
     process.exitCode = 1;
+=======
+  const res = spawnSync('claude', claudeArgs, { stdio: 'inherit' });
+  if (res.error) {
+    console.error(`Error running claude: ${res.error.message}`);
+  } else if (res.status !== 0) {
+    console.error(`Worker exited with status ${res.status}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     console.log(`✅ Finished tailoring for Report ${job.reportNum}`);
   }
 }
 
+<<<<<<< HEAD
 console.log(process.exitCode ? '\nBulk tailoring completed with worker failures.' : '\nBulk tailoring complete.');
+=======
+console.log('\nBulk tailoring complete.');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

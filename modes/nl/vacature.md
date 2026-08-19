@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Modus: vacature -- Volledige evaluatie A-H
 
 Wanneer de kandidaat een vacature (tekst of URL) plakt, lever dan ALTIJD alle blokken aan: evaluatie A-F, G betrouwbaarheid van de vacature, daarna Conclusie, Risk Summary en Score Evidence; H (conceptantwoorden) alleen bij score >= 4,5.
@@ -21,6 +22,18 @@ Classificeer de vacature volgens de archetypen van de gebruiker (`modes/_profile
 - Welke proof points voorrang krijgen in blok B
 - Hoe de samenvatting in blok E wordt herschreven
 - Welke STAR-verhalen in blok F worden voorbereid
+=======
+# Modus: vacature -- Volledige evaluatie A-F
+
+Wanneer de kandidaat een vacature (tekst of URL) plakt, lever dan ALTIJD alle 6 blokken aan.
+
+## Stap 0 -- Archetypedetectie
+
+Classificeer de vacature in een van de 6 archetypen (zie `_shared.md`). Indien hybride: geef de twee dichtstbijzijnde aan. Dit bepaalt:
+- Welk bewijs wijst op prioriteit in blok B
+- Hoe herschrijf je de samenvatting in blok E
+- Welke STAR-verhalen moet je voorbereiden in blok F
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Blok A -- Rolsamenvatting
 
@@ -31,6 +44,7 @@ Tabel met:
 - Senioriteitsniveau
 - Op afstand (volledig op afstand / hybride / ter plaatse)
 - Teamgrootte (indien vermeld)
+<<<<<<< HEAD
 - **Culture screen** (`_shared.md` § Scoring System): pass / caution / fail, met het concrete bewijs
 - TL;DR in 1 zin
 
@@ -57,6 +71,21 @@ De volledige regels (banden, bewijsniveaus, de gate, score-neutraliteit) staan i
 - LLMOps -> geef prioriteit aan evaluaties, observability, pipelines
 - Agentic -> geef prioriteit aan multi-agent, HITL, orkestratie
 - Transformatie -> geef prioriteit aan verandermanagement, adoptie en opschaling
+=======
+- TL;DR in 1 zin
+
+## Blok B - Match met CV
+
+Lees `cv.md`. Maak een tabel waarin elke voorwaarde van de vacature wordt weergegeven op de exacte regels van het CV.
+
+**Aangepast aan het archetype:**
+- FDE -> geef prioriteit aan proof points voor snelle levering en nabijheid bij de klant
+- SA -> geeft prioriteit aan systeemontwerp en -integraties
+- PM -> geef prioriteit aan productontdekking en metrics
+- LLMOps -> prioriteit geven aan evaluaties, observability, pipelines
+- Agentisch -> geef prioriteit aan multi-agent, HITL, orkestratie
+- Transformatie -> prioriteit geven aan verandermanagement, adoptie en opschaling
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 **Hiaten**: geef voor elk hiaat een mitigatiestrategie:
 1. Is het een harde blokkering of een nice-to-have?
@@ -64,6 +93,7 @@ De volledige regels (banden, bewijsniveaus, de gate, score-neutraliteit) staan i
 3. Bestaat er een portfolioproject dat deze leemte overbrugt?
 4. Concreet mitigatieplan (zin voor begeleidende brief, snel miniproject, enz.)
 
+<<<<<<< HEAD
 Verplicht voor elke `❌ Missing`- of `⚠️ Partial`-rij met `critical` of `high` importance: een concreet risico voor het gesprek **en** een mitigatiestrategie.
 
 ## Blok C -- Niveau en strategie
@@ -75,11 +105,26 @@ Verplicht voor elke `❌ Missing`- of `⚠️ Partial`-rij met `critical` of `hi
 ## Blok D -- Beloning en vraag
 
 Gebruik WebSearch binnen het onderzoeksbudget voor:
+=======
+## Blok C -- Niveau en strategie
+
+1. **Niveau gedetecteerd** in de vacature versus **natuurlijk niveau van de kandidaat voor dit archetype**
+2. **Plan “Verkoop senior zonder te liegen”**: specifieke formuleringen aangepast aan het archetype, concrete prestaties om te benadrukken, hoe de ervaring van de oprichter als een troef te positioneren
+3. **Plan "als ik downlevel ben"**: accepteer als de beloning eerlijk is, onderhandel over een evaluatie van zes maanden, duidelijke promotiecriteria
+
+## Blok D -- Beloning en vraag
+
+Gebruik WebSearch om:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - Huidige salarissen voor de functie (Glassdoor, Levels.fyi, Intermediair, Indeed Salarissen, Jobat, StepStone)
 - Reputatie van de beloning bij het bedrijf (Glassdoor en andere betrouwbare bronnen)
 - Evolutie van de vraag naar de rol op de Nederlandstalige markt
 
+<<<<<<< HEAD
 Pas daarna `modes/oferta.md` -> Block D toe: classificeer het type bedrijf, geef het betrouwbaarheidsniveau van de beloning, en stel 3-6 verificatievragen aan HR wanneer de vacature een salarisbedrag noemt. De eerste rij van de tabel is altijd het eigen bedrag van de vacature, letterlijk (`| Advertised (JD) | {bedrag of "not stated"} | JD |`); dezelfde waarde gaat naar `advertised_comp` in de Machine Summary. Als er geen gegevens zijn, vermeld dit dan duidelijk -- verzin het niet.
+=======
+Tabel met gegevens en geciteerde bronnen. Als er geen gegevens zijn, vermeld dit dan duidelijk - verzin het niet.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 **Nederland en België -- Verplichte verificaties:**
 - Welk land, welke cao of welk paritair comité is van toepassing?
@@ -100,18 +145,29 @@ Top 5 CV-bewerkingen + Top 5 LinkedIn-bewerkingen om de match te maximaliseren.
 
 ## Blok F -- Interviewplan
 
+<<<<<<< HEAD
 6-10 STAR+R-verhalen afgestemd op de vereisten van de vacature (STAR + **Reflectie**):
+=======
+6-10 STAR+R-verhalen afgestemd op de vereisten van de vacature (STAR ​​+ **Reflectie**):
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 | # | Vacaturevereiste | Verhaal STAR+R | S | T | A | R | Reflectie |
 |---|--------------------|-------------|---|---|---|---|------------|
 
+<<<<<<< HEAD
 De kolom **Reflectie** geeft weer wat er is geleerd of wat er anders zou worden gedaan. Dit duidt op senioriteit: junioren beschrijven wat er is gebeurd, senioren leren ervan.
 
 **Verhalenbank:** Voeg nieuwe verhalen toe aan `{DATA_ROOT}/interview-prep/story-bank.md` in het formaat van `templates/story-bank.template.md` (ontbreekt het bestand, kopieer dan het sjabloon): één `### `-blok per verhaal, veldnamen in het Engels, `**A (Action):**` altijd ingevuld, geen `**Provenance:**`-regel, geen tabelrijen. Sla verhalen over waarvan de titel al in de bank staat (`modes/oferta.md` -> Block F).
+=======
+De kolom **Reflectie** geeft weer wat er is geleerd of wat er anders zou worden gedaan. Dit duidt op anciënniteit: junioren beschrijven wat er is gebeurd, senioren leren ervan.
+
+**Verhalenbank:** Als `interview-prep/story-bank.md` bestaat, controleer dan of deze verhalen er al zijn. Voeg anders het nieuws toe. In de loop van de tijd bouwt dit een herbruikbare bank van 5-10 meesterverhalen op die aanpasbaar zijn aan elke interviewvraag.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 **Geselecteerd en gepositioneerd volgens het archetype:**
 - FDE -> leveringssnelheid en klantnabijheid benadrukken
 - SA -> architectonische beslissingen benadrukken
+<<<<<<< HEAD
 - PM -> discovery en afwegingen benadrukken
 - LLMOps -> metrics, evaluaties en productieklaar maken benadrukken
 - Agentic -> orkestratie, foutafhandeling, HITL benadrukken
@@ -169,29 +225,50 @@ Alleen bij score >= 4,5: concepten voor de antwoordvelden van het sollicitatiefo
 ## Concept begeleidende brief
 
 Voeg na het opslaan van het rapport en de registratie in de tracker een `## Cover Letter Draft` toe aan het rapport, zoals beschreven in `modes/oferta.md` -> Cover Letter Draft.
+=======
+- PM -> benadruk ontdekking en arbitrage
+- LLMOps -> benadruk metrics, evaluaties, verharding in productie
+- Agentic -> benadruk orkestratie, foutbeheer, HITL
+- Transformatie -> benadruk adoptie en organisatorische verandering
+
+Bevat ook:
+- 1 aanbevolen case study (welk project te presenteren en hoe)
+- Red-flag-vragen en hoe u deze kunt beantwoorden (bijvoorbeeld: "Waarom heeft u uw bedrijf verkocht?", "Had u een team onder uw verantwoordelijkheid?", "Waarom een ​​verandering na zo'n korte tijd?")
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
 ## Post-evaluatie
 
+<<<<<<< HEAD
 **ALTIJD** uitvoeren na blokken A-H:
+=======
+**ALTIJD** uitvoeren na blokken A-F:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ### 1. Sla het .md-rapport op
 
 Sla de volledige evaluatie op in `reports/{###}-{company-slug}-{YYYY-MM-DD}.md`.
 
+<<<<<<< HEAD
 - `{###}` = volgend volgnummer (3 cijfers, met voorloopnullen). Om het atomair toe te wijzen en racecondities te vermijden, MOET je `node reserve-report-num.mjs` uitvoeren om het nummer te reserveren (stdout retourneert `{###}`), het rapport schrijven en vervolgens `node reserve-report-num.mjs --release {###}` uitvoeren om de sentinel vrij te geven.
 - `{company-slug}` = bedrijfsnaam in kleine letters, zonder spaties (gebruik koppeltekens)
 - `{YYYY-MM-DD}` = huidige datum
 - Via een bureau zonder bekende werkgever (#1596): slug `confidential-{agency-slug}`. Het bestand wordt nooit hernoemd wanneer de werkgever later bekend wordt.
 
 De veldnamen in de kop (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`, `GitHub evidence`) en `## Machine Summary`, `## Risk Summary`, `## Score Evidence`, `## Keyword Coverage` en `## Job Description (archived verbatim)` blijven Engels: scripts en de webweergave lezen ze op naam.
+=======
+- `{###}` = volgend volgnummer (3 cijfers, nullen opgevuld). Om het atomair toe te wijzen en racecondities te vermijden, zou je `node reserve-report-num.mjs` uitvoeren om het nummer te reserveren (stdout retourneert `{###}`), het rapport schrijven en vervolgens `node reserve-report-num.mjs --release {###}` uitvoeren om de sentinel vrij te geven.
+- `{company-slug}` = bedrijfsnaam in kleine letters, zonder spaties (gebruik koppeltekens)
+- `{JJJJ-MM-DD}` = huidige datum
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 **Rapportformaat:**
 
 ```markdown
 # Evaluatie: {Bedrijf} -- {Functie}
 
+<<<<<<< HEAD
 **Date:** {YYYY-MM-DD}
 **URL:** {URL van de vacature}
 **Via:** {bureau/recruitmentbureau, of — bij een directe sollicitatie}
@@ -204,6 +281,13 @@ De veldnamen in de kop (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`
 **GitHub evidence:** {de `notice` van de check, vertaald naar `language.output`; deze regel alleen bij stale}
 
 {de zin over wel of niet solliciteren, woordelijk gekopieerd}
+=======
+**Datum:** {YYYY-MM-DD}
+**Archetype:** {gedetecteerd}
+**Score:** {X/5}
+**URL:** {URL van de vacature}
+**PDF:** {pad of in afwachting}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -225,6 +309,7 @@ De veldnamen in de kop (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`
 ## F) Sollicitatiegesprekplan
 (volledige inhoud van blok F)
 
+<<<<<<< HEAD
 ## G) Betrouwbaarheid van de vacature
 (volledige inhoud van blok G)
 
@@ -238,12 +323,16 @@ De veldnamen in de kop (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`
 (vijf dimensies, bewijsstatus, open vragen, Evidence confidence, prioriteiten)
 
 ## H) Conceptantwoorden voor de sollicitatie (draft)
+=======
+## G) Conceptantwoorden voor de sollicitatie
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 (alleen bij score >= 4,5 -- conceptantwoorden voor het sollicitatieformulier)
 
 ---
 
 ## Geextraheerde trefwoorden
 (lijst van 15-20 trefwoorden uit de vacature voor ATS-optimalisatie)
+<<<<<<< HEAD
 
 ## Keyword Coverage
 (gegenereerd door `keyword-match.mjs` (1b) -- dekking in %, present, missing)
@@ -296,10 +385,13 @@ const args = ["keyword-match.mjs", p.report];
 if (p.cv != null) { if (typeof p.cv !== "string" || p.cv === "" || p.cv.startsWith("-")) fail("cv must be a file path"); args.push("--cv", p.cv); }
 process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1);
 ' {json-file}
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ```
 
 ### 2. Opslaan in tracker
 
+<<<<<<< HEAD
 **ALTIJD** registreren via een TSV-bestand in `batch/tracker-additions/`; bewerk `data/applications.md` nooit rechtstreeks. Staan bedrijf + rol al in de tracker, schrijf dan geen tweede rij: de merge herkent de herbeoordeling, en status of notities wijzig je met `node set-status.mjs`. Voer vóór voltooiing, in deze volgorde, `node merge-tracker.mjs`, `node verify-pipeline.mjs`, `node normalize-statuses.mjs` en `node dedup-tracker.mjs` uit:
 - Volgend opeenvolgend nummer
 - De datum van vandaag
@@ -324,3 +416,21 @@ Schrijf beide regels **exact zoals hierboven**: de kolomnamen in het Engels, en 
 ### 3. Salarisobservaties (alleen gewenst bedrag)
 
 Alleen als de gebruiker voor DEZE sollicitatie uitdrukkelijk een gewenst bedrag heeft genoemd, voeg je na de merge een `desired`-regel toe aan `data/salary-observations.tsv`, zoals beschreven in `modes/oferta.md` -> Post-evaluation. Leid het nooit af uit de vacature, de score of eerdere gesprekken.
+=======
+**ALTIJD** registreren via een TSV-bestand in `batch/tracker-additions/`; bewerk `data/applications.md` nooit rechtstreeks. Voer vóór voltooiing, in deze volgorde, `node merge-tracker.mjs`, `node verify-pipeline.mjs`, `node normalize-statuses.mjs` en `node dedup-tracker.mjs` uit:
+- Volgend opeenvolgend nummer
+- De datum van vandaag
+- Bedrijf
+- Rol
+- Status: `Evaluated`
+- Gemiddelde score (1-5): uitsluitend een numerieke TSV-waarde met een punt als decimaalteken, bijvoorbeeld `4.2/5`; kopieer geen beschrijvende tekst naar dit veld
+- PDF: nee (of ja als de auto-pipeline een PDF heeft gegenereerd)
+- Rapport: relatieve link naar het rapportbestand (bijvoorbeeld: `[001](reports/001-company-2026-01-01.md)`)
+- Notities: optioneel
+
+**TSV-formaat (door tabs gescheiden):**
+
+```tsv
+num	date	company	role	status	score	pdf	report	notes
+```
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

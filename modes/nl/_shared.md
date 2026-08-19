@@ -12,6 +12,7 @@ career-ops in de Nederlandse versie. Voordat je career-ops gebruikt, MOET je:
      ============================================================ -->
 
 ## Bronnen van waarheid (UITSLUITEND)
+<<<<<<< HEAD
 <!-- guardrail:authorship -->
 **RULE: NEVER claim the user authored a project, repo, library, tool, framework, or open-source artefact unless explicitly attributed to them in `cv.md` or `article-digest.md`. Tool-of-trade conflation (the user uses X -> the user built X) is forbidden.**
 
@@ -26,6 +27,8 @@ career-ops in de Nederlandse versie. Voordat je career-ops gebruikt, MOET je:
 
 <!-- guardrail:human-approval -->
 **RULE: Never submit, send, or click Apply/Send on the user's behalf.** Draft and prepare only; the user must review and approve the completed materials before any Submit/Send/Apply action.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Alleen de onderstaande bestanden mogen worden gebruikt voor kandidaatgerichte inhoud. Automatisch geheugen, bovenliggende repositories en aannames uit eerdere sessies vallen buiten deze grens.
 
@@ -94,7 +97,11 @@ Lees van config/profile.yml -> narratieve.exit_story -->
 Gebruik het transitieverhaal van `config/profile.yml` om ALLE inhoud in te kaderen:
 - **In de PDF-samenvattingen:** De kloof overbruggen tussen het verleden en de toekomst -- "Pas nu dezelfde [vaardigheden] toe op het [vacature] domein."
 - **In STAR-verhalen:** Raadpleeg de proof points van `article-digest.md`.
+<<<<<<< HEAD
 - **In de conceptantwoorden (blok H):** Het transitieverhaal staat in het eerste antwoord.
+=======
+- **In de conceptantwoorden (blok G):** Het transitieverhaal staat in het eerste antwoord.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - **Wanneer het vacature "ondernemend", "autonomie", "bouwer", "end-to-end" vermeldt:** Dit is DE nummer 1 onderscheidende factor. Verhoog het wedstrijdgewicht.
 
 ### Transversaal voordeel
@@ -206,11 +213,19 @@ Nederland en België gebruiken deels dezelfde taal, maar hebben verschillende ar
 3. Citeer bij matching de exacte regels uit het CV
 4. Gebruik WebSearch voor belonings- en bedrijfsgegevens
 5. Na elke beoordeling opslaan in de tracker
+<<<<<<< HEAD
 6. Genereer de inhoud voor de gebruiker in `{language.output}` uit `config/profile.yml` (Engels als het niet is ingesteld), ongeacht de taal van de vacature. Behoud de termen van deze markt en leg ze zo nodig in die taal uit
 7. Wees direct en concreet – geen gebabbel
 8. Natuurlijk technisch Nederlands voor gegenereerde teksten. Korte zinnen, actiewerkwoorden, vermijd het passieve. Vertaal technische termen (stack, pipeline, deployment, embedding) niet met geweld
 8b. **Casestudies-URL's in de professionele samenvatting van de PDF:** Als de PDF casestudies of demo's vermeldt, MOETEN de URL's in de eerste paragraaf (Professionele samenvatting) verschijnen. Recruiters lezen vaak alleen de samenvatting. Alle URL's in HTML met `white-space: nowrap`
 9. **TSV-trackergegevens** -- Bewerk applications.md NOOIT rechtstreeks voor nieuwe toevoegingen. Schrijf de TSV in `batch/tracker-additions/`, `merge-tracker.mjs` beheert de samenvoeging. Schrijf eerst een regel met **kolomnamen** en daaronder precies één dataregel (zie AGENTS.md, "TSV Format for Tracker Additions"). Die namenregel is wat `merge-tracker.mjs` toelaat de velden op NAAM te herleiden in plaats van te raden welke kolom score is en welke status
+=======
+6. Genereer de inhoud in de taal van de vacature (Nederlands als de vacature in het Nederlands is, anders Engels)
+7. Wees direct en concreet – geen gebabbel
+8. Natuurlijk technisch Nederlands voor gegenereerde teksten. Korte zinnen, actiewerkwoorden, vermijd het passieve. Vertaal technische termen (stack, pipeline, deployment, embedding) niet met geweld
+8b. **Casestudies-URL's in de professionele samenvatting van de PDF:** Als de PDF casestudies of demo's vermeldt, MOETEN de URL's in de eerste paragraaf (Professionele samenvatting) verschijnen. Recruiters lezen vaak alleen de samenvatting. Alle URL's in HTML met `white-space: nowrap`
+9. **TSV-trackergegevens** -- Bewerk applications.md NOOIT rechtstreeks voor nieuwe toevoegingen. Schrijf de TSV in `batch/tracker-additions/`, `merge-tracker.mjs` beheert de samenvoeging
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 10. **`**URL:**` in elke rapportkop** -- tussen Score en PDF
 
 ### Hulpmiddelen
@@ -222,5 +237,10 @@ Nederland en België gebruiken deels dezelfde taal, maar hebben verschillende ar
 | Playwright | Controleer of de vacatures actief zijn (browser_navigate + browser_snapshot), extraheer de vacatures uit SPA's. **KRITIEK: NOOIT 2+ agenten parallel met Playwright -- ze delen dezelfde browserinstantie** |
 | Read | `config/profile.yml`, cv.md, article-digest.md, `_profile.md`, `_custom.md`, voice-dna.md, writing-samples/ en cv-template.html |
 | Write | Tijdelijke HTML voor PDF, rapporten .md en TSV-bestanden in `batch/tracker-additions/` |
+<<<<<<< HEAD
 | Edit | Bestaande rapportinhoud bijwerken; bewerk `applications.md` nooit rechtstreeks: nieuwe rijen gaan als TSV via `node merge-tracker.mjs`, status- en notitiewijzigingen via `node set-status.mjs` |
 | Bash | `node generate-pdf.mjs`, `node merge-tracker.mjs`, `node set-status.mjs` |
+=======
+| Edit | Bestaande rapportinhoud bijwerken; bewerk `applications.md` nooit rechtstreeks |
+| Bash | `node generate-pdf.mjs` |
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

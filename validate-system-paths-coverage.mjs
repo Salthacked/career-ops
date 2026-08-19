@@ -61,6 +61,10 @@ const EXCLUDES = [
   '.coderabbit.yaml',
   '.editorconfig',
   '.envrc',
+<<<<<<< HEAD
+=======
+  '.npmignore',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   '.release-please-manifest.json',
   'release-please-config.json',
   'flake.lock',
@@ -94,6 +98,7 @@ const EXCLUDES = [
 // this repository only, leaving a candidate's CV stageable in every fork.
 const RECONCILED_NOT_CHECKED_OUT = ['.gitignore'];
 
+<<<<<<< HEAD
 // Repo-only files: tracked here, deliberately never shipped to an install.
 //
 // SIGNATURES.md is the append-only ledger of who signed the manifesto. It is
@@ -105,6 +110,8 @@ const RECONCILED_NOT_CHECKED_OUT = ['.gitignore'];
 // installs stop tracking a ledger they never use.
 const REPO_ONLY = ['SIGNATURES.md'];
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Trees that live in the repo but deliberately OUTSIDE the updater's world:
 // web/ is the experimental web UI — its own release-please component, never
 // shipped by update-system.mjs, never in the npm package. Excluding it here is
@@ -120,7 +127,10 @@ function covered(file) {
   // If explicitly excluded, it is covered
   if (EXCLUDES.includes(file)) return true;
   if (RECONCILED_NOT_CHECKED_OUT.includes(file)) return true;
+<<<<<<< HEAD
   if (REPO_ONLY.includes(file)) return true;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (EXCLUDE_PREFIXES.some((p) => file.startsWith(p))) return true;
 
   return ALL_PATHS.some((path) =>

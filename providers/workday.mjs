@@ -11,6 +11,7 @@
 // "Posted 5 Days Ago", "Posted 30+ Days Ago"); postedAt is derived from it
 // and omitted for the unbounded "30+ Days Ago" form.
 
+<<<<<<< HEAD
 import { BROWSER_LIKE_USER_AGENT, createKeyedLimiter, fetchJsonWithRetry, isRetryableError, sleep } from './_http.mjs';
 import { markKeywordScope, markTruncated } from '../lib/board-truncation.mjs';
 import { currentAbortSignal } from './_connection-scope.mjs';
@@ -36,6 +37,9 @@ export const WORKDAY_TRUNCATED_REASON = {
   TRANSIENT: 'transient',
   STRUCTURAL: 'structural',
 };
+=======
+import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry } from './_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const PAGE_SIZE = 20;
 
@@ -57,6 +61,7 @@ const MAX_PAGES_CAP = 1500;
 // silently truncates an entire tenant (e.g. a 3,383-posting tenant reduced to
 // 20 jobs on page 2). Non-transient errors (4xx other than 429) are not
 // retried — retrying a malformed request just wastes the budget.
+<<<<<<< HEAD
 //
 // A 429 gets its own, slower ladder (`rateLimit`): the WAF answers in bursts
 // that outlast the 5xx ladder's ~3.5 s, so a tenant was truncated after four
@@ -196,6 +201,9 @@ function wdFetchJson(ctx, url, opts, policy = RETRY_POLICY) {
     }
   });
 }
+=======
+const RETRY_POLICY = { retries: 3 };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Delay between successive pages *within one tenant's own pagination loop*
 // (not between tenants — that's scan-ats-full.mjs's concurrency, a separate
@@ -323,6 +331,7 @@ async function confirmDeadViaCareersPage(ep, ctx) {
   }
 }
 
+<<<<<<< HEAD
 // ── Facet split ───────────────────────────────────────────────────
 //
 // Workday's CXS backend refuses to paginate past offset 2000 on some tenants,
@@ -542,6 +551,8 @@ export function chooseSplitFacet(facets, { exclude = [], locationHints } = {}) {
   return best ? { facetParameter: best.facetParameter, values: best.values } : null;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * True once a page's oldest unambiguously-dated posting is past the --since window.
  *
@@ -632,7 +643,18 @@ function resolveEndpoint(entry) {
     const m = url.match(CAREERS_RE);
     if (!m) continue;
     const [, tenant, instance, site] = m;
+<<<<<<< HEAD
     return makeEndpoint(`https://${tenant}.${instance}.myworkdayjobs.com`, tenant, site, instance);
+=======
+    const origin = `https://${tenant}.${instance}.myworkdayjobs.com`;
+    return {
+      api: `${origin}/wday/cxs/${tenant}/${site}/jobs`,
+      // externalPath is relative to the site, not the host root — without the
+      // site segment the URL 404s.
+      jobBase: `${origin}/${site}`,
+      origin,
+    };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return null;
 }
@@ -1142,8 +1164,11 @@ export default {
     return ep ? { url: ep.api } : null;
   },
 
+<<<<<<< HEAD
   dedupKey: workdayDedupKey,
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /**
    * Fetch all job postings for a Workday-backed entry, paginating through
    * the tenant's CXS API.
@@ -1155,7 +1180,11 @@ export default {
    * origin/referer clears it without needing per-tenant config (same fix
    * as providers/glints.mjs's firewall).
    *
+<<<<<<< HEAD
    * @param {{ name?: string, api?: string, careers_url?: string, max_pages?: number, keywords?: string[] }} entry
+=======
+   * @param {{ name?: string, api?: string, careers_url?: string, max_pages?: number }} entry
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
    * @param {{ fetchJson: (url: string, opts?: object) => Promise<any>, sinceMs?: number, maxPages?: number, syntheticEntries?: boolean }} ctx
    * @returns {Promise<Array<{title: string, url: string, company: string, location: string, postedAt?: number}>>}
    */
@@ -1175,8 +1204,19 @@ export default {
         referer: `${ep.jobBase}/`,
       },
     };
+<<<<<<< HEAD
     const makeBody = (offset, appliedFacets, searchText) => JSON.stringify({ limit: PAGE_SIZE, offset, searchText, appliedFacets });
     const sinceMs = typeof ctx?.sinceMs === 'number' ? ctx.sinceMs : null;
+=======
+    const makeBody = (offset) => JSON.stringify({ limit: PAGE_SIZE, offset, searchText: '', appliedFacets: {} });
+    const sinceMs = typeof ctx?.sinceMs === 'number' ? ctx.sinceMs : null;
+
+    const first = await fetchJsonWithRetry(ctx, ep.api, { ...postOpts, body: makeBody(0) }, RETRY_POLICY);
+    const jobs = parseWorkdayResponse(first, entry);
+
+    const total = typeof first?.total === 'number' ? first.total : null;
+    const firstPostings = Array.isArray(first?.jobPostings) ? first.jobPostings : [];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const maxPages = resolveMaxPages(entry);
 
     // Honor a context page cap — verify-portals' liveness probe sets
@@ -1205,6 +1245,7 @@ export default {
     let pagesSpent = 0;
     let budgetExhausted = false;
 
+<<<<<<< HEAD
     // See WORKDAY_SOFT_BUDGET_MS. A probe asks for one page and never needs it.
     const startedAt = Date.now();
     const deadlineAt = startedAt + WORKDAY_SOFT_BUDGET_MS;
@@ -1375,6 +1416,28 @@ export default {
         if (budgetExhausted) break;
         if (pagesSpent >= pageBudget || overTimeBudget()) {
           budgetExhausted = true;
+=======
+    // Sequential, not concurrent (mirrors providers/4dayweek.mjs, thehub.mjs,
+    // arbeitnow.mjs, jibeapply.mjs) — a single tenant's API has no reason to
+    // receive a burst of parallel requests, and a mid-run failure stops
+    // cleanly with whatever pages were already gathered instead of
+    // discarding them (Promise.all would fail the whole batch on one error).
+    let page = 1;
+    if (stopReason === 'complete') {
+      for (; page < pagesToFetch; page++) {
+        await sleep(INTER_PAGE_DELAY_MS, ctx);
+        let json;
+        try {
+          json = await fetchJsonWithRetry(ctx, ep.api, { ...postOpts, body: makeBody(page * PAGE_SIZE) }, RETRY_POLICY);
+        } catch (err) {
+          const jobsSummary = `${jobs.length}${total !== null ? ` of ${total}` : ''} jobs`;
+          // err.attempts (set by fetchJsonWithRetry) is the actual request count —
+          // a non-retryable error can end the loop after just one attempt, well
+          // short of RETRY_POLICY.retries + 1.
+          const attempts = err.attempts ?? RETRY_POLICY.retries + 1;
+          console.error(`⚠️  workday: ${entry.name} truncated at ${page + 1} of ${pagesToFetch} pages after ${attempts} attempts (${jobsSummary}): ${err.message}`);
+          stopReason = 'fetch-error';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           break;
         }
         let result;
@@ -1748,10 +1811,18 @@ export default {
     // synthesizes entries AND can reach the cap (discover-ats.mjs and
     // verify-portals.mjs both probe with ctx.maxPages: 1, which never sets
     // stopReason to 'cap'), so it is the one place that opts out.
+<<<<<<< HEAD
     if (stopReason === STOP_REASON.CAP && !rootClamped && useSplitPath) {
       const jobsSummary = `${jobs.length}${total !== null ? ` of ${total}` : ''} jobs`;
       if (!syntheticEntries) {
         console.error(`⚠️  workday: ${entry.name} ${queryLabel}truncated at max_pages=${maxPages} (${jobsSummary}) — raise max_pages on this entry for more`);
+=======
+    const syntheticEntries = ctx?.syntheticEntries === true;
+    if (stopReason === 'cap') {
+      const jobsSummary = `${jobs.length}${total !== null ? ` of ${total}` : ''} jobs`;
+      if (!syntheticEntries) {
+        console.error(`⚠️  workday: ${entry.name} truncated at max_pages=${maxPages} (${jobsSummary}) — raise max_pages on this entry for more`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       } else {
         // Workday's CXS backend can report `total` as exactly
         // maxPages*PAGE_SIZE when the real count is far higher (e.g.
@@ -1799,6 +1870,7 @@ export default {
     // once per site) — a console.error per hit would repeat thousands of
     // times, so tag the array instead; scan-ats-full.mjs aggregates it into
     // one summary line.
+<<<<<<< HEAD
     if (stopReason === STOP_REASON.NO_DATE_SKIP) jobs.workdayNoDateSkip = true;
     // 'fetch-error' means retries were exhausted mid-pagination while 19
     // other tenants were hammering the same uplink. scan-ats-full.mjs
@@ -1820,6 +1892,15 @@ export default {
     if (terms.length > 0 && keywordScope.length > 0) {
       markKeywordScope(jobs, 'keywords', keywordScope);
     }
+=======
+    if (stopReason === 'no-date-skip') jobs.workdayNoDateSkip = true;
+    // 'fetch-error' means retries were exhausted mid-pagination while 19
+    // other tenants were hammering the same uplink. scan-ats-full.mjs
+    // collects tagged tenants and retries them sequentially after the
+    // parallel sweep, when the line is quiet — same array-tag pattern as
+    // workdayNoDateSkip (no extra per-tenant logging here).
+    if (stopReason === 'fetch-error') jobs.workdayTruncated = true;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     return jobs;
   },

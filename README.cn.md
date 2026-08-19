@@ -1,5 +1,6 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg"><img src="docs/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
+<<<<<<< HEAD
 <p align="center">开源的 AI 求职智能体。</p>
 
 <p align="center">
@@ -34,6 +35,16 @@
 <p align="center">
 <strong>几个月投出的简历，全都石&#8288;沉&#8288;大&#8288;海。</strong><br>
 于是我做了自己需要的那个过&#8288;滤&#8288;器。
+=======
+<div align="center">
+
+[English](README.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (Brasil)](README.pt-BR.md) | [한국어](README.ko-KR.md) | [日本語](README.ja.md) | [简体中文](README.cn.md) | [繁體中文](README.zh-TW.md) | [Українська](README.ua.md) | [Русский](README.ru.md) | [Polski](README.pl.md) | [Dansk](README.da.md) | [العربية](README.ar.md) | [हिन्दी](README.hi.md)
+
+</div>
+
+<p align="center">
+  <a href="https://x.com/santifer"><img src="docs/hero-banner.jpg" alt="career-ops 多代理求职系统" width="800"></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -42,8 +53,14 @@
 </p>
 
 <p align="center">
+<<<<<<< HEAD
 粘贴一个职位，它在你的机器上告&#8288;诉&#8288;你：还&#8288;在&#8288;不&#8288;在&#8288;招，适&#8288;不&#8288;适&#8288;合&#8288;你。<br>
 它为你定制简历、起草回&#8288;答。<strong>由&#8288;你&#8288;点&#8288;击&#8288;提&#8288;交。</strong>
+=======
+  <a href="https://trendshift.io/repositories/25195" target="_blank"><img src="https://trendshift.io/api/badge/repositories/25195" alt="santifer%2Fcareer-ops | Trendshift" style="width: 245px; height: 54px; vertical-align: middle;" width="245" height="54"/></a>
+  &nbsp;&nbsp;
+  <a href="https://www.producthunt.com/products/santifer-io?utm_source=badge-featured&utm_medium=badge" target="_blank"><img src="docs/press/producthunt.svg" alt="career-ops on Claude | Product Hunt" style="width: 206px; height: 54px; vertical-align: middle;" width="206" height="54"/></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -88,7 +105,21 @@
 </p>
 
 <p align="center">
+<<<<<<< HEAD
   <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
+=======
+  <img src="docs/demo.gif" alt="career-ops 演示" width="800">
+</p>
+
+<p align="center"><strong>评估超过 740 个职位 · 生成超过 100 份个性化简历 · 成功拿下理想职位</strong></p>
+
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/加入社区-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+  &nbsp;
+  <a href="https://www.npmjs.com/package/@santifer/career-ops"><img src="https://img.shields.io/npm/dt/@santifer/career-ops?style=for-the-badge&logo=npm&color=CB3837&label=npx%20installs" alt="npm installs"></a></p>
+
+<p align="center">
+  <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Built_with-Claude_Code-000?style=for-the-badge&logo=anthropic&logoColor=white" alt="Built with Claude Code"></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -99,7 +130,44 @@
 
 ## 轮到你了
 
+<<<<<<< HEAD
 把你今晚本来打算投的一个职位粘贴进来。如果返回的是<em>不要投</em>，你刚刚把这个晚上赢回来了。如果返回的是一份计划，你就知道下一步该做什么。
+=======
+career-ops 可以把任何 AI 编码 CLI 变成完整的求职指挥中心。你不需要再手动用电子表格追踪申请流程，而是获得一个 AI 驱动的管道，能够：
+
+- **评估职位**，使用结构化的 A-H 评估报告（五个维度得出 1.0-5.0 的评分）
+- **生成定制 PDF**，针对每份职位描述输出 ATS 优化简历
+- **自动扫描招聘平台**（Greenhouse、Ashby、Lever、公司招聘页）
+- **批量处理**，通过子代理并行评估 10 份以上职位
+- **集中管理一切**，用单一事实来源配合完整性检查
+
+> **重要：这不是海投工具。** career-ops 是一个过滤器，帮你从数百个职位里找出真正值得投入时间的少数机会。系统强烈建议不要申请评分低于 4.0/5 的职位。你的时间很宝贵，招聘方的时间也一样。提交前一定要自己复核。
+
+career-ops 具备代理式工作能力：Claude Code 会用 Playwright 浏览招聘页面，通过推理你的简历与职位描述是否匹配来评估契合度，而不是只做关键词匹配；同时它也会根据每个职位调整你的简历。
+
+> **提醒：最开始几次评估不会特别准。** 系统还不了解你。请给它更多上下文，比如你的简历、职业故事、成果证明、个人偏好、擅长的事、想避开的事。你喂给它的信息越多，它就越准确。把它当成在培养一个新招聘顾问：第一周它需要先了解你，之后就会变得非常有价值。
+
+这个系统的作者曾用它评估 740 多个职位、生成 100 多份定制简历，并拿到一份 Head of Applied AI 的工作。[阅读完整案例研究](https://santifer.io/career-ops-system)。
+
+## 功能特性
+
+| 功能 | 说明 |
+|------|------|
+| **自动管道** | 粘贴一个 URL，即可获得完整评估 + PDF + 追踪记录 |
+| **6 个评估模块** | 职位总结、简历匹配、职级策略、薪酬调研、个性化建议、面试准备（STAR+R）—— 外加一个用于核查职位真实性的 Block G 模块，可标记诈骗职位和幽灵职位 |
+| **面试故事库** | 跨多次评估积累 STAR+Reflection 故事，沉淀出 5-10 个可回答任意行为面试题的主线故事 |
+| **谈薪脚本** | 薪资谈判框架、地域折扣反驳话术、竞品 offer 杠杆策略 |
+| **ATS PDF 生成** | 注入关键词的简历，采用 Space Grotesk + DM Sans 设计 |
+| **平台扫描器** | 预配置 45+ 家公司（Anthropic、OpenAI、ElevenLabs、Retool、n8n...），支持跨 Ashby、Greenhouse、Lever、Wellfound 的自定义查询 |
+| **批量处理** | 使用 `claude -p` worker 并行评估 |
+| **Dashboard TUI** | 在终端 UI 中浏览、筛选和排序你的求职管道 |
+| **人类在环** | AI 负责评估和建议，你负责决定和行动。系统绝不会自动提交申请，最终决定始终在你手上 |
+| **管道完整性** | 自动合并、去重、状态标准化和健康检查 |
+
+## 快速开始
+
+**最快的方式 —— 一条命令：**
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ```bash
 npx @santifer/career-ops init
@@ -275,7 +343,17 @@ npm i -g @santifer/career-ops
 - **在任意文件夹中，作为 Claude Code 插件：** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md)。
 - **不使用 AI CLI：** 独立的 Gemini、Ollama 和 OpenAI 兼容脚本可以单独评估一份职位描述。见 [docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval)。
 
+<<<<<<< HEAD
 > **这个系统就是设计成由你的 AI 编码 CLI 自己来定制的。** 模式、原型、评分权重、谈判话术：直接让它改就行。它读取的正是它自己使用的文件，所以它清楚该改哪里。
+=======
+# 3. 评估职位描述
+node gemini-eval.mjs "我们在招聘资深 AI 工程师..."
+node gemini-eval.mjs --file ./jds/my-job.txt
+npm run gemini:eval -- "职位描述文本"
+```
+
+> **免费层：** 两种选项都无需付费。原生 CLI 使用 Google OAuth；API 脚本使用 `gemini-3.6-flash`（速率限制取决于模型和层级；请参阅 Google AI 文档了解当前配额）。
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 完整安装指南见 [docs/SETUP.md](docs/SETUP.md)；用自定义或本地模型低成本运行 career-ops 的方法见 [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md)（在 Antigravity CLI 免费层零成本运行见 [docs/FREE_TIER.md](docs/FREE_TIER.md)）；定时扫描和零 token 的"初筛到短名单"配方见 [docs/AUTOMATION.md](docs/AUTOMATION.md)；ATS 自动填表流程的细节见 [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md)；把 LinkedIn 联系人导出与漏斗中的公司交叉比对见 [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md)；常见设置问题的解答见 [docs/FAQ.md](docs/FAQ.md)，包括[故事溯源如何防止编造数字](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank)。设计原则在 [ARCHITECTURE.md](ARCHITECTURE.md)；运行时流程在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
@@ -293,6 +371,7 @@ npm i -g @santifer/career-ops
 
 单独输入 `/career-ops` 会显示命令菜单（在使用它的 CLI 中）。自然语言在所有受支持的 CLI 中都能用。作为 Claude Code 插件使用时，命令是 `/career-ops:career-ops`。
 
+<<<<<<< HEAD
 它们共用同一个路由器 `.agents/skills/career-ops/SKILL.md` 和同一批 `modes/*.md` 文件，所以每个 CLI 都以相同方式路由请求（依赖浏览器的模式还需要 Playwright 工具）。Codex 不保证支持斜杠命令：请用自然语言提出请求，或用 `codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"` 以无头方式运行一条提示词（[docs/CODEX.md](docs/CODEX.md)）。如何在每个受支持的 CLI 中运行、带有无头命令的 CLI 的对应命令，以及 各 CLI 的设置说明，都在 [docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md) 中。
 
 ### 日常命令
@@ -395,6 +474,26 @@ npm i -g @santifer/career-ops
 | [`update`](modes/update.md) | 更新 career-ops 系统文件，附带 diff 预览和兼容性检查 |
 
 </details>
+=======
+```
+粘贴职位 URL 或职位描述
+        │
+        ▼
+┌──────────────────┐
+│  职业原型检测    │  分类：LLMOps / Agentic / PM / SA / FDE / Transformation
+└────────┬─────────┘
+         │
+┌────────▼─────────┐
+│  A-H 评估        │  匹配度、能力缺口、薪酬调研、STAR 故事
+│  （读取 cv.md）  │
+└────────┬─────────┘
+         │
+    ┌────┼────┐
+    ▼    ▼    ▼
+  报告  PDF  追踪
+  .md  .pdf  .tsv
+```
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## 预配置平台
 
@@ -568,8 +667,29 @@ career-ops 可以在 Windows 上运行。平台相关的设置和已知的坑（
 **career-ops 是免费开源软件吗？**
 是。career-ops 是免费开源软件，而且对求职者会一直如此。它是 [CareerOps 宣言](https://career-ops.org/manifesto)的首个参考实现。读一读，如果它说出了你的想法，就签名。
 
+## 常见问题（FAQ）
+
+**career-ops 是什么？**
+career-ops 是一个开源且不受特定 CLI 限制的求职命令中心。它能把任意 AI 编程 CLI 变成一套求职流程：根据你的 CV 评估职位，生成适配 ATS 的 PDF，查找合适的联系人，并在一个地方记录所有进展，最终决定仍由你作出。它是 CareerOps Manifesto 的首个参考实现，详情见 [career-ops.org](https://career-ops.org)。
+
+**我可以免费运行 career-ops，或使用更便宜的本地模型吗？**
+可以。career-ops 不受特定 CLI 限制，可通过 OpenRouter 免费模型、Ollama 或任何兼容 OpenAI 的端点使用免费或本地模型，因此无需依赖付费订阅。完整设置方法见 [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md)。
+
+**career-ops 支持哪些 AI CLI？**
+career-ops 支持主流 AI 编程 CLI，包括 Claude Code、Codex、Gemini / Antigravity、OpenCode、Grok、Qwen 等。它通过开放的 Agent Skill Standard 运行，不受单一厂商限制，你可以继续使用现有 CLI。
+
+**如何在 Windows 上安装 career-ops？**
+career-ops 可以在 Windows 上运行。如果安装时因符号链接（symlink）错误导致 skills 无法加载，请按 [docs/FAQ.md](docs/FAQ.md) 中的方法处理；完整安装步骤见 [docs/SETUP.md](docs/SETUP.md)。
+
+**career-ops 会替我自动申请职位吗？**
+不会。career-ops 用来筛选职位，而不是盲目批量申请；AI 负责评估、排序和起草，你负责审阅与决定。它不会自行提交、发送或点击任何内容，最终决定始终在你手中。这正是保留人工审核的意义。
+
+**career-ops 是免费开源软件吗？**
+是。career-ops 是免费开源软件，而且对求职者会一直免费；它是 [CareerOps Manifesto](https://career-ops.org/manifesto) 的首个参考实现。欢迎阅读这份宣言，如果认同其内容，也可以签名支持。
+
 ## 关于作者
 
+<<<<<<< HEAD
 我是 [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about)（santifer），曾经是创业者：我创办并卖掉了一家至今仍以我的名字运营的公司。我打造 career-ops 是为了管理自己的求职，它奏效了：它帮我拿到了一个 Head of Applied AI 的职位。六个月后，我离开了那个职位，全职投入 career-ops 的开发。
 
 想知道这么大的仓库，是怎样由一支 AI 代理团队维护、每次合并都由人来决定的？读一读 [Agentic maintenance: how career-ops is run by a fleet of AI agents](https://santifer.io/ai-agent-fleet)。
@@ -577,6 +697,23 @@ career-ops 可以在 Windows 上运行。平台相关的设置和已知的坑（
 我的作品集和其他开源项目 → [santifer.io](https://santifer.io)
 
 Wikidata：[Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/wiki/Q138710224) · [career-ops](https://www.wikidata.org/wiki/Q139007988)。
+=======
+我是 [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about)（santifer），现任 Head of Applied AI，也曾是一名创业者（创建并出售过一家公司，那家公司至今仍以我的名字运营）。我构建 career-ops 是为了管理我自己的求职流程，而它确实奏效了：我用它拿到了现在这份工作。
+
+我的作品集和其他开源项目 → [santifer.io](https://santifer.io)
+
+Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/wiki/Q138710224) · [career-ops](https://www.wikidata.org/wiki/Q139007988).
+
+## Star 历史
+
+<a href="https://www.star-history.com/?repos=santifer%2Fcareer-ops&type=timeline&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=santifer/career-ops&type=timeline&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=santifer/career-ops&type=timeline&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=santifer/career-ops&type=timeline&legend=top-left" />
+ </picture>
+</a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## 免责声明
 

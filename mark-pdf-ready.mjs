@@ -12,7 +12,10 @@
  *
  * Usage:
  *   node mark-pdf-ready.mjs <report#> [--dry-run] [--json]
+<<<<<<< HEAD
  *   node mark-pdf-ready.mjs --help
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Row resolution is by REPORT NUMBER (the NNN in reports/NNN-{slug}-{date}.md),
  * not the tracker `#` column — those two numbers differ by design (see
@@ -36,6 +39,7 @@
  */
 
 import { readFileSync, existsSync } from 'fs';
+<<<<<<< HEAD
 import { extractTrackerReportNumbers, resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 import {
   rebuildRow, resolveTrackerPath, writeFileAtomic, CLI_EXIT, makeCliFailWith, makeCliFailUsage, acquireTrackerLockForCli,
@@ -45,6 +49,16 @@ import { getCareerOpsRoot } from './path-resolver.mjs';
 // The USER's data root, not this file's directory — same defect, same fix as
 // set-status.mjs above it in this change.
 const DATA_ROOT = getCareerOpsRoot();
+=======
+import { dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { extractTrackerReportNumbers, resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+import {
+  rebuildRow, resolveTrackerPath, writeFileAtomic, CLI_EXIT, makeCliFailWith, acquireTrackerLockForCli,
+} from './tracker-utils.mjs';
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // LOCK_TIMEOUT is not destructured here — that exit path is raised inside
 // acquireTrackerLockForCli() itself (tracker-utils.mjs), via CLI_EXIT.LOCK_TIMEOUT.
@@ -54,12 +68,17 @@ const USAGE = `Usage: node mark-pdf-ready.mjs <report#> [--dry-run] [--json]
 
   <report#>    The NNN from reports/NNN-{slug}-{date}.md (NOT the tracker # column)
   --dry-run    Resolve and validate, but write nothing
+<<<<<<< HEAD
   --json       Machine-readable output on stdout (errors included)
   --help, -h   Show this message`;
+=======
+  --json       Machine-readable output on stdout (errors included)`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── argument parsing ─────────────────────────────────────────────
 
 const rawArgs = process.argv.slice(2);
+<<<<<<< HEAD
 
 // --help and -h print the usage and exit 0, as in set-status.mjs (#4066), so
 // `node mark-pdf-ready.mjs --help` answers instead of failing. The script has
@@ -82,6 +101,11 @@ const failUsage = makeCliFailUsage({
   defaultMessage: 'Expected 1 argument: <report#>',
 });
 
+=======
+const positional = [];
+const flags = { dryRun: false, json: false };
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 for (const a of rawArgs) {
   if (a === '--dry-run') { flags.dryRun = true; }
   else if (a === '--json') { flags.json = true; }
@@ -99,6 +123,27 @@ const [reportSelector] = positional;
 // contract can't drift between the two canonical tracker-writer CLIs.
 const failWith = makeCliFailWith(flags.json);
 
+<<<<<<< HEAD
+=======
+/**
+ * Print usage (plus an optional specific complaint) and exit 1.
+ *
+ * @param {string|null} message - What was wrong with the invocation, if known.
+ * @returns {never}
+ */
+function failUsage(message) {
+  const msg = message ?? 'Expected 1 argument: <report#>';
+  if (rawArgs.includes('--json')) {
+    console.log(JSON.stringify({ error: msg, code: 'usage' }));
+    console.error(`❌ ${msg}`);
+  } else {
+    if (message) console.error(`❌ ${message}\n`);
+    console.error(USAGE);
+  }
+  process.exit(EXIT_USAGE);
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 if (!/^\d+$/.test(reportSelector)) {
   failUsage(`"${reportSelector}" is not a valid report number`);
 }
@@ -106,7 +151,11 @@ const targetReportNum = parseInt(reportSelector, 10);
 
 // ── tracker access ───────────────────────────────────────────────
 
+<<<<<<< HEAD
 const APPS_FILE = resolveTrackerPath(DATA_ROOT);
+=======
+const APPS_FILE = resolveTrackerPath(CAREER_OPS);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 if (!existsSync(APPS_FILE)) {
   failWith(EXIT_NOT_FOUND, 'no-tracker', `No tracker found at ${APPS_FILE}`);
 }
@@ -166,8 +215,12 @@ if (changed && !flags.dryRun) {
   const parts = lines[target.lineIdx].split('|').map(s => s.trim());
   while (parts.length <= colmap.pdf) parts.push('');
   parts[colmap.pdf] = '✅';
+<<<<<<< HEAD
   // Keep the CR of a CRLF tracker; the trimmed cells dropped it.
   lines[target.lineIdx] = lines[target.lineIdx].endsWith('\r') ? rebuildRow(parts) + '\r' : rebuildRow(parts);
+=======
+  lines[target.lineIdx] = rebuildRow(parts);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   try {
     writeFileAtomic(APPS_FILE, lines.join('\n'));
   } catch (err) {

@@ -1,11 +1,16 @@
 package data
 
 import (
+<<<<<<< HEAD
 	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
+=======
+	"crypto/sha256"
+	"fmt"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	"os"
 	"path/filepath"
 	"reflect"
@@ -14,15 +19,56 @@ import (
 	"time"
 )
 
+<<<<<<< HEAD
 func TestUpdateApplicationStatusWaitsForSharedLock(t *testing.T) {
 	t.Setenv("CAREER_OPS_TRACKER_LOCK", "")
 	tempDir, trackerPath := writeTracker(t, insertedColumnTracker)
 	apps := mustParseApplications(t, tempDir)
+=======
+func TestTrackerLockDirMatchesNodeProtocol(t *testing.T) {
+	t.Setenv("CAREER_OPS_TRACKER_LOCK", "")
+	_, trackerPath := writeTracker(t, insertedColumnTracker)
+	canonicalTracker, err := filepath.EvalSymlinks(trackerPath)
+	if err != nil {
+		t.Fatalf("canonical tracker: %v", err)
+	}
+	canonicalTemp, err := filepath.EvalSymlinks(os.TempDir())
+	if err != nil {
+		t.Fatalf("canonical temp dir: %v", err)
+	}
+	sum := sha256.Sum256([]byte(canonicalTracker))
+	want := filepath.Join(canonicalTemp, fmt.Sprintf("career-ops-merge-tracker-%x.lock", sum[:8]))
+
+	got, err := trackerLockDirFor(trackerPath)
+	if err != nil {
+		t.Fatalf("trackerLockDirFor: %v", err)
+	}
+	if got != want {
+		t.Fatalf("lock dir = %q, want Node-compatible %q", got, want)
+	}
+}
+
+func TestUpdateApplicationStatusWaitsForSharedLock(t *testing.T) {
+	t.Setenv("CAREER_OPS_TRACKER_LOCK", "")
+	tempDir, trackerPath := writeTracker(t, insertedColumnTracker)
+	apps := ParseApplications(tempDir)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	if len(apps) != 1 {
 		t.Fatalf("expected 1 application, got %d", len(apps))
 	}
 
+<<<<<<< HEAD
 	lock := holdNodeTrackerLock(t, trackerPath)
+=======
+	lock, err := acquireTrackerLock(trackerPath, trackerLockOptions{
+		timeout: 2 * time.Second,
+		retry:   10 * time.Millisecond,
+		stale:   time.Minute,
+	})
+	if err != nil {
+		t.Fatalf("acquire first lock: %v", err)
+	}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	done := make(chan error, 1)
 	go func() {
 		done <- UpdateApplicationStatus(tempDir, apps[0], "Interview")
@@ -46,24 +92,33 @@ func TestUpdateApplicationStatusWaitsForSharedLock(t *testing.T) {
 		lock.release()
 		t.Fatalf("simulate concurrent tracker update: %v", err)
 	}
+<<<<<<< HEAD
 	// CHECKED, not discarded: a release that failed leaves the lock in place,
 	// and the waiter below would then time out with a message that blames the
 	// resume instead of the release.
 	if err := lock.release(); err != nil {
 		t.Fatalf("release first lock: %v", err)
 	}
+=======
+	lock.release()
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 	select {
 	case err := <-done:
 		if err != nil {
 			t.Fatalf("update after lock release: %v", err)
 		}
+<<<<<<< HEAD
 	case <-time.After(10 * time.Second):
 		// 10s against a 75ms production retry interval is a 133x margin, so
 		// exhausting it means the waiter never re-acquired — i.e. the lock is
 		// still there. Say whether it is, because that is the difference between
 		// "slow" and "stuck" and the log could not tell them apart.
 		t.Fatalf("dashboard update did not resume after lock release; %s", describeTrackerLock(lock.dir))
+=======
+	case <-time.After(2 * time.Second):
+		t.Fatal("dashboard update did not resume after lock release")
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	content, err := os.ReadFile(trackerPath)
@@ -678,6 +733,7 @@ func TestNormalizeStatus(t *testing.T) {
 		{"Evaluated", "evaluated"},
 		{"Applied", "applied"},
 		{"Responded", "responded"},
+<<<<<<< HEAD
 		{"Assessment", "assessment"},
 		{"online screening", "assessment"},
 		{"screening", "assessment"},
@@ -686,6 +742,8 @@ func TestNormalizeStatus(t *testing.T) {
 		{"phone screening", "phone screening"},
 		{"Interview - phone screening", "interview"},
 		{"Assessment prep", "assessment prep"},
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		{"Interview", "interview"},
 		{"Offer", "offer"},
 		{"Rejected", "rejected"},
@@ -704,6 +762,7 @@ func TestNormalizeStatus(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 func TestStatusPrioritySpeculativeBeatsTerminal(t *testing.T) {
 	if StatusPriority("Speculative") >= StatusPriority("skip") {
 		t.Fatalf("Speculative should sort ahead of skip/rejected/discarded")
@@ -717,6 +776,13 @@ func TestStatusPrioritySpeculativeBeatsTerminal(t *testing.T) {
 // session has moved on. The original regression this test guarded — the update
 // silently no-opping instead of landing in the Status column, which is
 // identified via the header — is still checked, after a reload.
+=======
+// Regression: when an external writer (set-status.mjs, merge-tracker.mjs,
+// another session) changes a row's status while the dashboard is open, the
+// in-memory "old" status no longer matches the file. The update must still
+// land in the Status column — identified via the header — rather than
+// silently no-opping.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 func TestUpdateApplicationStatusWithStaleInMemoryStatus(t *testing.T) {
 	tempDir := t.TempDir()
 	dataDir := filepath.Join(tempDir, "data")
@@ -735,12 +801,17 @@ func TestUpdateApplicationStatusWithStaleInMemoryStatus(t *testing.T) {
 		t.Fatalf("write tracker: %v", err)
 	}
 
+<<<<<<< HEAD
 	apps := mustParseApplications(t, tempDir)
+=======
+	apps := ParseApplications(tempDir)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	if len(apps) != 1 {
 		t.Fatalf("expected 1 app, got %d", len(apps))
 	}
 
 	// Simulate an external writer changing the status on disk after parse.
+<<<<<<< HEAD
 	external := strings.Replace(applications, "| Evaluated |", "| Applied |", 1)
 	if err := os.WriteFile(path, []byte(external), 0o644); err != nil {
 		t.Fatalf("rewrite tracker: %v", err)
@@ -760,6 +831,16 @@ func TestUpdateApplicationStatusWithStaleInMemoryStatus(t *testing.T) {
 	reloaded := mustParseApplications(t, tempDir)
 	if err := UpdateApplicationStatus(tempDir, reloaded[0], "Interview"); err != nil {
 		t.Fatalf("UpdateApplicationStatus after a reload: %v", err)
+=======
+	stale := strings.Replace(applications, "| Evaluated |", "| Applied |", 1)
+	if err := os.WriteFile(path, []byte(stale), 0o644); err != nil {
+		t.Fatalf("rewrite tracker: %v", err)
+	}
+
+	// apps[0].Status is still "Evaluated" (stale) — the update must still work.
+	if err := UpdateApplicationStatus(tempDir, apps[0], "Interview"); err != nil {
+		t.Fatalf("UpdateApplicationStatus with stale status: %v", err)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	out, err := os.ReadFile(path)
@@ -794,7 +875,11 @@ func TestUpdateApplicationStatusRefusesUnrecognizableCell(t *testing.T) {
 		t.Fatalf("write tracker: %v", err)
 	}
 
+<<<<<<< HEAD
 	apps := mustParseApplications(t, tempDir)
+=======
+	apps := ParseApplications(tempDir)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	if len(apps) != 1 {
 		t.Fatalf("expected 1 app, got %d", len(apps))
 	}
@@ -814,6 +899,7 @@ func TestUpdateApplicationStatusRefusesUnrecognizableCell(t *testing.T) {
 		t.Errorf("file was modified despite refusal, now:\n%s", string(out))
 	}
 }
+<<<<<<< HEAD
 
 // The URL cell is written as a markdown link with a short label (#3516), while
 // trackers written before that — and any row no merge has rewritten since —
@@ -1067,3 +1153,5 @@ func TestParseApplicationsReadsOnlyTheReportHeaderForURLs(t *testing.T) {
 		t.Errorf("a URL past the header must not be used, got %q", got)
 	}
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

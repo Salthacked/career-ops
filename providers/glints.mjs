@@ -20,10 +20,14 @@
 //   graphqlQuery    — Custom GraphQL query string. If not provided, the
 //                     built-in default query is used.
 
+<<<<<<< HEAD
 import { BROWSER_LIKE_USER_AGENT, sleep } from './_http.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { boundedPositiveInt } from './_config-utils.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+import { BROWSER_LIKE_USER_AGENT } from './_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const DEFAULT_API = 'https://glints.com/api/v2-alc/graphql';
 const DEFAULT_COUNTRY = 'ID';

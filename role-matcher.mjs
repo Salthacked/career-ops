@@ -23,6 +23,7 @@ export const SUB_BASELINE_SENIORITY = new Set([
   'associate', 'junior', 'entry', 'intern',
 ]);
 
+<<<<<<< HEAD
 // A stated level — "Insurance Specialist II", "Registered Nurse 3", "Data
 // Engineer Level 2" — is the employer's own statement that this requisition is
 // not its sibling: a different pay band, scope and req number under one base
@@ -51,6 +52,8 @@ export const LEVEL_TOKENS = new Map([
 // of two levels states both.
 const LEVEL_RE = /(?:^|[\s,(\/\-\u2013\u2014])(?:level|lvl|grade|tier)?\s*(i{1,3}|iv|vi?|[1-6])(?=$|[\s,)\/\-\u2013\u2014])/giu;
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Tokens that almost every role shares must not count as strong matching
 // signal. This set covers seniority, work mode, contract shape, locations, and
 // other words that frequently appear in titles without identifying the opening.
@@ -127,20 +130,32 @@ export const BASELINE_TOKENS = new Set([
  * @param {unknown} value - Raw title, possibly not a string.
  * @returns {string} Lowercased, accent-folded text.
  */
+<<<<<<< HEAD
 export function normalizeTitle(value) {
+=======
+function normalizeTitle(value) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const text = typeof value === 'string' ? value : String(value ?? '');
   return text
     .toLowerCase()
     .normalize('NFD')
+<<<<<<< HEAD
     // Only marks sitting on an ASCII Latin base, the whole run of them ("ế"
     // decomposes to e + two marks). Stripping EVERY \p{Mn} also
+=======
+    // Only marks sitting on an ASCII Latin base. Stripping EVERY \p{Mn} also
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // reached marks that carry meaning in other scripts: Devanagari matras
     // (कंपनी and कपनी became one token), Cyrillic breve (Йогурт -> иогурт) and
     // Japanese dakuten (バックエンド -> ハックエント, voiced kana folded onto
     // unvoiced). Latin accent-folding — the reason this function exists, per
     // the Sênior case — is unchanged, because those marks always follow an
     // ASCII base once the title is lowercased.
+<<<<<<< HEAD
     .replace(/(?<=[a-z])\p{Mn}+/gu, '')
+=======
+    .replace(/(?<=[a-z])\p{Mn}/gu, '')
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     .normalize('NFC');
 }
 
@@ -276,11 +291,16 @@ export function roleFuzzyMatch(a, b) {
   // title that tokenizes to 0 words (e.g. a company posting just "Member of
   // Technical Staff" with no suffix) — tokenization can never be the reason
   // an exact repost fails to dedupe.
+<<<<<<< HEAD
   // Trim after the rewrite. cell() trims the stored slash, so a pipe at
   // either edge ("VP |", "| Engineering") has to land on the same text.
   const storedTitle = (value) => String(value ?? '').toLowerCase().replace(/\s*\|\s*/g, ' / ').trim();
   const textA = storedTitle(a);
   const textB = storedTitle(b);
+=======
+  const textA = String(a ?? '').trim().toLowerCase();
+  const textB = String(b ?? '').trim().toLowerCase();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (textA && textA === textB) return true;
 
   const senA = extractSeniorities(a);
@@ -343,6 +363,7 @@ export function roleFuzzyMatch(a, b) {
     if (extraTokens.some(w => !BASELINE_TOKENS.has(w))) return false;
   }
 
+<<<<<<< HEAD
   // A content word on EACH side that the other title lacks is two
   // disagreements, not a loose rewrite of one opening. The subset guard above
   // only sees a word on one side, and the Jaccard cut-off below cannot see
@@ -372,6 +393,8 @@ export function roleFuzzyMatch(a, b) {
   const acrB = extractShortAcronyms(b);
   if ([...acrA].some(w => !acrB.has(w)) && [...acrB].some(w => !acrA.has(w))) return false;
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Use a true set-based Jaccard ratio. Dividing by the smaller title inflates
   // matches for roles that share a long generic prefix but differ in specialty.
   const union = new Set([...wordsA, ...wordsB]).size;

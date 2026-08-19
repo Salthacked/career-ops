@@ -304,6 +304,7 @@ try {
   if (emptyHealed.length === 14 && emptyP1Ctx.calls.some((u) => /[?&]offset=/.test(u))) pass('avature.fetch() self-heals when the inert key returns an empty page 1');
   else fail(`avature.fetch() failed to heal empty page 1: ${emptyHealed.length} jobs`);
 
+<<<<<<< HEAD
   // Facet pass-through (Siemens) — an entry pinned to a pre-narrowed board
   // (e.g. ?42386=[812132]&42390=[102157,102158] — country/experience facets
   // picked in the site's own filter UI) must keep those facets on EVERY
@@ -520,6 +521,8 @@ try {
     else fail(`avature.fetch() redirect pin drift: ${JSON.stringify(opts)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Regression (#1639 lineage) — a numeric entity above U+10FFFF must not throw
   // RangeError out of the whole parse. The local decodeEntities copy guarded
   // only with Number.isFinite (no `<= 0x10FFFF` / surrogate check), so ONE
@@ -539,6 +542,7 @@ try {
     else if (badArts.length === 1 && badArts[0].title === 'Overflow &#99999999; & Hex &#xFFFFFFFF; Surrogate &#xD800;') pass('avature.parseArticles() tolerates out-of-range / surrogate entities, degrading them to literal text while still decoding &amp; (no RangeError crash)');
     else fail(`avature.parseArticles() out-of-range entity wrong: ${JSON.stringify(badArts)}`);
   }
+<<<<<<< HEAD
 
   // A per-country opening page (the only listing some branded tenants have,
   // modelled on a real board whose /careers/SearchJobs is a 404): the user's
@@ -655,6 +659,8 @@ try {
     'https://acme.avature.net');
   if (locRows[0]?.location === 'Madrid, Spain') pass('parseArticles prefers list-item-location over an earlier subtitle--location');
   else fail(`parseArticles location = ${JSON.stringify(locRows[0]?.location)}`);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`avature provider tests crashed: ${e.message}`);
 }

@@ -26,6 +26,7 @@
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
 import { localToday } from './lib/local-today.mjs';
@@ -33,11 +34,15 @@ import { withJdArchiveSection } from './lib/jd-archive-section.mjs';
 import { TSV_ADDITION_HEADER } from './tracker-parse.mjs';
 import { outputLanguageInstruction, parseModesDir, parseOutputLanguage } from './profile-language.mjs';
 import { assembleEvalModeText, describeEvalModeFiles, resolveEvalModeFiles } from './lib/eval-mode-files.mjs';
+=======
+import { outputLanguageInstruction, parseOutputLanguage } from './profile-language.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import {
   formatReportNumber, releaseReportNumbers, reserveReportNumbers,
 } from './reserve-report-num.mjs';
 import { TokenAccumulator, formatBreakdown, normalizeOpenAIUsage } from './utils/token-tracker.mjs';
 import { buildBudgetedPrompt } from './lib/context-budget.mjs';
+<<<<<<< HEAD
 import { untrustedInput } from './lib/untrusted-input.mjs';
 import { assertLlmRequestAllowed } from './lib/llm-outbound.mjs';
 import { installPiiInterceptor } from './lib/pii-interceptor.mjs';
@@ -49,6 +54,8 @@ import { NO_INVENTED_PAY_RULE, normalizeEvaluationText } from './lib/eval-eviden
 // Ambient guard over global fetch (idempotent); the explicit gate below is the
 // primary layer.
 installPiiInterceptor();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const tracker = new TokenAccumulator();
 tracker.recordZeroToken('scan');
@@ -69,6 +76,7 @@ const DATA_ROOT = getCareerOpsRoot();
 // Paths
 // ---------------------------------------------------------------------------
 const PATHS = {
+<<<<<<< HEAD
   cv:      join(DATA_ROOT, 'cv.md'),
   profile: join(DATA_ROOT, 'modes', '_profile.md'),
   custom:  join(DATA_ROOT, 'modes', '_custom.md'),
@@ -80,6 +88,14 @@ const PATHS = {
   trackerAdditions: process.env.CAREER_OPS_ADDITIONS
     ? process.env.CAREER_OPS_ADDITIONS
     : join(DATA_ROOT, 'batch', 'tracker-additions'),
+=======
+  shared:  join(ROOT, 'modes', '_shared.md'),
+  oferta:  join(ROOT, 'modes', 'oferta.md'),
+  cv:      join(ROOT, 'cv.md'),
+  profile: join(ROOT, 'modes', '_profile.md'),
+  profileYml: join(ROOT, 'config', 'profile.yml'),
+  reports: join(ROOT, 'reports'),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 };
 
 // ---------------------------------------------------------------------------
@@ -309,6 +325,7 @@ console.log('\n📂  Loading context files...');
 
 const cvContent     = readFile(PATHS.cv,     'cv.md');
 const profileContent = readFile(PATHS.profile, 'modes/_profile.md');
+<<<<<<< HEAD
 // _custom.md is optional: an absent file is a valid end state, so no warning.
 const customContent = existsSync(PATHS.custom) ? readFileSync(PATHS.custom, 'utf-8').trim() : '';
 const profileYml    = readFile(PATHS.profileYml, 'config/profile.yml');
@@ -320,6 +337,9 @@ const { sharedContent: sharedContext, evaluationContent: ofertaLogic } = assembl
   (rel) => readFile(join(ROOT, rel), rel),
 );
 console.log(`🧭  Mode files: ${describeEvalModeFiles(modeFiles)}`);
+=======
+const profileYml    = readFile(PATHS.profileYml, 'config/profile.yml');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const languageInstruction = outputLanguageInstruction(parseOutputLanguage(profileYml));
 
 // ---------------------------------------------------------------------------
@@ -331,10 +351,15 @@ const { contextBody, budgetReport } = buildBudgetedPrompt({
   cvContent,
   profileYml,
   profileContent,
+<<<<<<< HEAD
   customContent,
   jdText,
   jdInContext: false, // The user message carries the JD; still budget it once.
   maxTokens: numCtx, // matches options.num_ctx below
+=======
+  jdText,
+  maxTokens: 32_768, // matches options.num_ctx below
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 });
 
 if (budgetReport.compressed) {
@@ -380,6 +405,14 @@ LEGITIMACY: <High Confidence | Proceed with Caution | Suspicious>
 // Call Ollama
 // ---------------------------------------------------------------------------
 const endpoint = `${baseUrl}/api/chat`;
+<<<<<<< HEAD
+=======
+const timeoutMs = parseInt(process.env.OLLAMA_TIMEOUT_MS || '300000', 10);
+if (Number.isNaN(timeoutMs) || timeoutMs <= 0) {
+  console.error(`❌  Invalid OLLAMA_TIMEOUT_MS: "${process.env.OLLAMA_TIMEOUT_MS}" — must be a positive integer (milliseconds).`);
+  process.exit(1);
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 console.log(`🤖  Calling Ollama (${modelName})... this may take a minute.\n`);
 
@@ -412,7 +445,25 @@ try {
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+<<<<<<< HEAD
     body: requestBody,
+=======
+    body: JSON.stringify({
+      model:    modelName,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user',   content: `JOB DESCRIPTION TO EVALUATE:\n\n${jdText}` },
+      ],
+      stream: false,
+      // Ollama's native /api/chat reads generation params from `options` only.
+      // This call targets that endpoint (NOT the OpenAI-compatible /v1 route,
+      // which ignores `options` and has no num_ctx equivalent), so both the
+      // deterministic temperature and the enlarged context window actually take
+      // effect. Without num_ctx here Ollama defaults to a 2048-token context and
+      // silently truncates the prompt; without temperature it runs at 0.8.
+      options: { temperature: 0.4, num_ctx: 32768 },
+    }),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     signal: AbortSignal.timeout(timeoutMs),
   });
 
@@ -423,6 +474,7 @@ try {
     await exitWhenDrained(1);
   }
 
+<<<<<<< HEAD
   // Streamed /api/chat is newline-delimited JSON: one object per token, the last carrying
   // done:true and the token counts.
   let acc = '', buf = '';
@@ -463,6 +515,21 @@ try {
       consumeLine(line);
     }
     if (buf.length > recordLimit) throw new Error('Stream record exceeds the 1 Mi code-unit limit');
+=======
+  const data = await res.json();
+  evaluationText = data.message?.content?.trim();
+  // Native /api/chat reports tokens as prompt_eval_count / eval_count, not an
+  // OpenAI-shaped `usage` object; map them through the shared normalizer.
+  const usage = normalizeOpenAIUsage({
+    prompt_tokens: data.prompt_eval_count,
+    completion_tokens: data.eval_count,
+    total_tokens: (data.prompt_eval_count ?? 0) + (data.eval_count ?? 0),
+  });
+  tracker.record('evaluation', usage);
+  if (!evaluationText) {
+    console.error('❌  Ollama returned an empty response.');
+    process.exit(1);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   consumeLine(buf + decoder.decode());
   if (!completed) throw new Error('Incomplete evaluation: stream ended before done:true');
@@ -506,12 +573,16 @@ const trackable  = Boolean(summary?.company && summary.role && summary.role.toLo
 // ---------------------------------------------------------------------------
 if (saveReport) {
   let reservedNumbers = [];
+<<<<<<< HEAD
   let saveStage = 'report';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   try {
     if (!existsSync(PATHS.reports)) {
       mkdirSync(PATHS.reports, { recursive: true });
     }
 
+<<<<<<< HEAD
     reservedNumbers   = await reserveReportNumbers(1, { rootDir: DATA_ROOT, reportsDir: PATHS.reports });
     const num         = formatReportNumber(reservedNumbers[0]);
     // LOCAL calendar day (#3070). This one value becomes three things that have to
@@ -526,6 +597,12 @@ if (saveReport) {
     // later: reports are addressed by it.
     const today       = localToday();
     const companySlug = slugifyCompany(company);
+=======
+    reservedNumbers   = await reserveReportNumbers(1, { rootDir: ROOT, reportsDir: PATHS.reports });
+    const num         = formatReportNumber(reservedNumbers[0]);
+    const today       = new Date().toISOString().split('T')[0];
+    const companySlug = company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const filename    = `${num}-${companySlug}-${today}.md`;
     const reportPath  = join(PATHS.reports, filename);
 
@@ -589,8 +666,12 @@ ${evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END_SUMMARY---/, '').tri
       console.log('    Run `node merge-tracker.mjs` to merge it into the tracker.');
     }
   } catch (err) {
+<<<<<<< HEAD
     console.warn(`⚠️   Could not save evaluation (${saveStage}): ${err.message}`);
     process.exitCode = 1;
+=======
+    console.warn(`⚠️   Could not save report: ${err.message}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } finally {
     if (reservedNumbers.length > 0) {
       try {
@@ -606,6 +687,10 @@ console.log('\n' + '─'.repeat(66));
 console.log(`  Score: ${score}/5  |  Archetype: ${archetype}  |  Legitimacy: ${legitimacy}`);
 console.log('─'.repeat(66) + '\n');
 
+<<<<<<< HEAD
 console.log(evaluationUsage
   ? formatBreakdown(tracker, modelName, 'ollama')
   : `Token breakdown:\n  evaluation:    usage unavailable (endpoint did not report token counts)\n  (metadata: model=${modelName}, provider=ollama)`);
+=======
+console.log(formatBreakdown(tracker, modelName, 'ollama'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

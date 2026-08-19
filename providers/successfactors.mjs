@@ -1,8 +1,11 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { isClassicCareerUrl } from './successfactors-classic.mjs';
 import { boardTruncation, markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // SAP SuccessFactors provider — Recruiting Marketing (RMK, ex-jobs2web) career
 // sites (Career Site Builder's branded job boards). These are the portals big
@@ -107,15 +110,23 @@ export function isAllowedHost(u) {
 
 /** @param {import('./_types.js').PortalEntry} entry */
 export function resolveConfig(entry) {
+<<<<<<< HEAD
   const raw = [entry?.api, entry?.careers_url].find((v) => typeof v === 'string' && v.trim());
   if (!raw) return null;
+=======
+  const raw = entry.api || entry.careers_url || '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let u;
   try {
     u = new URL(raw.trim());
   } catch {
     return null;
   }
+<<<<<<< HEAD
   if (!isAllowedHost(u)) return null;
+=======
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Preserve a brand/tenant path prefix when the configured URL carries one —
   // some holding companies run several acquired brands off one shared RMK
   // instance, disambiguated by a path segment instead of a separate domain
@@ -127,6 +138,7 @@ export function resolveConfig(entry) {
   // slash, so all of those collapse to the same brand-scoped base instead of
   // doubling the endpoint segment onto itself. Single-domain tenants (the
   // common case) have an empty pathname, so base === origin unchanged.
+<<<<<<< HEAD
   //
   // A saved-search "category" page, /go/<Category-Name>/<numericId>/ (with an
   // optional /<offset>/ once it is paginated, /go/All-Jobs/9170201/25/), is the
@@ -137,6 +149,9 @@ export function resolveConfig(entry) {
   // (/Bluebeam/go/X/123/ -> /Bluebeam).
   const path = u.pathname
     .replace(/\/go\/[^/]+\/\d+(?:\/\d+)?\/?$/i, '')
+=======
+  const path = u.pathname
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     .replace(/\/(?:search|tile-search-results|services\/recruiting\/v1\/jobs)\/?$/i, '')
     .replace(/\/+$/, '');
   const base = u.origin + path;
@@ -350,6 +365,7 @@ export function parseCsbJobs(json, cfg, locale) {
     // ("Mergers-&amp;-Acquisitions"). Decode entities, then drop the URL-
     // structural chars (& ? #) a raw entity would otherwise inject into the
     // path, leaving any existing %XX escapes untouched.
+<<<<<<< HEAD
     const slug = (decodeEntities(String(r.unifiedUrlTitle || r.urlTitle || 'job')).trim() || 'job')
       .replace(/[?#&\s/\\]+/g, '-')
       .replace(/-{2,}/g, '-')
@@ -358,6 +374,12 @@ export function parseCsbJobs(json, cfg, locale) {
     // /1-en_US and drops the posting route. Same cosmetic fallback as a blank slug.
     const safeSlug = /^(?:\.|%2e){1,2}$/i.test(slug) ? 'job' : slug;
     const url = `${cfg.base || cfg.origin}/job/${safeSlug}/${id}-${locale}`;
+=======
+    const slug = decodeEntities(String(r.unifiedUrlTitle || r.urlTitle || 'job'))
+      .replace(/[?#&]+/g, '-')
+      .replace(/-{2,}/g, '-');
+    const url = `${cfg.base || cfg.origin}/job/${slug}/${id}-${locale}`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     out.push({
       id,
       title,
@@ -399,6 +421,7 @@ export function resolveLimits(entry, kind) {
 // board is reachable, just empty of tiles), so an all-locales CSB failure must
 // NOT read as a dead board — return [] instead of throwing.
 /** @param {import('./_types.js').PortalEntry} entry @param {any} cfg @param {import('./_types.js').Context} ctx @param {{probe?: boolean}} [opts] */
+<<<<<<< HEAD
 async function fetchCsb(entry, cfg, ctx, { probe = false, quiet = false } = {}) {
   // The post-RMK probe only looks for the empty-shell signature: defaults, so an
   // RMK entry's raised max_pages is never read as a CSB raise.
@@ -408,6 +431,9 @@ async function fetchCsb(entry, cfg, ctx, { probe = false, quiet = false } = {}) 
   // to learn whether the board has any posting, so it stops at the first one and
   // the full read does not repeat its requests.
   const maxJobs = quiet ? 1 : limits.maxJobs;
+=======
+async function fetchCsb(entry, cfg, ctx, { probe = false } = {}) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let locales = CSB_DEFAULT_LOCALES;
   try {
     const html = await ctx.fetchText(cfg.searchPage, { redirect: 'error', headers: { accept: 'text/html' } });
@@ -440,6 +466,7 @@ async function fetchCsb(entry, cfg, ctx, { probe = false, quiet = false } = {}) 
       body: JSON.stringify({ keywords: '', locale, location: '', pageNumber: page, sortBy: CSB_SORT }),
     });
     let total = null;
+<<<<<<< HEAD
     let failed = false;
     // True only when a cap (page or job) ended the read of this locale. A short
     // page, an empty page, the reported total, or a fetch error are not caps.
@@ -477,6 +504,32 @@ async function fetchCsb(entry, cfg, ctx, { probe = false, quiet = false } = {}) 
           const rawCount = Array.isArray(json?.jobSearchResult) ? json.jobSearchResult.length : 0;
           if (rawCount === 0) break pages;
           const rows = parseCsbJobs(json, cfg, locale);
+=======
+    for (let page = 0; page < maxPages; page++) {
+      let json;
+      try {
+        json = await ctx.fetchJson(cfg.jobsApi, {
+          method: 'POST',
+          redirect: 'error',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ keywords: '', locale, location: '', pageNumber: page, sortBy: 'recent' }),
+        });
+      } catch (err) {
+        firstErr ??= err;
+        break; // this locale failed (e.g. 307 legacy redirect) — try the next
+      }
+      succeededOnce = true;
+      if (total === null) {
+        total = typeof json?.totalJobs === 'number' ? json.totalJobs : null;
+      }
+      // Page-fullness checks below use the raw response count, not rows.length:
+      // parseCsbJobs drops id/title-less records, and a full API page with a
+      // few dropped records would otherwise look "short" and stop pagination
+      // before reaching later pages that still hold valid jobs.
+      const rawCount = Array.isArray(json?.jobSearchResult) ? json.jobSearchResult.length : 0;
+      if (rawCount === 0) break;
+      const rows = parseCsbJobs(json, cfg, locale);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
           for (const row of rows) {
             localeIds.add(row.id);
@@ -514,9 +567,12 @@ async function fetchCsb(entry, cfg, ctx, { probe = false, quiet = false } = {}) 
     }
   }
   if (!probe && !succeededOnce && firstErr) throw firstErr;
+<<<<<<< HEAD
   if (!quiet && firstErr && succeededOnce && (!probe || jobs.length > 0)) {
     markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return jobs;
 }
 
@@ -633,6 +689,7 @@ export default {
     // RMK answered (healthy, possibly legitimately empty) — the CSB call here
     // is only a probe for the empty-shell signature, so it must not turn a
     // failing/absent CSB endpoint into a dead-board throw.
+<<<<<<< HEAD
     // An opted-in entry (raised max_pages/max_jobs) that turns out to be CSB gets
     // a second read at its own limits; the bounded probe stays quiet.
     const raised = resolveLimits(entry, 'csb').raised;
@@ -664,5 +721,8 @@ export default {
       return full;
     }
     return probed;
+=======
+    return fetchCsb(entry, cfg, ctx, { probe: true });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

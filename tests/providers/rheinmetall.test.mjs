@@ -81,6 +81,7 @@ try {
     else if (badRows.length === 1 && badRows[0].title === 'Overflow &#99999999; & Hex &#xFFFFFFFF; Surrogate &#xD800;') pass('rheinmetall.parseVacancies() tolerates out-of-range / surrogate entities, degrading them to literal text while still decoding &amp; (no RangeError crash)');
     else fail(`rheinmetall.parseVacancies() out-of-range entity wrong: ${JSON.stringify(badRows)}`);
   }
+<<<<<<< HEAD
 
   // Slug-fallback branch — when the md:text-xl headline div is absent (a markup
   // shift), the title is rebuilt from the URL slug via decodeURIComponent, which
@@ -106,6 +107,8 @@ try {
       fail(`rheinmetall.parseVacancies() slug-fallback rows wrong: ${JSON.stringify(fbRows)}`);
     }
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`rheinmetall provider tests crashed: ${e.message}`);
 }

@@ -41,6 +41,7 @@
  */
 
 import { existsSync, readFileSync } from 'fs';
+<<<<<<< HEAD
 import { isIP } from 'net';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -92,6 +93,13 @@ const followRedirects = (fetchFn) => async (url, opts = {}) => {
 const probeFetchJson = followRedirects(defaultFetchJson);
 const probeFetchText = followRedirects(defaultFetchText);
 import { decodeEntities } from './providers/_html-entities.mjs';
+=======
+import { dirname, resolve } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+
+import { fetchJson as defaultFetchJson, makeHttpCtx } from './providers/_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { asciiFold } from './lib/ascii-fold.mjs';
 import { loadProviders, resolveProvider } from './providers/_registry.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
@@ -252,7 +260,11 @@ export function parseAtsSlug(url) {
  */
 const SLUG_SUFFIXES = ['ai', 'tech', 'io', 'hq', 'labs'];
 
+<<<<<<< HEAD
 export function deriveSlugCandidates(name, { firstWordSuffixes = true } = {}) {
+=======
+export function deriveSlugCandidates(name) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!String(name ?? '').trim()) return [];
   // ASCII-fold BEFORE splitting. The previous `[^a-z0-9\s]` pass turned an
   // accented letter into a SEPARATOR, so "Telefónica" became the two words

@@ -21,12 +21,23 @@
  * would still let a cold parallel burst through. With both, the 29 above
  * becomes 1.
  *
+<<<<<<< HEAD
  * Why patch `dns.lookup` rather than configure each HTTP client: providers
  * normally call the global `fetch()`. `net.connect` reads `dns.lookup` at call
  * time, so importing this file once (`_http.mjs` does) covers direct requests
  * without changing their dispatcher. Proxy opt-in uses an undici dispatcher
  * only for provider requests; direct and NO_PROXY requests still need this
  * cache and address guard.
+=======
+ * Why patch `dns.lookup` rather than configure the HTTP client: career-ops
+ * depends on no HTTP library — providers call the global `fetch()`. Node
+ * exposes no supported way to give `fetch()` a custom resolver without
+ * taking on `undici` as a direct dependency to build an `Agent` with a
+ * `connect.lookup` option. Patching the `node:dns` module object keeps the
+ * dependency list untouched: `net.connect` reads `dns.lookup` at call time,
+ * so importing this file once (`_http.mjs` does) covers every provider and
+ * every direct `fetch()` in the process.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Scope of the patch — deliberately narrow:
  *   - Only the callback-style `dns.lookup` on the `node:dns` module object.
@@ -48,7 +59,10 @@
  */
 
 import dns from 'node:dns';
+<<<<<<< HEAD
 import { inProviderFetch, isTrustedProxyLookup, isBlockedAddress, blockedAddressError } from './_ip-guard.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * DNS failures that mean *the resolver itself refused or failed*, as opposed
@@ -243,6 +257,7 @@ export function createCachedLookup(realLookup, options = {}) {
   /** @type {Map<string, Function[]>} */
   const inflight = new Map();
 
+<<<<<<< HEAD
   /**
    * Wrap a lookup callback so a non-public address never reaches the connector
    * (#3096).
@@ -271,12 +286,17 @@ export function createCachedLookup(realLookup, options = {}) {
     };
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   function cachedLookup(hostname, options, callback) {
     if (typeof options === 'function') {
       callback = options;
       options = {};
     }
+<<<<<<< HEAD
     callback = guarded(hostname, callback);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // dns.lookup accepts a bare family number in place of an options object.
     const opts = typeof options === 'number' ? { family: options } : (options ?? {});
     const key = `${hostname}|${opts.family ?? 0}|${opts.all ? 1 : 0}|${opts.hints ?? 0}|${opts.verbatim ?? ''}`;
@@ -377,6 +397,7 @@ export function lookupsPerMinFromEnv(env = process.env) {
 let patched = null;
 
 /**
+<<<<<<< HEAD
  * Is the process-wide dns.lookup patch installed? It is the connect-time address
  * guard's carrier, so it is absent only when CAREER_OPS_NO_DNS_CACHE=1 opted out.
  *
@@ -387,6 +408,8 @@ export function dnsLookupPatched() {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Pacing counters for the process-wide patched lookup.
  *
  * Zeroes when the patch is opted out, so callers never need to branch.

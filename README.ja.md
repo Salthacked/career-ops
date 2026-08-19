@@ -1,5 +1,6 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg"><img src="docs/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
+<<<<<<< HEAD
 <p align="center">オープンソースの AI 求職エージェント。</p>
 
 <p align="center">
@@ -32,6 +33,16 @@
 <p align="center">
 <strong>何か月も履歴書を送り続けて、返&#8288;事&#8288;は&#8288;沈&#8288;黙。</strong><br>
 だから、自分に必要なフ&#8288;ィ&#8288;ル&#8288;タ&#8288;ー&#8288;を&#8288;作&#8288;っ&#8288;た。
+=======
+<div align="center">
+
+[English](README.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (Brasil)](README.pt-BR.md) | [한국어](README.ko-KR.md) | [日本語](README.ja.md) | [简体中文](README.cn.md) | [繁體中文](README.zh-TW.md) | [Українська](README.ua.md) | [Русский](README.ru.md) | [Polski](README.pl.md) | [Dansk](README.da.md) | [العربية](README.ar.md) | [हिन्दी](README.hi.md)
+
+</div>
+
+<p align="center">
+  <a href="https://x.com/santifer"><img src="docs/hero-banner.jpg" alt="career-ops マルチエージェント求職システム" width="800"></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -40,8 +51,14 @@
 </p>
 
 <p align="center">
+<<<<<<< HEAD
 求人を貼り付ける。あなたのマ&#8288;シ&#8288;ン&#8288;上&#8288;で、ま&#8288;だ&#8288;募&#8288;集&#8288;中&#8288;か、自&#8288;分&#8288;に&#8288;合&#8288;う&#8288;か&#8288;を&#8288;教&#8288;え&#8288;て&#8288;く&#8288;れ&#8288;る。<br>
 履歴書を求人に合わせ、回&#8288;答&#8288;を&#8288;下&#8288;書&#8288;き&#8288;す&#8288;る。<strong>送&#8288;信&#8288;ボ&#8288;タ&#8288;ン&#8288;を&#8288;押&#8288;す&#8288;の&#8288;は、&#8288;あ&#8288;な&#8288;た。</strong>
+=======
+  <a href="https://trendshift.io/repositories/25195" target="_blank"><img src="https://trendshift.io/api/badge/repositories/25195" alt="santifer%2Fcareer-ops | Trendshift" style="width: 245px; height: 54px; vertical-align: middle;" width="245" height="54"/></a>
+  &nbsp;&nbsp;
+  <a href="https://www.producthunt.com/products/santifer-io?utm_source=badge-featured&utm_medium=badge" target="_blank"><img src="docs/press/producthunt.svg" alt="career-ops on Claude | Product Hunt" style="width: 206px; height: 54px; vertical-align: middle;" width="206" height="54"/></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -86,7 +103,21 @@
 </p>
 
 <p align="center">
+<<<<<<< HEAD
   <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
+=======
+  <img src="docs/demo.gif" alt="career-ops デモ" width="800">
+</p>
+
+<p align="center"><strong>740件以上の求人を評価 · 100件以上のパーソナライズCVを生成 · 理想のポジションを獲得</strong></p>
+
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/コミュニティに参加-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+  &nbsp;
+  <a href="https://www.npmjs.com/package/@santifer/career-ops"><img src="https://img.shields.io/npm/dt/@santifer/career-ops?style=for-the-badge&logo=npm&color=CB3837&label=npx%20installs" alt="npm installs"></a></p>
+
+<p align="center">
+  <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Built_with-Claude_Code-000?style=for-the-badge&logo=anthropic&logoColor=white" alt="Built with Claude Code"></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -97,7 +128,44 @@
 
 ## あなたの番
 
+<<<<<<< HEAD
 今夜応募しようとしていた求人をひとつ貼り付けてみてほしい。<em>応募しない</em>と返ってきたら、その夜を取り戻したということ。プランと一緒に返ってきたら、次にやることは分かっている。
+=======
+career-opsは、あらゆるAIコーディングCLIを本格的な求職コマンドセンターに変えます。スプレッドシートで応募を手動管理する代わりに、AIによる以下のパイプラインが手に入ります:
+
+- **オファーを評価** -- 構造化されたA-F評価（5つの項目が1.0〜5.0のスコアに反映される）
+- **テーラーメイドPDFを生成** -- 各求人票に合わせてATS最適化されたCV
+- **求人ポータルを自動スキャン** （Greenhouse、Ashby、Lever、企業ページ）
+- **バッチ処理** -- サブエージェントで10件以上のオファーを並列評価
+- **すべてを一元管理** -- 整合性チェック付きの単一のデータソース
+
+> **重要: これは「とにかく数を撃つ」ツールではありません。** career-opsはフィルターです -- 何百もの求人の中から、あなたの時間を割く価値のある数件を見つけ出すためのツールです。本システムは4.0/5未満のスコアの求人への応募を強く非推奨としています。あなたの時間もリクルーターの時間も貴重です。送信前に必ず内容を確認してください。
+
+career-opsはエージェンティックです: Claude CodeがPlaywrightで求人ページを操作し、（キーワードマッチではなく）あなたのCVと求人票を突き合わせて適合度を推論し、求人ごとにレジュメを最適化します。
+
+> **ご注意: 最初の評価はあまり良くありません。** システムはまだあなたのことを知らないからです。コンテキストを与えてください -- CV、キャリアストーリー、実績の裏付け、好み、得意なこと、避けたいこと。育てれば育てるほど精度が上がります。新人リクルーターをオンボーディングするのと同じです: 最初の1週間はあなたについて学ぶ必要があり、その後かけがえのない存在になります。
+
+このシステムは、740件以上の求人を評価し、100件以上のテーラーメイドCVを生成し、Head of Applied AIのポジションを獲得した人物によって作られました。[詳細なケーススタディを読む](https://santifer.io/career-ops-system)。
+
+## 機能
+
+| 機能                     | 説明                                                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| **自動パイプライン**     | URLを貼るだけで、評価 + PDF + トラッカー記録が完了                                                                               |
+| **6ブロック評価**        | 役割サマリー、CVマッチ、レベル戦略、報酬調査、パーソナライズ、面接準備（STAR+R） -- さらに詐欺やゴーストジョブを検出するブロックGの求人正当性チェック |
+| **面接ストーリーバンク** | 評価を重ねるごとにSTAR+Reflectionストーリーを蓄積 -- あらゆる行動面接質問に答える5〜10のマスターストーリー                       |
+| **交渉スクリプト**       | 給与交渉のフレームワーク、地域ディスカウント反論、競合オファーの活用                                                             |
+| **ATS向けPDF生成**       | Space Grotesk + DM Sansデザインのキーワード注入型CV                                                                              |
+| **ポータルスキャナー**   | 45社以上事前設定済み（Anthropic、OpenAI、ElevenLabs、Retool、n8n...) + Ashby、Greenhouse、Lever、Wellfound横断のカスタムクエリ   |
+| **バッチ処理**           | `claude -p`ワーカーによる並列評価                                                                                                |
+| **ダッシュボードTUI**    | パイプラインを閲覧・フィルター・ソートするターミナルUI                                                                           |
+| **Human-in-the-Loop**    | AIは評価と推奨を行い、決定と実行はあなたが行います。システムが応募を自動送信することは絶対になく、最終判断は常にあなたが下します |
+| **パイプラインの整合性** | 自動マージ、重複排除、ステータス正規化、ヘルスチェック                                                                           |
+
+## クイックスタート
+
+**最速の方法 — コマンド1つ:**
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ```bash
 npx @santifer/career-ops init

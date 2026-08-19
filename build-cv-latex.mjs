@@ -8,10 +8,13 @@ import { tmpdir } from 'os';
 import { escapeLatex, sanitizeUrl } from './lib/latex-escape.mjs';
 import { resolveTemplate } from './cv-templates.mjs';
 import { stripEmptySections } from './cv-sections-core.mjs';
+<<<<<<< HEAD
 import { hasRequiredFields, hasText, validatePayload } from './lib/cv-payload-schema.mjs';
 import { latexPayloadFactHtml } from './lib/cv-payload-facts.mjs';
 import { resolvePageFormat } from './lib/page-format.mjs';
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_PATH = resolve(__dirname, 'templates', 'cv-template.tex');
@@ -133,6 +136,21 @@ function buildAwards(entries) {
   return blocks.join('\n\n');
 }
 
+// Awards are one line each — no bullet list — so they reuse
+// \resumeProjectHeading (bold left column, year right) rather than
+// \resumeSubheading, which would leave an empty second row. The issuing body
+// follows the title in the same $|$ style buildProjects() uses for context.
+function buildAwards(entries) {
+  if (!Array.isArray(entries) || entries.length === 0) return '';
+  const blocks = [];
+  for (const e of entries) {
+    if (!e) continue;
+    const org = e.org ? ` \\emph{$|$ ${escapeLatex(e.org)}}` : '';
+    blocks.push(`    \\resumeProjectHeading\n      {\\textbf{${escapeLatex(e.title)}}${org}}{${escapeLatex(e.year)}}`);
+  }
+  return blocks.join('\n\n');
+}
+
 function buildSkills(categories) {
   if (!Array.isArray(categories) || categories.length === 0) return '';
   return categories.map(c => {
@@ -193,6 +211,7 @@ async function main() {
     process.exit(1);
   }
 
+<<<<<<< HEAD
   const { errors, warnings } = validatePayload(payload, 'tex');
   if (errors.length) {
     console.error('Invalid CV payload:');
@@ -202,6 +221,8 @@ async function main() {
   }
   for (const message of warnings) console.error(`Warning: ${message}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Honor a selected .tex template variant (cv.template default or --template=<name>),
   // falling back to the base cv-template.tex when no variant exists.
   const texName = (process.argv.find((a) => a.startsWith('--template=')) || '').split('=')[1];
@@ -222,6 +243,7 @@ async function main() {
   // Drop the optional sections (projects, education) that have no entries, so
   // an absent one leaves no bare header behind. See cv-sections-core.mjs.
   template = stripEmptySections(template, payload, 'tex');
+<<<<<<< HEAD
 
   // Only the bundled templates have the field/slot contract this projection
   // understands. Arbitrary TeX and custom templates keep the compiler's final
@@ -250,6 +272,8 @@ async function main() {
       }
     }
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const emailUrl = sanitizeUrl(payload.email?.url || '');
   const emailDisplay = payload.email?.display || emailUrl;

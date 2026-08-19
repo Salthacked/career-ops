@@ -6,6 +6,7 @@ Standalone Go TUI for browsing the career-ops pipeline.
 
 A terminal UI over the application tracker: filter tabs, sort modes,
 grouped/flat views, lazy-loaded report previews, and an inline status picker.
+<<<<<<< HEAD
 The report viewer opens the job posting with `o`, using the tracker row's URL
 or, failing that, the report's `**URL:**` header.
 It is isolated from the Node core — optional, never required by any other
@@ -92,6 +93,17 @@ Requires Go 1.26+ (`go.mod`). From the repo root:
 
 ```bash
 npm run serve:dashboard    # go run . --path .. (The script automatically resolves external data directories by falling back through CAREER_OPS_ROOT and CAREER_OPS_DATA_DIR enviornment variables,defaulting to repository root.)
+=======
+It is isolated from the Node core — optional, never required by any other
+component.
+
+## Prerequisites and running
+
+Requires Go 1.24+ (`go.mod`). From the repo root:
+
+```bash
+npm run serve:dashboard    # go run . --path .. (launch against the repo root)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 npm run build:dashboard    # build the standalone binary
 ```
 
@@ -103,12 +115,15 @@ The binary accepts `--path <dir>` pointing at a career-ops directory
 (default `.`). The data loader tries both `{path}/applications.md` and
 `{path}/data/applications.md` for layout compatibility.
 
+<<<<<<< HEAD
 In the report viewer, `http(s)` links (bare URLs and markdown links) are
 clickable in terminals that support OSC 8 hyperlinks (iTerm2, WezTerm, kitty,
 VS Code, Windows Terminal, recent GNOME Terminal). Other terminals show the
 same text, unlinked. Other link schemes stay plain, because report text comes
 from untrusted job postings.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## Package layout
 
 - `main.go` — entry point, flag parsing, top-level Bubble Tea model and view
@@ -116,8 +131,12 @@ from untrusted job postings.
 - `open_*.go` — platform-specific "open file/URL" commands (darwin, linux,
   windows, unix, unsupported).
 - `internal/data/` — parses `applications.md` (`career.go`), derives
+<<<<<<< HEAD
   aggregate metrics (`derive.go`), resolves generated PDFs (`pdf.go`), and
   reads the Inbox tab's pending rows (`pending.go`).
+=======
+  aggregate metrics (`derive.go`), and resolves generated PDFs (`pdf.go`).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - `internal/model/` — the application row model.
 - `internal/theme/` — Catppuccin Mocha (dark) and Latte (light) themes;
   `NewTheme("auto")` picks by detected terminal background.
@@ -129,7 +148,11 @@ from untrusted job postings.
 External: [Bubble Tea](https://github.com/charmbracelet/bubbletea) (TUI
 framework), [Lipgloss](https://github.com/charmbracelet/lipgloss) (styling),
 termenv (background detection). The module has no dependency on the Node
+<<<<<<< HEAD
 side; it reads the tracker files, `data/pipeline.md` and the batch files.
+=======
+side; it only reads the tracker files.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Tests
 

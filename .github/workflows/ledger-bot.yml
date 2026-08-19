@@ -31,7 +31,11 @@ jobs:
     steps:
       - name: Process signature
         id: apply
+<<<<<<< HEAD
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+=======
+        uses: actions/github-script@v9
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         env:
           HAS_LEDGER_TOKEN: ${{ secrets.LEDGER_TOKEN != '' }}
           REVALIDATE_SECRET: ${{ secrets.SIGNATURES_REVALIDATE_SECRET }}
@@ -191,6 +195,7 @@ jobs:
     steps:
       - name: Gate on allowlist
         id: gate
+<<<<<<< HEAD
         # The author reaches the shell through env:, never through `run:`.
         # `${{ … }}` is substituted into the script text before the shell parses
         # it, so an event field there is shell syntax rather than data; `env:`
@@ -202,11 +207,19 @@ jobs:
           COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
         run: |
           echo "${APPROVER_ALLOWLIST}" | tr ',' '\n' | grep -qix "${COMMENT_AUTHOR}" \
+=======
+        run: |
+          echo "${APPROVER_ALLOWLIST}" | tr ',' '\n' | grep -qix "${{ github.event.comment.user.login }}" \
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
             && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
       - name: Apply signature from PR metadata
         if: steps.gate.outputs.ok == 'true'
         id: applypr
+<<<<<<< HEAD
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+=======
+        uses: actions/github-script@v9
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         env:
           HAS_LEDGER_TOKEN: ${{ secrets.LEDGER_TOKEN != '' }}
           REVALIDATE_SECRET: ${{ secrets.SIGNATURES_REVALIDATE_SECRET }}
@@ -285,7 +298,11 @@ jobs:
       discussions: write
     steps:
       - name: Confirm first-public-contribution
+<<<<<<< HEAD
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+=======
+        uses: actions/github-script@v9
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         env:
           REVALIDATE_SECRET: ${{ secrets.SIGNATURES_REVALIDATE_SECRET }}
         with:

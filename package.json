@@ -1,10 +1,18 @@
 {
   "name": "career-ops",
+<<<<<<< HEAD
   "version": "1.41.0",
   "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
   "private": true,
   "engines": {
     "node": "^22.13.0 || >=23.4.0"
+=======
+  "version": "1.27.0",
+  "description": "AI-powered job search pipeline — works with any AI coding CLI (Claude Code, Codex, OpenCode, Antigravity, Grok, Qwen, Kimi, Copilot)",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
   "scripts": {
     "doctor": "node doctor.mjs",
@@ -23,12 +31,18 @@
     "reconcile": "node reconcile-pipeline.mjs",
     "pdf": "node generate-pdf.mjs",
     "jd:similarity": "node jd-similarity.mjs",
+<<<<<<< HEAD
     "skill-proof": "node skill-proof.mjs",
     "img-to-pdf": "node img-to-pdf.mjs",
     "cover-letter": "node generate-cover-letter.mjs --payload",
     "cv:verify-facts": "node verify-cv-facts.mjs",
     "cv:verify-ats": "node verify-ats.mjs",
     "cv:verify-all": "node verify-all.mjs",
+=======
+    "img-to-pdf": "node img-to-pdf.mjs",
+    "cover-letter": "node generate-cover-letter.mjs --payload",
+    "cv:verify-facts": "node verify-cv-facts.mjs",
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     "test:cv-visual": "playwright test --config=playwright.cv.config.mjs",
     "test:cv-visual:update": "playwright test --config=playwright.cv.config.mjs --update-snapshots",
     "sync-check": "node cv-sync-check.mjs",
@@ -47,11 +61,15 @@
     "scan:seeds": "node scan-ats-full.mjs --seeds yc,a16z",
     "scan:yc": "node scan-ats-full.mjs --seeds yc",
     "scan:interamt": "node scan-interamt.mjs",
+<<<<<<< HEAD
     "scan:dayforce": "node scan-dayforce.mjs",
     "scan:topdev": "node scan-topdev.mjs",
     "scan:seek": "node scan-seek.mjs",
     "company:funded": "node company-funded.mjs",
     "harvest:buildlist": "node harvest-buildlist.mjs",
+=======
+    "company:funded": "node company-funded.mjs",
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     "validate:portals": "node validate-portals.mjs",
     "verify:portals": "node verify-portals.mjs",
     "tracker": "node tracker.mjs",
@@ -64,6 +82,7 @@
     "career-profile": "node career-profile.mjs",
     "add": "node add-entry.mjs",
     "reposts": "node detect-reposts.mjs",
+<<<<<<< HEAD
     "filter-audit": "node filter-audit.mjs --summary",
     "interview-jd-terms": "node interview-jd-terms.mjs",
     "digest": "node weekly-digest.mjs",
@@ -84,6 +103,13 @@
     "pii:restore": "node pii-workspace.mjs restore",
     "pii:status": "node pii-workspace.mjs status",
     "privacy:status": "node privacy-status.mjs",
+=======
+    "digest": "node weekly-digest.mjs",
+    "freshness": "node check-table-freshness.mjs",
+    "rejection-latency": "node rejection-latency.mjs",
+    "invite-match": "node invite-match.mjs",
+    "paste-reply": "node paste-reply.mjs",
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     "gemini:eval": "node gemini-eval.mjs",
     "ollama:eval": "node ollama-eval.mjs",
     "openai:eval": "node openai-eval.mjs",
@@ -94,8 +120,13 @@
     "prepare:application": "node prepare-application.mjs",
     "application:init": "node application-artifacts.mjs --init",
     "build:dashboard": "node build-dashboard.mjs",
+<<<<<<< HEAD
     "serve:dashboard": "cd dashboard && go run .",
     "postinstall": "node -e \"process.exit(['','0','false'].includes((process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD||'').toLowerCase())?1:0)\" || npx playwright install chromium || npx playwright install chromium || node -e \"console.warn('\\ncareer-ops: could not install Playwright Chromium. Everything else is installed; PDF generation and browser checks need it. Run: npx playwright install chromium')\"",
+=======
+    "serve:dashboard": "cd dashboard && go run . --path ..",
+    "postinstall": "npx playwright install chromium --with-deps || npx playwright install chromium --with-deps",
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     "manifesto": "node manifesto.mjs"
   },
   "keywords": [
@@ -124,10 +155,16 @@
   "license": "MIT",
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
+<<<<<<< HEAD
     "dotenv": "^18.0.4",
     "js-yaml": "^5.3.0",
     "pdfjs-dist": "6.5.438",
     "playwright": "1.65.2",
     "undici": "^8.13.1"
+=======
+    "dotenv": "^17.0.0",
+    "js-yaml": "^4.3.1",
+    "playwright": "1.62.1"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }

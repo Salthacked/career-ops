@@ -133,6 +133,7 @@ try {
   if (unresolvedThrew) pass('getro.fetch() throws an actionable error when collection_id cannot be resolved');
   else fail('getro.fetch() should throw when __NEXT_DATA__ has no network.id');
 
+<<<<<<< HEAD
   // ctx.idCache — the collection id is kept per board host between scans.
   const memCache = (initial = {}) => {
     const values = new Map(Object.entries(initial));
@@ -191,6 +192,8 @@ try {
   if (overrideCache.values.get('jobs.examplevc.example').id === '5555') pass('getro.fetch() lets getro_collection win over a cached id and leaves the cache alone');
   else fail('getro.fetch() should not touch the cache when getro_collection is set');
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // fetch() passes redirect:'error' and a referer derived from careers_url.
   let getroOpts = null;
   const getroJobs = await getro.fetch(okEntry, {
@@ -217,6 +220,7 @@ try {
   if (getroLocations[0]?.location === 'Zurich, Bern, Remote') pass('getro.fetch() joins multiple locations and appends a Remote tag from work_mode');
   else fail(`getro.fetch() location = ${JSON.stringify(getroLocations[0]?.location)}`);
 
+<<<<<<< HEAD
   // workplaceType comes from work_mode ("remote" | "on_site"); anything else leaves it unset.
   const getroModes = await getro.fetch(okEntry, {
     fetchJson: async () => ({
@@ -233,6 +237,8 @@ try {
     pass('getro.fetch() leaves workplaceType unset for on_site, an unknown or a null work_mode');
   else fail(`getro.fetch() other work_mode = ${JSON.stringify(getroModes.slice(1).map((j) => j.workplaceType))}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Salary is extracted from the cents fields when the compensation_period is annual.
   const getroSalary = await getro.fetch(okEntry, {
     fetchJson: async () => ({
@@ -305,6 +311,7 @@ try {
   if (getroAged.length === 0 && getroAgePages === 1) pass('getro.fetch() stops pagination once postings cross getro_max_age_days');
   else fail(`getro.fetch() age-cutoff handling: ${getroAgePages} pages, ${getroAged.length} jobs kept`);
 
+<<<<<<< HEAD
   // A board can pin `featured` postings above the newest-first order. An old pin
   // is dropped, but it must not stop the walk: the pages after it are still new.
   const freshCreatedAt = Math.floor((Date.now() - 2 * 86_400_000) / 1000);
@@ -430,6 +437,8 @@ try {
     fail(`getro.fetch() failed last page: truncated = ${JSON.stringify(capFailLast.truncated)}, probe=cap ${JSON.stringify(capProbeEqual.truncated)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // A transient failure (timeout/abort — no .status set, matching a real AbortError)
   // is retried and recovers transparently instead of truncating the board (#2506).
   let getroRetryAttempts = 0;
@@ -473,6 +482,7 @@ try {
     fail(`getro.fetch() later-page failure handling: ${JSON.stringify(getroLaterPageFail)}`);
   }
 
+<<<<<<< HEAD
   // The truncation warning names the failed page in 1-based numbering, the pages
   // the walk planned to read, and the requests really made for that page.
   const truncationWarning = async (rejection) => {
@@ -504,6 +514,8 @@ try {
   if (stringWarning.includes('truncated at page 2 of 5 after an unknown number of attempts (1 jobs): plain string rejection')) pass('getro.fetch() warning says the attempts are unknown when a later page rejects with a non-object');
   else fail(`getro.fetch() string rejection truncation warning: ${stringWarning}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Malformed / empty payload → empty array, no crash, no infinite pagination.
   const getroEmpty = await getro.fetch(okEntry, { fetchJson: async () => ({}) });
   if (Array.isArray(getroEmpty) && getroEmpty.length === 0) pass('getro.fetch() tolerates an empty payload');

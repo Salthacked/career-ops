@@ -291,6 +291,7 @@ try {
     fail('parseOracleResponse should be empty-safe on malformed bodies');
   }
 
+<<<<<<< HEAD
   // ── secondaryLocations: every place a requisition is open in ────────
   // buildApiUrl() expands requisitionList.secondaryLocations, where a
   // requisition open in several places lists the ones besides its
@@ -367,6 +368,8 @@ try {
     fail(`location_filter allow: [Seattle] rejected ${JSON.stringify(multi?.location)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // ── fetch: normalization + redirect:error + trusted host ────────────
   let capturedUrl = null;
   let capturedOpts = null;
@@ -499,6 +502,7 @@ try {
     fail(`retry: attempts=${attempts}, slept=${slept}, jobs=${JSON.stringify(retried)}`);
   }
 
+<<<<<<< HEAD
   // ── a board cut short by max_pages says so (lib/board-truncation.mjs) ──
   {
     const cut = await oc.fetch(
@@ -820,6 +824,8 @@ try {
       : fail(`branded fetch: ${jobs.length} jobs, hosts=${calls.map(hostOf).join(',')}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`oraclecloud provider tests crashed: ${e.message}`);
 }

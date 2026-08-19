@@ -7,6 +7,7 @@
  * newly introduced system paths without touching user data.
  */
 
+<<<<<<< HEAD
 import { readFileSync, existsSync, rmSync, realpathSync } from 'fs';
 import { execFileSync, spawnSync } from 'child_process';
 import { dirname, join, sep } from 'path';
@@ -16,6 +17,9 @@ import {
   consumeReexecMarker,
   isSafeManifestPath,
 } from './update-system.mjs';
+=======
+import { readFileSync, existsSync } from 'fs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 let passed = 0;
 let failed = 0;
@@ -142,6 +146,7 @@ const systemPaths = extractArray('SYSTEM_PATHS', manifestSource);
 const userPaths = extractArray('USER_PATHS');
 const bootstrapPaths = extractArray('BOOTSTRAP_PATHS');
 
+<<<<<<< HEAD
 if (/const updateConfirmed = process\.argv\.includes\('--confirm'\)[\s\S]{0,160}isReexec/.test(source) &&
     /Installation requires explicit confirmation/.test(source) &&
     /'apply',\s*'--confirm'/.test(source) &&
@@ -256,6 +261,8 @@ try {
   rmSync(dirname(marker.path), { recursive: true, force: true });
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Every concrete (non-directory) manifest entry (SYSTEM_PATHS or
 // BOOTSTRAP_PATHS) must exist in the working tree. A path deleted upstream
 // but left in the manifest survives as a permanent `error: pathspec ...` in
@@ -263,6 +270,7 @@ try {
 // exempt: git checkout of a directory pathspec tolerates content drift
 // inside it. Add an entry to ALLOWED_MISSING_ENTRIES only with a comment
 // justifying why it may legitimately be absent.
+<<<<<<< HEAD
 const ALLOWED_MISSING_ENTRIES = new Set([
   // Retired by #3765, which moved these four suites into tests/. They are kept
   // in SYSTEM_PATHS deliberately so `staleSystemFiles` can still prune an
@@ -283,6 +291,9 @@ const ALLOWED_MISSING_ENTRIES = new Set([
   // Same reason: moved to tests/tracker-writer-lock.test.mjs (#4759).
   'tracker-writer-lock-tests.mjs',
 ]);
+=======
+const ALLOWED_MISSING_ENTRIES = new Set([]);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 for (const [listName, entries] of [['SYSTEM_PATHS', systemPaths], ['BOOTSTRAP_PATHS', bootstrapPaths]]) {
   for (const entry of entries) {
     if (entry.endsWith('/')) continue;
@@ -314,6 +325,11 @@ const requiredSystemPaths = [
   '.qwen/',
   '.antigravitycli/skills/',
   '.grok/skills/',
+<<<<<<< HEAD
+=======
+  '.cursor/skills/',
+  'tracker-columns-tests.mjs',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'updater-migration-tests.mjs',
   'README.ar.md',
   'README.de.md',
@@ -330,6 +346,7 @@ const requiredSystemPaths = [
 
 const requiredBootstrapPaths = [
   '.agents/',
+  '.cursor/skills/',
   '.opencode/skills/',
   '.antigravitycli/skills/',
   '.grok/skills/',
@@ -624,6 +641,96 @@ const twoPassManifestChecks = [
     name: 'rollback deletes the worktree copy only after a successful git rm (#2015)',
     pattern: /removed = true;[\s\S]{0,400}?if \(removed\) \{[\s\S]{0,80}?rmSync/,
   },
+  {
+    // A client whose manifest predates the target checks out only its own
+    // paths, so everything added upstream since is silently absent and apply
+    // still printed "Update complete" (#1998).
+    name: 'apply verifies the target manifest materialized before claiming success (#1998)',
+    pattern: /missingFromTargetManifest\(remoteSystemPaths\)/,
+  },
+  {
+    name: 'an incomplete apply exits non-zero instead of reporting success (#1998)',
+    pattern: /Update incomplete[\s\S]{0,600}?process\.exit\(1\)/,
+  },
+  {
+    // execFileSync inherits stderr, so an expected per-path skip printed git's
+    // raw pathspec error right before the success banner (#1998).
+    // The trailing spread is the #2337 preserve-exclusions; the property this
+    // pins is the runner (gitQuiet, not git) and the ref, not the arity.
+    name: 'per-path checkout pipes stderr so expected skips stay quiet (#1998)',
+    pattern: /gitQuiet\('checkout',\s*'FETCH_HEAD',\s*'--',\s*path(?:,\s*\.\.\.\w+)?\)/,
+  },
+  {
+    // #2337: a system file this install edited must be listed and backed up
+    // before the checkout, not overwritten in silence.
+    name: 'locally edited system files are detected before checkout (#2337)',
+    pattern: /const atRisk = locallyModifiedSystemFiles\(updatePaths, 'FETCH_HEAD'\)/,
+  },
+  {
+    name: 'the local copy is saved as .bak before any overwrite (#2337)',
+    pattern: /copyFileSync\([\s\S]{0,80}?backup\)/,
+  },
+  {
+    name: 'overwriting a locally edited system file requires --force (#2337)',
+    pattern: /updateForce[\s\S]{0,400}?preservedPaths\.push\(\.\.\.atRisk\)/,
+  },
+  {
+    // Excluded paths must stay out of the scoped commit too, or the
+    // "auto-update" commit records the very edit the user kept (#2337).
+    name: 'preserved paths are excluded from the update commit (#2337)',
+    pattern: /pathsToStage = \[\.\.\.updated, \.\.\.preserveSpecs\]/,
+  },
+  {
+    name: 'skipped upstream-absent paths are summarized explicitly (#1998)',
+    pattern: /Skipped \$\{skippedPaths\.length\} path\(s\) absent upstream/,
+  },
+  {
+    // existsSync on a pre-existing directory (docs/) would call it materialized
+    // even when the target added files under it — the verification must recurse
+    // into directory entries against FETCH_HEAD (#1998 CodeRabbit review).
+    name: 'manifest verification recurses into directory entries via ls-tree (#1998)',
+    pattern: /ls-tree', '-r', '--name-only', 'FETCH_HEAD'[\s\S]{0,400}?treeFiles\.some\(f => !existsSync/,
+  },
+  {
+    // A checkout failure is only an expected skip when the path is truly absent
+    // from FETCH_HEAD; timeouts/permission errors must rethrow, not report
+    // success (#1998 CodeRabbit review).
+    name: 'a checkout failure only skips when the path is absent upstream, else rethrows (#1998)',
+    pattern: /catch \{ absentUpstream = true; \}\s*if \(!absentUpstream\) throw err;/,
+  },
+  {
+    // `git checkout HEAD -- docs/` restores tracked content but never removes
+    // paths HEAD lacks, so files the update introduced under a directory
+    // pathspec survived the rollback as staged additions (#2015).
+    name: 'revertPaths clears additions HEAD lacks under a directory pathspec (#2015)',
+    pattern: /removeAdditionsNotInHead\(p, protectedPaths, ctx\)/,
+  },
+  {
+    name: 'removeAdditionsNotInHead only targets additions, never modifications (#2015)',
+    pattern: /'--diff-filter=A'/,
+  },
+  {
+    // The cleanup must not delete a file the user already had staged before the
+    // update ran, only additions the update itself introduced (#2015 review).
+    name: 'rollback cleanup skips pre-update staged paths (protectedPaths) (#2015)',
+    pattern: /if \(protectedPaths\.has\(file\)\) continue;/,
+  },
+  {
+    name: 'revertPaths receives the pre-update snapshot at its call sites (#2015)',
+    pattern: /revertPaths\(updated, initialStatusPaths\)/,
+  },
+  {
+    // -z output is NUL-delimited/unquoted, so a path with spaces or newlines is
+    // not mangled by split('\n').trim() (#2015 review).
+    name: 'rollback cleanup parses NUL-delimited git output (#2015)',
+    pattern: /'--cached', '-z', '--name-only', '--diff-filter=A'[\s\S]*?added\.split\('\\0'\)\.filter/,
+  },
+  {
+    // The worktree file is deleted only after git rm succeeds, so a failed
+    // index removal never strands a staged addition with no file (#2015).
+    name: 'rollback deletes the worktree copy only after a successful git rm (#2015)',
+    pattern: /removed = true;[\s\S]{0,400}?if \(removed\) \{[\s\S]{0,80}?rmSync/,
+  },
 ];
 
 for (const check of twoPassManifestChecks) {
@@ -759,12 +866,27 @@ for (const userPath of ['cv.md', 'config/profile.yml', 'modes/_profile.md', 'por
   else fail(`USER_PATHS missing ${userPath}`);
 }
 
+<<<<<<< HEAD
 for (const overlap of MANIFEST_USER_PATH_OVERLAPS) {
   if (systemPaths.includes(overlap)) pass(`SYSTEM_PATHS includes documented user-layer scaffold ${overlap}`);
   else fail(`SYSTEM_PATHS missing documented user-layer scaffold ${overlap}`);
 }
 
 let hasUnsafeSystemPath = false;
+=======
+const allowedSystemUserOverlap = new Set([
+  'writing-samples/README.md',
+  // System-owned scaffold inside the user-layer interview-prep/ dir (#1242):
+  // the updater ships these two, but never the real session files alongside them.
+  'interview-prep/sessions/.gitkeep',
+  'interview-prep/sessions/README.md',
+  // Same pattern for the user-layer documents/ intake dir (#1723): the
+  // updater ships the scaffold, never the user's source documents.
+  'documents/.gitkeep',
+  'documents/README.md',
+]);
+let hasSystemUserCollision = false;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 for (const systemPath of systemPaths) {
   if (!isSafeManifestPath(systemPath, userPaths)) {
     hasUnsafeSystemPath = true;

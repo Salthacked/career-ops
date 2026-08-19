@@ -16,19 +16,27 @@
 // would require changing the Provider.fetch(entry, ctx) contract itself.
 
 import { existsSync, readFileSync } from 'fs';
+<<<<<<< HEAD
 import { loadYaml } from '../lib/yaml-document.mjs';
 import { getProfilePath } from '../path-resolver.mjs';
+=======
+import * as yaml from 'js-yaml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Matches the CAREER_OPS_PROFILE override already honored by scan.mjs,
 // cv-templates.mjs, followup-cadence.mjs, plugins/_engine.mjs, and
 // test-all.mjs — without this, a user with that env var set would get
 // silently different fallback behavior here than everywhere else.
+<<<<<<< HEAD
 // Read at call time, not at import: a module-level constant froze whatever
 // the variable held when the first provider loaded, so a test could not
 // isolate the fallback from a developer's own CAREER_OPS_PROFILE.
 function defaultProfilePath() {
   return getProfilePath();
 }
+=======
+const DEFAULT_PROFILE_PATH = process.env.CAREER_OPS_PROFILE || 'config/profile.yml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 function cleanKeywords(value) {
   const arr = Array.isArray(value) ? value : [];
@@ -62,10 +70,17 @@ export function profileTargetKeywords(profile) {
  * @param {string} [profilePath]
  * @returns {string[]}
  */
+<<<<<<< HEAD
 export function resolveProfileKeywords(profilePath = defaultProfilePath()) {
   if (!existsSync(profilePath)) return [];
   try {
     const profile = loadYaml(readFileSync(profilePath, 'utf-8')) || {};
+=======
+export function resolveProfileKeywords(profilePath = DEFAULT_PROFILE_PATH) {
+  if (!existsSync(profilePath)) return [];
+  try {
+    const profile = yaml.load(readFileSync(profilePath, 'utf-8')) || {};
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return profileTargetKeywords(profile);
   } catch {
     return [];

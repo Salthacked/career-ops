@@ -8,7 +8,11 @@
  * modes (apply Step 9, followup, batch) call this instead of editing the table.
  *
  * Usage:
+<<<<<<< HEAD
  *   node set-status.mjs <tracker#|company> <state> [--note "..."] [--role "..."] [--force] [--dry-run] [--json]
+=======
+ *   node set-status.mjs <report#|company> <state> [--note "..."] [--role "..."] [--force] [--dry-run] [--json]
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Row resolution:
  *   - --row N     → exact match on the # column, stated explicitly
@@ -68,6 +72,7 @@
  * `"followupSeedCandidate": true` — the hook point for seeding
  * data/follow-ups.md with the default cadence (#1430, not implemented here).
  *
+<<<<<<< HEAD
  * When the new status is Interview and no JD is archived yet for the row
  * (no embedded `## Job Description` section, no jds/ capture), this also
  * triggers `archive-posting.mjs --report=N <url>` — the last reliable moment
@@ -80,19 +85,29 @@
  * pass it: they kill this script after 30s, and the archive alone can take
  * longer than that.
  *
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Every real status change also appends one line to the transition ledger
  * (status-log.tsv, sibling of the tracker file):
  *   {tracker#}\t{date}\t{from}\t{to}\t{source}\t
  * Source is `set-status` unless --source names the caller delegating here.
  * Date defaults to today; pass --on YYYY-MM-DD when the transition actually
+<<<<<<< HEAD
  * happened earlier ("they replied Tuesday"). Rewriting a dated Applied cell
  * keeps that cell's day on the log when the notes have no Applied date.
  * The append is observation-only:
+=======
+ * happened earlier ("they replied Tuesday"). The append is observation-only:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * if it fails, a warning goes to stderr and the exit code is unchanged — the
  * tracker remains the source of truth for state. Read by funnel-velocity.mjs.
  *
  * Two rules the reader enforces that this writer never has to think about,
+<<<<<<< HEAD
  * because it canonicalizes the prior status and always writes its own source.
+=======
+ * because it always has a real prior status and always writes its own source.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Any other producer does have to, so they are stated here:
  *   - An unknown from- or to-state is the sentinel "-", never an empty cell.
  *     funnel-velocity.mjs reads the two columns differently: a from of "-"
@@ -113,9 +128,10 @@
  *     the note column.
  */
 
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, appendFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { createHash } from 'node:crypto';
 import { extractTrackerReportNumbers, parseMarkdownLinks, soleMarkdownLink, resolveColumns, parseTrackerRow, normalizeTextKey, splitTrackerCells, trackerRowSeparator, trackerRowIdentity } from './tracker-parse.mjs';
 import { roleFuzzyMatch } from './role-matcher.mjs';
@@ -124,6 +140,14 @@ import {
   resolveTrackerPath, writeFileAtomic, loadCanonicalStates, resolveCanonicalState, stripStatusDecoration, statusTextAfterDate, statusDateInCell,
   prependNote, hasNoteEntry, normalizeCompany, cell, CLI_EXIT, makeCliFailWith, makeCliFailUsage, acquireTrackerLockForCli,
   appendLedgerRows, companiesMatchIgnoringCorporateForm,
+=======
+import { extractTrackerReportNumbers, resolveColumns, parseTrackerRow, normalizeTextKey } from './tracker-parse.mjs';
+import { roleFuzzyMatch } from './role-matcher.mjs';
+import { localToday } from './lib/local-today.mjs';
+import {
+  rebuildRow, resolveTrackerPath, writeFileAtomic, loadCanonicalStates, resolveCanonicalState,
+  normalizeCompany, cell, CLI_EXIT, makeCliFailWith, acquireTrackerLockForCli,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } from './tracker-utils.mjs';
 import { getCareerOpsRoot, resolveTrackerPathForWrite } from './path-resolver.mjs';
 import {
@@ -149,19 +173,28 @@ const STATES_FILE = join(CODE_ROOT, 'templates/states.yml');
 // acquireTrackerLockForCli() itself (tracker-utils.mjs), via CLI_EXIT.LOCK_TIMEOUT.
 const { OK: EXIT_OK, USAGE: EXIT_USAGE, NOT_FOUND: EXIT_NOT_FOUND, AMBIGUOUS: EXIT_AMBIGUOUS } = CLI_EXIT;
 
+<<<<<<< HEAD
 const USAGE = `Usage: node set-status.mjs <tracker#|company> <state> [--note "..."] [--role "..."] [--on YYYY-MM-DD] [--force] [--dry-run] [--json]
        node set-status.mjs --row N <state> [...]        (explicit tracker row ID)
        node set-status.mjs --report N <state> [...]     (explicit report ID)
        node set-status.mjs --report-link N <state> [...] (strict Report-cell identity)
        node set-status.mjs <tracker#|company> --undo [--dry-run] [--json]
+=======
+const USAGE = `Usage: node set-status.mjs <report#|company> <state> [--note "..."] [--role "..."] [--on YYYY-MM-DD] [--force] [--dry-run] [--json]
+       node set-status.mjs --row N <state> [...]        (explicit tracker row ID)
+       node set-status.mjs --report N <state> [...]     (explicit report ID)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   <tracker#|company> Row selector: tracker # (exact) or company name (normalized match)
                      A list such as 14,78 is not a company. Run one command per row.
   <state>            Canonical state from templates/states.yml (aliases accepted)
   --row N            Select by tracker # explicitly (unambiguous; skips the mismatch guard)
   --report N         Select the row whose Report cell links report #N
+<<<<<<< HEAD
   --report-link N    Select an exact numeric Report link; reject malformed cells
                      and unknown current states (used by the dashboard)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   --note "..."       Append to the Notes cell ("; "-separated, idempotent)
   --note=VALUE       Pass a literal note, including text beginning with --
   --replace-note "OLD" Replace whole OLD notes with --note text; fail if neither is present
@@ -170,6 +203,7 @@ const USAGE = `Usage: node set-status.mjs <tracker#|company> <state> [--note "..
                      pass it when the transition happened earlier than it's recorded)
   --source NAME      Attribution for the transition ledger: set-status (default)
                      or web (a caller delegating to this script)
+<<<<<<< HEAD
   --expect-tracker HASH  Require the tracker's exact UTF-8 content to match this
                      lowercase SHA-256 hash; checked under the writer lock
   --expect-row HASH  Require the selected row, every cell but Status, to match this
@@ -188,10 +222,16 @@ const USAGE = `Usage: node set-status.mjs <tracker#|company> <state> [--note "..
   --detach-jd-archive  On a transition into Interview, start the JD archive in the
                      background instead of waiting for it (used by the web UI
                      and the dashboard, whose status calls time out at 30s)
+=======
+  --force            Allow a numeric selector despite a report-link mismatch, or despite a
+                     report-less row whose number another row claims as its report link
+  --dry-run          Resolve and validate, but write nothing
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   --json             Machine-readable output on stdout (errors included)
 
   Tracker row IDs and report IDs are separate counters that diverge permanently
   once any row exists without a report. Prefer --row/--report (or the company
+<<<<<<< HEAD
   name) over a bare number, and prefer any of them over --force.
 
 Examples:
@@ -233,11 +273,15 @@ function renderStatesSection() {
     '  closed req; Rejected is theirs; SKIP means never applied for.',
   ].join('\n');
 }
+=======
+  name) over a bare number, and prefer any of them over --force.`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── argument parsing ─────────────────────────────────────────────
 
 const rawArgs = process.argv.slice(2);
 const positional = [];
+<<<<<<< HEAD
 const flags = { note: null, replaceNote: null, role: null, on: null, row: null, report: null, reportLink: null, source: null, force: false, dryRun: false, undo: false, repairStatusLog: false, repairFollowup: false, detachJdArchive: false, json: false, expectTracker: null, expectRow: null, expectStatus: null };
 const VALUE_FLAGS = { '--note': 'note', '--replace-note': 'replaceNote', '--role': 'role', '--on': 'on', '--row': 'row', '--report': 'report', '--report-link': 'reportLink', '--source': 'source', '--expect-tracker': 'expectTracker', '--expect-row': 'expectRow', '--expect-status': 'expectStatus' };
 
@@ -265,6 +309,10 @@ if (wantsHelp(rawArgs)) {
   console.log(`${USAGE}\n${renderStatesSection()}`);
   process.exit(EXIT_OK);
 }
+=======
+const flags = { note: null, role: null, on: null, row: null, report: null, source: null, force: false, dryRun: false, json: false };
+const VALUE_FLAGS = { '--note': 'note', '--role': 'role', '--on': 'on', '--row': 'row', '--report': 'report', '--source': 'source' };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Who is driving this write. A caller that delegates here instead of touching
 // the tracker itself — the web status route — needs its ledger rows to stay
@@ -275,6 +323,7 @@ if (wantsHelp(rawArgs)) {
 // allow-list, so an unrecognized label would be persisted here and then
 // silently dropped there. Rejecting it at the boundary keeps the two ends from
 // disagreeing about what a valid source is.
+<<<<<<< HEAD
 const WRITER_SOURCES = new Set(['set-status', 'web', 'reply-watch']);
 
 // Before the parse loop: failUsage runs on the first bad token, and a const
@@ -290,6 +339,13 @@ for (let i = 0; i < rawArgs.length; i++) {
   if (a.startsWith('--note=')) {
     flags.note = a.slice('--note='.length);
   } else if (a in VALUE_FLAGS) {
+=======
+const WRITER_SOURCES = new Set(['set-status', 'web']);
+
+for (let i = 0; i < rawArgs.length; i++) {
+  const a = rawArgs[i];
+  if (a in VALUE_FLAGS) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Never consume a following flag as the value: "--note --dry-run" would
     // silently disable dry-run and turn a preview into a real write.
     const value = rawArgs[i + 1];
@@ -298,15 +354,22 @@ for (let i = 0; i < rawArgs.length; i++) {
     }
     // --row/--report name a row by number; a non-numeric value is a typo, and
     // silently treating it as "no match" would hide the mistake.
+<<<<<<< HEAD
     if ((a === '--row' || a === '--report' || a === '--report-link') && !/^\d+$/.test(value)) {
+=======
+    if ((a === '--row' || a === '--report') && !/^\d+$/.test(value)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       failUsage(`${a} expects a positive integer, got "${value}"`);
     }
     if (a === '--source' && !WRITER_SOURCES.has(value)) {
       failUsage(`--source expects one of ${[...WRITER_SOURCES].join(', ')}, got "${value}"`);
     }
+<<<<<<< HEAD
     if ((a === '--expect-tracker' || a === '--expect-row') && (value.length !== 64 || !/^[a-f0-9]{64}$/.test(value))) {
       failUsage(`${a} expects a lowercase SHA-256 hash (64 hex characters)`);
     }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     flags[VALUE_FLAGS[a]] = value;
     i++;
   }
@@ -321,6 +384,7 @@ for (let i = 0; i < rawArgs.length; i++) {
   else { positional.push(a); }
 }
 
+<<<<<<< HEAD
 if (flags.replaceNote !== null && (!cell(flags.replaceNote) || flags.note === null || !cell(flags.note))) {
   failUsage('--replace-note requires non-empty OLD and --note NEW values');
 }
@@ -347,6 +411,21 @@ if (flags.undo) {
     failUsage(positional.length === 0
       ? `Expected the state after ${flags.row !== null ? '--row' : flags.report !== null ? '--report' : '--report-link'}`
       : `With ${flags.row !== null ? '--row' : flags.report !== null ? '--report' : '--report-link'} the only positional argument is the state, got ${positional.length}`);
+=======
+// --row and --report ARE the selector, so they replace the positional one.
+// Accepting both would leave two competing answers to "which row?"; refuse
+// rather than pick, since picking wrong writes to the wrong application.
+if (flags.row !== null && flags.report !== null) {
+  failUsage('--row and --report are mutually exclusive — they name different number spaces');
+}
+const explicitSelector = flags.row !== null || flags.report !== null;
+
+if (explicitSelector) {
+  if (positional.length !== 1) {
+    failUsage(positional.length === 0
+      ? `Expected the state after ${flags.row !== null ? '--row' : '--report'}`
+      : `With ${flags.row !== null ? '--row' : '--report'} the only positional argument is the state, got ${positional.length}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 } else if (positional.length !== 2) {
   failUsage(positional.length === 0 ? null : `Expected 2 arguments (selector, state), got ${positional.length}`);
@@ -379,6 +458,32 @@ const isBareNumericSelector = selector !== null && /^\d+$/.test(selector);
 // Shared with every other canonical tracker-writer CLI (tracker-utils.mjs) so
 // the JSON-vs-human error contract can't drift between them.
 const failWith = makeCliFailWith(flags.json);
+<<<<<<< HEAD
+=======
+
+/**
+ * Print usage (plus an optional specific complaint) and exit 1.
+ *
+ * With --json a structured usage-error payload goes to stdout (same shape as
+ * failWith) so machine callers always parse one stream. failUsage can fire
+ * mid-argv-parse — before flags.json is settled — so JSON mode is detected
+ * from the raw argv directly.
+ *
+ * @param {string|null} message - What was wrong with the invocation, if known.
+ * @returns {never}
+ */
+function failUsage(message) {
+  const msg = message ?? 'Expected 2 arguments: <report#|company> <state>';
+  if (rawArgs.includes('--json')) {
+    console.log(JSON.stringify({ error: msg, code: 'usage' }));
+    console.error(`❌ ${msg}`);
+  } else {
+    if (message) console.error(`❌ ${message}\n`);
+    console.error(USAGE);
+  }
+  process.exit(EXIT_USAGE);
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── state validation (before anything touches the tracker) ──────
 
@@ -484,6 +589,7 @@ function resolveCandidates(matches, { notFound, ambiguous }) {
  * @returns {object} The single matched row. Exits the process on 0 or 2+ matches.
  */
 function resolveRow(rows) {
+<<<<<<< HEAD
   // --report-link is the dashboard's strict identity selector: only the
   // dedicated Report cell may identify the row, and every candidate must have
   // exactly one well-formed link. References in Notes or malformed cells are
@@ -503,12 +609,18 @@ function resolveRow(rows) {
     });
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // --report N: resolve through the Report cell, which is the number space a
   // caller reading a report filename actually has in hand.
   if (flags.report !== null) {
     const num = parseInt(flags.report, 10);
     return resolveCandidates(
+<<<<<<< HEAD
       rows.filter(r => extractTrackerReportNumbers(r.report, r.notes).includes(num)),
+=======
+      rows.filter(r => extractTrackerReportNumbers(r.report).includes(num)),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       {
         notFound: `No tracker row links report #${num}. (Report IDs and tracker row IDs differ — ` +
           'use --row N to select by tracker #.)',
@@ -538,6 +650,7 @@ function resolveRow(rows) {
 
   const key = normalizeCompany(selector);
   if (!key) failUsage(`Selector "${selector}" is empty after normalization`);
+<<<<<<< HEAD
   // Exact key first. A legal suffix (Inc, LLC) is a different key, so fall
   // back to the same corporate-form rule outcome and dedup already use.
   // Only when nothing matched exactly. Two hits stay ambiguous.
@@ -547,6 +660,10 @@ function resolveRow(rows) {
   }
   return resolveCandidates(
     matches,
+=======
+  return resolveCandidates(
+    rows.filter(r => normalizeCompany(r.company) === key),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     {
       notFound: `No tracker row with company matching "${selector}"`,
       ambiguous: (count, listing) =>
@@ -608,7 +725,11 @@ const target = resolveRow(rows);
 // teaches callers to pass --force, which disables it everywhere including the
 // cases it was written for.
 if (isBareNumericSelector && !flags.force) {
+<<<<<<< HEAD
   const reportNums = extractTrackerReportNumbers(target.report, target.notes);
+=======
+  const reportNums = extractTrackerReportNumbers(target.report);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const mismatched = reportNums.filter(num => num !== target.num);
   if (mismatched.length > 0) {
     failWith(
@@ -634,7 +755,11 @@ if (isBareNumericSelector && !flags.force) {
   // not see. Bare "#N" then names two applications at once and must not write.
   if (reportNums.length === 0) {
     const num = parseInt(selector, 10);
+<<<<<<< HEAD
     const linkers = rows.filter(r => r !== target && extractTrackerReportNumbers(r.report, r.notes).includes(num));
+=======
+    const linkers = rows.filter(r => r !== target && extractTrackerReportNumbers(r.report).includes(num));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (linkers.length > 0) {
       const listing = linkers.map(r => `#${r.num}\t${r.company}\t${r.role}`).join('\n');
       failWith(
@@ -1124,6 +1249,34 @@ if (!undone && statusChanged && newStatus === 'Interview' && !flags.dryRun) {
     json: flags.json,
   });
 }
+<<<<<<< HEAD
+=======
+
+// ── status-log append (transition ledger, read by funnel-velocity.mjs) ──
+// Observation trail only: the tracker stays the source of truth for STATE,
+// the ledger records WHEN transitions happened. A failed append is a warning,
+// never a failure — the status write above already succeeded. Sibling of the
+// tracker file so CAREER_OPS_TRACKER redirects (tests, custom layouts) keep
+// the ledger next to the tracker it describes. Inside the lock window, so
+// concurrent writers can't interleave lines.
+let statusLogged = false;
+if (statusChanged && !flags.dryRun) {
+  const logPath = join(dirname(APPS_FILE), 'status-log.tsv');
+  // LOCAL today: the UTC day is TOMORROW for a west-of-Greenwich evening run,
+  // so this appended a status-log row dated a day that had not happened yet
+  // (#2932, mirroring #2765). status-log.tsv is what funnel-velocity reads for
+  // time-between-stages, so a future-dated transition skews the interval it
+  // measures rather than just looking odd in the file.
+  const eventDate = flags.on ?? localToday();
+  try {
+    appendFileSync(logPath, `${target.num}\t${eventDate}\t${oldStatus}\t${newStatus}\t${flags.source ?? 'set-status'}\t\n`);
+    statusLogged = true;
+  } catch (err) {
+    console.error(`⚠ status-log append failed (status change itself succeeded): ${err.message}`);
+  }
+}
+lock?.release();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── report ───────────────────────────────────────────────────────
 
@@ -1137,6 +1290,7 @@ const result = {
   ...(note != null ? { note } : {}),
   ...(replacedNote !== null ? { replacedNote } : {}),
   ...(flags.dryRun ? { dryRun: true } : {}),
+<<<<<<< HEAD
   // Fire the #1430 hook on an actual transition INTO Applied or an explicit
   // lifecycle repair retry. The seeder itself is idempotent, so a repair retry
   // cannot stack duplicate follow-ups.
@@ -1150,6 +1304,13 @@ const result = {
   ...(statusChanged && !flags.dryRun ? { statusLogged } : {}),
   ...(statusLogRepaired ? { statusLogRepaired } : {}),
   ...(statusLogRepair ? { statusLogRepair } : {}),
+=======
+  // Fire the #1430 hook only on an actual transition INTO Applied — an
+  // idempotent re-run of an already-Applied row must not invite a consumer
+  // to seed a duplicate follow-up.
+  ...(statusChanged && newStatus === 'Applied' ? { followupSeedCandidate: true } : {}),
+  ...(statusChanged && !flags.dryRun ? { statusLogged } : {}),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   tracker: APPS_FILE,
 };
 

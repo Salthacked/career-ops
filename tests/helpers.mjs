@@ -2,6 +2,7 @@
 // Moved verbatim from test-all.mjs (issue #1440); no framework by design:
 // the suite must run on a fresh clone with only Node.
 import { execFileSync } from 'child_process';
+<<<<<<< HEAD
 import { accessSync, appendFileSync, constants, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync as _rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { basename, join, dirname, resolve, sep, delimiter } from 'path';
@@ -16,6 +17,11 @@ import { formatManifest, looseManifest } from '../seeds/employers-fold.mjs';
 import { chunkInbox } from '../seeds/employers-import.mjs';
 import { INBOX_DIR } from '../seeds/employers-inbox.mjs';
 import { loadOwnDomainContributors } from '../seeds/employers-validate.mjs';
+=======
+import { existsSync, readdirSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(__dirname, '..');   // repo root (tests/ lives one level down)
@@ -489,11 +495,14 @@ export function finish() {
   // stay authoritative for inline assertions; this only adds a failure source
   // that was already being computed and thrown away.
   const runnerFailed = Boolean(process.exitCode);
+<<<<<<< HEAD
   // Before the summary, so a run that wrote to the developer's data cannot
   // print "All tests passed" above the line that says it did (#5113).
   const drift = realDataRootDrift();
   if (drift) fail(drift.join('\n     '));
   reportFailures();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   console.log('\n' + '='.repeat(50));
   console.log(`📊 Results: ${passed} passed, ${failed} failed, ${warnings} warnings`
     + (runnerFailed ? ' — plus failures in a discovered node:test suite (see above)' : ''));
@@ -540,6 +549,18 @@ const WINDOWS_BASH_CANDIDATES = [
     join(root, 'apps', 'git', 'current', 'bin', 'bash.exe'),
     join(root, 'apps', 'git', 'current', 'usr', 'bin', 'bash.exe'),
   ]),
+<<<<<<< HEAD
+=======
+];
+
+// Same discovery problem, same fix: cygpath must come from the SAME Git
+// install as the bash above. Mixing them is #1409 in reverse -- cygpath emits
+// /c/... while WSL bash expects /mnt/c/..., so the path silently fails to
+// resolve inside the shell that receives it.
+const WINDOWS_CYGPATH_CANDIDATES = [
+  'C:\\Program Files\\Git\\usr\\bin\\cygpath.exe',
+  ...SCOOP_ROOTS.map((root) => join(root, 'apps', 'git', 'current', 'usr', 'bin', 'cygpath.exe')),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ];
 
 /**
@@ -783,9 +804,12 @@ export function run(cmd, args = [], opts = {}) {
     lastFailure = {
       status: e?.status ?? null,
       signal: e?.signal ?? null,
+<<<<<<< HEAD
       // 'ETIMEDOUT' when the timeout killed the child. A killed child has no
       // exit status, so this is the only field that says it ran out of time.
       code: e?.code ?? null,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       stdout: e?.stdout == null ? '' : String(e.stdout),
       stderr: e?.stderr == null ? '' : String(e.stderr),
     };
@@ -803,6 +827,7 @@ let lastFailure = null;
  * Cleared by a successful run so a stale record is never attributed to a later
  * command. The suite is sequential, so "most recent" is unambiguous.
  *
+<<<<<<< HEAD
  * @returns {{status: number|null, signal: string|null, code: string|null, stdout: string, stderr: string}|null}
  */
 // describeSpawn lives in helpers/describe-spawn.mjs and is re-exported here so
@@ -813,11 +838,16 @@ let lastFailure = null;
 // describe a failed child without inheriting it.
 export { describeSpawn } from './helpers/describe-spawn.mjs';
 
+=======
+ * @returns {{status: number|null, signal: string|null, stdout: string, stderr: string}|null}
+ */
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export function lastRunFailure() {
   return lastFailure;
 }
 
 /**
+<<<<<<< HEAD
  * How a failed run() ended, in the words a CI line should use.
  *
  * A timed-out `node --test` child does not look signalled: node handles
@@ -974,10 +1004,13 @@ export function runAcrossLocalDay(cmd, args = [], opts = {}) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * The last failure rendered for interpolation into a failure message, or an
  * empty string when nothing has failed, so a caller can append it
  * unconditionally without changing its message on the success path.
  *
+<<<<<<< HEAD
  * Over-long streams keep BOTH ENDS rather than the head. A failing script's
  * diagnostic line can be at either end: an early case that blew up, or — for
  * the suites here, which print a tick per assertion — the `Results:` summary
@@ -989,6 +1022,8 @@ export function runAcrossLocalDay(cmd, args = [], opts = {}) {
  * windows-latest failure of its §7 cut off mid-word one assertion short of §8's
  * verdict — the assertion added specifically to attribute that failure (#3035).
  *
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * @param {number} [maxChars=2000] - Per-stream cap, keeping a runaway log readable.
  * @returns {string}
  */
@@ -996,6 +1031,7 @@ export function formatRunFailure(maxChars = 2000) {
   if (!lastFailure) return '';
   const clip = (s) => {
     const t = String(s ?? '').trim();
+<<<<<<< HEAD
     if (!t || t.length <= maxChars) return t;
     // The marker's own width comes OUT of the budget rather than on top of it,
     // so maxChars is a promise about the string this returns. (Appending the
@@ -1022,6 +1058,10 @@ export function formatRunFailure(maxChars = 2000) {
     const head = budget >= 2 ? Math.max(1, Math.floor(budget * 0.35)) : 0;
     const tail = budget - head;
     return `${t.slice(0, head)}${mark(t.length - budget)}${t.slice(t.length - tail)}`;
+=======
+    if (!t) return '';
+    return t.length > maxChars ? `${t.slice(0, maxChars)}\n    ... (${t.length - maxChars} more chars)` : t;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   };
   const parts = [` (exit ${lastFailure.status ?? 'null'}${lastFailure.signal ? `, signal ${lastFailure.signal}` : ''})`];
   const out = clip(lastFailure.stdout);
@@ -1040,6 +1080,7 @@ export function formatRunFailure(maxChars = 2000) {
 export function fileExists(path) { return existsSync(join(ROOT, path)); }
 
 /**
+<<<<<<< HEAD
  * Every TRACKED file under `dir` whose basename matches `match`.
  *
  * Enumerated through lib/mjs-files.mjs (#3890), not a private walk. This used
@@ -1555,6 +1596,37 @@ export function linkNodeModules(destDir, root = ROOT, { link } = {}) {
   }
   symlinkSync(target, join(destDir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
   return null;
+=======
+ * Recursively collect files under `dir` whose basename matches `match`.
+ *
+ * Deterministic by construction: entries are sorted lexicographically at every
+ * level, so the result is identical on every run and every OS — the same
+ * property test-all.mjs's own `tests/` discovery relies on (#1440).
+ *
+ * A missing `dir` yields `[]` rather than throwing, so the caller reports its
+ * own contract failure (e.g. "discovery is empty") instead of the run dying
+ * mid-traversal with an ENOENT that says nothing about what was expected.
+ *
+ * @param {string} dir - Absolute directory to walk.
+ * @param {RegExp} match - Tested against each entry's basename.
+ * @param {Set<string>} [skipDirs] - Directory names never descended into.
+ * @returns {string[]} Absolute paths, parents before children.
+ */
+export function walkFiles(dir, match, skipDirs = new Set()) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  const entries = readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const entry of entries) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (!skipDirs.has(entry.name)) out.push(...walkFiles(full, match, skipDirs));
+    } else if (match.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 let bashCache = null;
@@ -1564,9 +1636,15 @@ let bashSourceCache = null;
  * Which probe in getBash() produced the current bash, or null before the first
  * getBash() call.
  *
+<<<<<<< HEAD
  * getBash() returns the bare string 'bash' from two different branches -- the
  * WSL probe and the give-up path -- so its return value alone cannot tell a
  * caller which shell it is about to run. On Windows those are not
+=======
+ * getBash() returns the bare string 'bash' from three different branches -- the
+ * WSL probe, the PATH probe, and the give-up path -- so its return value alone
+ * cannot tell a caller which shell it is about to run. On Windows those are not
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * interchangeable: 'bash' via WSL is a different OS with a different PATH and a
  * different mount scheme (/mnt/c/... vs /c/...). Recording the branch is what
  * lets a failure name the shell instead of leaving the reader to infer it
@@ -1617,6 +1695,7 @@ function warnFallbackShell(exe) {
   console.error('            assertion sees an empty result. Suspect the shell before the code under test.');
   console.error('            Install Git for Windows, or see formatRunFailure() for the raw stderr.');
 }
+<<<<<<< HEAD
 
 /**
  * The absolute path of `name` as the ambient PATH resolves it, or null when
@@ -1656,6 +1735,8 @@ function resolveOnPath(name) {
   }
   return null;
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * Resolve the bash executable to use for shell-script checks, lazily.
@@ -1671,6 +1752,7 @@ function resolveOnPath(name) {
 export function getBash() {
   if (bashCache !== null) return bashCache;
   if (process.platform !== 'win32') { bashSourceCache = 'posix'; return (bashCache = 'bash'); }
+<<<<<<< HEAD
   const pickedFromGit = firstProbeable(windowsBashCandidates(), (cmd) => {
     execFileSync(cmd, ['-c', 'true'], { stdio: 'ignore' });
     return true;
@@ -1695,6 +1777,28 @@ export function getBash() {
       return (bashCache = resolveOnPath(cmd) || cmd);
     } catch {}
   }
+=======
+  for (const cmd of WINDOWS_BASH_CANDIDATES) {
+    try {
+      execFileSync(cmd, ['-c', 'true'], { stdio: 'ignore' });
+      bashSourceCache = 'git-bash';
+      return (bashCache = cmd);
+    } catch {}
+  }
+  try {
+    // Probe via argv vector — no shell string, nothing to interpolate.
+    execFileSync('wsl', ['-e', 'bash', '-c', 'true'], { stdio: 'ignore' });
+    bashSourceCache = 'wsl';
+    return (bashCache = 'bash');
+  } catch {}
+  for (const cmd of ['bash']) {
+    try {
+      execFileSync(cmd, ['-c', 'true'], { stdio: 'ignore' });
+      bashSourceCache = 'path';
+      return (bashCache = cmd);
+    } catch {}
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   bashSourceCache = 'unresolved';
   return (bashCache = 'bash');
 }
@@ -1713,7 +1817,11 @@ export function toBashPath(wpath) {
   try {
     // execFileSync: the path is passed as an argv element, never interpolated
     // into a shell string, so quotes/spaces in it can't be re-parsed.
+<<<<<<< HEAD
     const cygpathCmd = cygpathCandidates().find((p) => existsSync(p)) || 'cygpath';
+=======
+    const cygpathCmd = WINDOWS_CYGPATH_CANDIDATES.find((p) => existsSync(p)) || 'cygpath';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const out = execFileSync(cygpathCmd, ['-u', forwardSlashed], { stdio: ['pipe', 'pipe', 'ignore'] }).toString().trim();
     if (out) return out;
   } catch {}

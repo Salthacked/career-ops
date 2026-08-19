@@ -20,6 +20,7 @@
  * specific interviewer — so a later round doesn't accidentally contradict it.
  * They carry no trust tier and never participate in the fold/gap math above;
  * look them up with getStatedObservations() or `--stated-for <tracker#>`.
+<<<<<<< HEAD
  *
  * Relocation purchasing-power (#4694, jurisdiction-compliance-lens umbrella #2026):
  * a transparent, bracket-tax-only comparison between a candidate's home
@@ -29,10 +30,13 @@
  * resolvable home location, and the table are all available — absence of any
  * of those is "not evaluated," never a guessed penalty. NOT financial or tax
  * advice; see that table's own header for the full disclaimer.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Run: node salary-gap.mjs             (JSON)
  *      node salary-gap.mjs --summary   (human-readable)
  *      node salary-gap.mjs --stated-for <tracker#>   (prior stated-comp observations, JSON)
+<<<<<<< HEAD
  *      node salary-gap.mjs --relocation --gross <amount> --posting-location "<city, province>"
  *                          [--home-location "<city, province>"] [--currency <code>]
  *                                                (ad hoc relocation comparison, JSON)
@@ -47,6 +51,8 @@
  *                                                 base64 the caller computed as text; the
  *                                                 only characters that reach argv are
  *                                                 A-Z a-z 0-9 + / = — see CWE-78 note below)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *      node salary-gap.mjs --self-test
  *
  * `--posting-location` vs `--posting-location-file` (#4696 CodeRabbit CWE-78
@@ -74,6 +80,7 @@
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+<<<<<<< HEAD
 import { getCareerOpsRoot, getProfilePath, resolveTrackerPath } from './path-resolver.mjs';
 import { resolveColumns, parseTrackerRow, extractTrackerReportLinks, extractTrackerReportNumbers } from './tracker-parse.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
@@ -81,6 +88,9 @@ import { isMainModule } from './lib/is-main-module.mjs';
 import { machineSummarySection } from './lib/machine-summary-section.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { parseAmount, parseAnnualCompensation, compensationPeriod, compensationCurrency } from './providers/_salary-text.mjs';
+=======
+import * as yaml from 'js-yaml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const CAREER_OPS = getCareerOpsRoot();
 const OBS_PATH = join(CAREER_OPS, 'data/salary-observations.tsv');
@@ -122,6 +132,7 @@ const compareIds = (a, b) => {
 const args = process.argv.slice(2);
 const summaryMode = args.includes('--summary');
 const selfTestMode = args.includes('--self-test');
+<<<<<<< HEAD
 // Relocation purchasing-power (#4694) — ad hoc mode: compute a comparison
 // directly from CLI inputs, without needing a tracker row or a saved report.
 // This is what modes/oferta.md Signal 17 calls during a FRESH evaluation,
@@ -180,6 +191,10 @@ export function decodePostingLocationB64(value) {
   }
   return { ok: true, text: text.trim() };
 }
+=======
+const statedForFlagIdx = args.indexOf('--stated-for');
+const statedForNum = statedForFlagIdx !== -1 ? args[statedForFlagIdx + 1] : null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const TRUST = {
   actual: { contract: 3, 'offer-letter': 2, 'recruiter-verbal': 1, user: 0 },
@@ -190,6 +205,40 @@ const TRUST = {
   advertised: { user: 2, 'recruiter-verbal': 1, jd: 0, 'third-party': -1 },
 };
 
+<<<<<<< HEAD
+=======
+// --- Amount parsing ---
+export function parseAmount(raw) {
+  let s = String(raw ?? '').trim();
+  if (!s || s === '?' || s === '-' || /^(n\/?a|null)$/i.test(s)) return null;
+  // Strip currency symbols anywhere (US pay-transparency ranges often repeat the
+  // symbol on both bounds: "$123,684—$254,644 USD") and a trailing 3-letter
+  // ISO-4217-style alpha token (any case — "450k SEK", "80-90k eur"). Exactly
+  // three letters, so the lone "k" magnitude suffix ("80k") is never eaten, and
+  // prose ("competitive") still fails the numeric match below even after losing
+  // its last three letters.
+  s = s.replace(/[€$£¥]/g, '').replace(/\s*[A-Za-z]{3}\s*$/, '').trim();
+  const toNum = (numStr, kFlag) => {
+    const n = parseFloat(numStr.replace(/,/g, ''));
+    return Number.isNaN(n) ? null : (kFlag ? n * 1000 : n);
+  };
+  const range = s.match(/^([\d.,]+)\s*(k)?\s*[-–—]\s*([\d.,]+)\s*(k)?$/i);
+  if (range) {
+    const lo = toNum(range[1], range[2] || range[4]); // "80-90k": k applies to both
+    const hi = toNum(range[3], range[4] || range[2]);
+    if (lo === null || hi === null) return null;
+    const min = Math.min(lo, hi), max = Math.max(lo, hi);
+    return { min, max, mid: (min + max) / 2 };
+  }
+  const single = s.match(/^([\d.,]+)\s*(k)?$/i);
+  if (single) {
+    const v = toNum(single[1], single[2]);
+    return v === null ? null : { min: v, max: v, mid: v };
+  }
+  return null;
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const VALID_TYPES = new Set(['desired', 'advertised', 'actual', 'stated']);
 
 // --- Observation log parsing (TSV) ---
@@ -210,7 +259,11 @@ export function parseObservations(content) {
     if (!VALID_TYPES.has(type)) continue;
     // blank currency cell -> UNKNOWN, so the fold's currency guard excludes it from
     // gap math ('' === '' would otherwise pass the strict-equality comparability check)
+<<<<<<< HEAD
     out.push({ num, date, type, amount, currency: currency ? currency.toUpperCase() : 'UNKNOWN', source, note, round, interviewer, parsed: parseAnnualCompensation(amount) });
+=======
+    out.push({ num, date, type, amount, currency: currency ? currency.toUpperCase() : 'UNKNOWN', source, note, round, interviewer, parsed: parseAmount(amount) });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return out;
 }
@@ -221,9 +274,14 @@ export function parseObservations(content) {
 // NOT folded/trust-ranked like desired/advertised/actual — every prior statement
 // stays visible (a candidate needs the full trail, not just the "best" one).
 export function getStatedObservations(observations, num) {
+<<<<<<< HEAD
   const want = normalizeId(num);
   return observations
     .filter(o => o.type === 'stated' && normalizeId(o.num) === want)
+=======
+  return observations
+    .filter(o => o.type === 'stated' && o.num === num)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
@@ -832,6 +890,7 @@ function selfTest() {
   assert(parseAmount('$123,684-$254,644 USD')?.mid === 189164, 'US range, symbol on both bounds, hyphen');
   assert(parseAmount('€80,000-€90,000')?.min === 80000, 'EUR range, symbol on both bounds');
   assert(parseAmount('$150,000')?.mid === 150000, 'single value with symbol still works');
+<<<<<<< HEAD
   assert(parseAmount('€35.000 - €45.000')?.min === 35000 && parseAmount('€35.000 - €45.000')?.max === 45000, 'period-grouped range (#3174)');
   assert(parseAmount('40.000')?.mid === 40000, 'period-grouped single value (#3174)');
   assert(parseAmount('35.000 - 55.000')?.mid === 45000, 'period-grouped range, no currency symbol (#3174)');
@@ -848,6 +907,8 @@ function selfTest() {
   // ...and the US shape it must not have broken to get there.
   assert(parseAmount('$123,684.50')?.mid === 123684.5, 'comma grouping + period decimal');
   assert(parseAmount('1,250')?.mid === 1250, 'lone comma with exactly three following digits stays grouping');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // parseObservations
   const obs = parseObservations(OBS_FIXTURE);
@@ -1714,9 +1775,14 @@ function printSummary(result) {
 function main() {
   if (selfTestMode) { selfTest(); return; }
 
+<<<<<<< HEAD
   if (hasFlag(args, '--stated-for')) {
     const statedForNum = flagValue(args, '--stated-for');
     if (!statedForNum || !/^\d+$/.test(statedForNum)) {
+=======
+  if (statedForFlagIdx !== -1) {
+    if (!statedForNum) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       console.error('Usage: node salary-gap.mjs --stated-for <tracker#>');
       process.exit(1);
     }
@@ -1726,6 +1792,7 @@ function main() {
     return;
   }
 
+<<<<<<< HEAD
   if (relocationMode) {
     // Ad hoc mode (#4694): compute a relocation purchasing-power comparison
     // directly from CLI inputs. This is what a FRESH evaluation uses —
@@ -1805,6 +1872,9 @@ function main() {
   }
 
   const { apps, observations, ambiguousIds, sharedReports, mislabeledReports } = collectSources();
+=======
+  const { apps, observations } = collectSources();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const result = fold(observations, apps, loadProfileDesired());
   result.quality.ambiguousIds = ambiguousIds ?? [];
   result.quality.sharedReports = sharedReports ?? [];

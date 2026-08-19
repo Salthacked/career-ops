@@ -1,10 +1,17 @@
 // tests/outcome.test.mjs — Unit test suite for outcome.mjs (#1722).
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
+<<<<<<< HEAD
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync, realpathSync, symlinkSync, utimesSync } from 'fs';
 import { join, win32 as win32Path, posix as posixPath } from 'path';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
 import { pathIsInside } from '../tracker-utils.mjs';
+=======
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync, utimesSync } from 'fs';
+import { join } from 'path';
+import { tmpdir } from 'os';
+import { execFileSync } from 'child_process';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const OUTCOME_SCRIPT = join(ROOT, 'outcome.mjs');
 
@@ -189,6 +196,7 @@ try {
   check('No missing-posting stub when a capture resolved', !existsSync(join(resKeyed.outcomeDir, 'posting_missing.md')));
   check('Original capture is left in place', existsSync(capture));
 
+<<<<<<< HEAD
   // Test 10: --clean-output — dry-run preview lists the output/ pair without touching them (#2653).
   writeFileSync(join(testDir, 'output', 'acme.html'), 'HTML-CV-CONTENT');
   writeFileSync(join(testDir, 'data', 'pdf-index.tsv'),
@@ -415,6 +423,8 @@ try {
     rmSync(symRoot, { recursive: true, force: true });
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } finally {
   rmSync(testDir, { recursive: true, force: true });
 }

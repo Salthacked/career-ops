@@ -10,6 +10,7 @@
 //
 // Career page URL:
 //   https://<tenant>.eightfold.ai/careers[?domain=<domain>]
+<<<<<<< HEAD
 // Many tenants also front the same board on a branded host of their own
 // (careers.<company>.com) that serves the same
 // /api/apply/v2/jobs API. Such a host is never matched by pattern. An entry
@@ -20,6 +21,12 @@
 // and not an IP literal. The request is still https-only and redirect:'error',
 // and it still goes through ctx.fetchJson, so the shared private-address guard
 // (_ip-guard.mjs) checks what the branded name resolves to.
+=======
+// Many tenants also front the same board on a branded CNAME
+// (careers.<company>.com). That host is deliberately NOT accepted: the API is
+// host-pinned to *.eightfold.ai, so an entry must point at the canonical
+// tenant host. Set `careers_url` (or `api`) to the eightfold.ai form.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //
 // JSON API (GET, zero-auth):
 //   https://<tenant>.eightfold.ai/api/apply/v2/jobs
@@ -33,6 +40,7 @@
 //   business_unit, t_create/t_update (epoch SECONDS), canonicalPositionUrl,
 //   display_job_id.
 //
+<<<<<<< HEAD
 // PCSX (tenants migrated to Eightfold's newer career-site API):
 //   https://<tenant>.eightfold.ai/api/pcsx/search?domain=<domain>&start=<n>
 //   A migrated tenant answers the v2 endpoint above with
@@ -42,11 +50,14 @@
 //   positions naming fields differently (postedTs, atsJobId, positionUrl);
 //   normalizePcsxPage maps them onto the v2 names above.
 //
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // PAGE SIZE IS SERVER-CAPPED AT 10. Requesting num=25/50/100/200 all return
 // exactly 10 rows (measured against a 616-posting tenant). So a large board
 // costs count/10 requests; the page cap below is what keeps that bounded, and
 // `max_pages` on the entry raises it for a genuinely huge tenant.
 //
+<<<<<<< HEAD
 // KEYWORD SEARCH (opt-in, #7792). A full walk of a large tenant is long enough
 // for Eightfold's edge to 429 it partway (Microsoft: 480 of 2,299 postings), and
 // a partial board looks like a full one. An entry may list search terms instead:
@@ -81,6 +92,16 @@ const EIGHTFOLD_HOST_RE = /^[a-z0-9-]+\.eightfold\.ai$/i;
 // leaves no room for a scheme, port, path, userinfo, `*` or trailing dot, and
 // the alphabetic TLD rules out an IPv4 literal (IPv6 needs brackets/colons).
 const BRANDED_HOST_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+=======
+// Known limitation: several tenants front the API with a WAF that 403s
+// datacenter/cloud egress IPs. That is an environment/IP issue, not a provider
+// bug — the same request succeeds from a residential IP. A browser-like
+// User-Agent is sent to reduce (not eliminate) the friction.
+
+import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry } from './_http.mjs';
+
+const EIGHTFOLD_HOST_RE = /^[a-z0-9-]+\.eightfold\.ai$/i;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // The API refuses to return more than 10 rows per request regardless of `num`.
 const PAGE_SIZE = 10;
@@ -92,6 +113,7 @@ const DEFAULT_MAX_PAGES = 200;
 const MAX_PAGES_CAP = 1000;
 // Same-host pacing between pages inside one tenant's own pagination loop.
 // Eightfold's edge rate-limits bursts, and a 616-job board is 62 requests.
+<<<<<<< HEAD
 const INTER_PAGE_DELAY_MS = 250;
 
 const RETRY_POLICY = { retries: 3, baseDelayMs: 500, maxDelayMs: 8_000 };
@@ -195,15 +217,26 @@ function setSearch(params, search) {
 function isTrustedHost(hostname, branded) {
   return EIGHTFOLD_HOST_RE.test(hostname) || (branded !== null && hostname.toLowerCase() === branded);
 }
+=======
+const INTER_PAGE_DELAY_MS = 150;
+
+const RETRY_POLICY = { retries: 3, baseDelayMs: 500, maxDelayMs: 8_000 };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * SSRF guard — every request URL passes through here before it is fetched.
  *
  * @param {string} url
+<<<<<<< HEAD
  * @param {string|null} [branded] - the entry's `eightfold_host`, if any.
  * @returns {string} the same URL, when it is a trusted Eightfold endpoint.
  */
 function assertEightfoldUrl(url, branded = null) {
+=======
+ * @returns {string} the same URL, when it is a trusted Eightfold endpoint.
+ */
+function assertEightfoldUrl(url) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let parsed;
   try {
     parsed = new URL(url);
@@ -211,12 +244,26 @@ function assertEightfoldUrl(url, branded = null) {
     throw new Error(`eightfold: invalid URL: ${url}`);
   }
   if (parsed.protocol !== 'https:') throw new Error(`eightfold: URL must use HTTPS: ${url}`);
+<<<<<<< HEAD
   if (!isTrustedHost(parsed.hostname, branded)) {
     throw new Error(`eightfold: untrusted hostname "${parsed.hostname}" — must match *.eightfold.ai or the entry's eightfold_host`);
+=======
+  if (!EIGHTFOLD_HOST_RE.test(parsed.hostname)) {
+    throw new Error(`eightfold: untrusted hostname "${parsed.hostname}" — must match *.eightfold.ai`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return url;
 }
 
+<<<<<<< HEAD
+=======
+/** @param {number} ms @param {any} ctx */
+function sleep(ms, ctx) {
+  if (typeof ctx?.sleep === 'function') return ctx.sleep(ms);
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Eightfold reports timestamps as epoch SECONDS (`t_create`, `t_update`), not
  * the ISO strings every other provider gets. Converted here; anything
@@ -236,6 +283,7 @@ function epochSecondsToMs(value) {
  * over `entry.careers_url` (mirrors greenhouse/ashby/oraclecloud) so a branded
  * careers page can stay as careers_url while the tenant host is pinned via
  * api:. An explicit `entry.domain` overrides any `?domain=` in the URL.
+<<<<<<< HEAD
  * A host outside *.eightfold.ai is accepted only when it equals the entry's
  * `eightfold_host`.
  *
@@ -244,6 +292,13 @@ function epochSecondsToMs(value) {
  */
 export function resolveTenant(entry) {
   const branded = brandedHost(entry);
+=======
+ *
+ * @param {import('./_types.js').PortalEntry & {domain?: string}} entry
+ * @returns {{host: string, domain: (string|null)}|null}
+ */
+export function resolveTenant(entry) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   for (const raw of [entry?.api, entry?.careers_url]) {
     if (typeof raw !== 'string' || !raw) continue;
     let parsed;
@@ -253,7 +308,11 @@ export function resolveTenant(entry) {
       continue;
     }
     if (parsed.protocol !== 'https:') continue;
+<<<<<<< HEAD
     if (!isTrustedHost(parsed.hostname, branded)) continue;
+=======
+    if (!EIGHTFOLD_HOST_RE.test(parsed.hostname)) continue;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     const override = typeof entry.domain === 'string' && entry.domain.trim()
       ? entry.domain.trim()
@@ -272,6 +331,7 @@ export function resolveTenant(entry) {
  * @param {{host: string, domain?: (string|null)}} tenant
  * @param {number} [start] - Row offset (0-based).
  * @param {number} [num]   - Requested page size; the server caps it at 10.
+<<<<<<< HEAD
  * @param {{query?: (string|null), location?: (string|null)}} [search] - #7792.
  * @returns {string}
  */
@@ -279,12 +339,20 @@ export function buildApiUrl(tenant, start = 0, num = PAGE_SIZE, search = {}) {
   const params = new URLSearchParams();
   if (tenant.domain) params.set('domain', tenant.domain);
   setSearch(params, search);
+=======
+ * @returns {string}
+ */
+export function buildApiUrl(tenant, start = 0, num = PAGE_SIZE) {
+  const params = new URLSearchParams();
+  if (tenant.domain) params.set('domain', tenant.domain);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   params.set('start', String(start));
   params.set('num', String(num));
   return `https://${tenant.host}/api/apply/v2/jobs?${params.toString()}`;
 }
 
 /**
+<<<<<<< HEAD
  * Build the PCSX jobs URL for one page, on the SAME pinned tenant host.
  *
  * Eightfold is migrating tenants from `/api/apply/v2/jobs` to `/api/pcsx/search`.
@@ -339,6 +407,8 @@ export function normalizePcsxPage(json) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Fallback posting URL for a position with no `canonicalPositionUrl`.
  *
  * @param {{host: string, domain?: (string|null)}} tenant
@@ -373,8 +443,12 @@ function assembleLocation(p) {
 }
 
 /**
+<<<<<<< HEAD
  * Pure normalizer for one `/api/apply/v2/jobs` response, or a PCSX page after
  * normalizePcsxPage has mapped it onto the same shape. Exported for unit
+=======
+ * Pure normalizer for one `/api/apply/v2/jobs` response. Exported for unit
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * tests. Returns [] for null / {} / non-array / {positions: null}.
  *
  * Drop rules (a dropped row is silently omitted, never emitted half-formed):
@@ -392,7 +466,11 @@ function assembleLocation(p) {
  * @param {unknown} json
  * @param {{host: string, domain?: (string|null)}} tenant
  * @param {string} companyName
+<<<<<<< HEAD
  * @returns {Array<{title: string, url: string, company: string, location: string, postedAt?: number, externalId?: string, requisitionId?: string}>}
+=======
+ * @returns {Array<{title: string, url: string, company: string, location: string, postedAt?: number}>}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 export function parseEightfoldResponse(json, tenant, companyName) {
   if (!json || typeof json !== 'object') return [];
@@ -419,15 +497,23 @@ export function parseEightfoldResponse(json, tenant, companyName) {
       }
     }
     if (!url) {
+<<<<<<< HEAD
       // Same coercion and fallback as externalId below: a template literal
       // turned an object id into "pid=[object Object]", one URL shared by every
       // such posting, which URL dedup then collapsed into a single row.
       const pid = coerceId(p.id) ?? coerceId(p.position_id);
+=======
+      const pid = p.id != null && `${p.id}`.trim() ? `${p.id}`.trim() : '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (pid) url = buildJobUrl(tenant, pid);
     }
     if (!url) continue;
 
+<<<<<<< HEAD
     /** @type {{title: string, url: string, company: string, location: string, postedAt?: number, externalId?: string, requisitionId?: string}} */
+=======
+    /** @type {{title: string, url: string, company: string, location: string, postedAt?: number}} */
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const job = {
       title,
       url,
@@ -437,6 +523,7 @@ export function parseEightfoldResponse(json, tenant, companyName) {
     const postedAt = epochSecondsToMs(p.t_create) ?? epochSecondsToMs(p.t_update);
     if (postedAt !== undefined) job.postedAt = postedAt;
 
+<<<<<<< HEAD
     // ATS-native identifier capture. Eightfold's own position id, plus
     // the customer's upstream-ATS id when the tenant exposes one. Type-guarded
     // like every other provider here — an unguarded String() coerced a tenant
@@ -454,6 +541,8 @@ export function parseEightfoldResponse(json, tenant, companyName) {
     const req = coerceId(p.ats_job_id);
     if (req) job.requisitionId = req;
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     out.push(job);
   }
   return out;
@@ -478,8 +567,11 @@ function resolveMaxPages(entry, ctx) {
 /** @type {Provider} */
 export default {
   id: 'eightfold',
+<<<<<<< HEAD
   // Tenant subdomains and branded hosts share a vendor rate limit.
   fetchConcurrencyGroup: { limit: 1 },
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   detect(entry) {
     try {
@@ -492,6 +584,7 @@ export default {
 
   async fetch(entry, ctx) {
     const tenant = resolveTenant(entry);
+<<<<<<< HEAD
     if (!tenant) {
       // Say which half is wrong: a malformed eightfold_host is silently
       // ignored by resolveTenant, which would otherwise read as a URL problem.
@@ -863,5 +956,54 @@ export default {
     // was read to the end: scan.mjs lists it as read by keyword (#7315). The
     // scope names the queries started, not ones skipped after a 429.
     return queries.length > 0 ? markKeywordScope(all, 'eightfold.queries', attempted) : all;
+=======
+    if (!tenant) throw new Error(`eightfold: cannot derive API URL for ${entry.name}`);
+
+    const maxPages = resolveMaxPages(entry, ctx);
+    const all = [];
+    /** @type {number|null} */
+    let total = null;
+
+    for (let page = 0; page < maxPages; page++) {
+      const start = page * PAGE_SIZE;
+      const apiUrl = buildApiUrl(tenant, start, PAGE_SIZE);
+      assertEightfoldUrl(apiUrl); // SSRF guard before every fetch
+      if (page > 0) await sleep(INTER_PAGE_DELAY_MS, ctx);
+
+      const json = /** @type {any} */ (await fetchJsonWithRetry(
+        /** @type {any} */ (ctx),
+        apiUrl,
+        {
+          // redirect:'error' prevents SSRF via a server-side redirect; with
+          // assertEightfoldUrl above it guarantees the final hostname stays
+          // inside *.eightfold.ai.
+          redirect: 'error',
+          headers: { 'User-Agent': BROWSER_LIKE_USER_AGENT, Accept: 'application/json' },
+        },
+        RETRY_POLICY,
+      ));
+
+      all.push(...parseEightfoldResponse(json, tenant, entry.name));
+
+      const positions = Array.isArray(json?.positions) ? json.positions : [];
+      if (total === null && typeof json?.count === 'number' && Number.isFinite(json.count)) {
+        total = json.count;
+      }
+
+      // Stop conditions, in the order they can be trusted:
+      //   - an empty or short page is the end of the board;
+      //   - once we have paged past `count` there is nothing left to ask for.
+      // `count` alone is not enough: it is the pre-filter total on some
+      // tenants, so a short page has to win.
+      if (positions.length === 0 || positions.length < PAGE_SIZE) break;
+      if (total !== null && start + PAGE_SIZE >= total) break;
+    }
+
+    if (total !== null && all.length < total && maxPages * PAGE_SIZE < total) {
+      console.error(`⚠️  eightfold: ${entry.name} truncated at max_pages=${maxPages} (${all.length} of ${total} jobs) — raise max_pages on this entry for more`);
+    }
+
+    return all;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

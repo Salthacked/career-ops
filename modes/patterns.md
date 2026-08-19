@@ -38,6 +38,7 @@ Parse the JSON output. It contains:
 |-----|----------|
 | `metadata` | Total entries, date range, analysis date, counts by outcome, and `outcomeRates` — the whole tracker through the same `submitted` / `decided` denominators as every breakdown row |
 | `funnel` | Count per status stage (evaluated, applied, interview, offer, etc.) |
+<<<<<<< HEAD
 | `scoreComparison` | Avg/min/max score per outcome group (positive, awaiting, negative, discarded, self_filtered, pending) |
 | `archetypeBreakdown` | Per-archetype: total, submitted, decided, positive, awaiting, negative, discarded, self_filtered, conversionRate, decidedRate |
 | `blockerAnalysis` | Most frequent hard blockers: geo-restriction, stack-mismatch, seniority, onsite; each `percentage` is a share of `blockerBase` |
@@ -50,6 +51,20 @@ Parse the JSON output. It contains:
 | `techStackGaps` | Most frequent tech gaps in negative / discarded outcomes |
 | `discardReasonStats` | User-committed skip/discard reasons; each `percentage` is a share of `discardReasonBase` |
 | `discardReasonBase` | Self-filtered, discarded or negative entries — the denominator for `discardReasonStats[].percentage` and its recommendation threshold |
+=======
+| `scoreComparison` | Avg/min/max score per outcome group (positive, negative, self_filtered, pending) |
+| `archetypeBreakdown` | Per-archetype: total, positive, negative, self_filtered, conversion rate |
+| `blockerAnalysis` | Most frequent hard blockers: geo-restriction, stack-mismatch, seniority, onsite; each `percentage` is a share of `blockerBase` |
+| `blockerBase` | Entries carrying a non-empty gaps array — the denominator for `blockerAnalysis[].percentage` |
+| `remotePolicy` | Per-policy bucket: total, positive, negative, conversion rate |
+| `companySizeBreakdown` | Per-size bucket: startup, scaleup, enterprise |
+| `vendorAnalysis` | ATS channel analysis: per-vendor advance rate + coverage (see below) |
+| `viaChannelAnalysis` | Via channel analysis (#1596): per-agency advance rate + agency-vs-direct aggregate (see below) |
+| `scoreThreshold` | Recommended minimum score + reasoning |
+| `techStackGaps` | Most frequent tech gaps in negative outcomes |
+| `discardReasonStats` | User-committed skip/discard reasons; each `percentage` is a share of `discardReasonBase` |
+| `discardReasonBase` | Self-filtered or negative entries — the denominator for `discardReasonStats[].percentage` and its recommendation threshold |
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 | `recommendations` | Top 5 actionable items with reasoning and impact level |
 
 If the script returns `error`, display the error message and exit.
@@ -118,7 +133,11 @@ Then present the cards, sorted silent-first (the script already orders them this
 If the tracker has Applied-or-beyond rows, run `node funnel-velocity.mjs --summary` as an additional lens: the candidate's funnel rates vs candidate-side market benchmark ranges, in-flight applications past the typical first-response window, and (once `data/status-log.tsv` has accrued transitions) median days per stage hop. Zero tokens — never recompute these numbers manually. Presentation rules (these are hard MUSTs, not style suggestions):
 
 - **Above-range rates**: encouragement is wanted — this lens exists to counter silence-anxiety — but MUST keep the script's selection-bias note (targeted applications are expected to beat mass-platform averages). Confirmed filter quality, not market ease.
+<<<<<<< HEAD
 - **Below-range rates**: calibration plus exactly one concrete action (follow-up compliance via followup mode, or score-threshold review via patterns Step 2; skip the follow-up option when `follow_ups.enabled` is `false` in `config/profile.yml`). Never verdicts about the candidate.
+=======
+- **Below-range rates**: calibration plus exactly one concrete action (follow-up compliance via followup mode, or score-threshold review via patterns Step 2). Never verdicts about the candidate.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - **Every benchmark mention** carries its year and "directional" — the shipped baselines are recruiter-industry aggregates, not peer-reviewed statistics.
 - **No comparative multiplier claims below n=20 applied.** The script already suppresses them; do not reconstruct them manually from the raw numbers.
 - **Velocity medians**: always repeat the censored count the script prints ("n still waiting, excluded") — a median over answered applications only is survivorship-biased without it.

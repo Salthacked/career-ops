@@ -10,16 +10,21 @@
      original hardcoded values, so a profile without a `style:` block is unchanged. */
   :root {
     --accent-color: hsl(187 74% 32%);
+<<<<<<< HEAD
     --secondary-color: hsl(270, 70%, 45%);
     --tag-color: hsl(187, 74%, 28%);
     --tag-bg: hsl(187, 40%, 95%);
     --tag-border: hsl(187, 40%, 88%);
     --font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
+=======
+    --font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     --font-size: 11px;
     /* Matches generate-pdf.mjs's PDF_PAGE_MARGIN — the actual PDF page margin
        comes from the later @page rule injectPrintPageCss appends (which reads
        this same variable), so this default must match it exactly. */
     --page-margin: 0.6in;
+<<<<<<< HEAD
     /* #3242: unchanged default — a role may still flow across a page break to
        keep the CV compact (see #1145). Override via config/profile.yml
        `style.job_break_inside: avoid` for "a role is one unit, never split". */
@@ -30,6 +35,8 @@
        one unit, never split", which removes the one-word widow a description
        can leave above its tech line, at the cost of a bottom gap. */
     --project-break-inside: auto;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   @page { margin: var(--page-margin); }
 
@@ -113,7 +120,11 @@
 
   .header-gradient {
     height: 2px;
+<<<<<<< HEAD
     background: linear-gradient(to right, var(--accent-color), var(--secondary-color));
+=======
+    background: linear-gradient(to right, var(--accent-color), hsl(270, 70%, 45%));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     border-radius: 1px;
     margin-bottom: 10px;
   }
@@ -310,7 +321,11 @@
     font-size: 9px;
     font-weight: 500;
     color: var(--accent-color);
+<<<<<<< HEAD
     background: var(--tag-bg);
+=======
+    background: hsl(187, 40%, 95%);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     padding: 1px 6px;
     border-radius: 2px;
     margin-left: 6px;
@@ -431,7 +446,11 @@
   }
 
   .award-org {
+<<<<<<< HEAD
     color: var(--secondary-color);
+=======
+    color: hsl(270, 70%, 45%);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     white-space: nowrap;
   }
 
@@ -443,6 +462,7 @@
     width: 44px;
   }
 
+<<<<<<< HEAD
   /* === INTERESTS === */
   .interests-line {
     font-size: 10.5px;
@@ -465,6 +485,8 @@
   }
   .cv-consent:empty { display: none; }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /* === SKILLS === */
   .skills-grid {
     display: flex;
@@ -534,7 +556,10 @@
   .job-company,
   .job-role,
   .job-location,
+<<<<<<< HEAD
   .job-context,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .project-title {
     break-after: avoid;
     page-break-after: avoid;
@@ -573,7 +598,11 @@
   }
 
   html[lang="ar"] .header-gradient {
+<<<<<<< HEAD
     background: linear-gradient(to left, var(--accent-color), var(--secondary-color));
+=======
+    background: linear-gradient(to left, var(--accent-color), hsl(270, 70%, 45%));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   html[lang="ar"] .job ul {
@@ -631,7 +660,11 @@
      punctuation from producing clipped or awkward PDF lines. */
   html[lang="zh-CN"] body,
   html[lang="zh"] body {
+<<<<<<< HEAD
     font-family: var(--font-family), 'PingFang SC',
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang SC',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
       'Noto Sans SC', 'Source Han Sans SC', sans-serif;
     line-break: strict;
@@ -640,7 +673,10 @@
   }
 
   html[lang="zh-CN"] .header h1,
+<<<<<<< HEAD
   html[lang="zh-CN"] .header-title,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   html[lang="zh-CN"] .section-title,
   html[lang="zh-CN"] .job-company,
   html[lang="zh-CN"] .project-title,
@@ -648,14 +684,21 @@
   html[lang="zh-CN"] .competency-tag,
   html[lang="zh-CN"] .skill-category,
   html[lang="zh"] .header h1,
+<<<<<<< HEAD
   html[lang="zh"] .header-title,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   html[lang="zh"] .section-title,
   html[lang="zh"] .job-company,
   html[lang="zh"] .project-title,
   html[lang="zh"] .contact-row,
   html[lang="zh"] .competency-tag,
   html[lang="zh"] .skill-category {
+<<<<<<< HEAD
     font-family: var(--font-family), 'PingFang SC',
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang SC',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
       'Noto Sans SC', 'Source Han Sans SC', sans-serif;
   }
@@ -666,8 +709,14 @@
      whatever the PDF engine happened to substitute. Same shape as the ja and
      zh blocks above: Latin-capable faces first for stable ATS extraction, then
      platform-native and open-source Korean faces for Hangul glyphs. */
+<<<<<<< HEAD
   html[lang="ko"] body {
     font-family: var(--font-family), 'Apple SD Gothic Neo',
+=======
+  html[lang="ko"] body,
+  html[lang="ko"] body {
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'Apple SD Gothic Neo',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Malgun Gothic', 'Noto Sans CJK KR',
       'Noto Sans KR', 'Nanum Gothic', sans-serif;
     line-break: strict;
@@ -676,14 +725,23 @@
   }
 
   html[lang="ko"] .header h1,
+<<<<<<< HEAD
   html[lang="ko"] .header-title,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   html[lang="ko"] .section-title,
   html[lang="ko"] .job-company,
   html[lang="ko"] .project-title,
   html[lang="ko"] .contact-row,
   html[lang="ko"] .competency-tag,
+<<<<<<< HEAD
   html[lang="ko"] .skill-category {
     font-family: var(--font-family), 'Apple SD Gothic Neo',
+=======
+  html[lang="ko"] .skill-category,
+  html[lang="ko"] .skill-category {
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'Apple SD Gothic Neo',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Malgun Gothic', 'Noto Sans CJK KR',
       'Noto Sans KR', 'Nanum Gothic', sans-serif;
   }
@@ -691,6 +749,7 @@
   /* === Traditional Chinese typography ===
      modes/zh-TW/ ships as a supported locale. html[lang="zh"] does not match
      lang="zh-TW", so it needs its own rule — and it must use TC faces, not the
+<<<<<<< HEAD
      Simplified stack above, which substitutes the wrong glyph forms.
      var(--font-family) leads (profile override / Latin :root default), then the
      TC faces sit in the font list itself — NOT in var()'s fallback slot, which
@@ -698,6 +757,12 @@
      templates/ats/cv-template.ats.html, and the ja/zh-CN/ko blocks above (#3531). */
   html[lang="zh-TW"] body {
     font-family: var(--font-family), 'PingFang TC',
+=======
+     Simplified stack above, which substitutes the wrong glyph forms. */
+  html[lang="zh-TW"] body,
+  html[lang="zh-TW"] body {
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang TC',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Microsoft JhengHei', 'Noto Sans CJK TC',
       'Noto Sans TC', 'Source Han Sans TC', sans-serif;
     line-break: strict;
@@ -706,14 +771,23 @@
   }
 
   html[lang="zh-TW"] .header h1,
+<<<<<<< HEAD
   html[lang="zh-TW"] .header-title,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   html[lang="zh-TW"] .section-title,
   html[lang="zh-TW"] .job-company,
   html[lang="zh-TW"] .project-title,
   html[lang="zh-TW"] .contact-row,
   html[lang="zh-TW"] .competency-tag,
+<<<<<<< HEAD
   html[lang="zh-TW"] .skill-category {
     font-family: var(--font-family), 'PingFang TC',
+=======
+  html[lang="zh-TW"] .skill-category,
+  html[lang="zh-TW"] .skill-category {
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang TC',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Microsoft JhengHei', 'Noto Sans CJK TC',
       'Noto Sans TC', 'Source Han Sans TC', sans-serif;
   }
@@ -793,12 +867,15 @@
     <div class="award-table">{{AWARDS}}</div>
   </div>
 
+<<<<<<< HEAD
   <!-- INTERESTS -->
   <div class="section">
     <div class="section-title">{{SECTION_INTERESTS}}</div>
     <div class="interests-line">{{INTERESTS}}</div>
   </div>
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   <!-- SKILLS -->
   <div class="section">
     <div class="section-title">{{SECTION_SKILLS}}</div>
@@ -807,9 +884,12 @@
 
   <!-- END -->
 
+<<<<<<< HEAD
   <!-- GDPR / RODO consent -->
   <div class="cv-consent">{{CONSENT}}</div>
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </div>
 </body>
 </html>

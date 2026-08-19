@@ -1,3 +1,4 @@
+import { decodeEntities } from './_html-entities.mjs';
 // @ts-check
 import { decodeEntities } from './_html-entities.mjs';
 /** @typedef {import('./_types.js').Provider} Provider */
@@ -48,6 +49,7 @@ export default {
   },
 };
 
+<<<<<<< HEAD
 // The RSS endpoint sits behind an Incapsula bot wall on some networks, and the
 // wall answers 200 with a small HTML challenge page. Parsed as a feed that is
 // zero <item>s, so the board read as "0 jobs" with no hint that nothing was
@@ -62,6 +64,8 @@ function assertRssFeed(text) {
   throw new Error('higheredjobs: RSS endpoint answered no feed');
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Resolve a tag's inner text: unwrap a CDATA section, else decode entities.
 function extractText(inner) {
   const cdata = inner.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/);

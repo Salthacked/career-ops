@@ -1,3 +1,4 @@
+import { decodeEntities } from './_html-entities.mjs';
 // @ts-check
 import { employmentTypeField } from './_employment-type.mjs';
 import { decodeEntities } from './_html-entities.mjs';
@@ -191,6 +192,7 @@ export default {
     const language = allLanguages || preferredVersions ? null : preferred;
 
     // redirect:'error' prevents SSRF via server-side redirects; combined with
+<<<<<<< HEAD
     // assertPersonioUrl it guarantees the final hostname stays in-domain.
     let page = null;
     try {
@@ -223,11 +225,29 @@ export default {
       // Some tenants disable the public XML feed; the careers page still links
       // every job in its initial HTML.
       const html = page ?? await fetchTextWithRetry(ctx, careersPageUrl(host, language), { redirect: 'error' });
+=======
+    // assertPersonioUrl above it guarantees the final hostname stays in-domain.
+    try {
+      const text = await ctx.fetchText(feedUrl, { redirect: 'error' });
+      return parsePersonioXml(text, entry.name, host);
+    } catch (err) {
+      if (err?.status !== 404) throw err;
+      // Some tenants disable the public XML feed. The careers page itself is
+      // still server-rendered with the full job list in the initial HTML, so
+      // fall back to scraping it directly instead of giving up.
+      // ?language=en forces English titles — unlike the XML feed (which has
+      // no language param and always renders in the tenant's default
+      // language), the HTML page respects it.
+      const pageUrl = `https://${host}/?language=en`;
+      assertPersonioUrl(pageUrl);
+      const html = await ctx.fetchText(pageUrl, { redirect: 'error' });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       return parsePersonioHtml(html, entry.name, host);
     }
   },
 };
 
+<<<<<<< HEAD
 /**
  * Fetch the careers page once per language some posting has beyond the one it
  * was first rendered in, and append each posting's version in that language to
@@ -409,6 +429,8 @@ function jsonObjectEnd(text, start) {
   return -1;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Resolve a tag's inner text: unwrap a CDATA section, else decode entities.
 function extractText(inner) {
   const cdata = inner.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/);
@@ -425,7 +447,11 @@ function stripTags(s) {
   let prev;
   do {
     prev = s;
+<<<<<<< HEAD
     s = s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? '' : tag));
+=======
+    s = s.replace(/<[^>]*>/g, '');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } while (s !== prev);
   return s;
 }
@@ -572,6 +598,65 @@ export function parsePersonioHtml(html, companyName, host) {
       title,
       url: `https://${host}/job/${id}`,
       listingIdentity: personioListingIdentity(host, id),
+      location,
+      company: companyName,
+    });
+  }
+  return jobs;
+}
+
+/**
+ * Fallback for tenants whose /xml feed is disabled (404 there, 200 on the
+ * page). The careers page is server-rendered by the same Personio frontend
+ * build across tenants, so the job list is already present in the initial
+ * HTML — no headless browser needed. Each job is an `<a href="/job/{id}">`
+ * carrying the shared (non-hashed) marker class `job-box`, wrapping an
+ * `<h3>` title and a `<span>` with the first location line. Class names use
+ * hashed CSS module suffixes (e.g. `page_jobTitle__K0ilk`) that are build-
+ * specific, not tenant-specific, so matching only on the stable `job-box` /
+ * `jobMetaText` substrings keeps the regex independent of that hash.
+ *
+ * No creation date is exposed on the listing page, so postedAt is always
+ * omitted (unlike parsePersonioXml's createdAt).
+ *
+ * @param {string} html — careers page HTML body
+ * @param {string} companyName — value written into job.company
+ * @param {string} host — validated tenant host, e.g. `acme.jobs.personio.de`
+ * @returns {Array<{title: string, url: string, company: string, location: string}>}
+ */
+export function parsePersonioHtml(html, companyName, host) {
+  if (typeof html !== 'string') return [];
+  const jobs = [];
+  const seen = new Set();
+  // href may carry a trailing query string, e.g. "/job/2560093?language=en"
+  // when the page itself was fetched with ?language=en — the numeric id is
+  // still what we need, so the query part (if any) is matched and discarded.
+  // class and href aren't guaranteed to appear in a fixed order on the
+  // anchor, so the opening tag's attributes are captured as one blob and
+  // checked independently rather than anchored on attribute order.
+  const anchorRe = /<a\b([^>]*)>([\s\S]*?)<\/a>/g;
+  let m;
+  while ((m = anchorRe.exec(html))) {
+    const attrs = m[1];
+    if (!/\bclass="[^"]*\bjob-box\b[^"]*"/.test(attrs)) continue;
+    const hrefMatch = attrs.match(/\bhref="\/job\/(\d+)(?:\?[^"]*)?"/);
+    if (!hrefMatch) continue;
+    const id = hrefMatch[1];
+    if (seen.has(id)) continue;
+    const block = m[2];
+
+    const titleMatch = block.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/);
+    if (!titleMatch) continue;
+    const title = decodeEntities(stripTags(titleMatch[1])).trim();
+    if (!title) continue;
+
+    const locMatch = block.match(/<span\b[^>]*class="[^"]*jobMetaText[^"]*"[^>]*>([\s\S]*?)<\/span>/);
+    const location = locMatch ? decodeEntities(stripTags(locMatch[1])).trim() : '';
+
+    seen.add(id);
+    jobs.push({
+      title,
+      url: `https://${host}/job/${id}`,
       location,
       company: companyName,
     });

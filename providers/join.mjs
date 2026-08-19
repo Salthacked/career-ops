@@ -1,6 +1,7 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
 
+<<<<<<< HEAD
 import { fetchJsonWithRetry, fetchTextWithRetry, sleep } from './_http.mjs';
 import { cachedLookup } from './_cached-lookup.mjs';
 import { htmlToText } from './_html-to-text.mjs';
@@ -74,10 +75,24 @@ const PUBLIC_JOBS_QUERY = `query PublicJobsList($input: PublicJobsQueryInput!) {
 // the provider call with a timeout of its own. At PAGE_SIZE jobs per page, 50
 // pages is far more than any single company's board needs; override with
 // `max_pages` on the portal entry for a tenant that genuinely exceeds it.
+=======
+// join.com provider — reads jobs from Next.js __NEXT_DATA__ embedded in HTML.
+// Auto-detects from careers_url matching join.com/companies/<slug>.
+// No API key needed — data is SSR-rendered in the page HTML.
+
+// Safety cap on pagination — applied regardless of what the page's own
+// __NEXT_DATA__ reports as pagination.pageCount, so a board that grows (or a
+// payload that reports a wrong pageCount) can't drive this into an unbounded
+// fetch loop; nothing wraps the provider call with a timeout of its own.
+// Every known tenant is a single company's careers page, so 50 pages is
+// generous headroom; override with `max_pages` on the portal entry for a
+// tenant that genuinely exceeds it.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const DEFAULT_MAX_PAGES = 50;
 // Hard ceiling even for an explicit override.
 const MAX_PAGES_CAP = 200;
 
+<<<<<<< HEAD
 // The GraphQL endpoint rate-limits across all tenants: about 100 requests in a
 // burst, then every request is refused for a few seconds, and a sustained
 // sweep is held to roughly ten boards a second. The refusal is an HTTP 200
@@ -123,6 +138,8 @@ function toEpochMs(value) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** Resolve the page cap: a positive integer `max_pages` on the entry, capped. */
 function resolveMaxPages(entry) {
   const v = entry?.max_pages;
@@ -130,6 +147,7 @@ function resolveMaxPages(entry) {
   return DEFAULT_MAX_PAGES;
 }
 
+<<<<<<< HEAD
 /**
  * The posting's ATS-native identity: the company slug the board was fetched
  * at and the job's numeric `id` from the payload, never parsed out of a URL.
@@ -156,6 +174,12 @@ export function extractSlug(url) {
   let parsed;
   try { parsed = new URL(url || ''); } catch { return null; }
   if (parsed.protocol !== 'https:' || parsed.hostname.toLowerCase() !== 'join.com') return null;
+=======
+export function extractSlug(url) {
+  let parsed;
+  try { parsed = new URL(url || ''); } catch { return null; }
+  if (parsed.hostname.toLowerCase() !== 'join.com') return null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const match = parsed.pathname.match(/^\/companies\/([^/?#]+)/);
   return match?.[1] || null;
 }
@@ -167,6 +191,7 @@ export function extractNextData(html) {
   try { return JSON.parse(match[1]); } catch { return null; }
 }
 
+<<<<<<< HEAD
 /**
  * The JSON of the current frontend's <script id="island-page-data">, or null.
  * @param {unknown} html
@@ -269,6 +294,8 @@ function rateLimitAware(ctx) {
   };
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** @type {Provider} */
 export default {
   id: 'join',
@@ -281,7 +308,24 @@ export default {
     const slug = extractSlug(entry.careers_url);
     if (!slug) throw new Error('join: cannot extract slug from careers_url');
 
+<<<<<<< HEAD
     const companyId = await resolveCompanyId(entry, slug, ctx);
+=======
+    const baseUrl = `https://join.com/companies/${slug}`;
+    const allItems = [];
+
+    // redirect:'error' prevents SSRF via server-side redirects; baseUrl is
+    // always reconstructed as https://join.com/... so the host is pinned
+    // regardless of the original careers_url.
+    const firstHtml = await ctx.fetchText(baseUrl, { redirect: 'error' });
+    const firstData = extractNextData(firstHtml);
+    const state = firstData?.props?.pageProps?.initialState;
+    if (!state) throw new Error('join: __NEXT_DATA__ not found or unexpected structure');
+
+    const firstJobs = state.jobs?.items;
+    if (!Array.isArray(firstJobs)) throw new Error('join: __NEXT_DATA__ not found or unexpected structure');
+    allItems.push(...firstJobs);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     // Honor a context page cap — verify-portals' liveness probe sets
     // `ctx.maxPages: 1` so it only needs to know a board is live, not its
@@ -291,6 +335,7 @@ export default {
     // what actually truncated the board, not the health-check probe.
     const ctxMaxPages = Number(ctx?.maxPages);
     const ctxCap = ctxMaxPages > 0 ? ctxMaxPages : Infinity;
+<<<<<<< HEAD
     const maxPages = resolveMaxPages(entry);
     const gqlCtx = rateLimitAware(ctx);
 
@@ -376,5 +421,30 @@ export default {
     // Tag a cap-truncated board (the workdayTruncated convention) so a caller can tell without reading stderr.
     if (truncated) /** @type {any} */ (jobs).joinTruncated = true;
     return jobs;
+=======
+    const reportedPageCount = state.jobs?.pagination?.pageCount || 0;
+    const maxPages = resolveMaxPages(entry);
+    const pageCount = Math.min(reportedPageCount, maxPages, ctxCap);
+    for (let page = 2; page <= pageCount; page++) {
+      const html = await ctx.fetchText(`${baseUrl}?page=${page}`, { redirect: 'error' });
+      const data = extractNextData(html);
+      const pageState = data?.props?.pageProps?.initialState;
+      if (!pageState) throw new Error('join: __NEXT_DATA__ not found or unexpected structure');
+      const pageItems = pageState.jobs?.items;
+      if (!Array.isArray(pageItems)) throw new Error('join: __NEXT_DATA__ not found or unexpected structure');
+      allItems.push(...pageItems);
+    }
+    if (pageCount === maxPages && reportedPageCount > maxPages && ctxCap === Infinity) {
+      console.error(`⚠️  join: ${entry.name} truncated at max_pages=${maxPages} of ${reportedPageCount} reported pages — raise max_pages on this entry for more`);
+    }
+
+    const companySlug = state.company?.domain || slug;
+    return allItems.map(j => ({
+      title: j.title || '',
+      url: `https://join.com/companies/${companySlug}/jobs/${j.idParam}`,
+      company: entry.name,
+      location: j.city?.cityName || '',
+    }));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

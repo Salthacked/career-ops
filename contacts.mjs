@@ -12,10 +12,14 @@
  * vCard 3.0 property or a tracker join. Minimum valid row: >= 4 cells with
  * non-empty name + company; all channels optional; `-` for tracker# when the
  * contact precedes an application. type: recruiter|hiring-manager|peer|
+<<<<<<< HEAD
  * interviewer|internal-referral|other (contacto taxonomy; internal-referral
  * is a saved contact with a REAL prior relationship — a past interviewer, or
  * a contact from an earlier application at the same company — distinct from
  * peer's cold, no-prior-relationship assumption). Lines are updated in place when a
+=======
+ * interviewer|other (contacto taxonomy). Lines are updated in place when a
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * contact's details change — unlike the append-only salary-observations log.
  * If two lines share the same name + company (same UID), the LAST line wins
  * the --vcf export — in an update-in-place store the freshest line is the
@@ -36,6 +40,7 @@
  * collected into a `quality` object — reported loudly, never dropped
  * silently, never throwing.
  *
+<<<<<<< HEAD
  * Saved contacts at a company are looked up by contact-lookup.mjs (#4691),
  * which the `contacto` mode runs before a cold WebSearch — see that file for
  * the matching logic (it reuses tracker-utils.mjs's normalizeCompany(), the
@@ -46,6 +51,8 @@
  * §9), and tracker-utils.mjs pulls in tracker-parse.mjs's tracker-aliases.json
  * and the js-yaml package, which that isolation deliberately does not carry.
  *
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Run: node contacts.mjs                     (JSON: contacts + quality + total)
  *      node contacts.mjs --summary           (human-readable table)
  *      node contacts.mjs --vcf [path]        (write vCard, default output/contacts.vcf)
@@ -55,6 +62,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync, lstatSync } from 'fs';
 import { join, dirname, resolve, relative, isAbsolute, basename, sep } from 'path';
+<<<<<<< HEAD
 import { createHash } from 'crypto';
 import { validateFlags, hasFlag, flagValue } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
@@ -64,6 +72,15 @@ import { getCareerOpsRoot } from './path-resolver.mjs';
 const DATA_ROOT = getCareerOpsRoot();
 const CONTACTS_PATH = join(DATA_ROOT, 'data/contacts.tsv');
 const DEFAULT_VCF = join(DATA_ROOT, 'output/contacts.vcf');
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+import { createHash } from 'crypto';
+import { validateFlags, hasFlag, flagValue } from './lib/cli-flags.mjs';
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+const CONTACTS_PATH = join(CAREER_OPS, 'data/contacts.tsv');
+const DEFAULT_VCF = join(CAREER_OPS, 'output/contacts.vcf');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 
 // --- CLI args ---
@@ -77,6 +94,7 @@ const USAGE = `Usage:
   node contacts.mjs --self-test         # run the in-memory test suite
   node contacts.mjs --help              # print this usage block and exit`;
 
+<<<<<<< HEAD
 // Only the CLI has flags. When this module is imported, process.argv belongs to
 // whoever imported it — so parsing it here validated the *host's* flags against
 // this script's, and `import { parseContacts } from './contacts.mjs'` inside a
@@ -84,6 +102,9 @@ const USAGE = `Usage:
 // "unrecognized flag(s)". Invisible while the suite ran in its own process;
 // surfaced the moment it moved to tests/ and was imported by test-all (#3306).
 const args = isMainModule(import.meta.url) ? process.argv.slice(2) : [];
+=======
+const args = process.argv.slice(2);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: ['--vcf'] });
 const summaryMode = args.includes('--summary');
 const selfTestMode = args.includes('--self-test');
@@ -95,6 +116,7 @@ const vcfPathArg = (() => {
   return val === undefined || val.startsWith('--') ? null : val || null;
 })();
 
+<<<<<<< HEAD
 // `peer` (contacto taxonomy): no prior relationship — a cold, warm-intro-style
 // outreach where a job ask would be premature. `internal-referral` (#4691) is
 // its opposite: a REAL prior relationship already exists (a saved contact from
@@ -104,6 +126,11 @@ const VALID_TYPES = new Set(['recruiter', 'hiring-manager', 'peer', 'interviewer
 
 // --- Phonebook parsing (TSV) ---
 
+=======
+const VALID_TYPES = new Set(['recruiter', 'hiring-manager', 'peer', 'interviewer', 'other']);
+
+// --- Phonebook parsing (TSV) ---
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // line: {name}\t{company}\t{type}\t{title}\t{phone}\t{email}\t{linkedin}\t{tracker#|-}\t{notes}
 // Cells are split BEFORE trimming the line (only the trailing \r is stripped):
 // name is the required FIRST cell, so a leading tab (empty name) must surface
@@ -117,7 +144,11 @@ export function parseContacts(content) {
     const line = raw.replace(/\r$/, '');
     const t = line.trim();
     if (!t || t.startsWith('#')) continue;
+<<<<<<< HEAD
     const cells = line.split('\t').map(c => unescapeFormulaCell(c.trim()));
+=======
+    const cells = line.split('\t').map(c => c.trim());
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (cells.length < 4) { quality.shortRows.push({ line: lineNo, cells: cells.length }); continue; }
     const [name, company, type, title = '', phone = '', email = '', linkedin = '', tracker = ''] = cells;
     // notes is the LAST column: a stray tab pasted inside a note must not
@@ -213,9 +244,14 @@ export function normalizeForHash(raw) {
 // is non-alphanumeric), so a fully non-ASCII part is just the bare hash. The
 // hash is deterministic, so the UID stays stable across exports.
 export function uidPart(raw) {
+<<<<<<< HEAD
   const normalized = normalizeForHash(raw);
   const s = slug(normalized);
   const h = createHash('sha1').update(normalized, 'utf8').digest('hex').slice(0, 8);
+=======
+  const s = slug(raw);
+  const h = createHash('sha1').update(normalizeForHash(raw), 'utf8').digest('hex').slice(0, 8);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return s ? `${s}-${h}` : h;
 }
 
@@ -458,12 +494,18 @@ function writeVcf(contacts, quality) {
   const outPath = resolve(vcfPathArg ?? DEFAULT_VCF);
   // Path-traversal guard: keep the vCard write inside the project directory so
   // a crafted output argument (e.g. "../../etc/cron.d/x") can't escape the
+<<<<<<< HEAD
   // repo. Anchored to the data root (the root the contacts are read from and
   // DEFAULT_VCF lives in), not process.cwd() and not this script's own
   // directory: they differ when CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR /
   // .career-ops-data points the user layer outside the checkout. Cheap lexical
   // gate first…
   const relOut = relative(DATA_ROOT, outPath);
+=======
+  // repo. Anchored to the repo root (CAREER_OPS), not process.cwd() — see the
+  // generate-pdf.mjs precedent. Cheap lexical gate first…
+  const relOut = relative(CAREER_OPS, outPath);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (relOut === '' || relOut.startsWith('..') || isAbsolute(relOut)) {
     console.error(`Refusing to write the vCard outside the project directory: ${outPath}`);
     process.exit(1);
@@ -483,7 +525,11 @@ function writeVcf(contacts, quality) {
     console.error(`Refusing to write the vCard outside the project directory: ${outPath}`);
     process.exit(1);
   }
+<<<<<<< HEAD
   const repoReal = realpathSync(DATA_ROOT);
+=======
+  const repoReal = realpathSync(CAREER_OPS);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const canonicalTarget = existsSync(outPath)
     ? realpathSync(outPath)
     : join(realpathSync(dirname(outPath)), basename(outPath));
@@ -511,6 +557,10 @@ function main() {
   }
 }
 
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
+=======
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   main();
 }

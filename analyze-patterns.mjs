@@ -15,7 +15,11 @@
  */
 
 import { readFileSync, existsSync, realpathSync, writeFileSync, symlinkSync, rmSync } from 'fs';
+<<<<<<< HEAD
 import { join, dirname, relative, isAbsolute, sep } from 'path';
+=======
+import { join, dirname, relative, sep } from 'path';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { fileURLToPath } from 'url';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
@@ -86,6 +90,7 @@ const MACHINE_SUMMARY_FIELDS = new Set([
   // Reporting line stated by the JD, verbatim (report + Machine Summary only).
   // Allowlisted so it round-trips; no consumer logic yet.
   'reports_to',
+<<<<<<< HEAD
   // Optional local cache metadata; never an input to candidate pattern analysis.
   'job_facts_cache',
   // Block B's requirement -> importance table, mirrored row by row (evidence
@@ -100,6 +105,8 @@ const MACHINE_SUMMARY_FIELDS = new Set([
   'positioning_band',
   'positioning_band_reason',
   'positioning_band_evidence',
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ]);
 
 const args = process.argv.slice(2);
@@ -123,12 +130,30 @@ const summaryMode = args.includes('--summary');
 let MIN_THRESHOLD = 5;
 let MIN_VENDOR_N = 8;
 
+<<<<<<< HEAD
 // --- Status normalization ---
 // Every alias comes from templates/states.yml, the single source of truth —
 // no table here. states.yml ships with the code, so it is read from the
 // script's own directory, never from the (overridable) data root.
 const CANONICAL_STATES = loadCanonicalStates(
   join(dirname(fileURLToPath(import.meta.url)), 'templates', 'states.yml'));
+=======
+// --- Status normalization (mirrors verify-pipeline.mjs) ---
+const ALIASES = {
+  'evaluada': 'evaluated', 'condicional': 'evaluated', 'hold': 'evaluated',
+  'evaluar': 'evaluated', 'verificar': 'evaluated',
+  'aplicado': 'applied', 'enviada': 'applied', 'aplicada': 'applied',
+  'applied': 'applied', 'sent': 'applied',
+  'respondido': 'responded',
+  'entrevista': 'interview',
+  'oferta': 'offer',
+  'rechazado': 'rejected', 'rechazada': 'rejected',
+  'contratado': 'hired', 'contratada': 'hired', 'accepted': 'hired', 'accept': 'hired',
+  'descartado': 'discarded', 'descartada': 'discarded',
+  'cerrada': 'discarded', 'cancelada': 'discarded',
+  'no aplicar': 'skip', 'no_aplicar': 'skip', 'monitor': 'skip', 'geo blocker': 'skip',
+};
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 function normalizeStatus(raw) {
   // An unrecognized status keeps its own folded text, so it still shows up
@@ -141,6 +166,7 @@ export function classifyOutcome(status) {
   const s = normalizeStatus(status);
   // 'hired' is the strongest positive outcome — a landed job. It must not fall
   // through to the 'pending' default, which would drag conversion rates down.
+<<<<<<< HEAD
   if (['hired', 'interview', 'offer', 'responded', 'assessment'].includes(s)) return 'positive';
   // 'applied' is SENT, not answered: denominator only, never the numerator.
   // Mirrors ADVANCED_STATUSES, which already excludes it.
@@ -150,6 +176,11 @@ export function classifyOutcome(status) {
   // canonical funnel counts (stats.mjs) nor an employer decision.
   if (s === 'discarded') return 'discarded';
   if (s === 'skip') return 'self_filtered';
+=======
+  if (['hired', 'interview', 'offer', 'responded', 'applied'].includes(s)) return 'positive';
+  if (['rejected', 'discarded'].includes(s)) return 'negative';
+  if (['skip'].includes(s)) return 'self_filtered';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return 'pending'; // evaluated
 }
 
@@ -165,7 +196,11 @@ export function classifyOutcome(status) {
 // the base only dilutes the share. Must stay in lockstep with the filter that
 // guards the discard-reason harvest loop.
 function discardableBase(enriched) {
+<<<<<<< HEAD
   return enriched.filter(e => REASON_BEARING.has(e.outcome)).length;
+=======
+  return enriched.filter(e => e.outcome === 'self_filtered' || e.outcome === 'negative').length;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Entries that actually carry gaps, i.e. the ones a blocker can be extracted
@@ -175,6 +210,7 @@ function gapBearingBase(enriched) {
   return enriched.filter(e => e.report?.gaps?.length > 0).length;
 }
 
+<<<<<<< HEAD
 // Outcome buckets a breakdown row carries. Kept in one place so a new bucket
 // cannot be added to classifyOutcome without every counter learning about it —
 // `entry[outcome]++` on a missing key silently writes NaN.
@@ -303,15 +339,30 @@ export function knownAtsVendorOf(rawUrl) {
 // set stats.mjs uses for its canonical funnel. Module-scoped so the self-test
 // can assert membership and the channel-yield pass and self-test share one set.
 const SUBMITTED_STATUSES = new Set(['applied', 'responded', 'assessment', 'interview', 'offer', 'hired', 'rejected']);
+=======
+// Statuses that count as a submitted application for channel-yield analysis
+// (drop 'evaluated' = never applied, 'skip' = self-filtered). 'hired' counts —
+// a landed job was, by definition, submitted. Module-scoped so the self-test
+// can assert membership and the channel-yield pass and self-test share one set.
+const SUBMITTED_STATUSES = new Set(['applied', 'responded', 'interview', 'offer', 'hired', 'rejected', 'discarded']);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Statuses that count as "advanced past screening" — STRICTER than
 // outcome=='positive': a bare 'applied' (submitted, no reply yet) does NOT
 // count. 'hired' is the furthest advance of all.
+<<<<<<< HEAD
 const ADVANCED_STATUSES = new Set(['responded', 'assessment', 'interview', 'offer', 'hired']);
 
 // Print order for the CONVERSION FUNNEL summary. A status absent here is
 // silently omitted from the printed funnel, so this must track states.yml.
 const FUNNEL_ORDER = ['evaluated', 'speculative', 'applied', 'responded', 'assessment', 'interview', 'offer', 'hired', 'rejected', 'discarded', 'skip'];
+=======
+const ADVANCED_STATUSES = new Set(['responded', 'interview', 'offer', 'hired']);
+
+// Print order for the CONVERSION FUNNEL summary. A status absent here is
+// silently omitted from the printed funnel, so this must track states.yml.
+const FUNNEL_ORDER = ['evaluated', 'applied', 'responded', 'interview', 'offer', 'hired', 'rejected', 'discarded', 'skip'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 function normalizeList(value) {
   if (Array.isArray(value)) return value.map(v => String(v).trim()).filter(Boolean);
@@ -406,6 +457,7 @@ function buildViaChannelAnalysis(submitted, isAdvanced, minSample = MIN_VENDOR_N
 // Canonical display spelling keyed by lowercased alias, so "react native" /
 // "NODEJS" collapse into one bucket rather than one per case variant.
 const TECH_CANONICAL = new Map([
+<<<<<<< HEAD
   'JavaScript', 'TypeScript', 'Python', 'Ruby', 'Java', 'Rust',
   'React Native', 'React', 'Angular', 'Next.js', 'Django', 'Flask', 'FastAPI',
   'Rails', 'PHP', 'Laravel', 'Symfony', 'Kotlin', 'Swift',
@@ -500,10 +552,29 @@ function inStackList(text, start, end) {
   return Boolean(before && isPlainTech(before[1]));
 }
 const SWIFT_PROSE_NEXT = /^\s+(?:turnaround|response|reply|delivery|action|decision|resolution|execution|onboarding|hiring|feedback|progress|growth|learner|learners|mover|movers|pace|paced|moving)\b/i;
+=======
+  'JavaScript', 'TypeScript', 'Python', 'Ruby', 'Java', 'Go', 'Rust',
+  'React Native', 'React', 'Angular', 'Django', 'Flask', 'Rails', 'PHP',
+  'Laravel', 'Symfony', 'Kotlin', 'Swift', 'C++', 'C#', '.NET', 'MongoDB',
+  'MySQL', 'PostgreSQL', 'Redis', 'GraphQL', 'REST', 'AWS', 'GCP', 'Azure',
+  'Docker', 'Kubernetes', 'Terraform', 'Supabase', 'Inngest',
+].map(t => [t.toLowerCase(), t]));
+TECH_CANONICAL.set('node.js', 'Node.js').set('nodejs', 'Node.js');
+TECH_CANONICAL.set('vue.js', 'Vue.js').set('vuejs', 'Vue.js');
+
+// (?<!\w) / (?!\w) lookarounds, NOT \b: a trailing \b never matches after a
+// symbol edge, so "C++", "C#" and ".NET" — three of the most common stacks —
+// were silently never extracted, vanishing from the tech-gap rollup and the
+// "filter out roles requiring X" recommendation. Same symbol-edge fix that
+// skill-extract.mjs and upskill.mjs already carry. Ordered longest-first
+// (React Native before React) so the specific alternative wins at a position.
+const TECH_MENTION_RE = /(?<!\w)(JavaScript|TypeScript|Python|Ruby|Java|Go|Rust|Node\.?js|React Native|React|Angular|Vue\.?js|Django|Flask|Rails|PHP|Laravel|Symfony|Kotlin|Swift|C\+\+|C#|\.NET|MongoDB|MySQL|PostgreSQL|Redis|GraphQL|REST|AWS|GCP|Azure|Docker|Kubernetes|Terraform|Supabase|Inngest)(?!\w)/gi;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * Canonical tech names mentioned in a gap description.
  * @param {string} description
+<<<<<<< HEAD
  * @returns {string[]} Canonical tech names, one entry per mention in source order (may repeat).
  */
 export function extractTechMentions(description) {
@@ -548,6 +619,16 @@ export function extractTechMentions(description) {
  *
  * @returns {void}
  */
+=======
+ * @returns {string[]} Canonical tech names, one entry per mention (may repeat).
+ */
+function extractTechMentions(description) {
+  const matches = String(description ?? '').match(TECH_MENTION_RE);
+  if (!matches) return [];
+  return matches.map(m => TECH_CANONICAL.get(m.toLowerCase()) || m);
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function runSelfTest() {
   const summary = parseMachineSummary(`
 ## Machine Summary
@@ -568,7 +649,10 @@ risk_level: "Medium"
 confidence: "High"
 next_action: "Follow up on ticket #42 with tailored CV"
 work_auth: "unstated"
+<<<<<<< HEAD
 posting_location: "Halifax, NS"
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 via: "Hays"
 company_confidential: true
 \`\`\`
@@ -583,7 +667,10 @@ company_confidential: true
   if (summary?.via !== 'Hays') failures.push('via was not preserved from Machine Summary');
   if (summary?.company_confidential !== true) failures.push('company_confidential boolean was not preserved from Machine Summary');
   if (summary?.work_auth !== 'unstated') failures.push('work_auth field was not preserved from Machine Summary');
+<<<<<<< HEAD
   if (summary?.posting_location !== 'Halifax, NS') failures.push('posting_location field was not preserved from Machine Summary');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Backward compat (#1737): summaries without risk_summary parse as before, key simply absent.
   if ('risk_summary' in (summary ?? {})) failures.push('summary without risk_summary must not gain the key');
@@ -616,6 +703,7 @@ risk_summary:
     if (riskSummary.interview_redflags !== 'not_evaluated') failures.push('risk_summary.interview_redflags was not preserved');
     if (riskSummary.ai_infra !== 'not_evaluated') failures.push('risk_summary.ai_infra was not preserved');
   }
+<<<<<<< HEAD
 
   // requirement_importance preservation: Block B's table is a LIST OF MAPS,
   // a shape no allowlisted key had before it. The allowlist filters top-level
@@ -664,6 +752,8 @@ requirement_importance:
 
   // Backward compat: summaries without requirement_importance parse as before.
   if ('requirement_importance' in (summary ?? {})) failures.push('summary without requirement_importance must not gain the key');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Vendor detection (community ATS only; white-labeled → null)
   const vendorCases = [
@@ -673,9 +763,13 @@ requirement_importance:
     ['https://jobs.ashbyhq.com/acme/uuid', 'ashby'],
     ['https://acme.wd1.myworkdayjobs.com/en-US/careers/job/R-1', 'workday'],
     ['https://careers.icims.com/jobs/9/x', 'icims'],
+<<<<<<< HEAD
     ['https://jobs.dayforcehcm.com/en-US/co/CANDIDATEPORTAL/jobs/1', 'dayforce'],
     ['https://acme.breezy.hr/p/abc-backend', 'breezy'],
     ['https://careers.example.com/jobs/1', 'careers.example.com'],
+=======
+    ['https://jobs.dayforcehcm.com/en-US/co/CANDIDATEPORTAL/jobs/1', null],
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     ['not a url', null],
     ['', null],
     [null, null],
@@ -792,6 +886,7 @@ requirement_importance:
   for (const alias of ['contratado', 'contratada', 'accepted', 'accept']) {
     if (normalizeStatus(alias) !== 'hired') failures.push(`hired: normalizeStatus('${alias}') → ${normalizeStatus(alias)}, expected 'hired'`);
   }
+<<<<<<< HEAD
   // Every submitted status must land in exactly one outcome bucket, and every
   // bucket must be a declared one — a status added to one list and not the other
   // would silently vanish from the rates.
@@ -801,6 +896,8 @@ requirement_importance:
   }
   if (classifyOutcome('Discarded') !== 'discarded' || SUBMITTED_STATUSES.has('discarded')) failures.push('discarded: withdrawn/closed rows must be their own bucket and not count as submitted');
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!ADVANCED_STATUSES.has('hired')) failures.push('hired: ADVANCED_STATUSES must include hired (a hire advanced past screening)');
   if (!SUBMITTED_STATUSES.has('hired')) failures.push('hired: SUBMITTED_STATUSES must include hired (a hire was submitted)');
   if (!FUNNEL_ORDER.includes('hired')) failures.push('hired: FUNNEL_ORDER must include hired so it prints in the funnel');
@@ -879,6 +976,7 @@ requirement_importance:
     failures.push(`geo blocker aggregation returned ${JSON.stringify(geoBlocker)} against base ${blockerSignals.blockerBase}, expected 2/2 (100%)`);
   }
 
+<<<<<<< HEAD
   // Repeated technology mentions across one report count once per entry, and a
   // withdrawn/closed ('discarded') row is harvested like a rejected one.
   const techSignals = buildPatternSignals([
@@ -891,6 +989,16 @@ requirement_importance:
   const javaGap = techSignals.techStackGaps.find(g => g.skill === 'Java');
   if (javaGap?.frequency !== 2) {
     failures.push(`technology harvest returned ${JSON.stringify(javaGap)}, expected Java frequency 2 (one negative + one discarded row)`);
+=======
+  // Repeated technology mentions across one report count once per entry.
+  const techSignals = buildPatternSignals([{ outcome: 'negative', notes: '', report: { gaps: [
+    { description: 'Java is required', severity: 'hard' },
+    { description: 'Production Java and Go experience', severity: 'hard' },
+  ] } }]);
+  const javaGap = techSignals.techStackGaps.find(g => g.skill === 'Java');
+  if (javaGap?.frequency !== 1) {
+    failures.push(`technology deduplication returned ${JSON.stringify(javaGap)}, expected Java frequency 1`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   // Empty populations must expose zero bases and no NaN-bearing stats.
@@ -910,6 +1018,7 @@ requirement_importance:
   if (classifyRemote('US-only remote') !== 'geo-restricted') {
     failures.push('classifyRemote geo-restricted precedence regressed');
   }
+<<<<<<< HEAD
   // Chinese Block A values (language.output: zh-CN) used to read as 'unknown'.
   for (const [value, want] of [
     ['远程为主：“可远程，仅限中国大陆境内”', 'regional remote'],
@@ -935,6 +1044,8 @@ requirement_importance:
     const got = extractBlockerType({ description, severity: 'hard stop' });
     if (got !== want) failures.push(`extractBlockerType('${description}') → '${got}', expected '${want}'`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Reports-root containment: a legit link stays inside reports/, a crafted
   // traversal link escapes root and must be rejected before parseReport. join()
@@ -946,11 +1057,14 @@ requirement_importance:
     if (withinReports(escape)) failures.push('containment: traversal path escaped reports/ (path-traversal guard broken)');
     const sibling = join(CAREER_OPS, 'reports-evil', 'x.md');
     if (withinReports(sibling)) failures.push('containment: reports-prefixed sibling dir wrongly accepted');
+<<<<<<< HEAD
     // The same lexical guard against a workspace's reports root (REPORTS_ROOTS).
     const otherRoot = join(CAREER_OPS, 'workspace', 'reports');
     if (withinReports(join(otherRoot, '..', '..', 'reports', 'x.md'), otherRoot)) failures.push('containment: traversal escaped a workspace reports root');
     if (withinReports(join(otherRoot, '..', 'reports-evil', 'x.md'), otherRoot)) failures.push('containment: sibling of a workspace reports root wrongly accepted');
     if (withinReports(otherRoot, otherRoot)) failures.push('containment: a reports root itself wrongly accepted as a report');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   // Symlink-escape + missing-file graceful degradation (#2655). realpath
@@ -1000,6 +1114,7 @@ requirement_importance:
     }
   }
 
+<<<<<<< HEAD
   // Role-family interview rate (#6028): a small family must not earn a suggestion.
   {
     const rows = [];
@@ -1010,6 +1125,8 @@ requirement_importance:
     if (admin?.verdict !== NOT_ENOUGH_DATA || rf.suggestions.length > 0) failures.push('role-family: 8 applications with 1 interview produced a suggestion');
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (failures.length > 0) {
     console.error(`analyze-patterns self-test failed: ${failures.join('; ')}`);
     process.exit(1);
@@ -1040,16 +1157,24 @@ function parseTracker() {
 }
 
 // Canonical reports-root containment. A tracker link resolves to a candidate
+<<<<<<< HEAD
 // path; accept it only if it stays inside a reports/ directory (the data
 // root's by default; see REPORTS_ROOTS for the others). Two
 // layers: a cheap lexical traversal guard (no stat) rejects a crafted link like
 // reports/../../etc/passwd, which join() collapses to a path that is no longer
 // under reports/; then realpath canonicalization rejects a
+=======
+// path; accept it only if it stays inside the repo's reports/ directory. Two
+// layers: a cheap lexical traversal guard (no stat) rejects a crafted link like
+// reports/../../etc/passwd, which join() collapses to a repo-relative path that
+// no longer starts with reports/; then realpath canonicalization rejects a
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // symlink whose target escapes reports/ (a lexical-only check would follow it).
 // realpathSync throws ENOENT/ENOTDIR for a not-yet-created candidate or a
 // missing reports root — both are non-fatal: a missing candidate falls through
 // to the downstream read (which returns null, preserving prior semantics), a
 // missing root means there are simply no reports. Only genuinely unexpected
+<<<<<<< HEAD
 // errors rethrow, matching readTextIfExists. The same guard as upskill.mjs's,
 // with the reports root as a parameter.
 function withinReports(candidate, reportsRoot = join(CAREER_OPS, 'reports')) {
@@ -1058,6 +1183,16 @@ function withinReports(candidate, reportsRoot = join(CAREER_OPS, 'reports')) {
   let realRoot;
   try {
     realRoot = realpathSync(reportsRoot);
+=======
+// errors rethrow, matching readTextIfExists. Identical to the guard in
+// upskill.mjs so both sites behave the same.
+function withinReports(candidate) {
+  const repoRelative = relative(CAREER_OPS, candidate).split(sep).join('/');
+  if (!repoRelative.startsWith('reports/') || repoRelative.includes('..')) return false;
+  let realRoot;
+  try {
+    realRoot = realpathSync(join(CAREER_OPS, 'reports'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (err) {
     if (err.code === 'ENOENT' || err.code === 'ENOTDIR') return false;
     throw err;
@@ -1134,10 +1269,15 @@ const REPORT_ARCHETYPE_RE = new RegExp(
 );
 
 function parseReport(reportPath) {
+<<<<<<< HEAD
   const raw = readTextIfExists(reportPath);
   if (raw === null) return null;
   // Reports saved with CRLF endings: the gap-table pattern's `.*?\n` cannot cross a CR.
   const content = raw.replace(/\r\n?/g, '\n');
+=======
+  const content = readTextIfExists(reportPath);
+  if (content === null) return null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const report = {
     company: null,
     role: null,
@@ -1289,6 +1429,7 @@ function classifyRemote(raw) {
   if (/\b(us[- ]?only|canada[- ]?only|residents only|usa only|us residents|canada residents)\b/.test(lower)) return 'geo-restricted';
   if (/\bargentina\s+remote\s+only\b/.test(lower)) return 'geo-restricted';
   if (/\b(hybrid|on-?site|office|columbus|cape town|relocat)\b/.test(lower)) return 'hybrid/onsite';
+<<<<<<< HEAD
   // Chinese values carry no word boundaries, so they are matched as plain
   // substrings. "不支持远程" is checked here, before the remote bucket below
   // reads its "远程". A negated requirement ("无需到岗", "不需要坐班") is not
@@ -1296,12 +1437,17 @@ function classifyRemote(raw) {
   if (/(?<!(?:无|無|不)(?:需|須|须|必|用)要?)(?:混合|现场|現場|到岗|到崗|坐班|进办公室|進辦公室)|不支持(?:纯|純)?(?:远程|遠端|遠程)/.test(lower)) return 'hybrid/onsite';
   // Every global rule runs before either regional fallback, so a mixed value
   // such as "全球远程（fully remote）" is not caught by the English "remote".
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // (?<!\w)/(?!\w) not \b: the "70+" signal ends in "+", and a trailing \b
   // never matches after a symbol edge, so "remote in 70+ countries" fell
   // through to the weaker 'regional remote' bucket. Word alternatives behave
   // identically under either boundary, so this only rescues the "70+" case.
   if (/(?<!\w)(global|anywhere|worldwide|no restrict|70\+|work from anywhere)(?!\w)/.test(lower)) return 'global remote';
+<<<<<<< HEAD
   if (/全球(?:远程|遠端|遠程)|不限地[点點區区]/.test(lower)) return 'global remote';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (/\b(remote|latam|americas|brazil|fully remote)\b/.test(lower)) return 'regional remote';
   if (/远程|遠端|遠程|居家办公|居家辦公/.test(lower)) return 'regional remote';
   return 'unknown';
@@ -1312,6 +1458,31 @@ function classifyRemote(raw) {
 // (which needs the full posting path to build an API URL) — a tracker report's
 // URL may point at a board/careers page, not a canonical posting.
 //
+<<<<<<< HEAD
+=======
+// SCOPE (intentional): only ATS with clean, public URL fingerprints — Greenhouse,
+// Lever, Ashby, Workday, iCIMS. White-labeled ATS (UKG, Dayforce, and similar) are
+// NOT detectable from the URL alone and are deferred until the community adds a
+// reliable signal (e.g. confirmation-email domain). Undetected → 'unknown'.
+const VENDOR_HOST_PATTERNS = [
+  { id: 'greenhouse', test: (h) => /(^|\.)greenhouse\.io$/.test(h) },
+  { id: 'lever',      test: (h) => h === 'jobs.lever.co' || h.endsWith('.lever.co') },
+  { id: 'ashby',      test: (h) => h === 'jobs.ashbyhq.com' || h.endsWith('.ashbyhq.com') },
+  { id: 'workday',    test: (h) => h.endsWith('.myworkdayjobs.com') || h.endsWith('.myworkdaysite.com') },
+  { id: 'icims',      test: (h) => h.endsWith('.icims.com') },
+];
+
+function detectVendor(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  let u;
+  try { u = new URL(rawUrl.trim()); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  const host = u.hostname.toLowerCase();
+  for (const v of VENDOR_HOST_PATTERNS) if (v.test(host)) return v.id;
+  return null;
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // --- Classify company size ---
 function classifyCompanySize(teamSize) {
   if (!teamSize) return 'unknown';
@@ -1348,6 +1519,7 @@ export function extractBlockerType(gap) {
   return 'other';
 }
 
+<<<<<<< HEAD
 function recordedDiscardReasons(entry) {
   if (!REASON_BEARING.has(entry.outcome)) return new Set();
   const matches = (entry.notes || '').match(/(?:DISCARD|SKIP):\s*([^,;\n]+)/gi) || [];
@@ -1355,6 +1527,99 @@ function recordedDiscardReasons(entry) {
     .map(match => match.replace(/^(?:DISCARD|SKIP):\s*/i, '').trim().toLowerCase())
     .filter(Boolean));
 }
+=======
+/**
+ * Build the blocker, discard-reason, and technology signals used by both the
+ * production analysis and regression fixtures.
+ * @param {Array<object>} enriched Tracker entries enriched with outcomes/reports.
+ * @returns {object} Aggregated rates, population bases, and discard recommendation.
+ */
+function buildPatternSignals(enriched) {
+  const blockerCounts = new Map();
+  const blockerBase = gapBearingBase(enriched);
+  for (const e of enriched) {
+    if (!e.report?.gaps) continue;
+    const entryBlockers = new Set();
+    for (const gap of e.report.gaps) {
+      const type = extractBlockerType(gap);
+      if (type) entryBlockers.add(type);
+    }
+    for (const type of entryBlockers) {
+      blockerCounts.set(type, (blockerCounts.get(type) || 0) + 1);
+    }
+  }
+  const blockerAnalysis = [...blockerCounts.entries()]
+    .map(([blocker, frequency]) => ({
+      blocker,
+      frequency,
+      percentage: blockerBase ? Math.round((frequency / blockerBase) * 100) : 0,
+    }))
+    .sort((a, b) => b.frequency - a.frequency);
+
+  const discardReasonCounts = new Map();
+  for (const e of enriched) {
+    if (e.outcome !== 'self_filtered' && e.outcome !== 'negative') continue;
+    const notesMatch = (e.notes || '').match(/(?:DISCARD|SKIP):\s*([^,;\n]+)/gi);
+    if (!notesMatch) continue;
+    const entryReasons = new Set();
+    for (const match of notesMatch) {
+      const key = match.replace(/^(?:DISCARD|SKIP):\s*/i, '').trim().toLowerCase();
+      if (key) entryReasons.add(key);
+    }
+    for (const key of entryReasons) {
+      discardReasonCounts.set(key, (discardReasonCounts.get(key) || 0) + 1);
+    }
+  }
+  const discardReasonBase = discardableBase(enriched);
+  const discardReasonStats = [...discardReasonCounts.entries()]
+    .map(([reason, frequency]) => ({
+      reason,
+      frequency,
+      percentage: discardReasonBase ? Math.round((frequency / discardReasonBase) * 100) : 0,
+    }))
+    .sort((a, b) => b.frequency - a.frequency);
+
+  const stackGapCounts = new Map();
+  for (const e of enriched) {
+    if (e.outcome !== 'negative' && e.outcome !== 'self_filtered') continue;
+    if (!e.report?.gaps) continue;
+    const entryTechs = new Set();
+    for (const gap of e.report.gaps) {
+      for (const tech of extractTechMentions(gap.description)) entryTechs.add(tech);
+    }
+    for (const tech of entryTechs) {
+      stackGapCounts.set(tech, (stackGapCounts.get(tech) || 0) + 1);
+    }
+  }
+  const techStackGaps = [...stackGapCounts.entries()]
+    .map(([skill, frequency]) => ({ skill, frequency }))
+    .sort((a, b) => b.frequency - a.frequency)
+    .slice(0, 15);
+
+  const topDiscardReason = discardReasonStats[0];
+  const discardReasonRecommendation = topDiscardReason
+    && topDiscardReason.frequency >= Math.max(3, Math.ceil(discardReasonBase * 0.15))
+    ? {
+      action: `Add "${topDiscardReason.reason}" filter to modes/_custom.md to avoid wasting evaluation effort`,
+      reasoning: `"${topDiscardReason.reason}" is the most frequent discard reason (${topDiscardReason.frequency}x, ${topDiscardReason.percentage}% of ${discardReasonBase} eligible entries with self-filtered or negative outcomes).`,
+      impact: 'high',
+    }
+    : null;
+
+  return {
+    blockerBase,
+    blockerAnalysis,
+    discardReasonBase,
+    discardReasonStats,
+    techStackGaps,
+    discardReasonRecommendation,
+  };
+}
+
+// --- Main analysis ---
+function analyze() {
+  const entries = parseTracker();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // The vocabulary ships with the code, not with the user's data, so it resolves
 // from this file's directory rather than CAREER_OPS_ROOT.
@@ -1666,6 +1931,7 @@ export function analyze(entries = parseTracker(), { statusLogContent } = {}) {
   const enriched = entries.map(e => {
     const reportTarget = firstLinkTarget(e.report);
     // Tracker links are relative to the tracker file's own directory (see
+<<<<<<< HEAD
     // merge-tracker.mjs link normalization, and TRACKER_DIRS); fall back to
     // repo root for legacy root-relative links. Each candidate is guarded to
     // a reports/ root before the read is attempted; parseReport returns null
@@ -1678,6 +1944,20 @@ export function analyze(entries = parseTracker(), { statusLogContent } = {}) {
       ]);
       for (const candidate of candidates) {
         if (!REPORTS_ROOTS.some((root) => withinReports(candidate, root))) continue;
+=======
+    // merge-tracker.mjs link normalization); fall back to repo root for
+    // legacy root-relative links. Each candidate is guarded to reports/
+    // before the read is attempted; parseReport returns null for a missing
+    // file, so no pre-flight existsSync is needed (#2385).
+    let reportData = null;
+    if (reportMatch) {
+      const candidates = new Set([
+        join(dirname(APPS_FILE), reportMatch[1]),
+        join(CAREER_OPS, reportMatch[1]),
+      ]);
+      for (const candidate of candidates) {
+        if (!withinReports(candidate)) continue;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         reportData = parseReport(candidate);
         if (reportData) break;
       }
@@ -1808,7 +2088,11 @@ export function analyze(entries = parseTracker(), { statusLogContent } = {}) {
 
   const identifiedCount = submitted.length - (vendorMap.get('unknown')?.total || 0);
   const vendorAnalysis = {
+<<<<<<< HEAD
     scope: [...VENDOR_ANALYSIS_SCOPE],
+=======
+    scope: ['greenhouse', 'lever', 'ashby', 'workday', 'icims'],
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     minSampleForClaim: MIN_VENDOR_N,
     submitted: submitted.length,
     identified: identifiedCount,
@@ -1827,7 +2111,21 @@ export function analyze(entries = parseTracker(), { statusLogContent } = {}) {
   const viaChannelAnalysis = buildViaChannelAnalysis(submitted, isAdvanced);
 
   // --- Score threshold analysis ---
+<<<<<<< HEAD
   const scoreThreshold = scoreThresholdFrom(scoresByOutcome.positive, scoresByOutcome.negative);
+=======
+  const positiveScores = scoresByOutcome.positive.filter(s => s > 0);
+  const minPositiveScore = positiveScores.length > 0 ? Math.min(...positiveScores) : 0;
+  const scoreThreshold = {
+    recommended: minPositiveScore > 0 ? Math.floor(minPositiveScore * 10) / 10 : 3.5,
+    reasoning: positiveScores.length > 0
+      ? `Lowest score among positive outcomes is ${minPositiveScore}. No applications below this score led to progress.`
+      : 'Not enough positive outcome data to determine threshold.',
+    positiveRange: positiveScores.length > 0
+      ? `${Math.min(...positiveScores)} - ${Math.max(...positiveScores)}`
+      : 'N/A',
+  };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // --- Generate recommendations ---
   const recommendations = [];
@@ -1949,7 +2247,10 @@ export function analyze(entries = parseTracker(), { statusLogContent } = {}) {
     scoreThreshold,
     techStackGaps,
     discardReasonStats,
+<<<<<<< HEAD
     ...buildPredictedDiscardReasonSignals(enriched),
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Populations the percentages above are shares of. Exported because a
     // consumer cannot sanity-check a rate whose denominator is invisible —
     // that opacity is precisely what let the wrong base survive unnoticed.
@@ -1966,7 +2267,11 @@ function printSummary(result) {
     return;
   }
 
+<<<<<<< HEAD
   const { metadata, funnel, scoreComparison, archetypeBreakdown, roleFamilyInterviewRate, blockerAnalysis, remotePolicy, scoreThreshold, techStackGaps, discardReasonStats, recommendations } = result;
+=======
+  const { metadata, funnel, scoreComparison, archetypeBreakdown, blockerAnalysis, remotePolicy, scoreThreshold, techStackGaps, discardReasonStats, recommendations } = result;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   console.log(`\n${'='.repeat(60)}`);
   console.log(`  Pattern Analysis — ${metadata.analysisDate}`);
@@ -2036,13 +2341,18 @@ function printSummary(result) {
 
   // Discard reasons
   if (discardReasonStats && discardReasonStats.length > 0) {
+<<<<<<< HEAD
     console.log(`\nTOP DISCARD / SKIP REASONS (of ${result.discardReasonBase} self-filtered / discarded / negative entries)`);
+=======
+    console.log(`\nTOP DISCARD / SKIP REASONS (of ${result.discardReasonBase} self-filtered/negative entries)`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     console.log('-'.repeat(40));
     for (const d of discardReasonStats.slice(0, 10)) {
       console.log(`  ${d.reason.padEnd(30)} ${String(d.frequency).padStart(2)}x (${d.percentage}%)`);
     }
   }
 
+<<<<<<< HEAD
   const coverage = result.discardReasonCoverage;
   console.log(`\nPREDICTED DISCARD / SKIP REASONS (of ${result.predictedDiscardReasonBase} entries with prediction data)`);
   console.log('-'.repeat(40));
@@ -2070,6 +2380,8 @@ function printSummary(result) {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // ATS vendor / channel analysis
   const va = result.vendorAnalysis;
   if (va && va.breakdown.length > 0) {

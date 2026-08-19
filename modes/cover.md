@@ -44,8 +44,11 @@ Read `article-digest.md` if it exists — supplementary proof points and metrics
 Read `modes/_writing.md` — the shared writing guidance (Voice DNA guardrail, Writing Style calibration, Professional Writing & ATS rules). A cover letter is candidate-facing prose, the same category that module governs, so it gets the same standard as the report and apply outputs instead of a thinner local one (#2006).
 
 Read `modes/_profile.md` if it exists — the candidate's personalization file. It captures their target roles, adaptive framing and archetypes, exit narrative, cross-cutting advantage, proof points, comp targets, negotiation scripts, location policy, and any voice or writing-style rules they have added. Its rules **govern the letter's voice and structure and override the generic defaults in this mode and in `_writing.md`**, so the candidate's personalization is never lost.
+<<<<<<< HEAD
 
 If `modes/_profile.md` has no `## Writing Style` section and `writing-samples/` holds a file other than `README.md`, run the Writing Style calibration in `modes/_writing.md` now and write the result to `modes/_profile.md` before drafting. Skip this when the section already exists.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -300,6 +303,7 @@ Only after explicit user approval.
 Before rendering, run the shared fact validator against the assembled cover
 letter HTML. It checks metric-like claims plus explicitly asserted employers,
 titles, and tools against `cv.md`, `article-digest.md`, and the optional
+<<<<<<< HEAD
 `config/cv-facts.json` allowlist. The answers on this payload count only for a
 number the letter states as a plan. The validator returns a stable `pass`, `warn`, or `block` verdict. Advisory
 `warn_phrases` do not stop PDF generation. A block verdict stops PDF generation.
@@ -316,6 +320,12 @@ or `article-digest.md`. A verified exception belongs in `config/cv-facts.json`.
 
 An `answers` object is also a source. Its string values count, including a
 nested list such as gap answers. The rendered letter is not a source for itself.
+=======
+`config/cv-facts.json` allowlist. The validator returns a stable `pass`, `warn`,
+or `block` verdict. Advisory `warn_phrases` do not stop PDF generation; a
+`block` verdict does, so add the missing evidence or obtain a verified
+allowlist exception first.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Assemble the JSON payload:
 

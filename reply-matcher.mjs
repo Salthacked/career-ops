@@ -34,8 +34,14 @@ export function normalizeChinese(s) {
 // replies ask questions, `?` matched almost every mail, scoring 2, corroborating
 // partial role matches, and reaching confidence `high` next to any
 // post-application keyword.
+<<<<<<< HEAD
 // Definition in lib/placeholder-cell.mjs — it lived here and in
 // process-quality.mjs, and a third reader of the same files had neither.
+=======
+function isPlaceholderCompany(company) {
+  return !/[\p{L}\p{N}]/u.test(company);
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Short names must land on a word boundary. The normalized check further down
 // has always required more than two characters, but the two substring checks
@@ -58,6 +64,7 @@ const SHORT_NAME_MAX = 3;
 // removed (CodeRabbit, #3001).
 const NO_WORD_SEPARATOR_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
+<<<<<<< HEAD
 // \p{M} sits alongside \p{L}/\p{N} in both lookarounds so a combining mark counts
 // as part of a word rather than as a boundary. Without it, "data" matches inside
 // "datá" — the mark belongs to the preceding base letter, so that is the middle
@@ -67,6 +74,11 @@ const NO_WORD_SEPARATOR_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Kataka
 function matchesOnWordBoundary(text, company) {
   const escaped = company.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(text);
+=======
+function matchesOnWordBoundary(text, company) {
+  const escaped = company.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 export function checkCompanyMatch(text, company) {
@@ -78,6 +90,7 @@ export function checkCompanyMatch(text, company) {
   // Length is counted in CODE POINTS — `String.length` counts UTF-16 units, so a
   // three-character supplementary-plane name reported 4 and slipped past the
   // threshold into the substring path its BMP equivalent was refused.
+<<<<<<< HEAD
   //
   // \p{M} counts, for the same reason it counts in matchesOnWordBoundary's
   // lookarounds: a combining mark is word material. This gate exists to measure
@@ -89,6 +102,10 @@ export function checkCompanyMatch(text, company) {
   // `Tata`, were long enough to skip it. See the fourth-predicate note below.
   const wordMaterial = company.replace(/[^\p{L}\p{M}\p{N}]/gu, '');
   const isShortName = Array.from(wordMaterial).length <= SHORT_NAME_MAX;
+=======
+  const alphanumeric = company.replace(/[^\p{L}\p{N}]/gu, '');
+  const isShortName = Array.from(alphanumeric).length <= SHORT_NAME_MAX;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (isShortName && !NO_WORD_SEPARATOR_RE.test(company)) {
     return matchesOnWordBoundary(text, company);
   }
@@ -256,8 +273,43 @@ export function checkRoleMatchExact(text, role) {
   return false;
 }
 
-export function checkRoleMatch(text, role) {
+// Generic recruiting/HR vocabulary. These words are common enough in unrelated
+// senders' signatures, job titles, and boilerplate (e.g. "Talent Acquisition &
+// Diversity" in a recruiter's signature for a *different* company/role) that
+// they must never, by themselves, count as a "significant word" match against
+// a tracker role title — regardless of length (see #2671).
+const GENERIC_ROLE_WORDS = new Set([
+  'talent', 'acquisition', 'specialist', 'coordinator', 'operations',
+  'recruiter', 'recruiting', 'human', 'resources', 'people'
+]);
+
+// Matches any CJK ideograph. Chinese role titles are normally written with no
+// whitespace/underscore separators at all ("python开发工程师" is one semantic
+// phrase, not one "word"), so the single-word rule below must not treat them
+// as a bare single word the way it does for Latin-script titles.
+const CJK_RE = /[一-鿿㐀-䶿]/;
+
+// A role title that reduces to a single word — whether that word is generic
+// recruiting vocabulary ("Recruiter") or a specific one ("Engineer") — is not
+// specific enough to stand alone as an "exact" match: checking it as a whole-
+// role substring degenerates into exactly the same bare-word check the
+// corroboration requirement exists to gate. Such roles fall through to the
+// partial-match path in checkRoleMatch(), which requires company/domain
+// corroboration in matchCandidates(). Chinese compound titles are exempted:
+// they carry no separators to split on, so "single part" doesn't mean
+// "single word" for them.
+function isSingleWordRole(role) {
+  const parts = role.split(/[\s_\\/()-]+/).filter(Boolean);
+  return parts.length === 1 && !CJK_RE.test(parts[0]);
+}
+
+// True only when the *entire* role title (or its Chinese, symbol-stripped form)
+// appears in the text as one contiguous substring. This is specific enough to
+// stand on its own, with no need for a corroborating company/domain signal —
+// unless the role is nothing but a single word (see isSingleWordRole).
+export function checkRoleMatchExact(text, role) {
   if (!role || !text) return false;
+<<<<<<< HEAD
 
   if (checkRoleMatchExact(text, role)) return true;
 
@@ -350,10 +402,52 @@ export function checkRoleMatch(text, role) {
       return true; // partial match on a significant word
     }
   }
+=======
+  if (isSingleWordRole(role)) return false;
+
+  const tNorm = normalizeStr(text);
+  const rNorm = normalizeStr(role);
+  // A whitespace-only role normalizes to '' (normalizeStr strips whitespace),
+  // and String.prototype.includes('') is always true — without this guard a
+  // blank role would "exactly" match any text at all, bypassing corroboration
+  // entirely. isSingleWordRole doesn't catch this: splitting a whitespace-only
+  // string on separators yields zero parts, not one.
+  if (!rNorm) return false;
+  if (tNorm.includes(rNorm)) return true;
+
+  // Handle Chinese role titles ignoring symbols
+  const cleanRole = role.replace(/[\s_\\/()-]+/g, '');
+  if (cleanRole.length > 2 && tNorm.includes(cleanRole.toLowerCase())) return true;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   return false;
 }
 
+<<<<<<< HEAD
+=======
+export function checkRoleMatch(text, role) {
+  if (!role || !text) return false;
+
+  if (checkRoleMatchExact(text, role)) return true;
+
+  const tNorm = normalizeStr(text);
+
+  // Sometimes role has extra descriptors, we check if a significant part matches
+  // Like "PY01_python开发工程师" vs "python开发工程师". Generic recruiting words
+  // (see GENERIC_ROLE_WORDS) are excluded no matter how long they are — a bare
+  // "Talent" or "Specialist" match is exactly the false-positive pattern from
+  // #2671, not evidence of a real match.
+  const roleParts = role.split(/[\s_\\/()-]+/);
+  for (const part of roleParts) {
+    if (part.length > 3 && !GENERIC_ROLE_WORDS.has(part.toLowerCase()) && tNorm.includes(normalizeStr(part))) {
+      return true; // partial match on a significant word
+    }
+  }
+
+  return false;
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Shared ATS, job board, and webmail hosts. Mail from one of these identifies a
 // vendor, never an employer, so it must never become a candidate domain: every
 // message from the host would then score a sender-domain match against whichever
@@ -445,6 +539,7 @@ export function getAppDomains(app, followups) {
   }
 
   return Array.from(domains);
+<<<<<<< HEAD
 }
 
 // A company-wide rejection is only safe when the application definitely
@@ -540,6 +635,8 @@ function companyWideEligible(app, emailRange) {
   const appliedRange = comparableDateRange(app?.date);
   if (!appliedRange) return false;
   return appliedRange.latest <= emailRange.earliest;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 export function matchCandidates(candidates, apps, followups = []) {
@@ -612,7 +709,10 @@ export function matchCandidates(candidates, apps, followups = []) {
       // attribute itself to this application (#2671).
       const isRoleExactMatch = checkRoleMatchExact(textContext, app.role);
       const isRolePartialMatch = !isRoleExactMatch && checkRoleMatch(textContext, app.role);
+<<<<<<< HEAD
       if (isRoleExactMatch || isRolePartialMatch) anyRoleMatch = true;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const isRoleMatch = isRoleExactMatch || (isRolePartialMatch && (isCompanyMatch || hasDomainMatch));
       if (isRoleMatch) {
         score += 1.5;
@@ -819,6 +919,7 @@ export function classifyReply(cand) {
     };
   }
 
+<<<<<<< HEAD
   // Evidence pass (#6167): a real invite often opens with "thank you for your
   // application". A calendar invite, booking link or proposed time outranks
   // everything below; a direct invitation without one (a named sender, "we
@@ -838,6 +939,8 @@ export function classifyReply(cand) {
     };
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const isAuto = check(autoKeywords);
   if (isAuto && !invite.invite) {
     return {

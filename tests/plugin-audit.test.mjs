@@ -1,12 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+<<<<<<< HEAD
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditPlugin } from '../plugin-audit.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SCRIPT = join(ROOT, 'plugin-audit.mjs');
@@ -26,18 +31,27 @@ test('--help prints usage and exits 0', () => {
   const r = runAudit('--help');
   assert.match(r.stdout, /Usage:/);
   assert.match(r.stdout, /node plugin-audit\.mjs <plugin-dir>/);
+<<<<<<< HEAD
   assert.equal(r.status, 0, describeSpawn(r, '--help must exit 0'));
+=======
+  assert.equal(r.status, 0, '--help must exit 0');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 });
 
 test('-h prints usage and exits 0', () => {
   const r = runAudit('-h');
   assert.match(r.stdout, /Usage:/);
   assert.match(r.stdout, /node plugin-audit\.mjs <plugin-dir>/);
+<<<<<<< HEAD
   assert.equal(r.status, 0, describeSpawn(r, '-h must exit 0'));
+=======
+  assert.equal(r.status, 0, '-h must exit 0');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 });
 
 test('--bogus unrecognized flag is rejected and exits 1', () => {
   const r = runAudit('--bogus');
+<<<<<<< HEAD
   assert.match(r.stderr, /Error: unrecognized flag\(s\): --bogus\. Valid flags: --help, -h/);
   assert.equal(r.status, 1, describeSpawn(r, 'unrecognized flag must exit 1'));
 });
@@ -47,19 +61,35 @@ test('valid directory runs the audit', () => {
   // apify plugin is not held to the community rules (it uses its own pinned
   // client), so a real audit of it reports findings and exits 1; an audit that
   // read nothing would print "audit clean" and exit 0.
+=======
+  assert.match(r.stderr, /Error: unrecognized flag\(s\): --bogus/);
+  assert.match(r.stderr, /Usage:/);
+  assert.notEqual(r.status, 0, 'unrecognized flag must exit non-zero');
+});
+
+test('valid directory runs the audit', () => {
+  // Use a known existing plugin directory from the repository.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const r = runAudit('plugins/apify');
   // It shouldn't print usage or flag errors.
   assert.doesNotMatch(r.all, /unrecognized flag/);
   assert.doesNotMatch(r.all, /Usage:/);
+<<<<<<< HEAD
   assert.equal(r.status, 1, describeSpawn(r, 'the apify plugin has findings'));
   assert.match(r.stdout, /^✗ [^\n]+: /m);
   assert.doesNotMatch(r.stdout, /audit clean/);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 });
 
 test('help exits before checking a missing directory', () => {
   for (const flag of ['--help', '-h']) {
     const r = runAudit(flag, join(ROOT, '__missing_plugin_audit_fixture__'));
+<<<<<<< HEAD
     assert.equal(r.status, 0, describeSpawn(r));
+=======
+    assert.equal(r.status, 0);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     assert.match(r.stdout, /Usage:/);
     assert.equal(r.stderr, '');
   }
@@ -67,6 +97,7 @@ test('help exits before checking a missing directory', () => {
 
 test('--bogus --help is rejected as unknown flag before checking help', () => {
   const r = runAudit('--bogus', '--help');
+<<<<<<< HEAD
   assert.equal(r.status, 1, describeSpawn(r));
   assert.equal(r.stdout, '');
   assert.match(r.stderr, /Error: unrecognized flag\(s\): --bogus/);
@@ -1174,3 +1205,9 @@ test('module.constructor is still a finding, not a warning', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+=======
+  assert.equal(r.status, 1);
+  assert.equal(r.stdout, '');
+  assert.match(r.stderr, /Error: unrecognized flag\(s\): --bogus/);
+});
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

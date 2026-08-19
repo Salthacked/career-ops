@@ -1,3 +1,4 @@
+import { decodeEntities } from './_html-entities.mjs';
 // @ts-check
 import { decodeEntities } from './_html-entities.mjs';
 import { fetchTextWithRetry, resolveDefaultTimeoutMs, sleep } from './_http.mjs';
@@ -226,6 +227,7 @@ export default {
   },
 };
 
+<<<<<<< HEAD
 // Whether a feed page is a whole RSS channel: `<channel>…</channel>`, or a
 // self-closing `<channel/>`. The opening and closing tags are tested apart,
 // not with one regex spanning the body, so the check stays linear on a large page.
@@ -246,6 +248,8 @@ function rawItems(xml) {
   return out;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Resolve a tag's inner text: unwrap a CDATA section, else decode entities.
 function extractText(inner) {
   const cdata = inner.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/);

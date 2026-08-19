@@ -26,9 +26,15 @@
 
 import { readFileSync, existsSync, statSync } from 'fs';
 import { dirname, resolve } from 'path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { resolveColumns, parseTrackerRow, parseMarkdownLinks } from './tracker-parse.mjs';
 import { resolvePdfIndexPath, resolveWorkspaceRootFor, pathIsInside, pathIsInsideCanonical } from './tracker-utils.mjs';
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+import { resolvePdfIndexPath } from './tracker-utils.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { roleFuzzyMatch } from './role-matcher.mjs';
 import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';

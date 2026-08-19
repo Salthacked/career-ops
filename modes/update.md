@@ -76,9 +76,15 @@ Present to the user as a clear summary:
 
 `changelog` can come back empty, either because the release carries no notes or because the check resolved the version without reading the releases API. Do not render the **Changelog:** line when that happens — a lone `> **Changelog:**` with nothing under it reads as a failure, and nothing failed. Use this in place of those two lines:
 
+<<<<<<< HEAD
 > **Changelog:** not available for v{remote}. The release notes are at https://github.com/career-ops-hq/career-ops/releases
 
 If the user wants details on specific files, show the actual diff for those files using `git -C "$TARGET_DIR" diff HEAD..FETCH_HEAD -- {path}`.
+=======
+> **Changelog:** not available for v{remote}. The release notes are at https://github.com/santifer/career-ops/releases
+
+If the user wants details on specific files, show the actual diff for those files using `git diff HEAD..FETCH_HEAD -- {path}`.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Step 3 — Compatibility Check
 
@@ -141,6 +147,9 @@ If yes:
    If the updater printed `Update applied but NOT committed`, relay that complete block instead
    of the plain success line: include the staged state, all three recovery options and their exact
    commands, and the `--commit-on-branch` opt-in (#3846).
+
+   If the updater's output ended with its note about the CareerOps Manifesto, relay it once (do not drop it when summarizing):
+   > "One more thing: this project ships with the CareerOps Manifesto — a new way of job searching is taking shape, and you are already practicing it. Run `npm run manifesto` to read it and sign it if you want to help. No action needed."
 
 If no:
 1. Run `node update-system.mjs dismiss --version {remote}`

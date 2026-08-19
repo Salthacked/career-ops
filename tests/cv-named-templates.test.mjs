@@ -22,7 +22,11 @@ import { execFileSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, ROOT, NODE } from './helpers.mjs';
+<<<<<<< HEAD
 import { listTemplates, resolveTemplate, validateTemplate, DEFAULT_TEMPLATES_DIR } from '../cv-templates.mjs';
+=======
+import { listTemplates, resolveTemplate, validateTemplate } from '../cv-templates.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { stripEmptySections } from '../cv-sections-core.mjs';
 
 console.log('\nNamed CV templates (compact / executive / jake / leadership / modern)');
@@ -37,6 +41,7 @@ const NAMED = [
 
 // Every optional section empty: each marker must be gone and the document must
 // still close. Awards and skills are the two that regressed historically.
+<<<<<<< HEAD
 // `experience` is deliberately POPULATED here while every other optional
 // section is empty. It is the canary for an over-reaching strip: it sits in the
 // middle of the document, so a boundary that runs too far takes it out and the
@@ -46,6 +51,10 @@ const NAMED = [
 // templates in tests/cv-optional-sections.test.mjs.
 const EMPTY = { summary: '', competencies: [], experience: [{ company: 'Canary' }], projects: [], education: [], certifications: [], awards: [], skills: [] };
 const MARKERS = ['PROFESSIONAL SUMMARY', 'CORE COMPETENCIES', 'PROJECTS', 'EDUCATION', 'CERTIFICATIONS', 'AWARDS', 'SKILLS'];
+=======
+const EMPTY = { competencies: [], projects: [], education: [], certifications: [], awards: [], skills: [] };
+const MARKERS = ['CORE COMPETENCIES', 'PROJECTS', 'EDUCATION', 'CERTIFICATIONS', 'AWARDS', 'SKILLS'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const PAYLOAD = {
   lang: 'en',
@@ -72,7 +81,11 @@ const PAYLOAD = {
   skills: [{ category: 'Languages', items: ['Go', 'TypeScript'] }],
 };
 
+<<<<<<< HEAD
 const listed = listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR });
+=======
+const listed = listTemplates('cv');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const dir = mkdtempSync(join(tmpdir(), 'cv-named-templates-'));
 const input = join(dir, 'payload.json');
 writeFileSync(input, JSON.stringify(PAYLOAD));
@@ -109,9 +122,14 @@ for (const { name, displayName } of NAMED) {
   else fail(`${name}: closing skeleton was swallowed — check the <!-- END --> sentinel`);
 
   if (stripEmptySections(html, {
+<<<<<<< HEAD
     summary: 's', competencies: ['x'], experience: [{ company: 'e' }], projects: [{ name: 'p' }],
     education: [{ degree: 'd' }], certifications: [{ title: 'c' }],
     awards: [{ title: 'a' }], skills: [{ category: 's', items: 'x' }],
+=======
+    competencies: ['x'], projects: [{ name: 'p' }], education: [{ degree: 'd' }],
+    certifications: [{ title: 'c' }], awards: [{ title: 'a' }], skills: [{ category: 's', items: 'x' }],
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }, 'html') === html) pass(`${name}: a fully populated payload strips nothing`);
   else fail(`${name}: strip removed content from a populated payload`);
 

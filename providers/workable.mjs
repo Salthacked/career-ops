@@ -34,6 +34,7 @@
 // returning 200. An hours-long `Retry-After` is not worth honouring; giving up
 // fast and falling through to the markdown feed serves the scan better than
 // stalling on it.
+<<<<<<< HEAD
 //
 // The end of this file also reads Workable's public XML job feed, which
 // carries every tenant's postings at once (loadWorkableFeed). scan.mjs never
@@ -44,6 +45,11 @@ import { sourceLabel } from './_department-team.mjs';
 import { decodeEntities } from './_html-entities.mjs';
 import { replaceScriptStyleBlocks } from './_html-to-text.mjs';
 import { BROWSER_LIKE_USER_AGENT, fetchTextStream, isRetryableError, parseRetryAfterMs, sleep } from './_http.mjs';
+=======
+
+import { decodeEntities } from './_html-entities.mjs';
+import { BROWSER_LIKE_USER_AGENT, isRetryableError, parseRetryAfterMs } from './_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const ALLOWED_WORKABLE_HOSTS = new Set(['apply.workable.com']);
 
@@ -76,6 +82,14 @@ const RETRY_MAX_DELAY_MS = 8_000;
 // of stalling the scan for it.
 const GIVE_UP_RETRY_AFTER_MS = 30_000;
 
+<<<<<<< HEAD
+=======
+function sleep(ms, ctx) {
+  if (typeof ctx?.sleep === 'function') return ctx.sleep(ms);
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Runs `fn`, retrying transient failures with backoff + jitter. Gives up
  * immediately (no more retries) on a Retry-After longer than
@@ -125,6 +139,7 @@ function assertWorkableUrl(url) {
   return url;
 }
 
+<<<<<<< HEAD
 const API_ACCOUNT_RE = /^\/api\/v\d+\/(?:widget\/)?accounts\/([^/]+)/i;
 
 /**
@@ -135,6 +150,14 @@ export function resolveWorkableSlug(entry) {
   const rawApi = typeof entry?.api === 'string' ? entry.api.trim() : '';
   const rawCareers = typeof entry?.careers_url === 'string' ? entry.careers_url.trim() : '';
   const raw = rawApi || rawCareers;
+=======
+/**
+ * Extract the account slug from a tracked_companies entry's careers_url.
+ * @returns {string|null}
+ */
+export function resolveWorkableSlug(entry) {
+  const raw = entry && typeof entry.careers_url === 'string' ? entry.careers_url : '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!raw) return null;
   let parsed;
   try {
@@ -144,10 +167,14 @@ export function resolveWorkableSlug(entry) {
   }
   if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port) return null;
   if (parsed.hostname !== 'apply.workable.com') return null;
+<<<<<<< HEAD
   const segs = parsed.pathname.split('/').filter(Boolean);
   const first = segs[0]?.toLowerCase();
   if (!first || first === 'j') return null;
   const slug = first === 'api' ? parsed.pathname.match(API_ACCOUNT_RE)?.[1] : segs[0];
+=======
+  const slug = parsed.pathname.split('/').filter(Boolean)[0];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!slug || !SLUG_RE.test(slug)) return null;
   return slug;
 }
@@ -187,7 +214,11 @@ export default {
         payload = null; // fall through to the markdown feed
       }
       if (payload && Array.isArray(payload.jobs)) {
+<<<<<<< HEAD
         return parseWorkableWidget(payload, entry.name, slug);
+=======
+        return parseWorkableWidget(payload, entry.name);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       }
 
       // Fallback: legacy markdown feed (small accounts only — see header note).
@@ -217,6 +248,7 @@ function safeJobUrl(raw) {
   }
 }
 
+<<<<<<< HEAD
 // Joins the locations of a multi-country posting into one cell. This is the
 // shape location_filter already expects — see buildLocationFilter in scan.mjs,
 // whose always_allow tier exists precisely so "Stockholm · London · Madrid"
@@ -245,6 +277,16 @@ function formatLocation(job) {
   else if (state) parts.push(state);
   if (country) parts.push(country);
   if (parts.length) return parts.join(', ');
+=======
+/**
+ * Build the location string. The markdown feed rendered "<city>, <country>"; we
+ * match that shape so location_filter behaves identically across both paths.
+ */
+function formatLocation(job) {
+  const parts = [job?.city, job?.country].filter(v => typeof v === 'string' && v.trim());
+  const joined = parts.map(v => v.trim()).join(', ');
+  if (joined) return joined;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return job?.telecommuting ? 'Remote' : '';
 }
 
@@ -252,6 +294,7 @@ function formatLocation(job) {
 function toPlainText(html) {
   if (typeof html !== 'string' || !html) return '';
   return decodeEntities(
+<<<<<<< HEAD
     replaceScriptStyleBlocks(html, ' ', { wordBoundary: true })
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
@@ -334,6 +377,27 @@ export function parseWorkableWidget(payload, companyName, boardSlug) {
   const jobs = [];
   /** @type {Map<string, {job: any, locations: Set<string>, tele: boolean, shortcode: unknown}>} */
   const byUrl = new Map();
+=======
+    html
+      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+      .replace(/<[^>]+>/g, ' '),
+  ).replace(/[ \t ]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * Parse the widget API payload. Exported for unit tests.
+ *
+ * @param {any} payload — parsed JSON body of the widget endpoint
+ * @param {string} companyName — value to write into job.company
+ * @returns {Array<{title: string, url: string, company: string, location: string, description?: string, postedAt?: number}>}
+ */
+export function parseWorkableWidget(payload, companyName) {
+  if (!payload || !Array.isArray(payload.jobs)) return [];
+  const jobs = [];
+  const seen = new Set();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   for (const raw of payload.jobs) {
     const title = typeof raw?.title === 'string' ? raw.title.trim() : '';
     if (!title) continue;
@@ -341,6 +405,7 @@ export function parseWorkableWidget(payload, companyName, boardSlug) {
     // shortlink is the canonical public permalink; url is the same host. Either
     // is fine, both are validated. Off-domain or non-https entries are dropped.
     const url = safeJobUrl(raw?.shortlink) || safeJobUrl(raw?.url);
+<<<<<<< HEAD
     if (!url) continue;
 
     const location = formatLocation(raw);
@@ -360,6 +425,13 @@ export function parseWorkableWidget(payload, companyName, boardSlug) {
 
     /** @type {any} */
     const job = { title, url, location, company: companyName, ...employmentTypeField(workableEmploymentType(raw)) };
+=======
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+
+    /** @type {any} */
+    const job = { title, url, location: formatLocation(raw), company: companyName };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     const description = toPlainText(raw?.description);
     if (description) job.description = description;
@@ -367,6 +439,7 @@ export function parseWorkableWidget(payload, companyName, boardSlug) {
     const stamp = Date.parse(raw?.published_on || raw?.created_at || '');
     if (Number.isFinite(stamp)) job.postedAt = stamp;
 
+<<<<<<< HEAD
     const department = sourceLabel(raw?.department);
     if (department) job.department = department;
 
@@ -388,6 +461,9 @@ export function parseWorkableWidget(payload, companyName, boardSlug) {
     job.location = location;
     const listingIdentity = workableListingIdentity(boardSlug, shortcode);
     if (listingIdentity) job.listingIdentity = listingIdentity;
+=======
+    jobs.push(job);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return jobs;
 }
@@ -429,10 +505,14 @@ export function parseWorkableMarkdown(text, companyName) {
     const safe = safeJobUrl(url);
     if (!safe) continue;
 
+<<<<<<< HEAD
     // The Type column carries the widget's labels ("Full-time", "Contract").
     // The table has no experience level, so an internship listed as
     // "Full-time" reads as full_time here, unlike the widget and the feed.
     jobs.push({ title, url: safe, location, company: companyName, ...employmentTypeField(cols[detailsIdx - 3]) });
+=======
+    jobs.push({ title, url: safe, location, company: companyName });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return jobs;
 }

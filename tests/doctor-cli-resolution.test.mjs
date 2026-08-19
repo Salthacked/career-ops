@@ -4,17 +4,26 @@
 // paths themselves. See plan/opencode-json-ignore.md for context.
 // Each scenario uses a fresh --target dir so no MCP config / .env / env
 // leaks across cases.
+<<<<<<< HEAD
 import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { delimiter, join } from 'path';
+=======
+import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { execFileSync } from 'child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 console.log('\ndoctor.mjs — CLI resolution');
 
 const DOCTOR = join(ROOT, 'doctor.mjs');
 
 function runDoctor(cwd, args, env) {
+<<<<<<< HEAD
   const baseEnv = { ...process.env };
   // Hermetic env: in-process imports earlier in the suite load the repo .env
   // (scan.mjs, …), which sets CAREER_OPS_CLI and would silently override the
@@ -30,6 +39,12 @@ function runDoctor(cwd, args, env) {
     const out = execFileSync(NODE, [DOCTOR, '--json', '--target', cwd, ...args], {
       cwd,
       env: { ...baseEnv, ...env },
+=======
+  try {
+    const out = execFileSync(NODE, [DOCTOR, '--json', '--target', cwd, ...args], {
+      cwd,
+      env: { ...process.env, ...env },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
@@ -44,6 +59,7 @@ function expectOk(state, msg) {
   return true;
 }
 
+<<<<<<< HEAD
 // A directory of executable stand-ins. Doctor must notice them with a PATH
 // lookup, not by running them, so the files only need to be executable.
 function binDirWith(dir, names, { executable = true } = {}) {
@@ -61,6 +77,8 @@ function warningsText(state) {
   return Array.isArray(state.warnings) ? state.warnings.join('\n') : '';
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 try {
   // 1. --cli flag beats process.env.CAREER_OPS_CLI. Pin precedence at the
   //    flag/env boundary so a future reorder of resolveActiveCli fails loudly.
@@ -95,6 +113,7 @@ try {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 
+<<<<<<< HEAD
   // 3. Nothing on PATH keeps the historical claude default. CI boxes and a
   //    machine with no agent CLI installed must not change.
   {
@@ -233,3 +252,8 @@ try {
 } catch (e) {
   fail(`doctor-cli-resolution tests crashed: ${e.message}`);
 }
+=======
+} catch (e) {
+  fail(`doctor-cli-resolution tests crashed: ${e.message}`);
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

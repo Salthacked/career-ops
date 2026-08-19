@@ -299,10 +299,14 @@ export default {
  *   which the liveness checker then reports as an expired posting (#1612).
  *   SmartRecruiters resolves the page by id alone, so the trailing title slug is
  *   cosmetic. If `ref` is missing or untrusted, synthesise the same shape from
+<<<<<<< HEAD
  *   the configured company slug + posting id. The display name is only a
  *   fallback for callers that do not supply a company slug.
  *   A posting that needs the fallback and has an unencodable ID (a lone
  *   surrogate) is omitted, so the result can be shorter than `content`.
+=======
+ *   the company slug + posting id.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * @param {any} json
  * @param {string} companyName
@@ -351,19 +355,33 @@ export function parseSmartRecruitersResponse(json, companyName, companySlug) {
           && parsedRef.hostname === 'api.smartrecruiters.com'
           && parsedRef.pathname.startsWith('/v1/companies/')) {
         // /v1/companies/<slug>/postings/<id> → <slug>, <id>
+<<<<<<< HEAD
         const parts = parsedRef.pathname.slice('/v1/companies/'.length).split('/').filter(Boolean);
         const [refSlug, postings, refId] = parts;
         if (parts.length === 3 && refSlug && postings === 'postings' && refId) {
+=======
+        const [refSlug, postings, refId] = parsedRef.pathname
+          .slice('/v1/companies/'.length)
+          .split('/')
+          .filter(Boolean);
+        if (refSlug && postings === 'postings' && refId) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           url = `https://jobs.smartrecruiters.com/${refSlug}/${refId}${slugified ? `-${slugified}` : ''}`;
         }
       }
     }
     if (!url && j.id) {
+<<<<<<< HEAD
       const fallbackSlug = companySlug || (companyName || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       if (fallbackSlug) {
         const encodedId = safeEncodeURIComponent(j.id);
         if (encodedId === null) return [];
         url = `https://jobs.smartrecruiters.com/${fallbackSlug}/${encodedId}${slugified ? `-${slugified}` : ''}`;
+=======
+      const companySlug = (companyName || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (companySlug) {
+        url = `https://jobs.smartrecruiters.com/${companySlug}/${j.id}${slugified ? `-${slugified}` : ''}`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       }
     }
     // A row with neither a usable ref nor a usable id has no URL to open.

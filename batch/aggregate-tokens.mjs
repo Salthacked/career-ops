@@ -4,9 +4,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'node:url';
 import { estimateCost, formatK } from '../utils/token-tracker.mjs';
 import { isMainModule } from '../lib/is-main-module.mjs';
+=======
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { estimateCost } from '../utils/token-tracker.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -23,6 +28,12 @@ export function parseTokenVal(str) {
   return parseInt(str, 10) || 0;
 }
 
+<<<<<<< HEAD
+=======
+function formatK(tokens) {
+  return (tokens / 1000).toFixed(1) + 'k';
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 function main() {
   if (!fs.existsSync(STATE_FILE)) {
@@ -238,6 +249,7 @@ function main() {
   console.log(`  ${padTotal}${formatK(grandTotalTokens)} tokens ($${grandCost.toFixed(4)})\n`);
 }
 
+<<<<<<< HEAD
 const USAGE = `Usage: node batch/aggregate-tokens.mjs
 
 Prints the token usage and estimated cost of the last batch run, per worker
@@ -252,4 +264,8 @@ if (isMainModule(import.meta.url)) {
   } else {
     main();
   }
+=======
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

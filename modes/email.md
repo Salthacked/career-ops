@@ -91,6 +91,7 @@ user's own rules.
 `_writing.md` governs wording only. This mode's output contract — variants,
 attachment checklist, subject/body structure, the draft-only rule — is set here
 and is not affected by it.
+<<<<<<< HEAD
 
 ### Tailored CV alignment source
 
@@ -113,6 +114,8 @@ source-of-truth files above. If the row is absent, malformed, or its HTML file
 is unavailable, fall back explicitly to `cv.md` for fit-point selection. The
 PDF path may still be shown in the attachment checklist when that file exists,
 but never claim the body was aligned to it without a readable HTML companion.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ### Profile fields
 
@@ -166,10 +169,13 @@ Step 4 (attachment checklist) — the reader already has the application; these
 emails exist to unblock a process or reopen a scheduling gap, not to sell —
 and follow the dedicated sections below instead of the Step 5 structures.
 
+<<<<<<< HEAD
 For `hr_application` and `cold_application`, apply the employer-policy check
 in `modes/_writing.md` → **AI-use disclosure** before drafting. Use any posting
 text available in the current context, including the archived JD for a report.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ---
 
 ## Step 3 — Extract Fit Points
@@ -284,7 +290,10 @@ Before drafting, ask for whatever is missing:
    date.
 5. **Which contact addresses are visible** to the candidate: prior email
    threads, ATS notification sender, addresses on the posting or careers page.
+<<<<<<< HEAD
 6. **Whether they have a screenshot** of the failure.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ### Draft structure
 
@@ -308,7 +317,11 @@ Include in the failure description:
 - Timestamp + timezone of the attempt(s)
 - The step and the exact failure behavior (error text verbatim if any)
 - What was already retried
+<<<<<<< HEAD
 - "Screenshot available on request" — only when the candidate confirmed they have one; never attach unprompted
+=======
+- "Screenshot available on request" — mention it, never attach unprompted
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ### Contact triage — picking the least-wrong address
 
@@ -367,8 +380,13 @@ I'm partway through the application process for {Role} ({REQ-ID}) and hit a
 technical issue I can't get past: {broken step} fails on every attempt.
 {Exact observed behavior — quote error text verbatim only if one exists;
 otherwise describe what happens: the page reloads, keeps spinning, shows no
+<<<<<<< HEAD
 slots} (tried {date + time + timezone}, {what was retried}). {Only when the
 candidate has one: A screenshot is available if useful.}
+=======
+slots} (tried {date + time + timezone}, {what was retried}). A screenshot is
+available if useful.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Could someone schedule the interview manually? Happy to take any slot that
 works for the team.

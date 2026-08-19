@@ -33,9 +33,12 @@
 // vetoes "Sales &amp; Marketing Lead". Shared decoder, same as softgarden and
 // radancy (#2487, #2921).
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { sleep } from './_http.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const PAGE_SIZE = 25; // server default; verified OHB serves exactly 25/page
 const MAX_PAGES = 40; // safety cap on request count (40*25 = 1000 postings)
@@ -59,8 +62,12 @@ export function resolveConfig(entry) {
   // HTTPS only: the bootstrap Set-Cookie values are replayed on the search
   // request, so an http: entry would put session cookies on the wire in clear.
   if (u.protocol !== 'https:') return null;
+<<<<<<< HEAD
   if (u.username || u.password || u.port) return null;
   const host = u.hostname.toLowerCase();
+=======
+  const host = u.host.toLowerCase();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (host !== 'csod.com' && !host.endsWith('.csod.com')) return null;
   const m = u.pathname.match(/\/ux\/ats\/careersite\/(\d+)\//i) || u.pathname.match(/\/ux\/ats\/careersite\/(\d+)$/i);
   if (!m) return null;
@@ -149,8 +156,13 @@ export function parseRequisitions(json, cfg) {
   const out = [];
   for (const r of list) {
     if (!r || typeof r !== 'object') continue;
+<<<<<<< HEAD
     const id = r.requisitionId != null ? String(r.requisitionId).trim() : '';
     const title = decodeEntities(String(r.displayJobTitle || '').replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
+=======
+    const id = r.requisitionId != null ? String(r.requisitionId) : '';
+    const title = decodeEntities(String(r.displayJobTitle || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (!id || !title) continue;
     const seg = safeEncodeURIComponent(id);
     if (seg === null) continue;

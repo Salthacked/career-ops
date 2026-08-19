@@ -17,7 +17,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+<<<<<<< HEAD
 import { buildHtml, replaceBalancedTokens } from '../generate-cover-letter.mjs';
+=======
+import { buildHtml } from '../generate-cover-letter.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const writeTemplate = (body) => {
   const dir = mkdtempSync(join(tmpdir(), 'cover-placeholder-'));
@@ -67,6 +71,7 @@ test('the shipped template still renders clean', () => {
   // Guards the fix itself: if the bundled template ever gains a token the
   // renderer does not map, this fails instead of every user's render failing.
   const html = buildHtml(payload(), 'templates/cover-letter-template.html');
+<<<<<<< HEAD
   assert.doesNotMatch(html, /\{\{[\s\S]*?\}\}/, 'bundled template must be fully mapped');
   assert.match(html, /Jane Doe/);
 });
@@ -132,3 +137,8 @@ test('replaceBalancedTokens: spans, depth and literal output', () => {
   // Replacement values are never re-scanned.
   assert.equal(replaceBalancedTokens('{{A}}', () => '{{B}}'), '{{B}}');
 });
+=======
+  assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/, 'bundled template must be fully mapped');
+  assert.match(html, /Jane Doe/);
+});
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

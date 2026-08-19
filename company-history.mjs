@@ -12,11 +12,14 @@
  *     response — it is an answer, not silence.
  *   - postingChurn: does this company repost the same role repeatedly
  *     (evergreen requisition / re-opened search), per detect-reposts.mjs?
+<<<<<<< HEAD
  *     "The same role, later" is the whole claim: a company running several
  *     openings side by side — one per city, country, language or segment — is
  *     not reposting, and detect-reposts.mjs enforces that with a minimum span
  *     and a title-identity rule. Before it did, this axis reported
  *     `reposts-detected` for companies that had never reposted anything.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * This script deliberately reports FACTS, not verdicts. It never uses the
  * words "ghost"/"ghosted" or "risk" — high-volume inboxes, evergreen
@@ -41,12 +44,16 @@
  * Run: node company-history.mjs                    (JSON to stdout)
  *      node company-history.mjs --summary           (human-readable cards)
  *      node company-history.mjs --company "Acme"    (single-card lookup)
+<<<<<<< HEAD
  *      node company-history.mjs --input company.json (same lookup, name from a JSON file)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *      node company-history.mjs --silence-window 21 (override default window)
  *      node company-history.mjs --include-stale     (include >365d-old facts in labels)
  *      node company-history.mjs --self-test
  */
 
+<<<<<<< HEAD
 import { readFileSync, existsSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -60,11 +67,22 @@ import { normalizeCompany, resolveTrackerPath, companiesMatchIgnoringCorporateFo
 import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { validateFlags, flagValue, hasFlag } from './lib/cli-flags.mjs';
+=======
+import { readFileSync, existsSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+
+import { parseScanHistory, detectReposts } from './detect-reposts.mjs';
+import { normalizeCompany, resolveTrackerPath } from './tracker-utils.mjs';
+import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import {
   parseFollowups,
   parseAppliedDate,
   parseDate,
   daysBetween,
+<<<<<<< HEAD
   addDays,
   normalizeStatus,
 } from './followup-cadence.mjs';
@@ -75,6 +93,12 @@ const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
 const PROFILE_FILE = getProfilePath();
 const PACKAGE_JSON = join(CAREER_OPS, 'package.json');
+=======
+  normalizeStatus,
+} from './followup-cadence.mjs';
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const DEFAULT_STALE_AFTER_DAYS = 365;
 const DEFAULT_SILENCE_WINDOW_DAYS = 28;
@@ -82,19 +106,27 @@ const DEFAULT_SILENCE_WINDOW_DAYS = 28;
 // Statuses that count as "the company answered" — a rejection IS an answer, and
 // a hire is the strongest answer of all (omitting it once labelled a company
 // that hired you 'no-history', or 'silent-on-you' against other quiet rows).
+<<<<<<< HEAD
 const RESPONDED_STATUSES = new Set(['responded', 'assessment', 'interview', 'offer', 'hired', 'rejected']);
 const OUTCOME_LABELS = { responded: 'Responded', assessment: 'Assessment', interview: 'Interview', offer: 'Offer', hired: 'Hired', rejected: 'Rejected' };
+=======
+const RESPONDED_STATUSES = new Set(['responded', 'interview', 'offer', 'hired', 'rejected']);
+const OUTCOME_LABELS = { responded: 'Responded', interview: 'Interview', offer: 'Offer', hired: 'Hired', rejected: 'Rejected' };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const EXPLANATION_LINE =
   'high-volume inboxes, evergreen requisitions, re-opened searches, and your own unlogged responses ' +
   'all produce these patterns — facts, not verdicts';
 
+<<<<<<< HEAD
 // Why the churn axis is empty here. Without this the card would look like a
 // company that was checked and came back clean, which is a different claim.
 const AGGREGATOR_LINE =
   'marked `aggregator: true` in portals.yml — a multi-employer board, so the same title is a ' +
   'different employer\'s job; posting churn was not evaluated for this company, not found absent';
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Locale-independent company ordering. A bare String.localeCompare() sorts by
 // the host's default locale, so emitted ordering could differ between machines;
 // pin the collator to 'en' so the output is byte-for-byte deterministic
@@ -103,13 +135,19 @@ const companyCollator = new Intl.Collator('en');
 const compareCompany = (a, b) => companyCollator.compare(String(a), String(b));
 
 // --- CLI args ---
+<<<<<<< HEAD
 const KNOWN_FLAGS = ['--summary', '--self-test', '--company', '--input', '--silence-window', '--include-stale', '--scan-history', '--followups', '--emit-signal', '--help', '-h'];
 const VALUE_FLAGS = ['--company', '--input', '--silence-window', '--scan-history', '--followups'];
+=======
+const KNOWN_FLAGS = ['--summary', '--self-test', '--company', '--silence-window', '--include-stale', '--scan-history', '--followups', '--help', '-h'];
+const VALUE_FLAGS = ['--company', '--silence-window', '--scan-history', '--followups'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const USAGE = `Usage:
   node company-history.mjs                       # full JSON evidence cards to stdout
   node company-history.mjs --summary              # human-readable cards
   node company-history.mjs --company "Acme"       # single-card lookup
+<<<<<<< HEAD
   node company-history.mjs --input company.json   # single-card lookup, name read from {"company": "..."}; no shell
                                                    # ever sees it, so use this for a name taken from a job posting
   node company-history.mjs --silence-window 21    # override the default silence window (days)
@@ -171,6 +209,57 @@ function parseArgs(argv) {
   for (let idx = 0; idx < args.length; idx += 1) {
     const flag = args[idx];
     if (VALUE_FLAGS.includes(flag) && args[idx + 1] === '') {
+=======
+  node company-history.mjs --silence-window 21    # override the default silence window (days)
+  node company-history.mjs --include-stale        # include facts older than 365d in label computation
+  node company-history.mjs --self-test            # run the in-memory test suite
+  node company-history.mjs --help                 # print this usage block and exit`;
+
+function parseArgs(argv) {
+  const args = argv.slice(2);
+
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+
+  // A value flag's space-separated value must not be mistaken for an
+  // unrecognized flag just because it starts with `-` (mirrors
+  // scan-ats-full.mjs's adjacency rule).
+  const consumedValueIndices = new Set();
+  args.forEach((a, idx) => {
+    if (VALUE_FLAGS.includes(a) && args[idx + 1] !== undefined && !args[idx + 1].startsWith('--')) {
+      consumedValueIndices.add(idx + 1);
+    }
+  });
+
+  const unknownFlags = args.filter((a, idx) =>
+    a.startsWith('-') && !consumedValueIndices.has(idx) && !KNOWN_FLAGS.includes(a.split('=')[0]));
+  if (unknownFlags.length) {
+    console.error(`Error: unrecognized flag(s): ${unknownFlags.join(', ')}. Valid flags: ${KNOWN_FLAGS.join(', ')}`);
+    console.error(USAGE);
+    process.exit(1);
+  }
+
+  const valueOf = (flag) => {
+    // `--flag=value` form first: `args.indexOf(flag)` is -1 for it, so the
+    // space-separated lookup below would silently drop the value otherwise.
+    const eq = args.find(a => a.startsWith(`${flag}=`));
+    if (eq) return eq.slice(flag.length + 1);
+    const idx = args.indexOf(flag);
+    if (idx === -1) return undefined;
+    return args[idx + 1];
+  };
+
+  // A value-taking flag must actually receive a non-empty value: without this
+  // guard `--company --summary` would consume `--summary` as the company name,
+  // and `--company ""` / `--company=` would filter to a company that does not
+  // exist. Reject the missing, the next-is-a-flag, and the empty-string cases in
+  // both the space-separated (`--company ""`) and equals (`--company=`) forms.
+  for (let idx = 0; idx < args.length; idx += 1) {
+    const flag = args[idx];
+    if (VALUE_FLAGS.includes(flag) && (args[idx + 1] === undefined || args[idx + 1] === '' || args[idx + 1].startsWith('--'))) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       console.error(`Error: ${flag} expects a value.`);
       console.error(USAGE);
       process.exit(1);
@@ -185,13 +274,18 @@ function parseArgs(argv) {
   // --silence-window must be a positive integer, validated before anything
   // runs: a NaN silently falling back to the default hides the user's typo,
   // and a zero/negative window would label every application silent.
+<<<<<<< HEAD
   const silenceWindowArg = flagValue(args, '--silence-window');
+=======
+  const silenceWindowArg = valueOf('--silence-window');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (silenceWindowArg !== undefined && !/^[1-9]\d*$/.test(silenceWindowArg)) {
     console.error(`Error: --silence-window expects a positive integer number of days, got "${silenceWindowArg}"`);
     console.error(USAGE);
     process.exit(1);
   }
 
+<<<<<<< HEAD
   const summaryMode = args.includes('--summary');
   const inputFile = flagValue(args, '--input');
   if (inputFile !== undefined && hasFlag(args, '--company')) {
@@ -235,6 +329,16 @@ function parseArgs(argv) {
     scanHistoryOverride: flagValue(args, '--scan-history'),
     followupsOverride: flagValue(args, '--followups'),
     emitSignal,
+=======
+  return {
+    summaryMode: args.includes('--summary'),
+    selfTestMode: args.includes('--self-test'),
+    company: valueOf('--company'),
+    silenceWindowArg,
+    includeStale: args.includes('--include-stale'),
+    scanHistoryOverride: valueOf('--scan-history'),
+    followupsOverride: valueOf('--followups'),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   };
 }
 
@@ -248,7 +352,11 @@ export function resolveDefaultSilenceWindow(rootDir = CAREER_OPS) {
   try {
     const path = join(rootDir, 'templates/benchmarks.yml');
     if (!existsSync(path)) return DEFAULT_SILENCE_WINDOW_DAYS;
+<<<<<<< HEAD
     const doc = loadYaml(readFileSync(path, 'utf-8'));
+=======
+    const doc = yaml.load(readFileSync(path, 'utf-8'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const range = doc?.days_first_response?.range_days;
     const upper = Array.isArray(range) ? range[1] : undefined;
     if (typeof upper === 'number' && Number.isFinite(upper) && upper > 0) return upper * 2;
@@ -260,12 +368,16 @@ export function resolveDefaultSilenceWindow(rootDir = CAREER_OPS) {
 
 // --- today() — injectable for deterministic tests ---
 export function today() {
+<<<<<<< HEAD
   // LOCAL calendar day, UTC midnight anchor. toISOString() gives the UTC DAY,
   // so west of Greenwich an evening run answered "today" with tomorrow and
   // every age in the report came out one day high (#3070). Only WHICH day
   // this is moves; parseDate() still anchors at UTC midnight, so the
   // arithmetic downstream is unchanged.
   return new Date(localToday());
+=======
+  return new Date(new Date().toISOString().split('T')[0]);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 function resolveNow(now) {
@@ -276,7 +388,11 @@ function resolveNow(now) {
 
 // --- Source loaders (each returns {rows|clusters, loaded}; missing file -> empty + loaded:false) ---
 
+<<<<<<< HEAD
 export function loadTrackerRows(rootDir = DATA_ROOT) {
+=======
+export function loadTrackerRows(rootDir = CAREER_OPS) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const path = resolveTrackerPath(rootDir);
   if (!existsSync(path)) return { rows: [], loaded: false };
   const content = readFileSync(path, 'utf-8');
@@ -290,12 +406,17 @@ export function loadTrackerRows(rootDir = DATA_ROOT) {
   return { rows, loaded: true };
 }
 
+<<<<<<< HEAD
 export function loadFollowupRows(rootDir = DATA_ROOT, overridePath) {
+=======
+export function loadFollowupRows(rootDir = CAREER_OPS, overridePath) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const path = overridePath || join(rootDir, 'data/follow-ups.md');
   if (!existsSync(path)) return { rows: [], loaded: false };
   return { rows: parseFollowups(readFileSync(path, 'utf-8')), loaded: true };
 }
 
+<<<<<<< HEAD
 function rowsFromCompanyKeysTouchingCard(rows, companyName) {
   const cardKey = normalizeCompany(String(companyName || ''));
   if (!cardKey) return rows;
@@ -347,6 +468,13 @@ export function loadRepostClusters(rootDir = DATA_ROOT, overridePath, portalsPat
   const rows = parseScanHistory(readFileSync(path, 'utf-8'));
   const scoped = companyName ? rowsFromCompanyKeysTouchingCard(rows, companyName) : rows;
   return { clusters: detectReposts(scoped, undefined, undefined, aggregators), aggregators, loaded: true };
+=======
+export function loadRepostClusters(rootDir = CAREER_OPS, overridePath) {
+  const path = overridePath || join(rootDir, 'data/scan-history.tsv');
+  if (!existsSync(path)) return { clusters: [], loaded: false };
+  const rows = parseScanHistory(readFileSync(path, 'utf-8'));
+  return { clusters: detectReposts(rows), loaded: true };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Dynamic-only dependency: funnel-velocity.mjs ships on main, but the
@@ -465,6 +593,7 @@ export function computeResponsiveness(rows, followupCountsByAppNum, opts = {}) {
         followupsSent,
         confidence: followupsSent >= 1 ? 'confirmed-by-followups' : 'unconfirmed',
         stale: silentDays > staleAfterDays,
+<<<<<<< HEAD
         // Carried through so buildNoResponseFrictionSignals() can derive
         // postingChannel (#3010) from the anchor fact without a second join
         // back to the tracker row — row.via is the tracker's own tagged
@@ -473,6 +602,8 @@ export function computeResponsiveness(rows, followupCountsByAppNum, opts = {}) {
         // absent/undefined stays null, exactly like resolveRegion()'s null
         // for "no data", not a guessed value.
         via: row.via ?? null,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         dateBasis,
         // Real set-status.mjs syntax (it rejects unknown flags, so the
         // instruction must only use flags that exist): --on records the real
@@ -527,6 +658,7 @@ export function computeResponsiveness(rows, followupCountsByAppNum, opts = {}) {
 }
 
 // --- Posting-churn axis (pure) ---
+<<<<<<< HEAD
 //
 // `isAggregator` gets its own label rather than folding into `none-detected`.
 // The distinction already exists in this enum — `no-scan-data` means the check
@@ -538,6 +670,10 @@ export function computeResponsiveness(rows, followupCountsByAppNum, opts = {}) {
 export function computePostingChurn(clusters, scanHistoryLoaded, isAggregator = false) {
   if (!scanHistoryLoaded) return { label: 'no-scan-data', clusters: [] };
   if (isAggregator) return { label: 'aggregator-not-evaluated', clusters: [] };
+=======
+export function computePostingChurn(clusters, scanHistoryLoaded) {
+  if (!scanHistoryLoaded) return { label: 'no-scan-data', clusters: [] };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const mapped = (Array.isArray(clusters) ? clusters : []).map(c => ({
     role: c.role,
     repostCount: c.repostCount,
@@ -596,6 +732,7 @@ export function buildCompanyCards(sources, opts = {}) {
 
   const keys = new Set([...trackerByKey.keys(), ...clustersByKey.keys()]);
 
+<<<<<<< HEAD
   // A flagged aggregator normally has neither tracker rows nor clusters — the
   // detector skipped it, and you rarely apply to a board — so it would fall out
   // of the union above and vanish from --summary entirely. That is the exact
@@ -619,13 +756,19 @@ export function buildCompanyCards(sources, opts = {}) {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const cards = [];
   const hygieneAgedApplied = [];
 
   for (const key of keys) {
     const trackerGroup = trackerByKey.get(key);
     const clusterGroup = clustersByKey.get(key);
+<<<<<<< HEAD
     const companyName = trackerGroup?.company || clusterGroup?.company || aggregatorNameByCardKey.get(key) || key;
+=======
+    const companyName = trackerGroup?.company || clusterGroup?.company || key;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     const responsiveness = computeResponsiveness(trackerGroup?.rows || [], followupCountsByAppNum, {
       now: opts.now,
@@ -636,12 +779,19 @@ export function buildCompanyCards(sources, opts = {}) {
       medianResponseDays: sources.medianResponseDays,
     });
 
+<<<<<<< HEAD
     const isAggregator = isAggregatorCompany(companyName, sources.aggregators);
     const postingChurn = computePostingChurn(clusterGroup?.clusters || [], sourcesLoaded.scanHistory, isAggregator);
 
     const hasAnySilent = responsiveness.facts.some(f => 'silentDays' in f);
     const explanations = hasAnySilent ? [EXPLANATION_LINE] : [];
     if (isAggregator && sourcesLoaded.scanHistory) explanations.push(AGGREGATOR_LINE);
+=======
+    const postingChurn = computePostingChurn(clusterGroup?.clusters || [], sourcesLoaded.scanHistory);
+
+    const hasAnySilent = responsiveness.facts.some(f => 'silentDays' in f);
+    const explanations = hasAnySilent ? [EXPLANATION_LINE] : [];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     for (const f of responsiveness.facts) {
       if ('silentDays' in f) {
@@ -660,21 +810,28 @@ export function buildCompanyCards(sources, opts = {}) {
       silenceWindowDays,
       staleAfterDays,
       companies: cards.length,
+<<<<<<< HEAD
       // Surfaced so "no aggregators configured" is distinguishable from
       // "configured and applied" — a flag that matches nothing otherwise looks
       // exactly like a working one.
       aggregatorCompanies: isKeyLookup(sources.aggregators) ? sources.aggregators.size : 0,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       sources: sourcesLoaded,
     },
     hygiene: { agedApplied: hygieneAgedApplied },
     companies: cards,
+<<<<<<< HEAD
     // Carried on the result so getCompanyCard can answer for a company that has
     // no card at all (an aggregator never applied to).
     aggregators: isKeyLookup(sources.aggregators) ? sources.aggregators : new Map(),
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     dataQuality: { unjoinable },
   };
 }
 
+<<<<<<< HEAD
 // Is this company one the user marked `aggregator: true`?
 //
 // The Set is keyed with normalizeCompanyName (invite-match), while the cards are
@@ -722,10 +879,20 @@ export function getCompanyCard(result, companyName, aggregators) {
   const churnLabel = !scanHistoryLoaded
     ? 'no-scan-data'
     : (isAggregator ? 'aggregator-not-evaluated' : 'none-detected');
+=======
+// --- Single-company lookup ---
+export function getCompanyCard(result, companyName) {
+  const key = normalizeCompany(String(companyName || ''));
+  const found = result.companies.find(c => c.key === key);
+  if (found) return found;
+
+  const scanHistoryLoaded = !!result.metadata?.sources?.scanHistory;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return {
     company: companyName,
     key,
     responsiveness: { label: 'no-history', facts: [] },
+<<<<<<< HEAD
     postingChurn: { label: churnLabel, clusters: [] },
     explanations: isAggregator && scanHistoryLoaded ? [AGGREGATOR_LINE] : [],
   };
@@ -1039,6 +1206,13 @@ export function buildNoResponseFrictionSignals(result, opts = {}) {
   return { records, warnings };
 }
 
+=======
+    postingChurn: { label: scanHistoryLoaded ? 'none-detected' : 'no-scan-data', clusters: [] },
+    explanations: [],
+  };
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // --- Summary rendering (pure) ---
 const LABEL_ORDER = { 'silent-on-you': 0, mixed: 1, 'responded-before': 2, 'no-history': 3 };
 
@@ -1084,10 +1258,15 @@ export function renderSummary(result) {
     for (const c of card.postingChurn.clusters) {
       lines.push(`      repost: "${c.role}" seen ${c.repostCount}x over ${c.daysSpan}d, last ${c.lastSeen}`);
     }
+<<<<<<< HEAD
     // Every explanation, not just the first: a company can be both silent on
     // you AND an aggregator, and printing only [0] would drop the second.
     for (const explanation of card.explanations) {
       lines.push(`      note: ${explanation}`);
+=======
+    if (card.explanations.length > 0) {
+      lines.push(`      note: ${card.explanations[0]}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
     lines.push('');
   }
@@ -1325,6 +1504,7 @@ async function runSelfTest() {
     check(!labels.every(l => l === 'silent-on-you'), 'distribution fixture: NOT everything is silent-on-you');
   }
 
+<<<<<<< HEAD
   // --- aggregator companies (#2703) ---
   {
     // "joinup.ch" is chosen deliberately: normalizeCompany (which keys the
@@ -1438,6 +1618,8 @@ async function runSelfTest() {
     check(renderSummary(both).split('note:').length - 1 === 2, 'renderSummary prints every note, not only the first');
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // --- vocabulary assertions ---
   {
     const rows = [row(110, 'VocabCo', 'Applied', '2026-01-01')];
@@ -1461,6 +1643,7 @@ async function runSelfTest() {
     check(!fact.clearInstruction.includes('--note'), 'silent fact clearInstruction does not smuggle the response date into --note free text');
   }
 
+<<<<<<< HEAD
   // --- no-response-friction signal emission (RFC #1506 schema v1, #2787) ---
   {
     const fixedOpts = { region: 'north-america/canada', emittedBy: 'career-ops vTEST' };
@@ -1796,13 +1979,20 @@ async function runSelfTest() {
     check(resolvePostingChannel('—') === 'direct-employer', 'resolvePostingChannel: exact em-dash is direct-employer');
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   console.log(`\n  company-history self-test: ${pass} passed, ${fail} failed\n`);
   process.exit(fail > 0 ? 1 : 0);
 }
 
 // --- Run (CLI only; guarded so the module is safely importable for tests) ---
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
   const { summaryMode, selfTestMode, company, silenceWindowArg, includeStale, scanHistoryOverride, followupsOverride, emitSignal } =
+=======
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { summaryMode, selfTestMode, company, silenceWindowArg, includeStale, scanHistoryOverride, followupsOverride } =
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     parseArgs(process.argv);
 
   if (selfTestMode) {
@@ -1811,6 +2001,7 @@ if (isMainModule(import.meta.url)) {
       process.exit(1);
     });
   } else {
+<<<<<<< HEAD
     // An explicit --scan-history or --followups names the data to report on, so
     // a path that does not exist is an error, not "no history": the card would
     // otherwise read no-history / no-scan-data for a file that was never read.
@@ -1831,6 +2022,12 @@ if (isMainModule(import.meta.url)) {
       const tracker = loadTrackerRows(DATA_ROOT);
       const followups = loadFollowupRows(DATA_ROOT, followupsOverride);
       const scanHistory = loadRepostClusters(DATA_ROOT, scanHistoryOverride, undefined, company);
+=======
+    const run = async () => {
+      const tracker = loadTrackerRows(CAREER_OPS);
+      const followups = loadFollowupRows(CAREER_OPS, followupsOverride);
+      const scanHistory = loadRepostClusters(CAREER_OPS, scanHistoryOverride);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const statusLog = await loadStatusLogSource();
 
       // parseArgs already validated the flag as a positive integer.
@@ -1843,7 +2040,10 @@ if (isMainModule(import.meta.url)) {
           trackerRows: tracker.rows,
           followupRows: followups.rows,
           repostClusters: scanHistory.clusters,
+<<<<<<< HEAD
           aggregators: scanHistory.aggregators,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           sourcesLoaded: {
             tracker: tracker.loaded,
             followups: followups.loaded,
@@ -1857,12 +2057,21 @@ if (isMainModule(import.meta.url)) {
       );
 
       if (company) {
+<<<<<<< HEAD
         console.log(JSON.stringify({ ...getCompanyCard(result, company), metadata: { sources: result.metadata.sources } }, null, 2));
       } else if (summaryMode) {
+=======
+        console.log(JSON.stringify(getCompanyCard(result, company), null, 2));
+        return;
+      }
+
+      if (summaryMode) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         console.log(renderSummary(result));
       } else {
         console.log(JSON.stringify(result, null, 2));
       }
+<<<<<<< HEAD
 
       // --emit-signal is additive and opt-in only: without the flag, output
       // above is byte-for-byte identical to pre-#2787 behavior. parseArgs()
@@ -1883,6 +2092,8 @@ if (isMainModule(import.meta.url)) {
           console.log(JSON.stringify(record));
         }
       }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     };
 
     run().catch(err => {

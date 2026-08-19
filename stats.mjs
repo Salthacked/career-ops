@@ -21,6 +21,7 @@ import { validateFlags } from './lib/cli-flags.mjs';
 
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { localToday } from './lib/local-today.mjs';
@@ -48,11 +49,37 @@ const CANONICAL_STATUSES = ['Evaluated', 'Speculative', 'Applied', 'Responded', 
 // application in flight. Hired is a terminal success, not
 // in flight, so it is intentionally excluded here (but see PURSUED/funnel).
 const ACTIVE_STATUSES = new Set(['Applied', 'Responded', 'Assessment', 'Interview', 'Offer']);
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+import { normalizeStatus, analyzeFromContent } from './followup-cadence.mjs';
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const APPS_FILE = join(ROOT, 'data', 'applications.md');
+const SCAN_HISTORY_FILE = join(ROOT, 'data', 'scan-history.tsv');
+const FOLLOWUPS_FILE = join(ROOT, 'data', 'follow-ups.md');
+const SCAN_RUNS_FILE = join(ROOT, 'data', 'scan-runs.tsv');
+const PORTALS_FILE = join(ROOT, 'portals.yml');
+const PORTAL_HEALTH_FILE = join(ROOT, 'data', 'portal-health.tsv');
+
+const CANONICAL_STATUSES = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
+
+// In-flight applications. Deliberately NARROWER than the dashboard's
+// ActiveApps (which also counts Evaluated): an evaluated-but-never-sent row is
+// a candidate, not an application in flight. Hired is a terminal success, not
+// in flight, so it is intentionally excluded here (but see PURSUED/funnel).
+const ACTIVE_STATUSES = new Set(['Applied', 'Responded', 'Interview', 'Offer']);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Rows that count toward avgScoreApplied — jobs the user actually pursued.
 // Plain avgScore mixes in SKIP/Discarded and understates real fit. Hired is
 // the fullest pursuit of all, so it belongs here.
+<<<<<<< HEAD
 const PURSUED_STATUSES = new Set(['Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Hired', 'Rejected']);
+=======
+const PURSUED_STATUSES = new Set(['Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected']);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const pct = (part, total) => (total > 0 ? round1((part / total) * 100) : 0);
@@ -149,7 +176,11 @@ export function computeColdAppNums(trackerContent, followupsContent) {
 /**
  * Cumulative funnel: everX = "reached stage X or beyond, ever". The math
  * mirrors the dashboard's ComputeProgressMetrics (career.go): Rejected counts
+<<<<<<< HEAD
  * into everApplied and everResponded (a rejection is a reply), Hired counts into every
+=======
+ * into everApplied (a rejection proves a submission), Hired counts into every
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * stage through everOffer (a landed job proves the offer and everything before
  * it), and each later stage sums itself plus everything beyond it. Rates are
  * relative to everApplied.
@@ -167,8 +198,13 @@ export function computeColdAppNums(trackerContent, followupsContent) {
  */
 export function computeFunnel(byStatus) {
   const n = (k) => byStatus[k] || 0;
+<<<<<<< HEAD
   const everApplied = n('Applied') + n('Responded') + n('Assessment') + n('Interview') + n('Offer') + n('Hired') + n('Rejected');
   const everResponded = n('Responded') + n('Assessment') + n('Interview') + n('Offer') + n('Hired') + n('Rejected');
+=======
+  const everApplied = n('Applied') + n('Responded') + n('Interview') + n('Offer') + n('Hired') + n('Rejected');
+  const everResponded = n('Responded') + n('Interview') + n('Offer') + n('Hired');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const everInterview = n('Interview') + n('Offer') + n('Hired');
   const everOffer = n('Offer') + n('Hired');
   return {
@@ -349,6 +385,7 @@ export function computePortalStats(portalsYmlContent, scanStats, producingCompan
       if (!line) continue;
       const parts = line.split('\t');
       if (parts.length >= 3) {
+<<<<<<< HEAD
         healthRecords.push({ ts: Date.parse(parts[0]), company: parts[1], status: parts[2] });
       }
     }
@@ -360,10 +397,21 @@ export function computePortalStats(portalsYmlContent, scanStats, producingCompan
       // (a `partial` board answered, it was only cut short), every other
       // status (slug_gone/network/auth/server/rate_limit/unknown) counts.
       if (r.status === 'reachable' || r.status === 'empty' || r.status === 'partial') {
+=======
+        healthRecords.push({ company: parts[1], status: parts[2] });
+      }
+    }
+    const streaks = new Map();
+    for (const r of healthRecords) {
+      // Mirrors scan.mjs computeConsecutiveFailures: healthy statuses reset,
+      // every other status (slug_gone/network/auth/server/unknown) counts.
+      if (r.status === 'reachable' || r.status === 'empty') {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         streaks.set(r.company, 0);
       } else {
         streaks.set(r.company, (streaks.get(r.company) || 0) + 1);
       }
+<<<<<<< HEAD
       if (Number.isFinite(r.ts)) {
         if (r.ts > (lastProbed.get(r.company) || 0)) lastProbed.set(r.company, r.ts);
         if (r.ts > newestProbe) newestProbe = r.ts;
@@ -389,6 +437,14 @@ export function computePortalStats(portalsYmlContent, scanStats, producingCompan
       const seen = lastProbed.get(company);
       if (newestProbe && seen && newestProbe - seen > staleMs) continue;
       persistentlyDead++;
+=======
+    }
+    const threshold = cfg.portal_health_threshold || 3;
+    for (const [company, streak] of streaks.entries()) {
+      if (streak >= threshold && configuredNames.has(String(company).toLowerCase())) {
+        persistentlyDead++;
+      }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   }
 
@@ -600,6 +656,7 @@ export function computeRunStats(content) {
       newAdded: num('new_added'),
     });
   }
+<<<<<<< HEAD
   // Distinguish "no runs recorded" from "every run was excluded as drifted". Returning null for
   // the second case hides the reason: the caller would report an absent scan section on a file
   // that is full of rows the header can no longer describe.
@@ -608,6 +665,9 @@ export function computeRunStats(content) {
       ? { totalRuns: 0, driftedRows, failedRuns: 0, lastRunDate: null, avgFoundPerRun: 0, avgNewPerRun: 0, filterRemovalPct: 0 }
       : null;
   }
+=======
+  if (rows.length === 0) return null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Inclusion by 'completed', not exclusion by known failure names: any
   // status a future scan.mjs writes is excluded from trend averages until
   // this aggregator learns what it means. Rows from pre-status files default
@@ -645,8 +705,11 @@ export function computeAllStats({
   scanRunsFile = SCAN_RUNS_FILE,
   portalsFile = PORTALS_FILE,
   portalHealthFile = PORTAL_HEALTH_FILE,
+<<<<<<< HEAD
   statusLogFile = join(dirname(appsFile), 'status-log.tsv'),
   prune = false,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } = {}) {
   const read = (f) => (existsSync(f) ? readFileSync(f, 'utf-8') : null);
   const apps = read(appsFile);
@@ -655,7 +718,10 @@ export function computeAllStats({
   const portals = read(portalsFile);
   const runs = read(scanRunsFile);
   const portalHealth = read(portalHealthFile);
+<<<<<<< HEAD
   const statusLog = read(statusLogFile);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const trackerBase = apps ? computeTrackerStats(apps) : null;
   const scan = scanHist ? computeScanStats(scanHist) : null;
 
@@ -693,7 +759,10 @@ export function computeAllStats({
         portals: !!portals,
         scanRuns: !!runs,
         portalHealth: !!portalHealth,
+<<<<<<< HEAD
         statusLog: !!statusLog,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       },
     },
     tracker,
@@ -706,7 +775,10 @@ export function computeAllStats({
         : computeFunnel(tracker.byStatus),
     scan,
     portals: portals ? computePortalStats(portals, scan, scanHist ? scanCompanyNames(scanHist) : [], portalHealth) : null,
+<<<<<<< HEAD
     ...(prune ? { portalRecommendations: portals ? computePortalRecommendations(portals, scanHist, portalHealth) : null } : {}),
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     followups: fups && apps ? computeFollowupStats(fups, trackerStatusByNum(apps)) : null,
     runs: runs ? computeRunStats(runs) : null,
   };
@@ -725,11 +797,16 @@ function printSummary(stats, { followupsEnabled = true } = {}) {
       : '';
     // Only break out live/cold when there's a cold row to report — with no
     // follow-up data (or genuinely zero cold rows) the plain count is exactly
+<<<<<<< HEAD
     // as accurate and the parenthetical would be noise. 'Cold' is a follow-up
     // cadence verdict, so it goes too when follow-ups are off: the Follow-ups
     // line below says they are, and followup-cadence.mjs reports no cold rows
     // then. JSON is unchanged, as for the follow-up line (#5710).
     const liveInfo = followupsEnabled && t.activeAppsCold > 0 ? ` (${t.activeAppsLive} live, ${t.activeAppsCold} cold)` : '';
+=======
+    // as accurate and the parenthetical would be noise.
+    const liveInfo = t.activeAppsCold > 0 ? ` (${t.activeAppsLive} live, ${t.activeAppsCold} cold)` : '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     console.log(`Tracker:    ${t.total} total | ${t.activeApps} active${liveInfo}${fit}`);
     const statusLine = Object.entries(t.byStatus).filter(([, c]) => c > 0).map(([s, c]) => `${s} ${c}`).join(' · ');
     if (statusLine) console.log(`Status:     ${statusLine}`);
@@ -752,7 +829,11 @@ function printSummary(stats, { followupsEnabled = true } = {}) {
   const p = stats.portals;
   if (p) {
     const deadPart = p.persistentlyDead > 0 ? ` | 🚨 ${p.persistentlyDead} persistently dead (run verify-portals.mjs)` : '';
+<<<<<<< HEAD
     console.log(`Portals:    ${p.configuredCompanies} companies + ${p.configuredBoards} boards configured | ${p.producingCompanies} of ${p.enabledCompanies} enabled have produced a match (${p.producingPct}%)${deadPart} — low ≠ broken, may just be no openings`);
+=======
+    console.log(`Portals:    ${p.configuredCompanies} companies + ${p.configuredBoards} boards configured | ${p.producingCompanies} have produced a match (${p.producingPct}%)${deadPart} — low ≠ broken, may just be no openings`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     console.log('Portals:    — no data (portals.yml missing)');
   }
@@ -796,11 +877,16 @@ function printSummary(stats, { followupsEnabled = true } = {}) {
 
 // ── CLI flags + help ────────────────────────────────────────────────
 
+<<<<<<< HEAD
 const KNOWN_FLAGS = ['--summary', '--prune', '--help', '-h'];
+=======
+const KNOWN_FLAGS = ['--summary', '--help', '-h'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const USAGE = `Usage:
   node stats.mjs             # full JSON stats to stdout
   node stats.mjs --summary   # human-readable table
+<<<<<<< HEAD
   node stats.mjs --prune     # include read-only portal recommendations (also with --summary)
   node stats.mjs --help|-h   # print this usage block and exit`;
 
@@ -812,4 +898,18 @@ if (isMainModule(import.meta.url)) {
   const stats = computeAllStats({ prune: args.includes('--prune') });
   if (args.includes('--summary')) printSummary(stats, { followupsEnabled: loadFollowupsEnabled() });
   else console.log(JSON.stringify(stats, null, 2));
+=======
+  node stats.mjs --help|-h   # print this usage block and exit`;
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+  } else {
+    const stats = computeAllStats();
+    if (args.includes('--summary')) printSummary(stats);
+    else console.log(JSON.stringify(stats, null, 2));
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

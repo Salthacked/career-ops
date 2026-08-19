@@ -17,8 +17,12 @@ function runDoctor(env) {
   try {
     return execFileSync(NODE, [DOCTOR], {
       cwd: ROOT,
+<<<<<<< HEAD
       // No browser launches: this suite tests the billing warning, not them.
       env: { ...process.env, CAREER_OPS_DOCTOR_SKIP_BROWSER: '1', ...env },
+=======
+      env: { ...process.env, ...env },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });

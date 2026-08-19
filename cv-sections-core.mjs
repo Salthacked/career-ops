@@ -1,6 +1,7 @@
 // Shared optional-section stripping for the CV builders (build-cv-html.mjs,
 // build-cv-latex.mjs).
 //
+<<<<<<< HEAD
 // Core competencies, work experience, projects, education, certifications,
 // awards, interests, and skills are the genuinely optional CV sections: a
 // competency tag row is often redundant with the summary and experience
@@ -39,6 +40,26 @@
 // it uses the marker-only boundary described for Skills below. In a template
 // with no marker after the summary, an end-of-input fallback would take the
 // whole CV with it.
+=======
+// Core competencies, projects, education, certifications, awards, and skills
+// are the genuinely optional CV sections: a competency tag row is often
+// redundant with the summary and experience bullets that prove the same
+// claims, a candidate's projects are often already covered under Work
+// Experience, not every candidate has a degree, not every application carries
+// a certification worth listing, most candidates have no award to name, and
+// plenty of candidates list no skills section at all. The templates wrap all
+// six unconditionally, so a payload with no entries renders a bare section
+// header with nothing under it. The builders' buildCompetencies()/
+// buildProjects()/buildEducation()/buildCertifications()/buildAwards()/
+// buildSkills() correctly return '' — nothing removes the surrounding
+// wrapper, which is what this module does.
+//
+// Certifications has no marker in the LaTeX template (cv-template.tex has no
+// Certifications section at all), so PATTERNS.tex has no `certifications` key
+// — stripEmptySections skips a section silently when the active format has no
+// pattern for it, rather than trying to match against `undefined`. Awards, by
+// contrast, is defined for both formats.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //
 // ── The Skills sentinel: part of the template contract ───────────────────────
 //
@@ -105,9 +126,12 @@ const TEX_BOUNDARY = String.raw`(?=%{4,}\s|$)`;
 // a marker, so these stop at the `<!-- END -->` / `%%%% END %%%%` sentinel when
 // Skills is last and at the next section's marker when it is not. See "The
 // Skills sentinel" above before changing these, and never add an `|$` branch.
+<<<<<<< HEAD
 // The HTML summary uses the same marker-only shape for the same reason: it sits
 // first, so a template with no marker after it must keep its bare header. It
 // differs in one respect, HTML_SECTION_ONLY below, which does not stop at END.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //
 // The LaTeX one anchors the banner to the start of a line (hence the `m` flag on
 // the pattern that uses it). Without `^`, dropping the `|$` branch lets the
@@ -118,28 +142,40 @@ const TEX_BOUNDARY = String.raw`(?=%{4,}\s|$)`;
 // far, so a narrow fixture will not catch a regression here — the fixtures in
 // tests/cv-optional-sections.test.mjs use the shipped 28-wide banner on purpose.
 const HTML_END_SENTINEL = String.raw`(?=<!--\s+[A-Z][A-Z ]*-->)`;
+<<<<<<< HEAD
 // The summary's own boundary: a following SECTION marker only. `<!-- END -->`
 // is a marker but not a section, and a template may put it after an unmarked
 // {{EXPERIENCE}}, so stopping there would strip the experience with the summary.
 const HTML_SECTION_ONLY = String.raw`(?=<!--\s+(?!END\s*-->)[A-Z][A-Z ]*-->)`;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const TEX_END_SENTINEL = String.raw`(?=^%{4,}\s)`;
 
 const PATTERNS = {
   html: {
+<<<<<<< HEAD
     summary: new RegExp(String.raw`<!--\s+PROFESSIONAL SUMMARY\s+-->[\s\S]*?` + HTML_SECTION_ONLY),
     competencies: new RegExp(String.raw`<!--\s+CORE COMPETENCIES\s+-->[\s\S]*?` + HTML_BOUNDARY),
     experience: new RegExp(String.raw`<!--\s+WORK EXPERIENCE\s+-->[\s\S]*?` + HTML_BOUNDARY),
+=======
+    competencies: new RegExp(String.raw`<!--\s+CORE COMPETENCIES\s+-->[\s\S]*?` + HTML_BOUNDARY),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     projects: new RegExp(String.raw`<!--\s+PROJECTS\s+-->[\s\S]*?` + HTML_BOUNDARY),
     education: new RegExp(String.raw`<!--\s+EDUCATION\s+-->[\s\S]*?` + HTML_BOUNDARY),
     certifications: new RegExp(String.raw`<!--\s+CERTIFICATIONS\s+-->[\s\S]*?` + HTML_BOUNDARY),
     awards: new RegExp(String.raw`<!--\s+AWARDS\s+-->[\s\S]*?` + HTML_BOUNDARY),
     skills: new RegExp(String.raw`<!--\s+SKILLS\s+-->[\s\S]*?` + HTML_END_SENTINEL),
+<<<<<<< HEAD
     interests: new RegExp(String.raw`<!--\s+INTERESTS\s+-->[\s\S]*?` + HTML_BOUNDARY),
   },
   tex: {
     // The LaTeX banner is `%%%%  Experience  %%%%` — mixed case, and not the
     // "WORK EXPERIENCE" the HTML templates use.
     experience: new RegExp(String.raw`%{4,}\s+Experience\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
+=======
+  },
+  tex: {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     projects: new RegExp(String.raw`%{4,}\s+PROJECTS\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
     education: new RegExp(String.raw`%{4,}\s+Education\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
     awards: new RegExp(String.raw`%{4,}\s+AWARDS\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
@@ -147,6 +183,7 @@ const PATTERNS = {
   },
 };
 
+<<<<<<< HEAD
 export const OPTIONAL_SECTIONS = ['summary', 'competencies', 'experience', 'projects', 'education', 'certifications', 'awards', 'interests', 'skills'];
 
 // Sections whose payload value is text rather than a list of entries.
@@ -162,6 +199,13 @@ export function isEmptySection(payload, section) {
   if (Array.isArray(value)) return value.length === 0;
   if (TEXT_SECTIONS.has(section)) return value == null || typeof value === 'object' || String(value).trim() === '';
   return true;
+=======
+export const OPTIONAL_SECTIONS = ['competencies', 'projects', 'education', 'certifications', 'awards', 'skills'];
+
+export function isEmptySection(payload, section) {
+  const entries = payload?.[section];
+  return !Array.isArray(entries) || entries.length === 0;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Remove every optional section that has no entries in `payload`. Returns the
@@ -183,6 +227,7 @@ export function stripEmptySections(template, payload, format) {
   }
   return out;
 }
+<<<<<<< HEAD
 
 // ── Content-driven emptiness, for callers holding rendered HTML ──────────────
 //
@@ -241,3 +286,5 @@ export function stripEmptyRenderedSections(html) {
   }
   return stripEmptySections(html, derived, 'html');
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

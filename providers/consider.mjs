@@ -1,6 +1,7 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
 
+<<<<<<< HEAD
 import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry, fetchResponseWithRetry, sleep } from './_http.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
 import { workplaceField } from './_workplace-type.mjs';
@@ -11,6 +12,12 @@ import { workplaceField } from './_workplace-type.mjs';
 // Lightspeed, Notion Capital, …). The board is a JS app, but its data comes
 // from a same-origin JSON endpoint we can hit directly (discovered via a
 // headless capture of the board's network calls):
+=======
+// Consider provider — VC "talent network" portfolio boards on getconsider.com
+// (Founderful, Creandum, Balderton, Lightspeed, Notion Capital, …). The board
+// is a JS app, but its data comes from a same-origin JSON endpoint we can hit
+// directly (discovered via a headless capture of the board's network calls):
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //
 //   POST {board_origin}/api-boards/search-jobs
 //   body: {"meta":{"size":N},"board":{"id":"<board_id>","isParent":true},
@@ -19,6 +26,7 @@ import { workplaceField } from './_workplace-type.mjs';
 //
 // `url` is the clean destination ATS link (dedups with the ashby/greenhouse
 // providers); `companyName` is the portfolio company. The board id is NOT the
+<<<<<<< HEAD
 // host (Founderful's is "wingman"). The board page GET that the CSRF handshake
 // below needs anyway carries it, next to the token in the page's server
 // state, as the same `"board":{"id":...,"isParent":...}` object the POST
@@ -52,6 +60,18 @@ import { workplaceField } from './_workplace-type.mjs';
 // All requests are retried on a transient failure, through the shared helpers
 // in _http.mjs. A verify-portals probe (ctx.maxPages set) gets no retries, so it
 // receives a failure at once.
+=======
+// host (Founderful's is "wingman"), so set it explicitly in portals.yml:
+//
+//   - name: Founderful (portfolio)
+//     provider: consider
+//     consider_board: wingman
+//     careers_url: https://jobs.founderful.com/jobs
+//     enabled: true
+//
+// `consider_size` (default 500) caps how many newest/featured jobs are pulled in
+// the single request. Boards larger than that are truncated (rare for VC boards).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Consider's `timeStamp` arrives as epoch ms on some boards and an ISO string
 // on others, so both shapes are handled. Non-positive values are treated as
@@ -70,6 +90,7 @@ function toEpochMs(value) {
 
 const ENDPOINT_PATH = '/api-boards/search-jobs';
 const DEFAULT_SIZE = 500;
+<<<<<<< HEAD
 // The API answers HTTP 500 to a larger size, so an entry's value is clamped to it.
 const MAX_SIZE = 1000;
 // Page ceiling, independent of what `total` and `meta.sequence` report. 10 pages
@@ -83,6 +104,8 @@ const INTER_PAGE_DELAY_MS = 250;
 // Budget for the anonymous GET that seeds the session cookie and csrfToken.
 // Shorter than the POST budget so a slow board page can't eat the full timeout.
 const HANDSHAKE_TIMEOUT_MS = 8_000;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // SSRF guard. The POST target host is config-driven (built from the portals.yml
 // careers_url), so pin it to a public HTTPS origin before fetching. Consider
@@ -110,6 +133,7 @@ function resolveOrigin(entry) {
   return parsed.origin;
 }
 
+<<<<<<< HEAD
 // The board page carries its server state as one JSON object on a single
 // line of an inline script: `window.serverInitialData = {...};`, which ends
 // that line or is followed by the script's closing tag. The CSRF token and
@@ -235,6 +259,8 @@ function resolveBoard(entry, pageBoard) {
   return pageBoard;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function locationString(job) {
   if (Array.isArray(job.locations) && job.locations.length) {
     return job.locations.filter(l => typeof l === 'string').join(', ');
@@ -245,6 +271,7 @@ function locationString(job) {
   return job.remote ? 'Remote' : '';
 }
 
+<<<<<<< HEAD
 /**
  * The workplace type from the board's own `remote` and `hybrid` flags. A role
  * with both flags can be done either way, and a role with neither can be
@@ -328,13 +355,18 @@ function resolvePostedSince(entry) {
   return value.trim();
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** @type {Provider} */
 export default {
   id: 'consider',
 
+<<<<<<< HEAD
   // Consider boards live on vanity hosts with no common suffix, so only an
   // entry that sets consider_board is detected; any other one selects the
   // provider with `provider: consider`.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   detect(entry) {
     const origin = resolveOrigin(entry);
     return entry.consider_board && origin ? { url: origin + ENDPOINT_PATH } : null;
@@ -343,6 +375,7 @@ export default {
   async fetch(entry, ctx) {
     const origin = resolveOrigin(entry);
     if (!origin) throw new Error(`consider: ${entry.name} needs an https careers_url on a public host`);
+<<<<<<< HEAD
     const size = Number.isInteger(entry.consider_size) && entry.consider_size > 0
       ? Math.min(entry.consider_size, MAX_SIZE) : DEFAULT_SIZE;
     const postedSince = resolvePostedSince(entry);
@@ -436,5 +469,46 @@ export default {
       markTruncated(rows, 'page-cap', { fetched: rows.length });
     }
     return rows;
+=======
+    if (!entry.consider_board) throw new Error(`consider: ${entry.name} needs a 'consider_board' id in portals.yml`);
+    const size = Number.isInteger(entry.consider_size) && entry.consider_size > 0 ? entry.consider_size : DEFAULT_SIZE;
+
+    const json = await ctx.fetchJson(origin + ENDPOINT_PATH, {
+      method: 'POST',
+      // redirect:'error' so a 3xx from the (config-driven) board host can't be
+      // followed to a private/metadata IP — the host guard above pins the first hop.
+      redirect: 'error',
+      headers: { 'content-type': 'application/json', accept: 'application/json', referer: origin + '/jobs' },
+      body: JSON.stringify({
+        meta: { size },
+        board: { id: String(entry.consider_board), isParent: true },
+        query: { promoteFeatured: true },
+      }),
+    });
+
+    const jobs = Array.isArray(json?.jobs) ? json.jobs : [];
+    return jobs
+      .map(j => {
+        const rawUrl = j.url || j.applyUrl || '';
+        if (!rawUrl) return null;
+        // Normalize to an absolute URL so the dedup key matches what the
+        // ashby/greenhouse providers emit (Consider returns absolute ATS links,
+        // but resolve defensively in case a relative path ever appears).
+        let url;
+        try {
+          url = new URL(rawUrl, origin).toString();
+        } catch {
+          return null;
+        }
+        return {
+          title: j.title || '',
+          url,
+          company: j.companyName || entry.name,
+          location: locationString(j),
+          postedAt: toEpochMs(j.timeStamp),
+        };
+      })
+      .filter(Boolean);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

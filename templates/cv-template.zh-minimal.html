@@ -9,6 +9,7 @@ version: 1.0.0
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{NAME}} — CV</title>
 <style>
+<<<<<<< HEAD
   /* Profile style overrides are injected later by the PDF pipeline (#1837).
      Keep each surface's existing font and color as its fallback: this template
      has different defaults from the standard CV, including within its own
@@ -19,6 +20,8 @@ version: 1.0.0
     --tag-border: hsl(187, 40%, 88%);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /* ATS-safe typography (#font-extraction fix):
      The bundled variable woff2 fonts (Space Grotesk / DM Sans) render with
      glyph advances that make PDF text extractors inject spurious spaces inside
@@ -49,8 +52,13 @@ version: 1.0.0
   }
 
   body {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
     font-size: var(--font-size, 11px);
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+    font-size: 11px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     line-height: 1.5;
     color: #1a1a2e;
     background: #ffffff;
@@ -74,7 +82,11 @@ version: 1.0.0
   }
 
   .header h1 {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     font-size: 28px;
     font-weight: 700;
     color: #1a1a2e;
@@ -83,6 +95,7 @@ version: 1.0.0
     line-height: 1.1;
   }
 
+<<<<<<< HEAD
   .header-title {
     /* No own font-family: inherits from .header/body, so every locale
        override below (ar, ja, AND zh/zh-CN/zh-TW, which only override body
@@ -101,6 +114,11 @@ version: 1.0.0
   .header-gradient {
     height: 2px;
     background: linear-gradient(to right, hsl(187, 74%, 32%), var(--secondary-color, hsl(270, 70%, 45%)));
+=======
+  .header-gradient {
+    height: 2px;
+    background: linear-gradient(to right, hsl(187, 74%, 32%), hsl(270, 70%, 45%));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     border-radius: 1px;
     margin-bottom: 10px;
   }
@@ -109,8 +127,13 @@ version: 1.0.0
     display: flex;
     flex-wrap: wrap;
     gap: 8px 14px;
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
     font-size: var(--font-size, 10.5px);
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+    font-size: 10.5px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     line-height: 1.4;
     color: #555;
   }
@@ -120,12 +143,17 @@ version: 1.0.0
     text-decoration: none;
   }
 
+<<<<<<< HEAD
   /* Generated on the item BEFORE it, so a wrap cannot start a line with the
      separator. See cv-template.html for the full rationale. */
   .contact-row > *:not(:last-child)::after {
     content: "|";
     color: #ccc;
     margin-inline-start: 14px;   /* matches the 14px column gap above */
+=======
+  .contact-row .separator {
+    color: #ccc;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   /* === OPTIONAL PROFILE PHOTO (opt-in, DACH/European markets — #264) ===
@@ -150,7 +178,11 @@ version: 1.0.0
   }
 
   .section-title {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
@@ -164,7 +196,11 @@ version: 1.0.0
 
   /* === PROFESSIONAL SUMMARY === */
   .summary-text {
+<<<<<<< HEAD
     font-size: var(--font-size, 11px);
+=======
+    font-size: 11px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     line-height: 1.7;
     color: #2f2f2f;
   }
@@ -188,6 +224,7 @@ version: 1.0.0
   }
 
   .competency-tag {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
     font-size: 10px;
     font-weight: 500;
@@ -196,6 +233,16 @@ version: 1.0.0
     padding: 4px 10px;
     border-radius: 3px;
     border: 1px solid var(--tag-border);
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    color: hsl(187, 74%, 28%);
+    background: hsl(187, 40%, 95%);
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid hsl(187, 40%, 88%);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   /* === WORK EXPERIENCE === */
@@ -204,13 +251,21 @@ version: 1.0.0
   }
 
   .job-header {
+<<<<<<< HEAD
     /* Normal flow preserves company -> period -> role order in ATS extraction.
        Flex can group several headers before their role and bullet text. */
     display: block;
+=======
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     margin-bottom: 4px;
   }
 
   .job-company {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
     font-size: 12.5px;
     font-weight: 600;
@@ -226,6 +281,22 @@ version: 1.0.0
 
   .job-role {
     font-size: var(--font-size, 11px);
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: hsl(270, 70%, 45%);
+  }
+
+  .job-period {
+    font-size: 10.5px;
+    color: #777;
+    white-space: nowrap;
+  }
+
+  .job-role {
+    font-size: 11px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     font-weight: 600;
     color: #333;
     margin-bottom: 6px;
@@ -236,6 +307,7 @@ version: 1.0.0
     color: #888;
   }
 
+<<<<<<< HEAD
   .job-context {
     font-style: italic;
     font-size: 10.5px;
@@ -244,13 +316,19 @@ version: 1.0.0
     margin-top: 3px;
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .job ul {
     padding-left: 18px;
     margin-top: 6px;
   }
 
   .job li {
+<<<<<<< HEAD
     font-size: var(--font-size, 10.5px);
+=======
+    font-size: 10.5px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     line-height: 1.6;
     color: #333;
     margin-bottom: 4px;
@@ -266,24 +344,39 @@ version: 1.0.0
   }
 
   .project-title {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
     font-size: 11.5px;
     font-weight: 600;
     color: var(--secondary-color, hsl(270, 70%, 45%));
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: hsl(270, 70%, 45%);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   .project-badge {
     font-size: 9px;
     font-weight: 500;
     color: hsl(187, 74%, 32%);
+<<<<<<< HEAD
     background: var(--tag-bg);
+=======
+    background: hsl(187, 40%, 95%);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     padding: 1px 6px;
     border-radius: 2px;
     margin-left: 6px;
   }
 
   .project-desc {
+<<<<<<< HEAD
     font-size: var(--font-size, 10.5px);
+=======
+    font-size: 10.5px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     color: #444;
     margin-top: 3px;
     line-height: 1.55;
@@ -301,6 +394,7 @@ version: 1.0.0
   }
 
   .edu-header {
+<<<<<<< HEAD
     display: block;
   }
 
@@ -308,15 +402,31 @@ version: 1.0.0
     display: inline;
     font-weight: 600;
     font-size: var(--font-size, 11px);
+=======
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .edu-title {
+    font-weight: 600;
+    font-size: 11px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     color: #333;
   }
 
   .edu-org {
+<<<<<<< HEAD
     color: var(--secondary-color, hsl(270, 70%, 45%));
+=======
+    color: hsl(270, 70%, 45%);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     font-weight: 500;
   }
 
   .edu-year {
+<<<<<<< HEAD
     display: inline;
     font-size: 10px;
     color: #777;
@@ -327,6 +437,11 @@ version: 1.0.0
   .edu-location {
     font-size: 10px;
     color: #888;
+=======
+    font-size: 10px;
+    color: #777;
+    white-space: nowrap;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   .edu-desc {
@@ -353,13 +468,21 @@ version: 1.0.0
   }
 
   .cert-title {
+<<<<<<< HEAD
     font-size: var(--font-size, 10.5px);
+=======
+    font-size: 10.5px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     font-weight: 500;
     color: #333;
   }
 
   .cert-org {
+<<<<<<< HEAD
     color: var(--secondary-color, hsl(270, 70%, 45%));
+=======
+    color: hsl(270, 70%, 45%);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     white-space: nowrap;
   }
 
@@ -388,13 +511,21 @@ version: 1.0.0
   }
 
   .award-title {
+<<<<<<< HEAD
     font-size: var(--font-size, 10.5px);
+=======
+    font-size: 10.5px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     font-weight: 500;
     color: #333;
   }
 
   .award-org {
+<<<<<<< HEAD
     color: var(--secondary-color, hsl(270, 70%, 45%));
+=======
+    color: hsl(270, 70%, 45%);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     white-space: nowrap;
   }
 
@@ -414,14 +545,22 @@ version: 1.0.0
   }
 
   .skill-item {
+<<<<<<< HEAD
     font-size: var(--font-size, 10.5px);
+=======
+    font-size: 10.5px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     color: #444;
   }
 
   .skill-category {
     font-weight: 600;
     color: #333;
+<<<<<<< HEAD
     font-size: var(--font-size, 10.5px);
+=======
+    font-size: 10.5px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   /* === PRINT === */
@@ -457,6 +596,7 @@ version: 1.0.0
     page-break-inside: avoid;
   }
 
+<<<<<<< HEAD
   /* #3242: opt-in, unchanged default (see templates/cv-template.html). This
      template's :root block (its --zhm-* palette) does not declare
      --job-break-inside, so the fallback below is the only default; a
@@ -476,18 +616,24 @@ version: 1.0.0
     break-inside: var(--project-break-inside, auto);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /* Keep a heading attached to the content that follows it, so headings are not
      orphaned at the bottom of a page. */
   .section-title,
   .job-company,
   .job-role,
   .job-location,
+<<<<<<< HEAD
   .job-context,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .project-title {
     break-after: avoid;
     page-break-after: avoid;
   }
 
+<<<<<<< HEAD
   /* Keep a project's tech line attached to the description above it.  A project
      may still split across pages, but not at the one opportunity that strands a
      bare "Python | github.com/..." line at the top of the next page with no
@@ -497,11 +643,17 @@ version: 1.0.0
     page-break-before: avoid;
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /* === RTL (Arabic) Support === */
   html[lang="ar"] body {
     direction: rtl;
     text-align: right;
+<<<<<<< HEAD
     font-family: var(--font-family, 'Segoe UI'), Tahoma, Arial, sans-serif;
+=======
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   html[lang="ar"] .header h1,
@@ -510,11 +662,19 @@ version: 1.0.0
   html[lang="ar"] .project-title,
   html[lang="ar"] .competency-tag,
   html[lang="ar"] .skill-category {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Segoe UI'), Tahoma, Arial, sans-serif;
   }
 
   html[lang="ar"] .header-gradient {
     background: linear-gradient(to left, hsl(187, 74%, 32%), var(--secondary-color, hsl(270, 70%, 45%)));
+=======
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  }
+
+  html[lang="ar"] .header-gradient {
+    background: linear-gradient(to left, hsl(187, 74%, 32%), hsl(270, 70%, 45%));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   html[lang="ar"] .job ul {
@@ -548,7 +708,11 @@ version: 1.0.0
      browser's per-glyph fallback picks the first installed CJK face for kana
      and kanji. Mirrors the lang="ar" precedent above. */
   html[lang="ja"] body {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'Arial Unicode MS', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Yu Gothic', 'YuGothic', 'Noto Sans CJK JP', 'Noto Sans JP',
       Meiryo, 'MS PGothic', sans-serif;
   }
@@ -559,7 +723,11 @@ version: 1.0.0
   html[lang="ja"] .project-title,
   html[lang="ja"] .competency-tag,
   html[lang="ja"] .skill-category {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'Arial Unicode MS', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Yu Gothic', 'YuGothic', 'Noto Sans CJK JP', 'Noto Sans JP',
       Meiryo, 'MS PGothic', sans-serif;
   }
@@ -568,16 +736,25 @@ version: 1.0.0
      An opt-in, restrained visual system for Chinese and mixed-language
      technical CVs. The document stays single-column and ATS-readable. */
   :root {
+<<<<<<< HEAD
     --zhm-ink: var(--secondary-color, #172033);
     --zhm-text: #2f3747;
     --zhm-muted: #667085;
     --zhm-rule: #d9dee8;
     --zhm-accent: var(--accent-color, #174a7e);
+=======
+    --zhm-ink: #172033;
+    --zhm-text: #2f3747;
+    --zhm-muted: #667085;
+    --zhm-rule: #d9dee8;
+    --zhm-accent: #174a7e;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   body,
   html[lang="zh-CN"] body,
   html[lang="zh"] body {
+<<<<<<< HEAD
     /* Keep Chinese and Latin text in one font run where possible. Splitting
        mixed-language lines across Liberation Sans plus a CJK fallback makes
        Chromium PDFs look correct while text extractors reorder Latin tokens.
@@ -587,6 +764,11 @@ version: 1.0.0
     font-family: var(--font-family, 'Arial Unicode MS'), 'Arial Unicode MS', 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC',
       sans-serif;
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang SC',
+      'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
+      'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     color: var(--zhm-text);
     line-break: strict;
     word-break: normal;
@@ -600,7 +782,11 @@ version: 1.0.0
      minimal template, not a general one.) */
   html[lang="zh-TW"] body,
   html[lang="zh-TW"] .contact-row {
+<<<<<<< HEAD
     font-family: var(--font-family, 'Liberation Sans'), 'Helvetica Neue', Arial, 'Arial Unicode MS', 'PingFang TC',
+=======
+    font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang TC',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Microsoft JhengHei', 'Noto Sans CJK TC',
       'Noto Sans TC', 'Source Han Sans TC', sans-serif;
   }
@@ -636,7 +822,11 @@ version: 1.0.0
   .section-title {
     font-family: inherit;
     font-size: 12px;
+<<<<<<< HEAD
     color: var(--accent-color, var(--zhm-ink));
+=======
+    color: var(--zhm-ink);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     text-transform: none;
     letter-spacing: 0.08em;
     border-bottom: 1px solid var(--zhm-rule);
@@ -657,7 +847,11 @@ version: 1.0.0
   .competency-tag {
     display: inline;
     font-family: inherit;
+<<<<<<< HEAD
     font-size: var(--font-size, 10.5px);
+=======
+    font-size: 10.5px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     font-weight: 500;
     color: var(--zhm-text);
     background: none;
@@ -687,8 +881,12 @@ version: 1.0.0
   }
 
   .job-period,
+<<<<<<< HEAD
   .job-location,
   .edu-location {
+=======
+  .job-location {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     color: var(--zhm-muted);
   }
 
@@ -732,7 +930,11 @@ version: 1.0.0
 
   .edu-org,
   .cert-org {
+<<<<<<< HEAD
     color: var(--secondary-color, var(--zhm-accent));
+=======
+    color: var(--zhm-accent);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   .skills-grid {
@@ -758,6 +960,7 @@ version: 1.0.0
   <!-- HEADER -->
   <div class="header">
     <h1>{{NAME}}</h1>
+<<<<<<< HEAD
     {{TITLE_BLOCK}}
     <div class="header-gradient"></div>
     <div class="contact-row">
@@ -765,6 +968,18 @@ version: 1.0.0
       <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
       <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
       <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
+=======
+    <div class="header-gradient"></div>
+    <div class="contact-row">
+      <a href="tel:{{PHONE}}">{{PHONE}}</a>
+      <span class="separator">|</span>
+      <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+      <span class="separator">|</span>
+      <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
+      <span class="separator">|</span>
+      <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
+      <span class="separator">|</span>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       <span>{{LOCATION}}</span>
     </div>
   </div>

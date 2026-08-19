@@ -65,7 +65,10 @@ func (m *appModel) reloadPipelineData() {
 	// back to each row's tracker date while current statuses still refresh.
 	data.ApplyStatusDates(apps, ledger.LatestDate)
 	m.pipeline = m.pipeline.WithReloadedData(apps, metrics)
+<<<<<<< HEAD
 	m.reloadPendingRows()
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	enrichArchetypes(m.careerOpsPath, apps, &m.pipeline)
 	m.statsMetrics = data.ComputeStatsMetrics(apps)
 	// Count only apps with a score so the header reflects evaluated offers.
@@ -75,6 +78,7 @@ func (m *appModel) reloadPipelineData() {
 			m.evaluatedCount++
 		}
 	}
+<<<<<<< HEAD
 	if historyErr != nil {
 		// Refresh current statuses, but retain historical metrics and surface
 		// the failed history read in the TUI after rebuilding the pipeline.
@@ -93,6 +97,8 @@ func (m *appModel) reloadPendingRows() {
 		return
 	}
 	m.pipeline.SetPendingRows(rows)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // enrichArchetypes lazy-loads each app's report-derived archetype (used by
@@ -169,6 +175,12 @@ func (m appModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case screens.PipelineUpdateStatusAndNotesMsg:
 		// Issue 1380: atomic status + notes write from the discard reason picker.
 		err := data.UpdateApplicationStatusAndNotes(msg.CareerOpsPath, msg.App, msg.NewStatus, msg.NotesAppend)
+<<<<<<< HEAD
+=======
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "WARN: status+notes update failed: %v\n", err)
+		}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		m.reloadPipelineData()
 		if err != nil {
 			m.pipeline, _ = m.pipeline.Update(screens.StatusUpdateFailedMsg{Err: err.Error()})
@@ -740,6 +752,7 @@ func resolveEnvPath(envVal string) string {
 }
 
 func main() {
+<<<<<<< HEAD
 	defaultPath := getRepoRoot()
 	if envPath := resolveEnvPath(os.Getenv("CAREER_OPS_ROOT")); envPath != "" {
 		defaultPath = envPath
@@ -759,6 +772,9 @@ func main() {
 		}
 	}
 	pathFlag := flag.String("path", defaultPath, "Path to career-ops directory")
+=======
+	pathFlag := flag.String("path", ".", "Path to career-ops directory")
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	langFlag := flag.String("lang", "", "Language for UI (en, tr). Defaults to auto-detect/en.")
 	flag.Parse()
 
@@ -807,7 +823,11 @@ func main() {
 		theme:           t,
 		progressMetrics: progressMetrics,
 		statsMetrics:    statsMetrics,
+<<<<<<< HEAD
 		evaluatedCount: func() int {
+=======
+		evaluatedCount:  func() int {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			n := 0
 			for _, a := range apps {
 				if a.Score > 0 {

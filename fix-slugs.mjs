@@ -4,6 +4,7 @@
  * fix-slugs.mjs — write verify-portals.mjs's suggested ATS slug fixes back
  * into portals.yml.
  *
+<<<<<<< HEAD
  * verify-portals.mjs already probes every tracked company's ATS slug. Its
  * "tier 1" fast path is hardcoded to the three ATSes whose board URL carries a
  * parseable slug — Greenhouse, Ashby, Lever — and for a failing entry it
@@ -15,6 +16,15 @@
  * SAME probe/suggestion logic (no re-implementation, no HTML scraping, no
  * hardcoded company list) and patches the matching `tracked_companies` entry in
  * portals.yml.
+=======
+ * verify-portals.mjs already probes every tracked company's ATS slug and, for
+ * a failing Greenhouse/Ashby/Lever entry, cross-probes slug variants across
+ * all three ATSes and attaches `suggested: { ats, slug }` when one resolves
+ * (see discoverAlternates() in verify-portals.mjs). That tool is read-only —
+ * this script is the write side: it reuses the SAME probe/suggestion logic
+ * (no re-implementation, no HTML scraping, no hardcoded company list) and
+ * patches the matching `tracked_companies` entry in portals.yml.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Only entries verify-portals classifies as `missing` AND carries a
  * `suggested` alternate for are touched. Live/empty entries and genuinely
@@ -27,6 +37,7 @@
  *
  * Usage:
  *   node fix-slugs.mjs               # dry run (default, safe) — prints the diff, writes nothing
+<<<<<<< HEAD
  *   node fix-slugs.mjs --dry-run     # preview, even with --fix or --apply
  *   node fix-slugs.mjs --fix         # write the resolved slugs back to portals.yml
  *   node fix-slugs.mjs --apply       # alias for --fix
@@ -61,11 +72,27 @@ const USAGE = `Usage:
   node fix-slugs.mjs --apply       # alias for --fix
   node fix-slugs.mjs --file <path> # use a specific portals file
   node fix-slugs.mjs --help        # show this message (-h is an alias)`;
+=======
+ *   node fix-slugs.mjs --dry-run     # same as above, explicit
+ *   node fix-slugs.mjs --fix         # write the resolved slugs back to portals.yml
+ *   node fix-slugs.mjs --apply       # alias for --fix
+ *   node fix-slugs.mjs --file <path> # use a specific portals file
+ */
+
+import { existsSync, readFileSync, writeFileSync } from 'fs';
+import { resolve } from 'path';
+import { pathToFileURL } from 'url';
+
+import { verifyPortalsFile } from './verify-portals.mjs';
+
+const DEFAULT_PORTALS_PATH = process.env.CAREER_OPS_PORTALS || 'portals.yml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /** Matches a `tracked_companies` list-item start line: `  - name: Foo`. */
 const NAME_LINE_RE = /^([ \t]*)-\s*name:\s*(.+?)\s*$/;
 
 /**
+<<<<<<< HEAD
  * The value of a `name:` scalar as the YAML parser reads it. verify-portals
  * reports a company under its parsed name, so a block keyed by the raw text
  * (`"Foo Bar"`, `Foo Bar   # London`) never matched its result and the fix was
@@ -88,6 +115,8 @@ function nameScalar(raw) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Split a portals.yml's raw text into per-company blocks, keyed by the exact
  * `name:` value, so a fix can be applied with plain line edits instead of a
  * full YAML re-serialization (which would drop every comment in the file).
@@ -108,7 +137,11 @@ export function splitCompanyBlocks(text) {
         current.endLine = i;
         blocks.push(current);
       }
+<<<<<<< HEAD
       current = { name: nameScalar(m[2]), indent: m[1], startLine: i, endLine: null };
+=======
+      current = { name: m[2].trim(), indent: m[1], startLine: i, endLine: null };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   }
   if (current) {
@@ -310,12 +343,17 @@ function applyFix(lines, block, suggested, oldAts, dateStr) {
  * @param {{dryRun?: boolean, dateStr?: string}} [opts]
  * @returns {{text: string, fixes: Array<{name: string, oldAts: string, newAts: string, careersUrlOld: string, careersUrlNew: string}>}}
  */
+<<<<<<< HEAD
 export function computeFixes(rawText, results, { dateStr = localToday() } = {}) {
   // A CRLF file keeps its "\r" on every line after split('\n'), so the field
   // regexes (`.*$`) never match and a fix left the old careers_url/api lines in
   // place beside the new ones. Edit on LF and restore the original line ending.
   const eol = rawText.includes('\r\n') ? '\r\n' : '\n';
   const { lines, blocks } = splitCompanyBlocks(eol === '\n' ? rawText : rawText.replace(/\r\n/g, '\n'));
+=======
+export function computeFixes(rawText, results, { dateStr = new Date().toISOString().slice(0, 10) } = {}) {
+  const { lines, blocks } = splitCompanyBlocks(rawText);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const blocksByName = new Map(blocks.map((b) => [b.name, b]));
 
   // Pair each resolvable result with its block first, WITHOUT applying any
@@ -330,6 +368,7 @@ export function computeFixes(rawText, results, { dateStr = localToday() } = {}) 
   // invalidated by a fix applied further down.
   const pending = [];
   for (const r of results) {
+<<<<<<< HEAD
     // `suggested` must carry a writable ats/slug. A result can now also carry
     // `suggested.rejectedAlternate` — a live board the identity gate refused — and
     // that is reporting only. Without this guard a rejected-only result would pass
@@ -337,6 +376,9 @@ export function computeFixes(rawText, results, { dateStr = localToday() } = {}) 
     // into portals.yml (#4230).
     if (r.status !== 'missing' || !r.suggested) continue;
     if (!r.suggested.ats || !r.suggested.slug) continue;
+=======
+    if (r.status !== 'missing' || !r.suggested) continue;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const block = blocksByName.get(r.name);
     if (!block) continue; // name mismatch — leave untouched rather than guess
     pending.push({ r, block });
@@ -359,7 +401,11 @@ export function computeFixes(rawText, results, { dateStr = localToday() } = {}) 
   // should read like the verify-portals run, not our bottom-to-top processing order).
   const fixes = results.map((r) => fixesByName.get(r.name)).filter(Boolean);
 
+<<<<<<< HEAD
   return { text: lines.join(eol), fixes };
+=======
+  return { text: lines.join('\n'), fixes };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 function printDiff(fixes, { dryRun }) {
@@ -377,6 +423,7 @@ function printDiff(fixes, { dryRun }) {
 
 async function main() {
   const args = process.argv.slice(2);
+<<<<<<< HEAD
 
   if (hasFlag(args, '--file')) {
     const rawVal = flagValue(args, '--file');
@@ -393,6 +440,13 @@ async function main() {
 
   const fileVal = flagValue(args, '--file');
   const filePath = resolve(fileVal || DEFAULT_PORTALS_PATH);
+=======
+  const fix = args.includes('--fix') || args.includes('--apply');
+  const dryRun = !fix; // default is always safe — writing requires an explicit flag
+
+  const fileFlag = args.indexOf('--file');
+  const filePath = resolve(fileFlag === -1 ? DEFAULT_PORTALS_PATH : args[fileFlag + 1] || '');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (!existsSync(filePath)) {
     console.log(`fix-slugs: no portals file at ${filePath} — nothing to fix.`);
@@ -406,7 +460,11 @@ async function main() {
   printDiff(fixes, { dryRun });
 
   if (!dryRun && fixes.length > 0) {
+<<<<<<< HEAD
     replaceUserFile(filePath, text);
+=======
+    writeFileSync(filePath, text, 'utf-8');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     console.log(`\nportals.yml updated (${fixes.length} fixed).`);
   } else if (dryRun && fixes.length > 0) {
     console.log('\nRun with --fix to write these changes to portals.yml.');
@@ -414,7 +472,11 @@ async function main() {
 }
 
 // Only run main() when invoked directly, not when imported by tests.
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
+=======
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   main().catch((err) => {
     console.error(`fix-slugs failed: ${err.message}`);
     process.exit(1);

@@ -13,7 +13,11 @@ console.log('\nProvider — greenhouse');
 try {
   const greenhouseModule = await import(pathToFileURL(join(ROOT, 'providers/greenhouse.mjs')).href);
   const greenhouse = greenhouseModule.default;
+<<<<<<< HEAD
   const { isWorkModelOnly, officesUrlFor, buildOfficeMap, extractSortedOfficeNames, contentToText } = greenhouseModule;
+=======
+  const { isWorkModelOnly, officesUrlFor, buildOfficeMap } = greenhouseModule;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (greenhouse.id === 'greenhouse') pass('greenhouse.id is "greenhouse"');
   else fail(`greenhouse.id is ${JSON.stringify(greenhouse.id)}`);
@@ -406,6 +410,7 @@ try {
     pass('buildOfficeMap() returns an empty map for malformed bodies');
   else fail('buildOfficeMap() should tolerate malformed bodies');
 
+<<<<<<< HEAD
   if (JSON.stringify(extractSortedOfficeNames([{ name: '  Austin, TX ' }, { name: 'Seattle, WA' }, { name: 'Austin, TX' }, { name: '' }, null])) === JSON.stringify(['Austin, TX', 'Seattle, WA']))
     pass('extractSortedOfficeNames() trims, skips unnamed, dedupes, and sorts office objects');
   else fail(`extractSortedOfficeNames() object array failed`);
@@ -547,12 +552,18 @@ try {
   else fail(`greenhouse.fetch() payload office order leaked into the location: ${JSON.stringify(reversedInline?.location)}`);
 
   // Fallback: when content=true fails with response_too_large, /offices is still requested (#6911).
+=======
+  // End-to-end: a Cloudflare-shaped board gets its cities folded in.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const requested = [];
   const enriched = await greenhouse.fetch(
     { name: 'Cloudflare', careers_url: 'https://job-boards.greenhouse.io/cloudflare' },
     {
       fetchJson: async (url) => {
+<<<<<<< HEAD
         if (url.includes('content=true')) throw tooLargeErr();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         requested.push(url);
         if (url.endsWith('/offices')) return officesBody;
         return {
@@ -566,6 +577,7 @@ try {
     },
   );
 
+<<<<<<< HEAD
   // /offices outgrows the shared 10 MB / 10 s defaults (Stripe's: 29.2 MB), so
   // the call must carry its own larger ceiling, or every run aborts it.
   let officesOpts = null;
@@ -583,6 +595,8 @@ try {
     pass('greenhouse.fetch() gives /offices its own body and time ceiling (Stripe /offices is 29 MB) and keeps redirect: error');
   else fail(`greenhouse.fetch() /offices options = ${JSON.stringify(officesOpts)}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (requested.length === 2 && requested[1] === 'https://boards-api.greenhouse.io/v1/boards/cloudflare/offices')
     pass('greenhouse.fetch() requests /offices when the board reports work-model-only locations');
   else fail(`greenhouse.fetch() requested ${JSON.stringify(requested)}`);
@@ -599,6 +613,7 @@ try {
     pass('greenhouse.fetch() leaves a job absent from /offices on its bare work-model string');
   else fail(`greenhouse.fetch() enriched row 2 location = ${JSON.stringify(enriched[2]?.location)}`);
 
+<<<<<<< HEAD
   if (JSON.stringify(enriched[0]?.locations) === JSON.stringify(['Austin, TX'])
       && JSON.stringify(enriched[1]?.locations) === JSON.stringify(['Austin, TX', 'Seattle, WA'])
       && !('locations' in enriched[2]))
@@ -659,6 +674,8 @@ try {
     pass('greenhouse.fetch() sorts the folded offices, so /offices ordering cannot rewrite the location');
   else fail(`greenhouse.fetch() office order leaked into the location: ${JSON.stringify(reversed?.location)}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Cost guard: a board that already reports cities must not pay for /offices.
   const geoRequests = [];
   await greenhouse.fetch(
@@ -686,7 +703,10 @@ try {
       { name: 'Cloudflare', careers_url: 'https://job-boards.greenhouse.io/cloudflare' },
       {
         fetchJson: async (url) => {
+<<<<<<< HEAD
           if (url.includes('content=true')) throw tooLargeErr();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           if (url.endsWith('/offices')) throw new Error('404');
           return { jobs: [{ id: 201, title: 'Systems Engineer', absolute_url: 'https://job-boards.greenhouse.io/cloudflare/jobs/201', location: { name: 'In-Office' } }] };
         },
@@ -717,7 +737,10 @@ try {
         { name: 'Cloudflare', careers_url: 'https://job-boards.greenhouse.io/cloudflare' },
         {
           fetchJson: async (url) => {
+<<<<<<< HEAD
             if (url.includes('content=true')) throw tooLargeErr();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
             if (url.endsWith('/offices')) throw thrown;
             return { jobs: [{ id: 201, title: 'Systems Engineer', absolute_url: 'https://job-boards.greenhouse.io/cloudflare/jobs/201', location: { name: 'In-Office' } }] };
           },

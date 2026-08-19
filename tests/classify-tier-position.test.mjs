@@ -108,6 +108,7 @@ try {
   check('Intern Program Coordinator', 'intern');
   check('Graduate Scheme Analyst', 'intern');
   check('Trainee Program Engineer', 'intern');
+<<<<<<< HEAD
 
   // ── Guard (a): `associate` names a RANK, not a junior variant (#3178) ──
   // These fell through the closed noun list to the `associate` matcher at
@@ -191,6 +192,8 @@ try {
   check('Lead Gen AI Engineer', 'senior');
   check('Lead Gen-AI Engineer', 'senior');
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (error) {
   fail(`classify-tier.mjs tests could not run: ${error.message}`);
 }

@@ -24,6 +24,7 @@
  * Exit 0 = clean. Exit 1 = coverage gap listed.
  */
 
+<<<<<<< HEAD
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { dirname, join, relative, sep } from 'path';
 import { fileURLToPath } from 'url';
@@ -31,6 +32,12 @@ import { USER_PATHS } from './update-system.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { listTree } from './lib/walk-tree.mjs';
 import { isLanguageMirrorPath } from './lib/mode-sets.mjs';
+=======
+import { readFileSync, existsSync, globSync } from 'fs';
+import { dirname, join, sep } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { USER_PATHS } from './update-system.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -83,6 +90,7 @@ const ALWAYS_REQUIRED = [
  * top-level mode whose directive IS enforced here; requiring a translated
  * marker in all 91 is a separate decision about localization policy, not a
  * silent consequence of switching to derivation. Flagged in #2480.
+<<<<<<< HEAD
  *
  * The market sets (`modes/at/`, `modes/in/`, `modes/sg/`) are NOT mirrors: they
  * are English modes with a market layer, and their pipeline and shared files
@@ -90,6 +98,10 @@ const ALWAYS_REQUIRED = [
  * the market sets stay under this check. A two-letter directory pattern used
  * to skip them along with the translations.
  */
+=======
+ */
+const LOCALIZED_MIRROR = /^modes\/[a-z]{2}(-[A-Z]{2})?\//;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * USER-layer files, derived from update-system.mjs's USER_PATHS rather than
@@ -125,7 +137,11 @@ export function deriveIngestingModes(paths, readFile) {
   for (const rel of paths) {
     if (EXCLUSIONS.has(rel)) continue;
     if (isUserLayerPath(rel)) continue; // never police the user layer (#2480 review)
+<<<<<<< HEAD
     if (isLanguageMirrorPath(rel)) continue;
+=======
+    if (LOCALIZED_MIRROR.test(rel)) continue;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     let text = '';
     try {
       text = readFile(rel);
@@ -150,6 +166,7 @@ export function hasCanonicalHeading(text) {
 // Everything below is the CLI. Guarded so importing this module for its pure
 // helpers (deriveIngestingModes, isUserLayerPath, hasDirectiveMarker) does not
 // run the validation and process.exit() out from under the importer.
+<<<<<<< HEAD
 const USAGE = `Usage: node validate-untrusted-content-coverage.mjs [--self-test]
 
 Checks that AGENTS.md carries the untrusted external content directive, that
@@ -163,6 +180,9 @@ if (isMainModule(import.meta.url)) {
     process.stdout.write(`${USAGE}\n`);
     process.exit(0);
   }
+=======
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (process.argv.includes('--self-test')) {
     console.log('Running validate-untrusted-content-coverage.mjs self-tests...');
 
@@ -194,10 +214,13 @@ if (isMainModule(import.meta.url)) {
       'batch/README.md': 'Node.js >= 18, Playwright chromium installed.',
       'modes/_shared.md': 'WebFetch appears in the shared preamble.',
       'modes/de/oferta.md': 'WebFetch die Stellenanzeige.',
+<<<<<<< HEAD
       'modes/zh-TW/oferta.md': 'WebFetch 職缺頁面。',
       'modes/sg/pipeline.md': 'Extract each JD (Playwright → WebFetch → WebSearch).',
       'modes/at/_shared.md': '| WebFetch | Fallback for extracting postings |',
       'modes/in/apply.md': 'Reads the form already open in the session.',
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     };
     const read = (rel) => fake[rel];
     const derived = deriveIngestingModes(Object.keys(fake), read);
@@ -219,12 +242,15 @@ if (isMainModule(import.meta.url)) {
     assert(!derived.includes('batch/README.md'), 'contributor docs naming Playwright as a dependency must be excluded');
     assert(!derived.includes('modes/_shared.md'), '_shared.md is checked separately, not as an ingesting mode');
     assert(!derived.includes('modes/de/oferta.md'), 'localized mirrors are out of scope for this validator');
+<<<<<<< HEAD
     assert(!derived.includes('modes/zh-TW/oferta.md'), 'a region-tagged localized mirror is out of scope too');
     // Market sets look like language directories by name but are English
     // modes that fetch postings, so derivation must reach them.
     assert(derived.includes('modes/sg/pipeline.md'), 'a market-set mode naming a fetch primitive must be required');
     assert(derived.includes('modes/at/_shared.md'), "a market set's shared file naming a fetch primitive must be required");
     assert(!derived.includes('modes/in/apply.md'), 'a market-set mode with no fetch primitive must not be required');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     // USER-layer files are never policed (#2480 review). These are gitignored,
     // so a filesystem glob sees them on a real installation but never in a
@@ -270,6 +296,7 @@ if (isMainModule(import.meta.url)) {
     problems.push(`modes/_shared.md does not reference "${MARKER}"`);
   }
 
+<<<<<<< HEAD
   // globSync expands the whole subtree in one call, so a nested checkout is
   // filtered out of the result rather than skipped during a descent: a worktree
   // under modes/ turned 174 candidate files into 459, all of them somebody
@@ -285,6 +312,11 @@ if (isMainModule(import.meta.url)) {
     ...(existsSync(join(ROOT, 'batch'))
       ? readdirSync(join(ROOT, 'batch')).filter((f) => f.endsWith('.md')).map((f) => `batch/${f}`)
       : []),
+=======
+  const candidates = [
+    ...globSync('modes/**/*.md', { cwd: ROOT }),
+    ...globSync('batch/*.md', { cwd: ROOT }),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   ].map((p) => p.split(sep).join('/'));
 
   const required = deriveIngestingModes(candidates, (rel) => readFileSync(join(ROOT, rel), 'utf-8'));

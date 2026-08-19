@@ -113,6 +113,7 @@ func TestStatsQualityBadgeOnlyInFitQualityChart(t *testing.T) {
 		t.Errorf("quality bar badge must not appear in Seniority Mix chart but it was present")
 	}
 }
+<<<<<<< HEAD
 
 // A tier's slice colour follows its label, not its position: ScoreTiers omits
 // empty tiers, so with Viable and Below Bar alone the positional palette drew
@@ -142,3 +143,5 @@ func TestScoreTierColorsFollowTheLabel(t *testing.T) {
 		t.Errorf("unknown tier colour = %v, want neutral Mauve %v", other[0], th.Mauve)
 	}
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

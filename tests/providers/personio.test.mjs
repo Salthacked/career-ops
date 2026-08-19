@@ -9,6 +9,7 @@ console.log('\nProvider — personio');
 try {
   const personioModule = await import(pathToFileURL(join(ROOT, 'providers/personio.mjs')).href);
   const personio = personioModule.default;
+<<<<<<< HEAD
   const { parsePersonioXml, parsePersonioHtml, parsePersonioListing } = personioModule;
 
   // Runs `fn` with console.warn captured, so a test can assert on (and keep out
@@ -23,6 +24,9 @@ try {
       console.warn = original;
     }
   };
+=======
+  const { parsePersonioXml, parsePersonioHtml } = personioModule;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (personio.id === 'personio') pass('personio.id is "personio"');
   else fail(`personio.id is ${JSON.stringify(personio.id)}`);
@@ -316,11 +320,18 @@ try {
     fail('parsePersonioHtml: empty / non-string page should yield empty result');
   }
 
+<<<<<<< HEAD
   // fetch() falls back to the careers page's job links when the page carries no
   // readable payload and /xml 404s — reusing the page it already fetched.
   {
     const calls = [];
     const { result: jobsFromFallback, warnings } = await withWarnings(() => personio.fetch(
+=======
+  // fetch() falls back to HTML scraping when /xml 404s.
+  {
+    const calls = [];
+    const jobsFromFallback = await personio.fetch(
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       { name: 'Acme', careers_url: 'https://acme.jobs.personio.de/' },
       {
         fetchText: async (url, opts) => {
@@ -333,13 +344,20 @@ try {
           return htmlSample;
         },
       },
+<<<<<<< HEAD
     ));
     if (calls.length === 2 && calls[0] === 'https://acme.jobs.personio.de/' && calls[1].endsWith('/xml')) {
       pass('personio.fetch() reads the careers page once, then /xml, when the page has no payload');
+=======
+    );
+    if (calls.length === 2 && calls[0].endsWith('/xml') && calls[1] === 'https://acme.jobs.personio.de/?language=en') {
+      pass('personio.fetch() falls back to the careers page (?language=en) after a 404 on /xml');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } else {
       fail(`personio.fetch() fallback calls = ${JSON.stringify(calls)}`);
     }
     if (jobsFromFallback.length === 2) {
+<<<<<<< HEAD
       pass('personio.fetch() returns jobs parsed from the job-link fallback');
     } else {
       fail(`personio.fetch() fallback returned ${jobsFromFallback.length} jobs`);
@@ -384,16 +402,26 @@ try {
     } else {
       fail(`personio.fetch() /xml retry: calls=${JSON.stringify(calls)} jobs=${jobs.length}`);
     }
+=======
+      pass('personio.fetch() returns jobs parsed from the HTML fallback');
+    } else {
+      fail(`personio.fetch() fallback returned ${jobsFromFallback.length} jobs`);
+    }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   // fetch() re-throws non-404 errors from the /xml feed (no silent fallback).
   try {
     await personio.fetch(
       { name: 'Acme', careers_url: 'https://acme.jobs.personio.de/' },
+<<<<<<< HEAD
       {
         fetchText: async () => { const err = new Error('HTTP 500 Internal Server Error'); err.status = 500; throw err; },
         sleep: async () => {},
       },
+=======
+      { fetchText: async () => { const err = new Error('HTTP 500 Internal Server Error'); err.status = 500; throw err; } },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     );
     fail('personio.fetch() should re-throw non-404 errors instead of falling back');
   } catch (e) {
@@ -404,6 +432,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // ── Careers-page payload (the primary source) ──────────────────────
   // The page streams its Next.js payload as self.__next_f.push([1,"<chunk>"])
   // scripts whose JSON string chunks concatenate; postings are JSON objects in
@@ -744,6 +773,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`personio provider tests crashed: ${e.message}`);
 }

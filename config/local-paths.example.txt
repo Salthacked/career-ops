@@ -10,6 +10,7 @@
 # update-system.mjs — the file `apply` overwrites and git re-merges on every
 # sync, so the statement is guaranteed to conflict (#2421).
 #
+<<<<<<< HEAD
 # Running the suite in CI in a fork
 #   `validate-system-paths-coverage.mjs` reads this file, so a fork whose CI runs
 #   the suite has to make it visible to that checkout — otherwise every path
@@ -26,6 +27,8 @@
 #   It is then tracked and NOT ignored, so both guards are satisfied. Keep the
 #   negation AFTER upstream's rule — Git applies the last matching pattern.
 #
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # Format
 #   - one repo-relative path per line
 #   - `#` starts a comment; blank lines are ignored

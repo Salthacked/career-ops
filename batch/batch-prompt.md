@@ -123,6 +123,7 @@ Run these steps in order.
    - Do **NOT** invent, estimate, or guess a score, legitimacy tier, or company/role name for a posting you never actually read — "Unknown" or a placeholder score is still fabrication of a judgment you have no basis for (found 2026-07-30: two workers wrote fake scores like `0.0/5` and `"Suspicious"` for postings they never saw, and the fake rows made it into the tracker).
    - Print the failed JSON payload as a **real fenced code block** — a literal ` ```json ` line, the JSON object, then a literal ` ``` ` line — not narrated in prose ("I would output JSON here"). The orchestrator parses only the last such fenced block in your output; if it isn't there in that exact form, your failure gets silently misread.
    - Then stop. No further steps, no explanation report, nothing else written to disk.
+<<<<<<< HEAD
 
 **Application-only access barriers (#6554).** If the exact posting is publicly readable and the existing evaluation gates permit proceeding, evaluate it normally even if its separate application form requires login, consent, or email, or cannot be accessed. In the report, record the observed barrier separately as an `application_access` note with its evidence. Use `login_required`, `consent_required`, `email_only`, `blocked`, or `unverified`; a generic 403 alone does not establish a login requirement. Never treat a form response as proof that the posting is live or closed. The note grants no permission to bypass a gate or submit an application.
 
@@ -213,6 +214,8 @@ Then return this as the final real fenced `json` block, serialized as in Step 6.
 Do this after Step 1.6 and before Step 2. It never stops the worker.
 
 The check is opt-in (`config/profile.yml` → `evidence_freshness.enabled: true`) and runs once per batch run, not once per worker: before the first offer, `batch-runner.sh` runs `node evidence-freshness.mjs` and, when the check is on, appends its JSON to this prompt under **Runtime: GitHub evidence freshness**. Do not run the script yourself; read `status`, `stale`, `reason` and the one-line `notice` from that section. They say how old the newest `github-evidence-*.json` from `expand` is (in `output/diagnostics/`, or `output/` for older scans), and how many PRs the candidate authored and merged since then in repos they do not own. This worker is unattended, so ask nothing, never run `expand` or `github-evidence.mjs`, and never change the score or decision because of it. Record it in the report instead: Machine Summary `evidence_freshness`, and, only when `stale` is true, the header line `**GitHub evidence:** {notice}` with the notice (printed in English) translated into `language.output`. With no such section (the check is off, which is the default, or it could not run), record `not_evaluated` and continue.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ### Step 2 — Evaluate A-G
 
@@ -384,6 +387,7 @@ Analyze whether the posting appears real and worth pursuing through these signal
 
 Batch mode limitation: Playwright is not available, so exact apply-button state and freshness cannot be directly verified. Mark those signals as `unverified (batch mode)`.
 
+<<<<<<< HEAD
 1. **Posting Freshness** — mark page date, redirects, and apply-button state `unverified (batch mode)`.
 2. **Description Quality** — check specificity, realistic requirements, scope, compensation detail, boilerplate, and contradictions in the JD.
 3. **Company Hiring Signals** — use the bounded research already performed for layoffs, freezes, and same-department impact.
@@ -401,6 +405,40 @@ Batch mode limitation: Playwright is not available, so exact apply-button state 
 15. **AI-Screening Disclosure** — two independent checks. (a) The JD discloses AI or automated screening: quote it, informational only, never a warning. (b) Corroborating-only, never standalone: the candidate's jurisdiction has a row in `templates/jurisdiction-ai-screening-disclosure.yml` whose condition their `location` string actually satisfies — a borough-level NYC string, not a state-level "New York" — its `effective` date is on or before the posting's own date (or today's date, only when the JD carries no clear date), and the JD shows no disclosure at all. State the statutory fact and the posting's silence side by side; silence is never evidence that disclosure did not happen.
 16. **Fixed-Term Contract Disclosure** — presence-based from JD text only. Flag explicit duration/disclosure wording (`18 month contract`, `6-month contract`, `fixed-term`, `fixed-term contract position`, `temporary position/role/assignment`, `term position`), quote it, and preserve any stated duration verbatim. A bare "contract" or unqualified `contract position` in customer contracts, contract management/law, or contractor-status text does not fire it. Keep this separate from Signal 6. Add a non-scoring note and an optional compensation-conversation prompt covering finite term, benefits, renewal and transition risk; never invent a percentage premium or market benchmark.
 17. **Relocation Purchasing Power** — runs only when the JD states a relocation work location that differs from `config/profile.yml` → `location`/`candidate.location`, and `advertised_comp` resolves to a usable **annual gross** figure with an identifiable currency; otherwise `not evaluated`, say nothing. An explicitly annual figure passes through unchanged. Annualize an explicitly monthly figure as `midpoint × 12`. Annualize an explicitly hourly figure only when the JD states weekly hours, as `midpoint × stated weekly hours × 52`; never assume a 40-hour week or a 2,080-hour year. Any other period, an hourly figure without stated weekly hours, or a missing/ambiguous period means `not evaluated`. **Never pass the JD's stated location directly as a shell argument, and never write it through a fixed-delimiter heredoc either (#4696, CWE-78 — two rounds of this finding now):** it is untrusted, JD-author-controlled text, and batch workers run with `--dangerously-skip-permissions` — a crafted location containing `$(...)` or backticks would be shell-expanded before `salary-gap.mjs` ever sees it if interpolated into a double-quoted `--posting-location "..."` argument. A **single-quoted heredoc with a fixed delimiter is not safe either** — if the location text itself contains a line that is literally `JD_LOCATION_EOF`, the heredoc closes early right there, and the shell reads every following line of the "location" text as new shell commands and executes them, under `--dangerously-skip-permissions`. Both failure modes are the same root cause: raw, attacker-controlled text landing somewhere a shell parses before any program sees it.
+=======
+#### Risk Summary (after Block G)
+
+Close the report body with a `## Risk Summary` block directly after Block G's section — one row per risk signal, fixed order, three states per row: `✅ {clear verdict}` / `⚠️ {finding}` / `— not evaluated`. **Aggregation only, zero new judgment:** each row quotes the verdict already produced by its source signal; it never re-scores or overrides.
+
+**`— not evaluated` is a first-class state:** a signal that this worker cannot evaluate is explicitly declared — NEVER omit the row — so an all-✅ summary can be trusted. **Named exception:** the Interview red flags row renders its not-evaluated case as `— no interview sessions yet` — a documented, more specific phrasing of the same "not evaluated" concept for that one row (the cross-reference check did run; it just found no redflags file), not a fourth free-floating state.
+
+Batch rendering rules per row:
+
+| Signal | Batch rendering |
+|--------|-----------------|
+| Posting legitimacy | Mirror the Block G tier: `✅ High Confidence`, or `⚠️ {tier} — {one-line reason}` |
+| Employment classification | `— not evaluated` (classification check is not part of batch Block G) |
+| Culture screen | `— not evaluated` (batch Block A does not produce the Culture screen pass/caution/fail field) |
+| Interview red flags | If `interview-prep/{company-slug}-redflags.md` exists, mirror its warning level + relative link `[{level}](../interview-prep/{company-slug}-redflags.md)`; if not, `— no interview sessions yet` |
+| AI claims vs. infrastructure | If this prompt/report contains the AI/infrastructure mismatch check, mirror its verdict (`✅ consistent` / `⚠️ {finding}`); if not, `— not evaluated` |
+
+Block format:
+
+```markdown
+## Risk Summary
+
+| Signal | Status |
+|--------|--------|
+| Posting legitimacy | ✅ High Confidence |
+| Employment classification | — not evaluated |
+| Culture screen | — not evaluated |
+| Interview red flags | — no interview sessions yet |
+| AI claims vs. infrastructure | — not evaluated |
+```
+
+#### Score Global
+Read `modes/_custom.md` → Scoring Rules, if it exists, and apply its override here. Default (if absent or silent): calculate global score based on dimension scores below.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     The only safe fix is to never let the raw location text touch a shell command line, argument, or heredoc body at all. Do this instead:
 
@@ -537,11 +575,16 @@ evidence_freshness: "{fresh | stale | not_evaluated}"
 next_action: "{one concrete next step}"
 work_auth: "{sponsors | not_needed | unstated | no_sponsorship}"
 discard_reasons:
+<<<<<<< HEAD
   - "{predicted reason if final_decision is Skip/Consider: a canonical id from templates/discard-reasons.yml, or a short free-text reason when none fits}"
+=======
+  - "{predicted reason if final_decision is Skip/Consider, e.g. salary_too_low, hybrid_required, tech_stack_mismatch, seniority_mismatch, geo_restriction, size_mismatch, company_culture, or other specific reason}"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 via: {agency/recruiter firm as a quoted string, or null for direct applications}
 company_confidential: {true when the end employer is unknown (company is "?"), else false}
 advertised_comp: {verbatim JD salary/range as a quoted string (e.g. "80-90k EUR"), or null when the JD states nothing}
 reports_to: {the JD's stated reporting line as a quoted string (e.g. "VP of Marketing"), or null when the JD names none}
+<<<<<<< HEAD
 posting_location: {the JD's own stated work location as a quoted string (e.g. "Halifax, NS"), or null when the JD states no specific location requiring relocation, or is fully remote with no base jurisdiction}
 requirement_importance:
   - requirement: "{JD requirement}"
@@ -549,12 +592,15 @@ requirement_importance:
     evidence: "{stated | structural | inferred}"
     importance: "{critical | high | meaningful | preferred | low_signal}"
     match: "{strong | partial | missing | na}"
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 risk_summary:
   legitimacy: "{high_confidence | proceed_with_caution | suspicious}"
   classification: "{clear | flagged | not_evaluated}"
   culture: "{pass | caution | fail | not_evaluated}"
   interview_redflags: "{none | caution | warning | not_evaluated}"
   ai_infra: "{consistent | mismatch | not_evaluated}"
+<<<<<<< HEAD
   ai_screening_disclosure: "{disclosed | corroborating_only | no_match | not_evaluated}"
   fixed_term: "{detected | not_detected | not_evaluated}"
   relocation_purchasing_power: "{computed | no_jurisdiction_match | not_evaluated}"
@@ -568,10 +614,17 @@ Rules:
 - Populate `confidence_gaps` with up to three non-empty strings naming the verification priorities; the examples show the empty form, `confidence_gaps: []`.
 - Use `[]` for `hard_stops`, `soft_gaps`, `top_strengths`, `discard_reasons`, `requirement_importance`, or `confidence_gaps` when empty.
 - `discard_reasons` items are canonical ids from `templates/discard-reasons.yml`: `salary_too_low`, `hybrid_required`, `tech_stack_mismatch`, `seniority_mismatch`, `geo_restriction`, `size_mismatch`, `company_culture`, `posting_closed`. Read that file for when each applies. Write the id alone, with no explanation after it (`geo_restriction`, not `geo_restriction: relocation required`); the explanation belongs in `hard_stops` or `soft_gaps`. When no id fits, write a short free-text reason instead of forcing the nearest id: `analyze-patterns.mjs` lists it as `other`, apart from the canonical shares, and a reason that keeps recurring there is how the vocabulary grows.
+=======
+```
+
+Rules:
+- Use `[]` for `hard_stops`, `soft_gaps`, `top_strengths`, or `discard_reasons` when empty.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - `score` is numeric only, without `/5`.
 - `final_decision` must reflect the full evaluation, not only the CV match.
 - `advertised_comp` is the JD's **own** figure, verbatim; `null` when the JD states nothing — never estimate it and never substitute researched market data (Block D research stays in Block D). Batch workers never write `data/salary-observations.tsv` — the report itself is the advertised observation (`salary-gap.mjs` reads it).
 - `reports_to` is the reporting line the JD itself states, in the JD's own wording; `null` when the JD names none — never infer it from the title, the team size, or company research. It records the seat's altitude, which the title alone does not: an IC seat reporting to a Head of Marketing and one reporting to the CEO are different roles.
+<<<<<<< HEAD
 - `posting_location` is the JD's **own** stated work location, verbatim (e.g. `"Halifax, NS"`); `null` when the JD states no specific location, or is fully remote with no base jurisdiction named. Feeds the relocation purchasing-power comparison (Block G Signal 17, #4694) — `salary-gap.mjs` reads it the same way it already reads `advertised_comp`. Never infer it from the company's HQ or from company research; only the JD's own words.
 - `positioning_band` is an optional positioning label that sits **beside** the 1-5 `score` and **never changes it**: it answers whether the role is a stretch, the candidate's current target band, or a deliberate fallback, which a score alone cannot say (a 3.8 can be a well-aligned stretch or an easy role with weak North Star alignment). Values: `challenge` (aligned target family, about one level or scope band above the candidate's current natural level, with explicit stretch gaps), `target` (aligned and within the candidate's current band), `safety_net` (about one band below, still aligned with the candidate's goals and acceptable constraints), `out_of_scope` (not in a target career path; an easy role is **not** automatically a safety net), `unknown` (not enough JD or profile evidence to classify honestly; never guess). Decide it only after the full JD has been evaluated, from these inputs in order: (1) target archetype and role-family alignment from `modes/_profile.md` or `config/profile.yml` (`role_family`), (2) required experience and qualifications from the whole JD, with required versus preferred gaps (`required_experience`), (3) responsibilities, ownership, decision scope and team or client scope (`scope`). `seniority` records the resulting level band judged from (2) and (3). The title and external leveling sources are secondary evidence only; **never classify from the title alone**, and never infer missing experience or scope evidence. `positioning_band_reason` is one sentence naming that evidence. `positioning_band_evidence` has one key per input above plus `seniority`, each `supported | partial | unknown`; `unknown` in `role_family` or `required_experience` makes `positioning_band: unknown` unless the other inputs clearly place the role as `out_of_scope`. Thresholds stay profile-defined: this contract fixes the evidence and the enum, not a candidate's levels. It is report output only: it never triggers an application, a tracker status, or a score change.
 - Do not invent missing data. Derive `confidence` from `score_evidence` using the Score Evidence tier rules above; the report's evidence table and `confidence_gaps` must explain the tier. Do not confuse it with `legitimacy_tier`.
@@ -613,6 +666,11 @@ Before evaluation, after the existing liveness and confirmation gates:
 3. Run `node evaluation-cache.mjs --identity <fingerprint.json> --liveness <liveness.json>`. `--reports <dir>` overrides the default `{DATA_ROOT}/reports`. A hit requires facts **less than 24 hours** old and an active check **less than 5 minutes** old; future/invalid timestamps, absent metadata, partial/malformed identity, a different key, or failed checks are misses. Never refresh `captured_at` on lookup. Reuse only the returned four facts; recompute all candidate fit and all derived judgments. If the current posting visibly changed, extract again even within the TTL.
 4. On confirmed `expired` with an explicit closure code (`http_gone`, `expired_url`, `expired_body`, or `listing_page`), save the current check in `liveness.json` with `"result": "expired"` (rather than the `"active"` value in step 2); preserve its current `url`, `listing_fingerprint`, and `checked_at`, and never use `code: "insufficient_content"` or `code: "expired_body_soft"`. Then run the same command with `--invalidate` **before the existing closed-posting stop**. This stamps `invalidated_at` in every matching report's cache metadata, preserving other report content and file permissions. Deleting or archiving one duplicate cannot remove the remaining copies' closure marker. Its tombstone invalidates every report for that key captured at/before that instant, so older duplicates cannot revive a closed posting. Only a full extraction after invalidation plus an active check taken after that invalidation allows reuse again. `uncertain`, `insufficient_content`, weak body signals, challenge pages or fetch errors give a miss, never a durable closure. Invalidation errors must be resolved before later reuse, not ignored.
 5. A headless worker lacking verified current liveness cannot use the cache. It follows the existing full-evaluation/unconfirmed-verification path. No extra network calls, sharing or background jobs are introduced.
+=======
+- Do not invent missing data. If confidence is limited, set `confidence: "Low"` and explain the limitation in the human-readable sections.
+- `work_auth` reflects the Block A work-authorization tier: `no_sponsorship` only when the JD **explicitly** refuses sponsorship for a role outside the candidate's `authorized_in`; `unstated` when the JD is silent (neutral, not a blocker); `not_needed` when the role is within `authorized_in` or sponsorship isn't required; `sponsors` when the JD explicitly offers it.
+- `risk_summary` mirrors the `## Risk Summary` block row by row — same source verdicts, snake_cased: `legitimacy` from the Block G tier (`high_confidence` / `proceed_with_caution` / `suspicious`), `culture` from the Block A Culture screen (`pass` / `caution` / `fail`), `interview_redflags` from the red-flag file's warning level (`none` / `caution` / `warning`). Any row rendered `— not evaluated` (or `— no interview sessions yet`) is `not_evaluated` here. Never invent a value the block does not show.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ### Step 3 — Save the Report
 
@@ -641,6 +699,7 @@ Report header:
 **Official employer posting:** {confirmed direct employer or ATS URL; omit this line if unknown}
 **PDF:** {output/cv-candidate-{{REPORT_NUM}}-{company-slug}-{{DATE}}.pdf if score >= resolved auto_pdf_score_threshold, otherwise a localized equivalent of `not generated — run /career-ops pdf {company-slug} to create on demand` in `language.output`}
 **Batch ID:** {{ID}}
+<<<<<<< HEAD
 **GitHub evidence:** {the Step 1.7 `notice`, translated into `language.output`; this line only when it reported stale}
 
 {the `## Verdict (lead)` sentence, copied verbatim}
@@ -654,6 +713,9 @@ Report header:
 ## Job Description (archived verbatim)
 
 {the JD text from {{JD_FILE}} pasted here verbatim}
+=======
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -662,7 +724,10 @@ Report header:
 ```yaml
 company: "{empresa}"
 role: "{rol}"
+<<<<<<< HEAD
 job_facts_cache: null # optional metadata; see Local job-facts cache below
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 score: {X.X}
 legitimacy_tier: "{High Confidence | Proceed with Caution | Suspicious}"
 archetype: "{detectado}"
@@ -675,6 +740,7 @@ top_strengths:
   - "{strength most relevant to this role}"
 risk_level: "{Low | Medium | High}"
 confidence: "{Low | Medium | High}"
+<<<<<<< HEAD
 score_evidence:
   cv_match: "{supported | partial | unknown}"
   north_star: "{supported | partial | unknown}"
@@ -694,10 +760,17 @@ next_action: "{one concrete next step}"
 work_auth: "{sponsors | not_needed | unstated | no_sponsorship}"
 discard_reasons:
   - "{predicted reason if final_decision is Skip/Consider: a canonical id from templates/discard-reasons.yml, or a short free-text reason when none fits}"
+=======
+next_action: "{one concrete next step}"
+work_auth: "{sponsors | not_needed | unstated | no_sponsorship}"
+discard_reasons:
+  - "{predicted reason if final_decision is Skip/Consider, e.g. salary_too_low, hybrid_required, tech_stack_mismatch, seniority_mismatch, geo_restriction, size_mismatch, company_culture, or other specific reason}"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 via: {agency/recruiter firm as a quoted string, or null for direct applications}
 company_confidential: {true when the end employer is unknown (company is "?"), else false}
 advertised_comp: {verbatim JD salary/range as a quoted string (e.g. "80-90k EUR"), or null when the JD states nothing}
 reports_to: {the JD's stated reporting line as a quoted string (e.g. "VP of Marketing"), or null when the JD names none}
+<<<<<<< HEAD
 posting_location: {the JD's own stated work location as a quoted string (e.g. "Halifax, NS"), or null when the JD states no specific location requiring relocation, or is fully remote with no base jurisdiction}
 requirement_importance:
   - requirement: "{JD requirement}"
@@ -705,12 +778,15 @@ requirement_importance:
     evidence: "{stated | structural | inferred}"
     importance: "{critical | high | meaningful | preferred | low_signal}"
     match: "{strong | partial | missing | na}"
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 risk_summary:
   legitimacy: "{high_confidence | proceed_with_caution | suspicious}"
   classification: "{clear | flagged | not_evaluated}"
   culture: "{pass | caution | fail | not_evaluated}"
   interview_redflags: "{none | caution | warning | not_evaluated}"
   ai_infra: "{consistent | mismatch | not_evaluated}"
+<<<<<<< HEAD
   ai_screening_disclosure: "{disclosed | corroborating_only | no_match | not_evaluated}"
   fixed_term: "{detected | not_detected | not_evaluated}"
   relocation_purchasing_power: "{computed | no_jurisdiction_match | not_evaluated}"
@@ -718,6 +794,8 @@ risk_summary:
   unpaid_placement: "{states_unpaid | school_placement | not_evaluated}"
   candidate_fees: "{states_fee | not_evaluated}"
   accommodation_notice: "{states_accommodation | silent_corroborating_only | no_match | not_evaluated}"
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ```
 ```
 
@@ -732,9 +810,13 @@ The report's sections, in this order:
 - `## E) Personalization Plan`
 - `## F) Interview Plan`
 - `## G) Posting Legitimacy`
+<<<<<<< HEAD
 - `## Verdict (lead)`
 - `## Risk Summary`
 - `## Score Evidence`, followed by one line `**Positioning band:** {challenge | target | safety_net | out_of_scope | unknown} - {one sentence naming the evidence}`, mirrored in Machine Summary `positioning_band`, `positioning_band_reason` and `positioning_band_evidence` (optional context beside the Global Score; it never changes it)
+=======
+- `## Risk Summary`
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - `## Extracted Keywords`
 - `## Keyword Coverage`, the block the `keyword-match.mjs` command under **Command arguments** below prints for this report, pasted after the keyword list. A report without both sections leaves the coverage check in `modes/pdf.md` Step 22 with nothing to read.
 - `## Job Description (archived verbatim)` — the full JD pasted verbatim. REQUIRED, not optional (AGENTS.md rule #2789): the `**URL:**` header is a live pointer and rots the moment the posting closes, so this section is the only durable record of what was asked. `check-jd-archive.mjs` validates it. Paste `{{JD_FILE}}`'s content unchanged (or, when the JD was fetched instead of prefetched, the fetched text as-is). Never paraphrase or restate it under this heading. If you cannot reproduce the text in full, capture it with `archive-posting.mjs` as **Command arguments** below shows (`company` is the same slug as in the report filename, `report` is `{{REPORT_NUM}}`) and use the pointer sentence from `modes/oferta.md` instead; `check-jd-archive.mjs` does not credit a section that calls itself a paraphrase.
@@ -838,10 +920,16 @@ Write exactly two TSV lines — a header row, then one data row — to:
 batch/tracker-additions/{{ID}}.tsv
 ```
 
+<<<<<<< HEAD
 Format: a header row of column labels, then exactly one data row.
 
 ```text
 num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\turl
+=======
+Format, no header, 9 tab-separated columns plus an optional trailing `url`:
+
+```text
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 {{REPORT_NUM}}\t{{DATE}}\t{company}\t{role}\t{status}\t{score}/5\t{pdf_emoji}\t[{{REPORT_NUM}}](reports/{{REPORT_NUM}}-{company-slug}-{{DATE}}.md)\t{one_sentence_note}\t{url}
 ```
 
@@ -861,7 +949,13 @@ Write the header line exactly as shown. `merge-tracker.mjs` then resolves each f
 
 **Important:** emit exactly one data row under the header, and never emit a value order that contradicts the labels. A file with two data rows, a missing required label, a repeated label, or a `score` value that is not `X.X/5` (or the sentinels `N/A` / `—` / `-`) is skipped, and the evaluation does not reach the tracker. A legacy file that has no header row is refused by default: merge it as written with `node merge-tracker.mjs --allow-headerless`, or add the header row first.
 
+<<<<<<< HEAD
 Headerless files in the legacy 9-column order (`num date company role status score pdf report notes`) are refused by default, and you should never write them: without labels, `merge-tracker.mjs` has to tell score from status by content, and a discarded, never-scored row (`—` in both) has no answer (#3517). `--allow-headerless` accepts a legacy positional file that already exists, so nothing is stranded; new additions always carry the header row.
+=======
+**Posting date in notes:** when the pipeline entry for this offer carries a `| posted: {YYYY-MM-DD}` segment (the scanner writes it from the provider's `offer.postedAt`, see `modes/pipeline.md`), carry it into `notes` as its own trailing segment — `…the sentence; posted: 2026-08-07`. It is the only path by which requisition age reaches the tracker, and the dashboard's POSTED column reads it from there. Copy the date verbatim; never infer one when the pipeline entry has no segment, and never write today's date as a stand-in — an absent date renders as `—`, which is honest, while a guessed one silently reports a stale req as fresh. Keep it a segment (`;`-separated, `posted:` first): prose like "recruiter posted an update 2026-07-20" is a contact date, not a posting date, and is read as such.
+
+**Optional fields (column ≥ 10):** if the offer came through an agency/recruiter (#1596), append a labeled field `via={Agency}` (for example `via=Hays`) — never positional; the label is mandatory. One extra unlabeled field is interpreted as the legacy location column. If the end employer is unknown, use `?` as company and add the descriptor in notes (for example `fintech, Leeds`). `merge-tracker.mjs` rejects ambiguous extras (two unlabeled extras, or two `via=` fields).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 **Posting date in notes:** when the pipeline entry for this offer carries a `| posted: {YYYY-MM-DD}` segment (the scanner writes it from the provider's `offer.postedAt`, see `modes/pipeline.md`), carry it into `notes` as its own trailing segment — `…the sentence; posted: 2026-08-07`. It is the only path by which requisition age reaches the tracker, and the dashboard's POSTED column reads it from there. Copy the date verbatim; never infer one when the pipeline entry has no segment, and never write today's date as a stand-in — an absent date renders as `—`, which is honest, while a guessed one silently reports a stale req as fresh. Keep it a segment (`;`-separated, `posted:` first): prose like "recruiter posted an update 2026-07-20" is a contact date, not a posting date, and is read as such.
 

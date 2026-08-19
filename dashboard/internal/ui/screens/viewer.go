@@ -883,6 +883,7 @@ func (m ViewerModel) renderFooter() string {
 	}
 
 	if m.statusPicker {
+<<<<<<< HEAD
 		return oneLine(m.width, style, joinHelp(budget, []helpPiece{
 			piece("↑/↓/j/k", i18n.Current.HelpNav, false),
 			piece("Enter", i18n.Current.HelpConfirm, false),
@@ -903,6 +904,22 @@ func (m ViewerModel) renderFooter() string {
 		piece("t", i18n.Current.HelpLanguage, false),
 		piece("Esc", i18n.Current.HelpBack, true),
 	)
+=======
+		return style.Render(
+			keyStyle.Render("↑/↓/j/k") + descStyle.Render(i18n.Current.HelpNav) +
+				keyStyle.Render("Enter") + descStyle.Render(i18n.Current.HelpConfirm) +
+				keyStyle.Render("Esc/q") + descStyle.Render(i18n.Current.HelpCancel))
+	}
+
+	// Render standard footer shortcuts
+	footer := keyStyle.Render("↑↓") + descStyle.Render(i18n.Current.HelpScroll) + // nav
+		keyStyle.Render("PgUp/Dn") + descStyle.Render(i18n.Current.HelpPage) + // pagination
+		keyStyle.Render("g/G") + descStyle.Render(i18n.Current.HelpTopEnd) + // top/bottom
+		keyStyle.Render("c") + descStyle.Render(i18n.Current.HelpChange) + // status
+		keyStyle.Render("t") + descStyle.Render(i18n.Current.HelpLanguage) + // language
+		keyStyle.Render("Esc") + descStyle.Render(i18n.Current.HelpBack) // exit
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	if m.coverLetterPath != "" {
 		pieces = append(pieces, helpPiece{text: "  " + keyStyle.Render("L") + descStyle.Render(" cover letter")})
 	}

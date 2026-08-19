@@ -22,16 +22,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import readline from 'node:readline';
+<<<<<<< HEAD
 import { loadYaml } from './lib/yaml-document.mjs';
 import { redactKey as redactKeyWith } from './lib/redact-key.mjs';
 import { untrustedInput } from './lib/untrusted-input.mjs';
 import { outputLanguageInstruction, parseModesDir, parseOutputLanguage } from './profile-language.mjs';
 import { TSV_ADDITION_HEADER } from './tracker-parse.mjs';
 import { normalizedTrackerScore } from './lib/tracker-addition.mjs';
+=======
+import * as yaml from 'js-yaml';
+import { outputLanguageInstruction, parseOutputLanguage } from './profile-language.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import {
   formatReportNumber, releaseReportNumbers, reserveReportNumbers,
 } from './reserve-report-num.mjs';
 import { TokenAccumulator, formatBreakdown, normalizeOpenAIUsage } from './utils/token-tracker.mjs';
+<<<<<<< HEAD
 import { anonymizeContext } from './utils/privacy-filter.mjs';
 import { assembleEvalModeText, describeEvalModeFiles, resolveEvalModeFiles } from './lib/eval-mode-files.mjs';
 import { DEFAULT_USER_AGENT } from './user-agent.mjs';
@@ -60,6 +66,9 @@ import { fetchResponse } from './providers/_http.mjs';
 // than relying on NODE_OPTIONS) so the OpenRouter path is guarded in a plain
 // checkout. Idempotent — a second install is a no-op.
 installPiiInterceptor();
+=======
+import { DEFAULT_USER_AGENT } from './user-agent.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const tracker = new TokenAccumulator();
@@ -446,6 +455,25 @@ function assertReplyFinished(data, maxTokens = getMaxTokens()) {
 }
 
 // ---------------------------------------------------------------------------
+// Prompt caching (#1709)
+// ---------------------------------------------------------------------------
+// The static system prefix (shared + profile + mode + cv, ~12K tokens) is
+// byte-identical across every offer in a run, yet it was re-sent and re-billed
+// on each call. Send it as a structured content block with an ephemeral
+// `cache_control` breakpoint — OpenRouter's documented prompt-caching mechanism.
+// Providers that support caching (Anthropic, Gemini, …) reuse the prefix across
+// back-to-back calls within the cache TTL; providers that don't simply ignore
+// the field, so this is a safe passthrough that never changes the prompt text.
+export function buildCachedSystemMessage(systemPrompt) {
+  return {
+    role: 'system',
+    content: [
+      { type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } },
+    ],
+  };
+}
+
+// ---------------------------------------------------------------------------
 // OpenRouter API call — automatic model rotation with fallback
 // ---------------------------------------------------------------------------
 async function callOpenRouter(systemPrompt, userMessage) {
@@ -649,6 +677,7 @@ function readRequiredSystemFile(relPath) {
   return text;
 }
 
+<<<<<<< HEAD
 function loadContext() {
   const profile = readProfile() ?? '';
   // language.modes_dir picks the market layers read on top of the English canon.
@@ -678,6 +707,10 @@ function loadContext() {
 // them answers with tool calls and no evaluation (#5809). Say so before them,
 // and drop the parts that tell the model to use tools.
 function noToolsNote(evaluate) {
+=======
+export function buildSystemPrompt(modeContent, ctx) {
+  const languageInstruction = outputLanguageInstruction(parseOutputLanguage(ctx.profile));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return [
     'RUNNER NOTE: you have no tools in this run.',
     // Only evaluate sends a posting; apply sends an evaluation report.
@@ -759,6 +792,11 @@ export function buildSystemPrompt(modeContent, ctx, { evaluate = false } = {}) {
     '---',
     'CANDIDATE CV:',
     ctx.cv,
+<<<<<<< HEAD
+=======
+    '---',
+    'OUTPUT LANGUAGE:',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     languageInstruction,
   ].filter(Boolean).join('\n\n');
 }
@@ -948,6 +986,7 @@ export async function fetchJobPage(url, { fetchApi = fetchJdViaKnownApi } = {}) 
   // each hop is checked before it is requested; fetch() used to follow a 302
   // to a private address on its own.
   try {
+<<<<<<< HEAD
     let finalUrl = url;
     let r;
     for (let hop = 0; ; hop++) {
@@ -962,6 +1001,11 @@ export async function fetchJobPage(url, { fetchApi = fetchJdViaKnownApi } = {}) 
       finalUrl = new URL(location, finalUrl).href;
       await assertSafeRemoteUrl(finalUrl);
     }
+=======
+    const r = await fetch(url, {
+      headers: { 'User-Agent': DEFAULT_USER_AGENT }
+    });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (!r.ok) throw new Error(`HTTP ${r.status} ${r.statusText}`);
     const html = await r.text();
     const text = html.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)).replace(/\s+/g, ' ').trim();
@@ -1047,6 +1091,7 @@ export async function markPipelineDone(url, { pipelinePath = path.join(DATA_ROOT
   });
 }
 
+<<<<<<< HEAD
 // Both writes go through the shared writers in scan.mjs rather than this
 // module's own read-modify-write. Those writers hold pipeline-lock.mjs on the
 // file they touch, so this stops being a fourth, unlocked writer racing the
@@ -1091,6 +1136,8 @@ export async function addToPipeline(entries, config = {}, gate = createAdmission
   return admitted.length;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function extractCompanySlug(text, url) {
   // Try to extract from text (e.g. "Senior Engineer at Acme" or "Company: Acme")
   const m = text.match(/(?:at|@|company[:\s]+)\s*([A-Z][A-Za-z0-9]{2,25})/);
@@ -1159,7 +1206,11 @@ async function cmdScan() {
 async function cmdEvaluate(input, ctx) {
   tracker.recordZeroToken('scan');
   tracker.recordZeroToken('pdf payload');
+<<<<<<< HEAD
   const modeContent = ctx.evaluation;
+=======
+  const modeContent = readFile('modes/oferta.md') ?? readFile('modes/auto-pipeline.md') ?? '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   let jdText = input;
   // The posting text alone, for the report's verbatim archive: jdText gains a
@@ -1199,7 +1250,11 @@ async function cmdEvaluate(input, ctx) {
 
   let resultObj;
   try {
+<<<<<<< HEAD
     resultObj = await callOpenRouter(systemPrompt, `Evaluate this job listing:${untrustedInput(jdText)}`);
+=======
+    resultObj = await callOpenRouter(systemPrompt, `Evaluate this job listing:\n\n${jdText}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (e) {
     if (e.name === 'QuotaExhaustedError' || e instanceof QuotaExhaustedError) {
       throw e;
@@ -1236,7 +1291,10 @@ async function cmdEvaluate(input, ctx) {
     console.error(`Could not reserve a report number: ${e.message}`);
     return null;
   }
+  tracker.record('evaluation', resultObj.usage);
+  const result = resultObj.content;
 
+<<<<<<< HEAD
   try {
     // Save report
     const today = localToday();
@@ -1282,16 +1340,62 @@ async function cmdEvaluate(input, ctx) {
     // legacy form, and they are the ones that can hit the undecidable
     // score-vs-status case.)
     writeFile(tsvFile, `${TSV_ADDITION_HEADER}\n${tsvLine}`);
+=======
+  let reservedNumbers;
+  try {
+    reservedNumbers = await reserveReportNumbers(1, {
+      rootDir: __dirname,
+      reportsDir: path.join(__dirname, 'reports'),
+    });
+  } catch (e) {
+    console.error(`Could not reserve a report number: ${e.message}`);
+    return null;
+  }
+
+  try {
+    // Save report
+    const today   = new Date().toISOString().split('T')[0];
+    const num     = reservedNumbers[0];
+    const slug    = extractCompanySlug(jdText, typeof input === 'string' ? input : null);
+    const numStr  = formatReportNumber(num);
+    const relPath = `reports/${numStr}-${slug}-${today}.md`;
+
+    // Extract Legitimacy from LLM output or fall back to placeholder
+    const legitMatch = result.match(/\*\*Legitimacy:\*\*\s*([^\n]+)/);
+    const legitLine  = legitMatch ? `**Legitimacy:** ${legitMatch[1].trim()}` : '**Legitimacy:** unconfirmed';
+    writeFile(relPath, `**URL:** ${input || '(pasted)'}\n${legitLine}\n\n${result}`);
+
+    const scoreMatch  = result.match(/(?:score|puntuaci[oó]n)[^\d]*(\d+\.?\d*)/i);
+    const scoreValue  = scoreMatch ? parseFloat(scoreMatch[1]) : NaN;
+    const scoreStr    = isFinite(scoreValue) ? `${scoreValue.toFixed(1)}/5` : '';
+    const companyName = slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const reportLink  = `[${numStr}](reports/${numStr}-${slug}-${today}.md)`;
+    const tsvLine     = `${num}\t${today}\t${companyName}\t(see report)\tEvaluated\t${scoreStr}\t❌\t${reportLink}\t\n`;
+    const tsvFile     = `batch/tracker-additions/or-${numStr}-${slug}.tsv`;
+    // AGENTS.md: a tracker-addition TSV is a SINGLE data line of 9 tab-separated
+    // columns. merge-tracker.mjs reads the whole file as ONE record (no line
+    // splitting), so a leading header row makes parts[4]/parts[5] the literal
+    // "status"/"score" and the evaluation is skipped ("cannot tell score from
+    // status"). Write only the data line.
+    writeFile(tsvFile, tsvLine);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     console.log(`\n✅ Report saved: ${relPath}`);
     console.log('\n─── EVALUATION ──────────────────────────────────────\n');
     console.log(result);
     console.log('\n─────────────────────────────────────────────────────\n');
 
+<<<<<<< HEAD
     return { success: true, relPath, score: scoreStr };
   } finally {
     try {
       await releaseReportNumbers(reservedNumbers, { reportsDir: path.join(DATA_ROOT, 'reports') });
+=======
+    return relPath;
+  } finally {
+    try {
+      await releaseReportNumbers(reservedNumbers, { reportsDir: path.join(__dirname, 'reports') });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } catch (e) {
       console.warn(`Could not release report reservation: ${e.message}`);
     }
@@ -1346,7 +1450,11 @@ async function cmdApply(ref, ctx) {
   tracker.recordZeroToken('scan');
   tracker.recordZeroToken('evaluation');
   tracker.recordZeroToken('pdf payload');
+<<<<<<< HEAD
   const modeContent = readSystemFile('modes/apply.md') ?? '';
+=======
+  const modeContent = readFile('modes/apply.md') ?? '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   let reportContent;
   let reportPath;
@@ -1386,6 +1494,23 @@ async function cmdApply(ref, ctx) {
     if (answer.trim().toLowerCase() !== 'yes') {
       console.log('Aborted.');
       return true;
+    }
+  }
+
+  // Score-gate: warn and confirm before applying to low-fit roles (AGENTS.md Ethical Use)
+  const scoreMatch = reportContent.match(/^\s*\*?\*?\s*(?:score|puntuaci[oó]n)\s*:\s*\*?\*?\s*(\d+(?:\.\d+)?)\s*\/\s*5/im);
+  const scoreValue = scoreMatch ? parseFloat(scoreMatch[1]) : NaN;
+  if (isFinite(scoreValue) && scoreValue < 4.0) {
+    console.log(`\n⚠️  This report scored ${scoreValue.toFixed(1)}/5 — below the 4.0/5 threshold.`);
+    console.log('Strongly discourage low-fit applications. Your time and the recruiter\'s time are both valuable.');
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await new Promise(resolve => {
+      rl.question('Proceed anyway? (yes/no): ', resolve);
+    });
+    rl.close();
+    if (answer.trim().toLowerCase() !== 'yes') {
+      console.log('Aborted.');
+      return;
     }
   }
 
@@ -1492,6 +1617,11 @@ MODEL SELECTION:
       process.exitCode = 1;
     }
   }
+}
+
+if (invokedDirectly && ['scan', 'evaluate', 'eval', 'pipeline', 'apply'].includes(command)) {
+  const modelName = process.env.CAREER_OPS_MODEL || activeModel || 'free-rotation';
+  console.log('\n' + formatBreakdown(tracker, modelName, 'openrouter'));
 }
 
 if (invokedDirectly && ['scan', 'evaluate', 'eval', 'pipeline', 'apply'].includes(command)) {

@@ -312,6 +312,7 @@ try {
       fail(`unexpected fetch error / fetchJson called=${touched}: ${e.message}`);
     }
   }
+<<<<<<< HEAD
   // ── PCSX tenants: same host, other endpoint ───────────────────────────────
   // Eightfold is moving tenants from /api/apply/v2/jobs to /api/pcsx/search. A
   // migrated tenant answers 403 on the classic path, which this provider used to
@@ -1375,6 +1376,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`eightfold provider tests crashed: ${e.message}`);
 }

@@ -14,18 +14,27 @@ permissions:
 
 jobs:
   post:
+<<<<<<< HEAD
     if: github.repository == 'career-ops-hq/career-ops'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+=======
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         env:
           WEBHOOK: ${{ secrets.DISCORD_MANIFESTO_WEBHOOK }}
         with:
           script: |
+<<<<<<< HEAD
             if (!process.env.WEBHOOK) {
               core.info('DISCORD_MANIFESTO_WEBHOOK is not configured — skipping guestbook notification.');
               return;
             }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
             const before = context.payload.before, after = context.payload.after;
             if (!before || /^0+$/.test(before)) { core.info('primer push — skip'); return; }
             // Diff de la oleada vía compare API (sin checkout)

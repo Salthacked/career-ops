@@ -484,6 +484,7 @@ acquire_state_lock() {
 
   while true; do
     if mkdir "$STATE_LOCK_DIR" 2>/dev/null; then
+<<<<<<< HEAD
       # A unique metadata path binds cleanup to this acquisition, not its successor.
       if owner_file=$(mktemp "$STATE_LOCK_DIR/owner.XXXXXXXXXXXX") &&
           printf '%s\t%s\n' "${BASHPID:-$$}" "$(date +%s)" > "$owner_file"; then
@@ -502,6 +503,9 @@ acquire_state_lock() {
           continue
         fi
         STATE_LOCK_OWNED_FILE="$owner_file"
+=======
+      if printf '%s\t%s\n' "${BASHPID:-$$}" "$(date +%s)" > "$STATE_LOCK_PID_FILE"; then
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         STATE_LOCK_OWNED=1
         return 0
       fi
@@ -530,6 +534,7 @@ acquire_state_lock() {
     fi
     create_misses=0
 
+<<<<<<< HEAD
     local lock_file="" candidate
     # Accept a dead lock left by the older fixed-name protocol as well.
     for candidate in "$STATE_LOCK_PID_FILE" "$STATE_LOCK_DIR"/owner.*; do
@@ -539,6 +544,12 @@ acquire_state_lock() {
       local lock_pid lock_epoch
       lock_pid=$(cut -f1 "$lock_file" 2>/dev/null || true)
       lock_epoch=$(cut -f2 "$lock_file" 2>/dev/null || true)
+=======
+    if [[ -f "$STATE_LOCK_PID_FILE" ]]; then
+      local lock_pid lock_epoch
+      lock_pid=$(cut -f1 "$STATE_LOCK_PID_FILE" 2>/dev/null || true)
+      lock_epoch=$(cut -f2 "$STATE_LOCK_PID_FILE" 2>/dev/null || true)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       local stale=false
       local stale_reason=""
 
@@ -578,7 +589,11 @@ acquire_state_lock() {
       fi
 
       if [[ "$stale" == "true" ]]; then
+<<<<<<< HEAD
         rm -f "$lock_file"
+=======
+        rm -f "$STATE_LOCK_PID_FILE"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         if rmdir "$STATE_LOCK_DIR" 2>/dev/null; then
           echo "WARN: Recovered stale state lock ($stale_reason)." >&2
           continue
@@ -743,9 +758,15 @@ read_spend_tier() {
 # Tier -> model mapping. Keep in sync with the table in modes/_shared.md.
 spend_tier_to_model() {
   case "$1" in
+<<<<<<< HEAD
     economy) echo "claude-haiku-5-5" ;;
     premium) echo "claude-opus-5-5" ;;
     standard|*) echo "claude-sonnet-5-5" ;;
+=======
+    economy) echo "claude-haiku-4-5" ;;
+    premium) echo "claude-opus-5" ;;
+    standard|*) echo "claude-sonnet-5" ;;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   esac
 }
 
@@ -827,6 +848,7 @@ log_discard() {
   fi
 }
 
+<<<<<<< HEAD
 
 # Zero-token liveness gate (--liveness-gate). Runs check-liveness.mjs on one URL
 # without recording anything, and prints the reason and returns 3 only when it
@@ -858,6 +880,8 @@ liveness_gate_check() {
   fi
   return 0
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 # The mode a plain redirect gives a new file (0644 under umask 022). mktemp
 # creates 0600, and the state file keeps the mode it has always had.
@@ -974,6 +998,7 @@ append_recovery_record() {
 # duplicate run, on a path that by construction only fires when something
 # already went wrong.
 #
+<<<<<<< HEAD
 # Completed and human-held states must not be rolled back by stale records.
 # Keep these protected states in sync with the pending-selection guard.
 recovery_record_is_superseded() {
@@ -983,6 +1008,18 @@ recovery_record_is_superseded() {
 
 # Merge one recovery record, but only into a row that has not already reached
 # a completed or human-held state. The status read happens INSIDE the lock: a
+=======
+# Terminal set mirrors the pending-selection guard in main() exactly. Keep
+# the two in sync: adding a terminal status there without adding it here
+# reopens this rollback for that status.
+recovery_record_is_superseded() {
+  local current="$1"
+  [[ "$current" == "completed" || "$current" == "skipped" ]]
+}
+
+# Merge one recovery record, but only into a row that has not already reached
+# a terminal state. The status read happens INSIDE the lock deliberately: a
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # check-then-write gap would let a worker finish between the two and
 # reintroduce the same rollback. get_status is a lock-free reader (plain awk
 # over $STATE_FILE), so calling it here does not re-enter the non-reentrant
@@ -1076,9 +1113,13 @@ reconcile_recovery_records() {
 # and, if it still fails, falls back to append_recovery_record so the
 # transition is never actually lost (only delayed until the next run's
 # reconcile step), then logs a clear warning and returns non-zero so the
+<<<<<<< HEAD
 # CALLER can still decide whether to skip side effects that assumed success.
 # Return 1 means the transition is durable in recovery; 2 means neither write
 # succeeded, so a human gate must stop and surface the persistence failure
+=======
+# CALLER can still decide whether to skip side effects that assumed success
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # (found under --parallel 5 on Git Bash/Windows: ~47 of 50 jobs silently
 # dropped in one run from exactly this before the retry+recovery-log fix).
 update_state_retrying() {
@@ -1098,7 +1139,10 @@ update_state_retrying() {
     echo "    ⚠️  State update failed after $max_attempts attempts — offer id=$1 status=$3 recorded to $RECOVERY_DIR for reconciliation on next run." >&2
   else
     echo "    ❌ State update failed after $max_attempts attempts AND recovery-record write also failed — offer id=$1 status=$3 was NOT recorded anywhere. It will be retried as pending next run." >&2
+<<<<<<< HEAD
     return 2
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   fi
   return 1
 }
@@ -1188,6 +1232,7 @@ reserve_report_num_unlocked() {
   # 049, report 051) in one batch run for exactly this reason -- routing every
   # caller through the same node script means they all share one real lock.
   local report_num=""
+<<<<<<< HEAD
   report_num=$(node "$PROJECT_DIR/reserve-report-num.mjs" 2>/dev/null | tr -d '[:space:]') || report_num=""
   # No number means the allocator failed (lock timeout, unwritable reports/,
   # exhausted retries). Returning success with an empty number let the caller
@@ -1197,6 +1242,11 @@ reserve_report_num_unlocked() {
   if [[ ! "$report_num" =~ ^[0-9]+$ ]]; then
     echo "    ❌ reserve-report-num.mjs returned no report number for offer id=$id" >&2
     return 1
+=======
+  report_num=$(node "$PROJECT_DIR/reserve-report-num.mjs" 2>/dev/null | tr -d '[:space:]')
+  if [[ -n "$report_num" ]]; then
+    update_state_unlocked "$id" "$url" "processing" "$started" "-" "$report_num" "-" "-" "$retries"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   fi
   update_state_unlocked "$id" "$url" "processing" "$started" "-" "$report_num" "-" "-" "$retries"
 
@@ -1216,6 +1266,7 @@ reserve_report_num() {
   run_with_state_lock reserve_report_num_unlocked "$@"
 }
 
+<<<<<<< HEAD
 # Succeed if reports/ holds a real report for this number. The reservation
 # sentinel ({num}-RESERVED.md) never counts: reserve-report-num.mjs creates it
 # before the worker runs, so counting it would mark a no-op worker completed.
@@ -1255,6 +1306,8 @@ quarantine_attempt_artifacts() {
   shopt -u nullglob
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # Retry wrapper — same rationale as update_state_retrying above. A bare
 # `x=$(reserve_report_num ...)` under `set -e` kills the worker subshell
 # silently on a single lock-timeout; this retries and logs instead.
@@ -1277,6 +1330,7 @@ reserve_report_num_retrying() {
   return 1
 }
 
+<<<<<<< HEAD
 # Print the hold line for a posting on data/blacklist.md, or nothing (#8735).
 # scan.mjs owns the match (#1742): a domain rule against the URL's host, a
 # company rule against the company in the notes, read the way --company reads
@@ -1298,6 +1352,8 @@ blacklist_hold_line() {
   ' "$PROJECT_DIR" "$DATA_ROOT/data/blacklist.md" "$1" "$2"
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # Process a single offer
 process_offer() {
   local id="$1" url="$2" source="$3" notes="$4"
@@ -1927,10 +1983,16 @@ process_offer() {
       retries=$((retries + 1))
       local retry_completed_at
       retry_completed_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+<<<<<<< HEAD
       update_state_retrying "$id" "$url" "rate_limited" "$started_at" "$retry_completed_at" "$report_num" "-" "rate-limit; retrying after ${retry_delay}s" "$retries" || true
       echo "    ⏳ Rate limited (attempt $retries/$MAX_RETRIES). Waiting ${retry_delay}s before retry..."
       quarantine_attempt_artifacts rate-retry
       sleep "$retry_delay"
+=======
+      update_state_retrying "$id" "$url" "rate_limited" "$started_at" "$retry_completed_at" "$report_num" "-" "rate-limit; retrying after ${RATE_LIMIT_SLEEP}s" "$retries" || true
+      echo "    ⏳ Rate limited (attempt $retries/$MAX_RETRIES). Waiting ${RATE_LIMIT_SLEEP}s before retry..."
+      sleep "$RATE_LIMIT_SLEEP"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       continue
     fi
 
@@ -1975,7 +2037,10 @@ process_offer() {
     # as status/error fixes both by construction -- there's only one place
     # left to look.
     local worker_failed_match="" worker_error_match="" score="-"
+<<<<<<< HEAD
     local parsed_status="" parsed_error="" parsed_score=""
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if [[ -n "$worker_result_json" ]]; then
       local parsed
       parsed=$(printf '%s' "$worker_result_json" | node -e '
@@ -1985,8 +2050,12 @@ process_offer() {
           try {
             const obj = JSON.parse(data);
             const status = typeof obj.status === "string" ? obj.status : "";
+<<<<<<< HEAD
             const message = status === "needs_confirmation" ? obj.question : obj.error;
             const error = typeof message === "string" ? message.replace(/[\x00-\x1f\x7f]/g, " ") : "";
+=======
+            const error = typeof obj.error === "string" ? obj.error : "";
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
             const score = typeof obj.score === "number" ? String(obj.score) : "";
             process.stdout.write(status + "\x1f" + error + "\x1f" + score);
           } catch {
@@ -2012,6 +2081,7 @@ process_offer() {
       fi
     fi
 
+<<<<<<< HEAD
     # In match mode, enforce valid JSON output and required fields. If malformed
     # or missing parsed_status or parsed_score (and not a human-confirmation hold
     # or dealbreaker skip), treat as a failed worker attempt so it cannot be
@@ -2142,6 +2212,8 @@ process_offer() {
       return 0
     fi
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if [[ -n "$worker_failed_match" ]]; then
       [[ -z "$worker_error_match" ]] && worker_error_match="worker reported status:failed (exit code 0)"
       if (( retries < MAX_RETRIES )); then
@@ -2160,11 +2232,15 @@ process_offer() {
     # no file on disk, silently freeing that number for a second, unrelated
     # offer to claim (a real collision). Verify the file before trusting
     # "completed" -- fail closed, not open.
+<<<<<<< HEAD
     # The reservation sentinel ({num}-RESERVED.md) must NOT count as the
     # report: it is created before the worker runs, so an unfiltered glob
     # matches it and the guard is defeated every single time (found 2026-09-22:
     # 16 no-op workers recorded as "completed" with score "-").
     if ! has_report_file "$report_num"; then
+=======
+    if [[ -z "$(compgen -G "$REPORTS_DIR/${report_num}-*.md")" ]]; then
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (( retries < MAX_RETRIES )); then
         retries=$((retries + 1))
       fi
@@ -2175,6 +2251,7 @@ process_offer() {
     fi
 
     # Check min-score gate
+<<<<<<< HEAD
     if is_decimal_number "$score" && LC_ALL=C awk -v min="$MIN_SCORE" 'BEGIN{exit !(min > 0)}'; then
       # LC_ALL=C: under a non-English locale awk parses "4.5" as 4, so the
       # MIN_SCORE comparison would silently run on truncated integers.
@@ -2184,12 +2261,18 @@ process_offer() {
         if (( score_state_rc != 2 )); then
           log_discard "$id" "$url" "below-min-score"
         fi
+=======
+    if is_decimal_number "$score" && awk -v min="$MIN_SCORE" 'BEGIN{exit !(min > 0)}'; then
+      if awk -v score="$score" -v min="$MIN_SCORE" 'BEGIN{exit !(score < min)}'; then
+        update_state_retrying "$id" "$url" "skipped" "$started_at" "$completed_at" "$report_num" "$score" "below-min-score" "$retries" || true
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         release_report_num "$report_num"
         echo "    ⏭️  Skipped (score: $score < min-score: $MIN_SCORE)"
         return 0
       fi
     fi
 
+<<<<<<< HEAD
     # Defensive guard: in match mode, an offer must never complete without a valid numeric score.
     if [[ "${MODE:-full}" == "match" ]] && ! is_decimal_number "$score"; then
       if (( retries < MAX_RETRIES )); then
@@ -2201,6 +2284,8 @@ process_offer() {
       return 0
     fi
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     update_state_retrying "$id" "$url" "completed" "$started_at" "$completed_at" "$report_num" "$score" "-" "$retries" || true
     release_report_num "$report_num"
     echo "    ✅ Completed (score: $score, report: $report_num)"

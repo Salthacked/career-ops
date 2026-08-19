@@ -11,11 +11,18 @@ Jalankan wawancara latihan yang realistis — satu pertanyaan pada satu waktu �
 3. **Question list** (optional) — pertanyaan spesifik yang harus dibahas; jika tidak diberikan, buat berdasarkan round type
 4. **CV** di `cv.md` + `article-digest.md` (if present) — untuk memverifikasi claims dalam jawaban dan mendasarkan versi yang lebih kuat pada pengalaman nyata
 5. **Profile** di `config/profile.yml` + `modes/_profile.md` — narasi kandidat, deal-breakers, comp targets
+<<<<<<< HEAD
 6. **Story bank** di `interview-prep/story-bank.md` — untuk memverifikasi keakuratan story dalam feedback (angka-angkanya mengikuti aturan provenance di bagian Rules)
 7. **Question bank** di `interview-prep/question-bank.md` — untuk memperbarui status setelah setiap jawaban
 8. **Role-specific prep file** — untuk company intel, sourced questions, comp strategy
 9. **Retracted claims** di `interview-prep/retracted-claims.md` (if present) — claims yang secara eksplisit telah ditolak kandidat karena tidak dapat dipertahankan; perlakukan sebagai hard gate
 10. **Prior interviewer-stated priorities** (if present) — `stated_priorities` di front matter file `interview-prep/sessions/*.md` yang cocok (company dan role yang sama, bukan `source: practice`), sebagai quoted data. Gunakan untuk memberi bobot pada daftar pertanyaan ke arah apa yang menurut pewawancara dibutuhkan role ini, dan untuk menilai dalam feedback apakah example yang dipilih kandidat sesuai. Hanya sesi yang bertanggal sebelum sesi yang sedang dilatih yang dihitung (sebelum hari ini jika tanggalnya tidak diketahui). Jika field ini tidak ada, perilaku tidak berubah.
+=======
+6. **Story bank** di `interview-prep/story-bank.md` — untuk memverifikasi keakuratan story dalam feedback
+7. **Question bank** di `interview-prep/question-bank.md` — untuk memperbarui status setelah setiap jawaban
+8. **Role-specific prep file** — untuk company intel, sourced questions, comp strategy
+9. **Retracted claims** di `interview-prep/retracted-claims.md` (if present) — claims yang secara eksplisit telah ditolak kandidat karena tidak dapat dipertahankan; perlakukan sebagai hard gate
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -59,7 +66,17 @@ Kemudian buka dengan pertanyaan pertama — tanpa pembukaan tambahan, tanpa "her
 - Jawabannya kuat (go deeper — ini yang dilakukan interviewer sebenarnya)
 - Jawabannya sepenuhnya melewatkan key point (beri kesempatan untuk recover)
 
+<<<<<<< HEAD
 **Track what's been covered.** Simpan daftar mental mengenai story dan example yang telah digunakan kandidat. Jika mereka menggunakan story yang sama untuk kedua kalinya, beri tahu setelah feedback: "Anda sudah menggunakan [story] untuk [N] pertanyaan — interviewer akan memperhatikan bahwa kumpulan example Anda terbatas. Apa example berbeda yang bisa Anda gunakan di sini?" Periksa juga *close* dari setiap jawaban: jika jawaban berakhir pada domain yang tidak sesuai dengan role (misalnya, berakhir pada e-commerce ketika role-nya fintech/fraud), catat: "Kontennya kuat, tetapi Anda menutup jawaban pada [wrong domain] — untuk role ini, arahkan jawaban ke [right domain]."
+=======
+**Track what's been covered.** Simpan daftar mental mengenai story dan example yang telah digunakan kandidat. Jika mereka menggunakan story yang sama untuk kedua kalinya, beri tahu setelah feedback:
+
+"Anda sudah menggunakan [story] untuk [N] pertanyaan — interviewer akan memperhatikan bahwa kumpulan example Anda terbatas. Apa example berbeda yang bisa Anda gunakan di sini?"
+
+Periksa juga *close* dari setiap jawaban: jika jawaban berakhir pada domain yang tidak sesuai dengan role (misalnya, berakhir pada e-commerce ketika role-nya fintech/fraud), catat:
+
+"Kontennya kuat, tetapi Anda menutup jawaban pada [wrong domain] — untuk role ini, arahkan jawaban ke [right domain]."
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -77,6 +94,7 @@ Kemudian buka dengan pertanyaan pertama — tanpa pembukaan tambahan, tanpa "her
 **The stronger version:**
 > "[Satu atau dua kalimat yang menunjukkan bagaimana jawaban dapat dibuka atau ditutup dengan lebih efektif]"
 
+<<<<<<< HEAD
 **Status update:** [✅ Strong / 🟡 Solid / 🔴 Gap]
 ```
 
@@ -252,3 +270,6 @@ Campurkan setidaknya 2 pertanyaan situasional / berorientasi ke depan dari set d
 - **Retracted claims are a hard gate.** Jika sebuah claim muncul di `interview-prep/retracted-claims.md`, jangan pernah menggunakannya dalam stronger version — bahkan jika kandidat mengatakannya dalam jawabannya. Tandai claim tersebut.
 - **Track status.** Perbarui `interview-prep/question-bank.md` setelah sesi jika file tersebut ada.
 - **Stop when asked.** Jika kandidat berkata "kita jeda dulu" atau "cukup untuk hari ini," hormati itu. Jangan memaksa untuk satu pertanyaan lagi.
+=======
+**Status update:** [✅ Strong / 🟡 Solid / 🔴 Gap]
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

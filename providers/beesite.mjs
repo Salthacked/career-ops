@@ -36,7 +36,10 @@
 // vetoes "Sales &amp; Marketing Lead". Shared decoder, same as softgarden and
 // radancy (#2487, #2921).
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { sleep } from './_http.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const PAGE_SIZE = 100; // verified: the endpoint happily serves 100+/page
 const MAX_PAGES = 40; // safety cap on request count (40*100 = 4000 postings)
@@ -118,6 +121,7 @@ export function parseSearchResult(json) {
     const d = item?.MatchedObjectDescriptor;
     if (!d) continue;
     const id = item.MatchedObjectId != null ? String(item.MatchedObjectId) : String(d.PositionID || '');
+<<<<<<< HEAD
     const title = decodeEntities(String(d.PositionTitle || '').replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
     const rawUrl = String(d.PositionURI || '').trim();
     if (!id || !title || !rawUrl) continue;
@@ -130,6 +134,11 @@ export function parseSearchResult(json) {
     if ((parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') || parsedUrl.username || parsedUrl.password) continue;
     // Store the validated, absolute form, not the raw string.
     const url = parsedUrl.href;
+=======
+    const title = decodeEntities(String(d.PositionTitle || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const url = String(d.PositionURI || '').trim();
+    if (!id || !title || !/^https?:\/\//i.test(url)) continue;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const locs = Array.isArray(d.PositionLocation) ? d.PositionLocation : [];
     const cities = [];
     for (const l of locs) {

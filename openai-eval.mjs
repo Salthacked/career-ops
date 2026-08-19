@@ -31,6 +31,7 @@
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { randomUUID } from 'crypto';
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
@@ -39,11 +40,15 @@ import { withJdArchiveSection } from './lib/jd-archive-section.mjs';
 import { TSV_ADDITION_HEADER } from './tracker-parse.mjs';
 import { outputLanguageInstruction, parseModesDir, parseOutputLanguage } from './profile-language.mjs';
 import { assembleEvalModeText, describeEvalModeFiles, resolveEvalModeFiles } from './lib/eval-mode-files.mjs';
+=======
+import { outputLanguageInstruction, parseOutputLanguage } from './profile-language.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import {
   formatReportNumber, releaseReportNumbers, reserveReportNumbers,
 } from './reserve-report-num.mjs';
 import { TokenAccumulator, formatBreakdown, normalizeOpenAIUsage } from './utils/token-tracker.mjs';
 import { buildBudgetedPrompt } from './lib/context-budget.mjs';
+<<<<<<< HEAD
 import { untrustedInput } from './lib/untrusted-input.mjs';
 import { endpointHeaders, buildTokenLimit } from './lib/endpoint-headers.mjs';
 import { redactKey as redactKeyWith } from './lib/redact-key.mjs';
@@ -57,6 +62,8 @@ import { NO_INVENTED_PAY_RULE, normalizeEvaluationText } from './lib/eval-eviden
 // Ambient guard over global fetch (idempotent); the explicit gate below is the
 // primary layer, this covers anything the script hands to fetch directly.
 installPiiInterceptor();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const tracker = new TokenAccumulator();
 tracker.recordZeroToken('scan');
@@ -77,6 +84,7 @@ const DATA_ROOT = getCareerOpsRoot();
 // Paths
 // ---------------------------------------------------------------------------
 const PATHS = {
+<<<<<<< HEAD
   cv:        join(DATA_ROOT, 'cv.md'),
   profileYml: getProfilePath(),
   profile:    join(DATA_ROOT, 'modes', '_profile.md'),
@@ -88,6 +96,13 @@ const PATHS = {
   trackerAdditions: process.env.CAREER_OPS_ADDITIONS
     ? process.env.CAREER_OPS_ADDITIONS
     : join(DATA_ROOT, 'batch', 'tracker-additions'),
+=======
+  shared:  join(ROOT, 'modes', '_shared.md'),
+  oferta:  join(ROOT, 'modes', 'oferta.md'),
+  cv:        join(ROOT, 'cv.md'),
+  profileYml: join(ROOT, 'config', 'profile.yml'),
+  reports:    join(ROOT, 'reports'),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 };
 
 // ---------------------------------------------------------------------------
@@ -217,6 +232,21 @@ for (let i = 0; i < args.length; i++) {
       console.error(`    ${err.message}`);
       process.exit(1);
     }
+<<<<<<< HEAD
+=======
+  } else if (args[i] === '--model' && args[i + 1]) {
+    modelName = args[++i];
+  } else if (args[i] === '--url' && args[i + 1]) {
+    baseUrl = args[++i].replace(/\/$/, '');
+  } else if (args[i] === '--key' && args[i + 1]) {
+    apiKey = args[++i];
+  } else if (args[i] === '--no-save') {
+    saveReport = false;
+  } else if (args[i] === '--no-compress') {
+    noCompress = true;
+  } else if (!args[i].startsWith('--')) {
+    jdText += (jdText ? '\n' : '') + args[i];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }
 
@@ -313,6 +343,7 @@ function readFile(path, label) {
 // ---------------------------------------------------------------------------
 console.log('\n📂  Loading context files...');
 
+<<<<<<< HEAD
 const cvContent     = readFile(PATHS.cv,         'cv.md');
 const profileYml    = readFile(PATHS.profileYml, 'config/profile.yml');
 // language.modes_dir picks the market layers read on top of the English canon.
@@ -346,6 +377,13 @@ if (!(maxTokens > 0)) {
   console.error(`❌  Invalid CAREER_OPS_MAX_TOKENS: "${process.env.CAREER_OPS_MAX_TOKENS}" — must be a positive integer (output tokens).`);
   process.exit(1);
 }
+=======
+const sharedContext = readFile(PATHS.shared,     'modes/_shared.md');
+const ofertaLogic   = readFile(PATHS.oferta,     'modes/oferta.md');
+const cvContent     = readFile(PATHS.cv,         'cv.md');
+const profileYml    = readFile(PATHS.profileYml, 'config/profile.yml');
+const languageInstruction = outputLanguageInstruction(parseOutputLanguage(profileYml));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ---------------------------------------------------------------------------
 // Build system prompt with token budget management
@@ -355,6 +393,7 @@ const { contextBody, budgetReport } = buildBudgetedPrompt({
   ofertaContent: ofertaLogic,
   cvContent,
   profileYml,
+<<<<<<< HEAD
   profileContent,
   customContent,
   jdText,
@@ -362,6 +401,11 @@ const { contextBody, budgetReport } = buildBudgetedPrompt({
   noCompress,
   modelName,
   outputTokens: modelName === 'MiniMax-M4' ? maxTokens : undefined,
+=======
+  jdText,
+  noCompress,
+  maxTokens: 128_000, // gpt-4o-mini context window
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 });
 
 // Log token budget info
@@ -409,7 +453,11 @@ LEGITIMACY: <High Confidence | Proceed with Caution | Suspicious>
 // OpenRouter runner. The static prefix (shared + oferta + cv, ~12K tokens) is
 // byte-identical across every offer, yet was re-sent and re-billed each call.
 //
+<<<<<<< HEAD
 // Host-gated on purpose: OpenAI-compatible gateways (OpenRouter, Requesty, DeepSeek, …)
+=======
+// Host-gated on purpose: OpenAI-compatible gateways (OpenRouter, DeepSeek, …)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // honor an ephemeral `cache_control` breakpoint on the prefix and reuse it
 // across back-to-back calls within the cache TTL. api.openai.com instead caches
 // long prefixes automatically and may reject the non-standard field, so it gets
@@ -423,6 +471,7 @@ export function buildSystemMessage(prompt, host) {
 }
 
 // ---------------------------------------------------------------------------
+<<<<<<< HEAD
 // Ending a run after a request
 // ---------------------------------------------------------------------------
 // Once a request has been made, the run ends by setting the exit code and
@@ -443,6 +492,8 @@ function exitWhenDrained(code) {
 }
 
 // ---------------------------------------------------------------------------
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Call the OpenAI-compatible endpoint
 // ---------------------------------------------------------------------------
 // Digits only (parseInt read "300s" as a 300 ms timeout) and at most 2^31-1 ms:
@@ -484,7 +535,11 @@ try {
       model:    modelName,
       messages: [
         buildSystemMessage(systemPrompt, endpointHost),
+<<<<<<< HEAD
         { role: 'user', content: untrustedInput(jdText) },
+=======
+        { role: 'user', content: `JOB DESCRIPTION TO EVALUATE:\n\n${jdText}` },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       ],
       stream:      true,
       ...(withUsage && { stream_options: { include_usage: true } }),
@@ -525,6 +580,7 @@ try {
     await exitWhenDrained(1);
   }
 
+<<<<<<< HEAD
   // Keep transport EOF distinct from a successfully completed generation.
   const parts = [];
   const reader = res.body.getReader();
@@ -621,6 +677,15 @@ try {
   } finally {
     await reader.cancel().catch(() => {});
     reader.releaseLock();
+=======
+  const data = await res.json();
+  evaluationText = data.choices?.[0]?.message?.content?.trim();
+  const usage = normalizeOpenAIUsage(data.usage);
+  tracker.record('evaluation', usage);
+  if (!evaluationText) {
+    console.error('❌  The endpoint returned an empty response.');
+    process.exit(1);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   if (!streamDone && finishReason !== 'stop') throw new Error('Incomplete evaluation: stream ended before completion');
   if (!answer.trim()) throw new Error('The endpoint returned an empty response.');
@@ -664,12 +729,16 @@ const trackable  = Boolean(summary?.company && summary.role && summary.role.toLo
 // ---------------------------------------------------------------------------
 if (saveReport) {
   let reservedNumbers = [];
+<<<<<<< HEAD
   let saveStage = 'report';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   try {
     if (!existsSync(PATHS.reports)) {
       mkdirSync(PATHS.reports, { recursive: true });
     }
 
+<<<<<<< HEAD
     reservedNumbers   = await reserveReportNumbers(1, { rootDir: DATA_ROOT, reportsDir: PATHS.reports });
     const num         = formatReportNumber(reservedNumbers[0]);
     // LOCAL calendar day (#3070). This one value becomes three things that have to
@@ -684,6 +753,12 @@ if (saveReport) {
     // later: reports are addressed by it.
     const today       = localToday();
     const companySlug = slugifyCompany(company);
+=======
+    reservedNumbers   = await reserveReportNumbers(1, { rootDir: ROOT, reportsDir: PATHS.reports });
+    const num         = formatReportNumber(reservedNumbers[0]);
+    const today       = new Date().toISOString().split('T')[0];
+    const companySlug = company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const filename    = `${num}-${companySlug}-${today}.md`;
     const reportPath  = join(PATHS.reports, filename);
 
@@ -747,8 +822,12 @@ ${evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END_SUMMARY---/, '').tri
       console.log('    Run `node merge-tracker.mjs` to merge it into the tracker.');
     }
   } catch (err) {
+<<<<<<< HEAD
     console.warn(`⚠️   Could not save evaluation (${saveStage}): ${err.message}`);
     process.exitCode = 1;
+=======
+    console.warn(`⚠️   Could not save report: ${err.message}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } finally {
     if (reservedNumbers.length > 0) {
       try {
@@ -764,6 +843,10 @@ console.log('\n' + '─'.repeat(66));
 console.log(`  Score: ${score}/5  |  Archetype: ${archetype}  |  Legitimacy: ${legitimacy}`);
 console.log('─'.repeat(66) + '\n');
 
+<<<<<<< HEAD
 console.log(evaluationUsage
   ? formatBreakdown(tracker, modelName, 'openai')
   : `Token breakdown:\n  evaluation:    usage unavailable (endpoint did not report token counts)\n  (metadata: model=${modelName}, provider=openai)`);
+=======
+console.log(formatBreakdown(tracker, modelName, 'openai'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

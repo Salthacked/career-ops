@@ -2,8 +2,11 @@
 /** @typedef {import('./_types.js').Provider} Provider */
 
 import { sleep } from './_http.mjs';
+<<<<<<< HEAD
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markKeywordScope, markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Tencent careers provider — hits the public careers.tencent.com JSON API.
 // Zero-token, no browser needed. Verified 2026-07: GET returns structured

@@ -21,12 +21,19 @@
 //     careers_url: https://talent.alibaba.com/off-campus/position-list   # auto-detected
 //     keywords: ["AI", "大模型"]   # each keyword is a separate server-side query, results deduped;
 //                                  # omit to pull the whole board (~4100 postings)
+<<<<<<< HEAD
 //     max_pages: 100               # per keyword, pageSize 100
 
 import { randomUUID } from 'crypto';
 import { sleep } from './_http.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markKeywordScope, markTruncated } from '../lib/board-truncation.mjs';
+=======
+//     max_pages: 50                # per keyword, pageSize 100
+
+import { randomUUID } from 'crypto';
+import { sleep } from './_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const API_HOST = 'talent.alibaba.com';
 const API = `https://${API_HOST}/position/search`;
@@ -38,7 +45,11 @@ const API = `https://${API_HOST}/position/search`;
 const DETAIL = `https://${API_HOST}/off-campus/position-detail?positionId=`;
 const PAGE_SIZE = 100;
 const DEFAULT_KEYWORDS = [''];  // empty keyword = the whole board, no topical bias
+<<<<<<< HEAD
 const DEFAULT_MAX_PAGES = 100;  // whole board is ~4100 postings ≈ 42 pages
+=======
+const DEFAULT_MAX_PAGES = 50;   // whole board is ~4100 postings ≈ 42 pages
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Every request after the first pays it — across pages and keyword switches
 // (same idiom as avature/workday). No rate-limiting observed live, but a
 // whole-board pull is 40+ requests, so pace politely.
@@ -84,6 +95,7 @@ export function parseAlibabaResponse(json, companyName) {
 
   const jobs = [];
   for (const p of list) {
+<<<<<<< HEAD
     if (!p || typeof p !== 'object') continue;
     const title = typeof p.name === 'string' ? p.name : '';
     const id = p.id;
@@ -96,6 +108,15 @@ export function parseAlibabaResponse(json, companyName) {
     jobs.push({
       title,
       url: DETAIL + encodedId,
+=======
+    const title = p.name || '';
+    const id = p.id;
+    if (!title || id == null) continue;
+    const experience = formatExperience(p.experience);
+    jobs.push({
+      title,
+      url: DETAIL + encodeURIComponent(id),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       company: companyName,
       location: Array.isArray(p.workLocations) ? p.workLocations.filter(Boolean).join('/') : '',
       // Alibaba posts carry full-text JDs (description + requirement), much
@@ -109,7 +130,11 @@ export function parseAlibabaResponse(json, companyName) {
       postedAt: Number(p.publishTime) || Number(p.modifyTime) || undefined,
     });
   }
+<<<<<<< HEAD
   return { jobs, total, rawCount: list.length };
+=======
+  return { jobs, total };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /** @type {Provider} */
@@ -117,18 +142,26 @@ export default {
   id: 'alibaba',
 
   detect(entry) {
+<<<<<<< HEAD
     if (!entry || typeof entry !== 'object') return null;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Match the host, not a path segment, to avoid spoofed URLs.
     const url = entry.careers_url;
     if (typeof url !== 'string') return null;
     let u;
     try { u = new URL(url); } catch { return null; }
+<<<<<<< HEAD
     const host = u.hostname.replace(/\.$/, '').toLowerCase();
     if (u.protocol !== 'https:' || u.username || u.password || host !== API_HOST) return null;
+=======
+    if (u.protocol !== 'https:' || u.hostname !== API_HOST) return null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return { url };
   },
 
   async fetch(entry, ctx) {
+<<<<<<< HEAD
     const keywords = Array.isArray(entry?.keywords) && entry.keywords.length
       ? entry.keywords
       : DEFAULT_KEYWORDS;
@@ -136,6 +169,14 @@ export default {
     // Honor the ctx.maxPages pagination hint (verify-portals' health probe passes 1).
     const probeMaxPages = Number(ctx?.maxPages) > 0 ? Number(ctx.maxPages) : Infinity;
     const maxPages = Math.min(entryMaxPages, probeMaxPages);
+=======
+    const keywords = Array.isArray(entry.keywords) && entry.keywords.length
+      ? entry.keywords
+      : DEFAULT_KEYWORDS;
+    const entryMaxPages = Number(entry.max_pages) > 0 ? Number(entry.max_pages) : DEFAULT_MAX_PAGES;
+    // Honor the ctx.maxPages pagination hint (verify-portals' health probe passes 1).
+    const maxPages = Math.min(entryMaxPages, Number(ctx?.maxPages) > 0 ? Number(ctx.maxPages) : Infinity);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     // One token per run, sent as both cookie and header (see file header).
     const csrfToken = randomUUID();
@@ -143,12 +184,18 @@ export default {
     /** @type {Map<string, import('./_types.js').Job>} */
     const seen = new Map();
     let firstRequest = true;
+<<<<<<< HEAD
     // Why part of the board went unread, first cause first; null while it is whole.
     /** @type {'page-cap' | null} */
     let partialReason = null;
     let succeededOnce = false;
 
     for (const [keywordIndex, keyword] of keywords.entries()) {
+=======
+    let succeededOnce = false;
+
+    for (const keyword of keywords) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       for (let page = 1; page <= maxPages; page++) {
         if (firstRequest) firstRequest = false;
         else await sleep(INTER_PAGE_DELAY_MS, ctx);
@@ -166,12 +213,15 @@ export default {
           }));
           // The API reports failures in-band with HTTP 200; surface them so a
           // dead board doesn't read as an empty-but-alive one.
+<<<<<<< HEAD
           // A response that is not the documented envelope (no content.datas array)
           // is a failure too: without it there is no row count, and the walk would
           // run to the page cap on an empty body. `datas: []` is a normal empty page.
           if (json?.success !== false && !Array.isArray(json?.content?.datas)) {
             throw new Error('API error: response does not match the documented envelope (content.datas is not an array)');
           }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           if (json?.success === false) {
             throw new Error(`API error: ${json.errorMsg || json.errorCode || 'success=false'}`);
           }
@@ -182,6 +232,7 @@ export default {
           // can legitimately match 0 jobs, so seen.size is not the signal.
           if (!succeededOnce) throw err;
           console.error(`  ⚠ alibaba: keyword "${keyword}" page ${page} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
+<<<<<<< HEAD
           // The rest of the board was never read: the result says so, so scan.mjs
           // logs it partial instead of reachable (ADDING_A_PROVIDER.md).
           return markKeywordScope(markTruncated([...seen.values()], partialReason ?? 'fetch-error', { fetched: seen.size }), 'keywords', keywords.slice(0, keywordIndex + 1));
@@ -191,11 +242,19 @@ export default {
         // An empty page by the source's own row count ends the keyword; a page whose
         // rows were all rejected does not, since later pages may hold valid ones.
         if (rawCount === 0) break;
+=======
+          return [...seen.values()];
+        }
+        succeededOnce = true;
+        const { jobs, total } = parseAlibabaResponse(json, entry.name || '阿里巴巴');
+        if (jobs.length === 0) break;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
         for (const job of jobs) {
           if (!seen.has(job.url)) seen.set(job.url, job);
         }
 
+<<<<<<< HEAD
         // Past the end: the reported total says so, or, when the source sent
         // no total, a short page (meituan reads a missing total the same way).
         // A missing total used to end the walk after page 1, unmarked.
@@ -216,5 +275,12 @@ export default {
     // the result does too, so scan.mjs logs the board partial (lib/board-truncation.mjs).
     if (partialReason) markTruncated(result, partialReason, { fetched: result.length });
     return markKeywordScope(result, 'keywords', keywords);
+=======
+        if (page * PAGE_SIZE >= total) break;
+      }
+    }
+
+    return [...seen.values()];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

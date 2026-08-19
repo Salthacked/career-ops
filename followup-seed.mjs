@@ -60,10 +60,19 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, realpathSyn
 import { join, dirname, basename, resolve, isAbsolute, relative, sep } from 'path';
 import { fileURLToPath } from 'url';
 import { createHash, randomUUID } from 'crypto';
+<<<<<<< HEAD
 // The lock protocol is lib/dir-lock.mjs, shared with every other core lock;
 // this module only picks the follow-ups lock directory, timing and error.
 import { acquireDirLock, releaseOrWarn } from './lib/dir-lock.mjs';
 import { makeCliFailWith, renameSyncWithRetry } from './tracker-utils.mjs';
+=======
+// Third copy of the directory-lock protocol in this repo, and the one #2984
+// missed: that fix declared "one definition, no sibling drift" while patching
+// pipeline-lock.mjs and tracker-utils.mjs, and this file was carrying all three
+// faces of #2777 the whole time. The classifiers come from pipeline-lock now,
+// so the next Windows-contention finding lands in one place instead of three.
+import { isMkdirContention, isRmContention, rmLockArtifactSync } from './pipeline-lock.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { tmpdir } from 'os';
 import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 import { localToday } from './lib/local-today.mjs';
@@ -98,12 +107,18 @@ const FOLLOWUPS_LOCK_PREFIX = 'career-ops-followups-';
 
 /**
  * Minimum age before directory age alone may condemn an ownerless lock.
+<<<<<<< HEAD
  * See `lockRecoveryVerdict` for why the age check needs a floor.
  *
  * Re-exported rather than redeclared: the floor is applied inside that function
  * now, so a local copy would be a constant this file no longer enforces.
  */
 export { OWNERLESS_GRACE_MS } from './lib/dir-lock.mjs';
+=======
+ * See `lockCanRecover` for why the age check needs a floor.
+ */
+export const OWNERLESS_GRACE_MS = 1_000;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /** Structured error carrying an exit-code-mapping `code`. */
 export class SeedError extends Error {
@@ -115,7 +130,25 @@ export class SeedError extends Error {
 }
 
 function todayStr() {
+<<<<<<< HEAD
   return localToday();
+=======
+  // LOCAL date, never UTC. `toISOString()` returns the UTC day, so anywhere
+  // west of Greenwich an evening run answers "today" with tomorrow: at 20:00
+  // US Eastern this returned the next calendar day. That lands in two places
+  // that both matter — the fallback applied date when a row carries no
+  // "Applied YYYY-MM-DD" note, and the `(set …)` stamp on the pin — so an
+  // application seeded on a US evening got a follow-up schedule built off a
+  // day that had not happened yet.
+  //
+  // Only "what day is it here" changes. Date ARITHMETIC elsewhere in this file
+  // and in followup-cadence.mjs stays on UTC-midnight parsing, which is
+  // internally consistent and unaffected: `parseDate('2026-06-20')` and
+  // `isValidCalendarDate()` round-trip through UTC on purpose.
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -167,6 +200,7 @@ export function isValidCalendarDate(str) {
  *
  * @param {{num?: number, notes?: string, date?: string}} row - Parsed tracker row.
  * @param {string|null|undefined} explicitDate - `--date` value, already validated.
+<<<<<<< HEAD
  * @param {string|null|undefined} [statusChangeDate] - The day a caller moved the row
  *   to Applied. It ranks below the notes date, which the user wrote on purpose, and
  *   above the evaluation-date column, which is only a proxy.
@@ -174,6 +208,12 @@ export function isValidCalendarDate(str) {
  * @throws {SeedError} INVALID_DATE when the notes carry an impossible date.
  */
 export function resolveAppliedDate(row, explicitDate, statusChangeDate) {
+=======
+ * @returns {{appliedDate: string, appDateSource: 'explicit'|'notes'|'evaluation-date'|'today'}}
+ * @throws {SeedError} INVALID_DATE when the notes carry an impossible date.
+ */
+export function resolveAppliedDate(row, explicitDate) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (explicitDate) return { appliedDate: explicitDate, appDateSource: 'explicit' };
   const notesDate = parseAppliedDate(row?.notes);
   if (notesDate) {
@@ -182,7 +222,10 @@ export function resolveAppliedDate(row, explicitDate, statusChangeDate) {
     }
     return { appliedDate: notesDate, appDateSource: 'notes' };
   }
+<<<<<<< HEAD
   if (statusChangeDate) return { appliedDate: statusChangeDate, appDateSource: 'status-change' };
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Only a usable calendar date qualifies: a blank or malformed `date` cell
   // must not become a pin with a "null" next-date, which is the same failure
   // the notes branch throws over.
@@ -280,6 +323,62 @@ function resolveLockDir(explicitLockDir, followupsPath) {
   return resolveFollowupsLockDir(process.env.CAREER_OPS_FOLLOWUPS_LOCK, lockKey);
 }
 
+<<<<<<< HEAD
+=======
+function sleep(ms) {
+  return new Promise(res => setTimeout(res, ms));
+}
+
+function processIsAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err?.code === 'EPERM';
+  }
+}
+
+function readLockOwner(lockDir) {
+  try {
+    return JSON.parse(readFileSync(join(lockDir, 'owner.json'), 'utf-8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Decide whether an existing lock can be safely recovered. Owner-PID liveness
+ * wins; directory age is only consulted when the metadata is missing.
+ *
+ * That age fallback needs a floor. A lock is ownerless by construction — not
+ * by accident — for the instant between its `mkdirSync` and its `owner.json`
+ * write. Judging it on `age > staleMs` alone lets a caller with an aggressive
+ * staleMs delete a lock created microseconds ago, stealing it from a winner
+ * still inside its acquisition window and putting two writers into the
+ * read-check-append critical section. OWNERLESS_GRACE_MS is a lower bound on
+ * that patience, never a cap: a larger caller staleMs still wins, and a
+ * genuinely abandoned lock still ages out.
+ *
+ * @param {string} lockDir - Directory that represents the active lock.
+ * @param {number} staleMs - Age threshold for metadata-free lock recovery, floored at OWNERLESS_GRACE_MS.
+ * @returns {boolean} True when the caller may remove and recreate the lock.
+ */
+function lockCanRecover(lockDir, staleMs) {
+  const owner = readLockOwner(lockDir);
+  if (owner?.pid) return !processIsAlive(owner.pid);
+  try {
+    return Date.now() - statSync(lockDir).mtimeMs > Math.max(staleMs, OWNERLESS_GRACE_MS);
+  } catch (err) {
+    // Only a genuinely vanished directory means "nothing to recover". Any other
+    // stat failure — a Windows EPERM/EBUSY while the directory is mid-flight —
+    // is "could not look", and answering "recoverable" to that hands the caller
+    // an rmSync of a LIVE lock created microseconds ago (#2777, third face).
+    return err?.code === 'ENOENT';
+  }
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Acquire an exclusive filesystem lock covering the read-check-append
  * critical section for data/follow-ups.md, through the protocol every core
@@ -290,6 +389,7 @@ function resolveLockDir(explicitLockDir, followupsPath) {
  * @param {{timeoutMs?: number, retryMs?: number, staleMs?: number}} [options] - `staleMs` is floored at OWNERLESS_GRACE_MS.
  * @returns {Promise<{release: Function}>}
  */
+<<<<<<< HEAD
 function acquireFollowupsLock(lockDir, followupsPath, options = {}) {
   return acquireDirLock(lockDir, {
     timeoutMs: options.timeoutMs ?? 60_000,
@@ -298,6 +398,90 @@ function acquireFollowupsLock(lockDir, followupsPath, options = {}) {
     owner: { followups: followupsPath },
     timeoutError: () => new SeedError('LOCK_TIMEOUT', `Timed out waiting for follow-ups lock at ${lockDir}`),
   });
+=======
+async function acquireFollowupsLock(lockDir, followupsPath, options = {}) {
+  const timeoutMs = options.timeoutMs ?? 60_000;
+  const retryMs = options.retryMs ?? 75;
+  const staleMs = options.staleMs ?? 10 * 60_000;
+  const recoverGuardDir = `${lockDir}.recover`;
+  const token = randomUUID();
+  const startedAt = Date.now();
+
+  while (Date.now() - startedAt < timeoutMs) {
+    try {
+      mkdirSync(lockDir);
+      writeFileSync(join(lockDir, 'owner.json'), JSON.stringify({
+        pid: process.pid,
+        token,
+        startedAt: new Date().toISOString(),
+        followups: followupsPath,
+      }, null, 2));
+
+      let released = false;
+      return {
+        release() {
+          if (released) return;
+          released = true;
+          const owner = readLockOwner(lockDir);
+          if (owner?.token === token) {
+            // Best-effort: ownership is verified, so a contended rm (Windows
+            // EPERM/EBUSY while another process stats it) must not kill a caller
+            // whose work already succeeded. The orphan ages out via lockCanRecover.
+            rmLockArtifactSync(lockDir);
+          }
+        },
+      };
+    } catch (err) {
+      // Not just EEXIST: Windows reports a directory that is mid-create or
+      // mid-remove by another process as EPERM/EACCES. That is contention, not
+      // failure — treating it as fatal kills a concurrent writer and loses its
+      // write (#2777, measured on windows-latest).
+      if (!isMkdirContention(err)) throw err;
+
+      let hasRecoverGuard = false;
+      try {
+        mkdirSync(recoverGuardDir);
+        hasRecoverGuard = true;
+      } catch (guardErr) {
+        if (!isMkdirContention(guardErr)) throw guardErr;
+        // Only an EEXIST guard is judged by age: an EPERM/EACCES answer means
+        // the guard is mid-flight right now, and reasoning about the age of a
+        // directory we cannot stat reliably would evict a live guard.
+        if (guardErr.code !== 'EEXIST') {
+          await sleep(retryMs);
+          continue;
+        }
+        // A process killed between creating the guard and its cleanup leaves
+        // the guard behind forever, permanently disabling stale-lock recovery
+        // for every future writer. The guard normally lives for milliseconds,
+        // so an old one is judged stale by the same age rule as a
+        // metadata-free lock and removed; the next loop iteration can then
+        // take the guard and run recovery. Removing it unconditionally would
+        // instead let two writers recover the same lock at once, which is
+        // exactly what the guard exists to prevent.
+        if (lockCanRecover(recoverGuardDir, staleMs)) {
+          rmLockArtifactSync(recoverGuardDir);
+        }
+      }
+
+      if (hasRecoverGuard) {
+        try {
+          if (lockCanRecover(lockDir, staleMs)) {
+            if (rmLockArtifactSync(lockDir)) continue;
+            // rm hit contention: another process is touching the stale lock at
+            // this instant — back off instead of treating the collision as fatal.
+          }
+        } finally {
+          rmLockArtifactSync(recoverGuardDir);
+        }
+      }
+
+      await sleep(retryMs);
+    }
+  }
+
+  throw new SeedError('LOCK_TIMEOUT', `Timed out waiting for follow-ups lock at ${lockDir}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // --- Atomic write (mirrors writeFileAtomic in tracker.mjs / merge-tracker.mjs) --
@@ -407,6 +591,7 @@ export async function withFollowupsLock(followupsPath, fn, options = {}) {
   try {
     return await fn();
   } finally {
+<<<<<<< HEAD
     releaseOrWarn(lock);
   }
 }
@@ -549,6 +734,12 @@ export async function clearNextPin(appNum, options = {}) {
   }, { timeoutMs: options.lockTimeoutMs, lockDir: options.lockDir });
 }
 
+=======
+    lock.release();
+  }
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export async function seedFollowup(appNum, options = {}) {
   if (!Number.isInteger(appNum) || appNum <= 0) {
     throw new SeedError('USAGE', `Invalid appNum: ${appNum}`);
@@ -581,8 +772,12 @@ export async function seedFollowup(appNum, options = {}) {
   // appDateSource travels with the result so a caller can tell a measured apply
   // date from a proxy or a guess — the same contract followup-cadence.mjs and
   // company-history.mjs already expose.
+<<<<<<< HEAD
   const datedRow = options.authoredNotes != null ? { ...row, notes: options.authoredNotes } : row;
   const { appliedDate, appDateSource } = resolveAppliedDate(datedRow, options.date, options.statusChangeDate);
+=======
+  const { appliedDate, appDateSource } = resolveAppliedDate(row, options.date);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const cadence = resolveCadenceConfig({ profilePath: options.profilePath });
   const nextDate = addDays(parseDate(appliedDate), cadence.applied_first);
   const setDate = todayStr();
@@ -590,7 +785,11 @@ export async function seedFollowup(appNum, options = {}) {
 
   if (options.dryRun) {
     const existingContent = existsSync(followupsPath) ? readFileSync(followupsPath, 'utf-8') : '';
+<<<<<<< HEAD
     if (isAlreadySeeded(existingContent, appNum, new Set(rows.map(r => r.num))) && !options.force) {
+=======
+    if (isAlreadySeeded(existingContent, appNum) && !options.force) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       return { seeded: false, appNum, pin: null, nextDate, appliedDate, appDateSource, setDate, reason: 'already-seeded', dryRun: true };
     }
     return { seeded: true, appNum, pin, nextDate, appliedDate, appDateSource, setDate, dryRun: true };
@@ -605,7 +804,11 @@ export async function seedFollowup(appNum, options = {}) {
 
   try {
     const existingContent = existsSync(followupsPath) ? readFileSync(followupsPath, 'utf-8') : null;
+<<<<<<< HEAD
     if (existingContent != null && isAlreadySeeded(existingContent, appNum, new Set(rows.map(r => r.num))) && !options.force) {
+=======
+    if (existingContent != null && isAlreadySeeded(existingContent, appNum) && !options.force) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       return { seeded: false, appNum, pin: null, nextDate, appliedDate, appDateSource, setDate, reason: 'already-seeded' };
     }
 
@@ -782,6 +985,21 @@ const EXIT_CODES = {
   ROW_NOT_FOUND: 2,
   LOCK_TIMEOUT: 4,
 };
+
+/**
+ * How the apply date was arrived at, for the human-readable line — empty for a
+ * date that was actually measured.
+ *
+ * The whole point of tracking the source is that the user can see when a
+ * cadence is being counted from a proxy rather than from the real submission
+ * date, so an unmeasured date has to say so where they will actually look. In
+ * --json it travels as `appDateSource`.
+ */
+function appDateNote(source) {
+  if (source === 'evaluation-date') return ', from the evaluation date — notes carry no apply date';
+  if (source === 'today') return ', assumed today — no apply date and no evaluation date';
+  return '';
+}
 
 /**
  * How the apply date was arrived at, for the human-readable line — empty for a

@@ -87,6 +87,7 @@ import { fileURLToPath } from 'url';
 // #2656 migrated the rest of the repo for exactly that reason.
 import { loadYaml } from './lib/yaml-document.mjs';
 
+<<<<<<< HEAD
 import { roleFuzzyMatch } from './role-matcher.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { normalizeCompanyName, extractCjkLegalForms, stripCjkEdgeForms, hasConflictingCjkLegalForm } from './invite-match.mjs';
@@ -97,6 +98,11 @@ import { localToday } from './lib/local-today.mjs';
 import { parseScanHistoryLine, scanHistoryLineHasColumn } from './lib/scan-history-columns.mjs';
 import { withPipelineLock } from './pipeline-lock.mjs';
 import { writeFileAtomic } from './tracker-utils.mjs';
+=======
+import { roleFuzzyMatch, roleTokens, BASELINE_TOKENS } from './role-matcher.mjs';
+import { normalizeCompanyName } from './invite-match.mjs';
+import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const CAREER_OPS = getCareerOpsRoot();
 // Same resolution scan.mjs uses, lane override included (scan.mjs's
@@ -120,6 +126,7 @@ const MIN_REPOST_SPAN_DAYS = 1;
 
 // --- CLI args ---
 
+<<<<<<< HEAD
 // ADDING A FLAG: add it to BOTH lists below, and to USAGE. validateFlags reads
 // these, not the code that consumes the flag, so a new flag wired up everywhere
 // else still exits 1 with "unrecognized flag(s)". Appending to a list is also
@@ -128,20 +135,28 @@ const MIN_REPOST_SPAN_DAYS = 1;
 // file except this one. That is how --min-span arrived rejected (#2919).
 const KNOWN_FLAGS = ['--window', '--min-span', '--summary', '--self-test', '--help', '-h', '--retain-days', '--dry-run'];
 const VALUE_FLAGS = ['--window', '--min-span', '--retain-days'];
+=======
+const KNOWN_FLAGS = ['--window', '--summary', '--self-test', '--help', '-h'];
+const VALUE_FLAGS = ['--window'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const USAGE = `Usage:
   node detect-reposts.mjs                       # full JSON repost clusters to stdout
   node detect-reposts.mjs --summary             # human-readable table
   node detect-reposts.mjs --window 60           # override the default 90-day window
+<<<<<<< HEAD
   node detect-reposts.mjs --min-span 7          # override the default 1-day minimum span
   node detect-reposts.mjs --retain-days 180     # drop rows older than 180 days first
   node detect-reposts.mjs --retain-days 180 --dry-run  # report what would be dropped
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   node detect-reposts.mjs --self-test           # run the in-memory test suite
   node detect-reposts.mjs --help                # print this usage block and exit`;
 
 const args = process.argv.slice(2);
 const summaryMode = args.includes('--summary');
 const selfTestMode = args.includes('--self-test');
+<<<<<<< HEAD
 // Both numeric flags read through flagValue, so `--min-span=7` behaves exactly
 // like `--min-span 7` — the defect lib/cli-flags.mjs exists to keep the next
 // script from rediscovering. The rules and the reasoning now live in
@@ -151,6 +166,12 @@ const selfTestMode = args.includes('--self-test');
 const intFlag = (flag, fallback) => safeIntFlag(flagValue(args, flag), fallback);
 const windowDays = intFlag('--window', DEFAULT_WINDOW_DAYS);
 const minSpanDays = intFlag('--min-span', MIN_REPOST_SPAN_DAYS);
+=======
+const windowValue = flagValue(args, '--window');
+const windowDays = windowValue !== undefined
+  ? (Number.isNaN(parseInt(windowValue, 10)) ? DEFAULT_WINDOW_DAYS : parseInt(windowValue, 10))
+  : DEFAULT_WINDOW_DAYS;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // --- Date helpers ---
 function daysBetween(d1, d2) {
@@ -158,10 +179,18 @@ function daysBetween(d1, d2) {
 }
 
 // --- Parse scan-history.tsv ---
+<<<<<<< HEAD
 // Columns as declared in lib/scan-history-columns.mjs. The normalized_company
 // column is preferred as the clustering key when present; rows written before
 // it existed simply lack it and carry `normCompany: ''`, so a consumer
 // normalizes the raw company on the fly.
+=======
+// Format: url, first_seen, portal, title, company, status, location, ...,
+//         normalized_company (trailing col 12, additive — see scan.mjs).
+// The normalized_company column is preferred as the clustering key when
+// present; rows written before it existed (fewer columns) simply lack it and
+// carry `normCompany: ''`, so a consumer normalizes the raw company on the fly.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export function parseScanHistory(content) {
   const lines = content.split('\n').filter(line => line.trim());
   if (lines.length === 0) return [];
@@ -178,6 +207,7 @@ export function parseScanHistory(content) {
     rows.push({
       url: row.url.trim(),
       date,
+<<<<<<< HEAD
       dateStr: row.first_seen.trim(),
       portal: row.portal.trim(),
       title: row.title.trim(),
@@ -188,6 +218,18 @@ export function parseScanHistory(content) {
       // companyKey() falls back to normalizing the raw name so old and new
       // rows still cluster on the same key.
       normCompany: row.normalized_company.trim(),
+=======
+      dateStr: firstSeen.trim(),
+      portal: portal.trim(),
+      title: title.trim(),
+      company: company.trim(),
+      status: (status || 'added').trim(),
+      location: (location || '').trim(),
+      // Trailing normalized-company key (col 12, 0-indexed 11). '' for older
+      // rows that predate the column — companyKey() falls back to normalizing
+      // the raw name so old and new rows still cluster on the same key.
+      normCompany: (cols[11] || '').trim(),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     });
   }
   return rows;
@@ -202,6 +244,7 @@ export function parseScanHistory(content) {
 // all-Cyrillic company names), so those never over-cluster under one '' key.
 export function companyKey(row) {
   const stored = typeof row.normCompany === 'string' ? row.normCompany.trim() : '';
+<<<<<<< HEAD
   if (stored) return stripCjkEdgeForms(stored) || stored;
   const raw = typeof row.company === 'string' ? row.company.trim() : '';
   const normalized = normalizeCompanyName(raw);
@@ -335,6 +378,10 @@ export function titleIdentityKey(title) {
     .filter(Boolean);
   if (words.length === 0) return raw.toLowerCase();
   return [...new Set(words)].sort().join(' ');
+=======
+  const raw = typeof row.company === 'string' ? row.company.trim() : '';
+  return stored || normalizeCompanyName(raw) || raw.toLowerCase();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 function loadScanHistory(path = SCAN_HISTORY_PATH) {
@@ -587,6 +634,7 @@ export function detectReposts(rows, windowDays = DEFAULT_WINDOW_DAYS, minSpan = 
 }
 
 // Cluster rows in a single company group. Rows are first grouped by title
+<<<<<<< HEAD
 // identity, then each title group is sorted by date and a sliding window finds
 // sub-clusters within the windowDays span. This two-phase approach prevents
 // non-matching roles (e.g. a Product Manager between two Backend Engineer
@@ -608,6 +656,13 @@ function partitionByCjkForm(group) {
 }
 
 function detectRepostsInGroup(rows, windowDays, minSpan = MIN_REPOST_SPAN_DAYS) {
+=======
+// (exact or fuzzy match), then each title group is sorted by date and a
+// sliding window finds sub-clusters within the windowDays span. This two-phase
+// approach prevents non-matching roles (e.g. a Product Manager between two
+// Backend Engineer postings) from breaking a valid repost cluster.
+function detectRepostsInGroup(rows, windowDays) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const titleGroups = groupRowsByTitle(rows);
 
   const results = [];
@@ -649,6 +704,7 @@ function detectRepostsInGroup(rows, windowDays, minSpan = MIN_REPOST_SPAN_DAYS) 
   return results;
 }
 
+<<<<<<< HEAD
 // The site a posting URL belongs to, for constraint 3 of the header: hostname,
 // lowercased, without `www.`. A two-letter regional prefix is folded only on
 // sites known to serve one board under per-country subdomains
@@ -721,6 +777,159 @@ function groupRowsByTitle(rows) {
 // later, and it is the single largest source of false positives in a real
 // history (165 of 252 clusters when it was missing). See header constraint 1.
 function buildRepostCluster(clusterRows, windowDays, minSpan = MIN_REPOST_SPAN_DAYS) {
+=======
+// Group one company's rows into title groups: a seed row plus every later row
+// whose title matches it (exact, case-insensitively, or via roleFuzzyMatch).
+//
+// The obvious implementation is a nested loop over rows, and that is what this
+// used to be. It degrades badly on the shape scan-history.tsv actually grows
+// into: the file is append-only with one row per scanned posting, so a large
+// employer accumulates thousands of DISTINCT titles. Nothing collapses, every
+// pair pays a full roleFuzzyMatch (which re-tokenizes both strings on every
+// call), and the run goes quadratic with a very expensive constant (#2383).
+//
+// Two structures replace the nested loop without changing what it computes:
+//
+//   1. Rows are bucketed by their lowercased title in one pass. Every row in a
+//      bucket matches every other by the exact-title arm of the old condition,
+//      so a bucket is atomic: a seed either takes the whole bucket or none of
+//      it. Exact reposts (the overwhelming majority of real ones) therefore
+//      collapse in O(N) with no fuzzy calls at all, and toLowerCase() runs once
+//      per row instead of once per comparison.
+//
+//   2. Fuzzy matching then runs over DISTINCT buckets only, and even there is
+//      gated by an inverted index over non-baseline tokens. roleFuzzyMatch can
+//      only return true for two non-identical titles when their deduped token
+//      sets share at least two tokens, at least one of which is not a
+//      BASELINE_TOKENS word, and their Jaccard ratio is >= 0.6. All three are
+//      necessary conditions and all three are checked exactly here, so any
+//      bucket pair the gate drops is one roleFuzzyMatch would have rejected
+//      anyway. The gate filters calls, never verdicts: every surviving pair is
+//      still decided by roleFuzzyMatch itself.
+//
+// Ordering is preserved exactly, because it is load-bearing downstream. The
+// date sort in detectRepostsInGroup uses a comparator that returns 1 (not 0)
+// for equal dates, so same-date rows keep their input order only if the group
+// arrives in input order; buildRepostCluster also reads clusterRows[0].company.
+// Groups are therefore emitted in seed order and their rows re-sorted by
+// original array position, which is what the nested loop produced: the seed is
+// always the first not-yet-used row, and the inner loop appended the rest in
+// array order.
+function groupRowsByTitle(rows) {
+  // Pass 1 — bucket by lowercased title, remembering each row's original
+  // position so groups can be rebuilt in input order later.
+  const buckets = [];
+  const bucketOfKey = new Map();
+  for (let i = 0; i < rows.length; i++) {
+    const key = rows[i].title.toLowerCase();
+    let idx = bucketOfKey.get(key);
+    if (idx === undefined) {
+      idx = buckets.length;
+      bucketOfKey.set(key, idx);
+      // The representative title is the FIRST row's raw title, which is also
+      // the row the nested loop would have used as the seed. Other rows in the
+      // bucket differ from it only in case, and every decision roleFuzzyMatch
+      // makes runs on lowercased text, so the choice cannot change a verdict.
+      buckets.push({ title: rows[i].title, rowIdx: [], tokens: null, tokenSet: null });
+    }
+    buckets[idx].rowIdx.push(i);
+  }
+
+  // Single distinct title: the nested loop would have made one group of
+  // everything. Skip the index entirely.
+  if (buckets.length === 1) return [buckets[0].rowIdx.map(i => rows[i])];
+
+  // Pass 2 — tokenize each distinct title once, then index DISCRIMINATING
+  // token -> buckets. Baseline tokens are deliberately left out of the index:
+  // words like "engineer" or "platform" appear in most titles at a company, so
+  // indexing them would build one enormous posting list that has to be walked
+  // for every seed and can never, on its own, justify a match.
+  const postings = new Map();
+  for (let b = 0; b < buckets.length; b++) {
+    const tokens = [...new Set(roleTokens(buckets[b].title))];
+    buckets[b].tokens = tokens;
+    buckets[b].tokenSet = new Set(tokens);
+    for (const token of tokens) {
+      if (BASELINE_TOKENS.has(token)) continue;
+      let list = postings.get(token);
+      if (!list) { list = []; postings.set(token, list); }
+      list.push(b);
+    }
+  }
+
+  // Pass 3 — seed buckets in first-appearance order, gathering matches.
+  const used = new Uint8Array(buckets.length);
+  const seen = new Uint8Array(buckets.length);
+  const candidates = [];
+  const groups = [];
+
+  for (let seed = 0; seed < buckets.length; seed++) {
+    if (used[seed]) continue;
+    used[seed] = 1;
+    const members = [seed];
+    const seedTokens = buckets[seed].tokens;
+
+    // Collect every bucket sharing at least one discriminating token with the
+    // seed. A bucket that shares none cannot match: roleFuzzyMatch requires a
+    // non-baseline word in the overlap, so it would return false without ever
+    // being asked.
+    for (const token of seedTokens) {
+      const list = postings.get(token);
+      if (!list) continue;
+      for (const b of list) {
+        if (b === seed || used[b] || seen[b]) continue;
+        seen[b] = 1;
+        candidates.push(b);
+      }
+    }
+
+    // Ascending bucket order keeps the candidate walk deterministic. It cannot
+    // change the outcome — each candidate is tested against the seed alone —
+    // but it makes the traversal reproducible run to run.
+    candidates.sort((a, b) => a - b);
+    for (const b of candidates) {
+      seen[b] = 0;
+      // Exact overlap over the deduped token sets, then the exact Jaccard
+      // ratio |A n B| / |A u B| with |A u B| = |A| + |B| - |A n B|. Both are
+      // the same numbers roleFuzzyMatch computes; failing either is a verdict
+      // it would have reached itself.
+      const candSet = buckets[b].tokenSet;
+      let overlap = 0;
+      for (const token of seedTokens) if (candSet.has(token)) overlap += 1;
+      if (overlap < 2) continue;
+      const union = seedTokens.length + buckets[b].tokens.length - overlap;
+      if (overlap / union < 0.6) continue;
+      if (roleFuzzyMatch(buckets[seed].title, buckets[b].title)) {
+        used[b] = 1;
+        members.push(b);
+      }
+    }
+    candidates.length = 0;
+
+    if (members.length === 1) {
+      groups.push(buckets[seed].rowIdx.map(i => rows[i]));
+      continue;
+    }
+    // Appended one index at a time rather than spread: a pathological history
+    // can put a very large number of rows into a single bucket, and a spread
+    // that wide overflows the argument stack.
+    const merged = [];
+    for (const b of members) for (const i of buckets[b].rowIdx) merged.push(i);
+    merged.sort((a, b) => a - b);
+    groups.push(merged.map(i => rows[i]));
+  }
+
+  return groups;
+}
+
+// A fuzzy-matched cluster becomes a repost cluster only when (a) at least two
+// distinct URLs are present (same URL means a dedup hit, not a repost), and
+// (b) every row's first_seen date falls within windowDays of every other row.
+// We enforce the window by requiring max-min span <= windowDays. Rows sharing
+// the same URL are collapsed (only the earliest sighting is kept) so a URL
+// seen on multiple scan dates doesn't inflate the repost count.
+function buildRepostCluster(clusterRows, windowDays) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const byUrl = new Map();
   for (const row of clusterRows) {
     if (!byUrl.has(row.url) || row.date < byUrl.get(row.url).date) {
@@ -1053,7 +1262,11 @@ function runSelfTest() {
 }
 
 // --- Run (CLI only; guarded so the module is safely importable for tests) ---
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
+=======
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Replaces a bare --help check that never looked at the other flags, so a
   // mistyped --window was ignored and the scan silently used the 90-day
   // default instead of the window that was asked for (#2919). validateFlags
@@ -1063,12 +1276,16 @@ if (isMainModule(import.meta.url)) {
   // Inside the main-module guard, not at import time: company-history.mjs
   // imports detectReposts/parseScanHistory from here, so a top-level check
   // would judge the IMPORTER's argv.
+<<<<<<< HEAD
   // requireOperand: without it, `--window --summary` reads --summary as the
   // window value; flagValue() has no adjacency check, parseInt('--summary')
   // is NaN, and windowDays silently falls back to DEFAULT_WINDOW_DAYS at exit
   // 0 instead of reporting the malformed flag (#3087). Nothing more specific
   // to say than the shared message.
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+=======
+  validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (selfTestMode) {
     runSelfTest();

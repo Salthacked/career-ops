@@ -52,6 +52,7 @@
  * since the last sync, so the index can never serve stale reads.
  */
 
+<<<<<<< HEAD
 import { readFileSync, copyFileSync, existsSync, mkdirSync, statSync, accessSync, constants as fsConstants } from 'fs';
 import { createHash } from 'crypto';
 import { dirname, resolve, join, basename } from 'path';
@@ -76,6 +77,17 @@ import {
 } from './lib/comp-fields.mjs';
 import { payRecord, NO_PAY } from './lib/pay-record.mjs';
 import { escapeFormulaCell } from './lib/tsv-formula-escape.mjs';
+=======
+import { readFileSync, copyFileSync, existsSync, mkdirSync, statSync } from 'fs';
+import { createHash } from 'crypto';
+import { dirname, resolve, join } from 'path';
+import { pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+import { resolveColumns } from './tracker-parse.mjs';
+import {
+  canonicalizeTrackerPath, openTrackerTransaction, writeFileAtomic,
+} from './tracker-utils.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * Where the derived SQLite index lives for a given tracker.
@@ -197,6 +209,7 @@ async function loadSqlite(ctx) {
   }
 }
 
+<<<<<<< HEAD
 export function openDb(DatabaseSync, path = defaultDbPath()) {
   mkdirSync(dirname(path) || '.', { recursive: true });
   // No file yet, or an empty one: SQLite reads both as a database with no
@@ -301,6 +314,44 @@ export function openDb(DatabaseSync, path = defaultDbPath()) {
     db.close();
     throw err;
   }
+=======
+export function openDb(DatabaseSync) {
+  mkdirSync(dirname(DB_PATH) || '.', { recursive: true });
+  const db = new DatabaseSync(DB_PATH);
+  // Wait up to 5s for a lock instead of throwing SQLITE_BUSY on the first
+  // contention. The index is read by concurrent callers — a CLI query, a
+  // `set-status` write and the Go TUI dashboard can all hit the same db at
+  // once — and the default busy_timeout of 0 makes any overlap fail instantly.
+  db.exec('PRAGMA busy_timeout = 5000');
+  db.exec('PRAGMA foreign_keys = ON'); // SQLite ignores REFERENCES without this
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS applications (
+      id      INTEGER PRIMARY KEY,
+      pos     INTEGER NOT NULL,
+      date    TEXT NOT NULL,
+      company TEXT NOT NULL,
+      role    TEXT NOT NULL,
+      score   TEXT NOT NULL DEFAULT '—',
+      status  TEXT NOT NULL,
+      pdf     TEXT NOT NULL DEFAULT '❌',
+      report  TEXT NOT NULL DEFAULT '—',
+      notes   TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE IF NOT EXISTS status_events (
+      id     INTEGER PRIMARY KEY AUTOINCREMENT,
+      app_id INTEGER NOT NULL REFERENCES applications(id),
+      status TEXT NOT NULL,
+      date   TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS meta (
+      key   TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_apps_status ON applications(status);
+    CREATE INDEX IF NOT EXISTS idx_apps_company ON applications(company);
+    CREATE INDEX IF NOT EXISTS idx_events_app ON status_events(app_id);
+  `);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return db;
 }
 
@@ -1218,6 +1269,7 @@ async function history(args, ctx) {
 // `applications.extras` by position, and refuses to write over an existing
 // tracker at all when something genuinely cannot be placed.
 
+<<<<<<< HEAD
 /** @param {string} raw - the `extras` JSON column. @returns {Object<number,string>} */
 function parseExtras(raw) {
   try {
@@ -1396,10 +1448,59 @@ async function exportMd(args, ctx) {
   } finally {
     trackerTransaction?.close();
   }
+=======
+async function exportMd(args) {
+  const outPath = flagValue(args, '--out');
+  if (outPath && existsSync(outPath) && statSync(outPath).isDirectory()) {
+    console.error(`Error: --out ${outPath} is a directory — pass a file path.`);
+    process.exit(1);
+  }
+
+  const trackerPath = canonicalizeTrackerPath(MD_PATH);
+  const writesTracker = outPath
+    ? canonicalizeTrackerPath(outPath) === trackerPath
+    : false;
+  const trackerTransaction = writesTracker
+    ? await openTrackerTransaction(trackerPath)
+    : null;
+
+  try {
+    const DatabaseSync = await loadSqlite();
+    const db = openDb(DatabaseSync);
+    ensureFresh(db, loadStates());
+    const rows = db.prepare('SELECT * FROM applications ORDER BY pos').all();
+    const out = [
+      '# Applications Tracker',
+      '',
+      HEADER,
+      SEPARATOR,
+      ...rows.map(rowToMarkdown),
+      '',
+    ].join('\n');
+
+    if (!outPath) {
+      process.stdout.write(out);
+      return;
+    }
+    mkdirSync(dirname(outPath) || '.', { recursive: true });
+    // Never silently clobber — whatever was there is backed up first.
+    const writeTarget = writesTracker ? trackerPath : outPath;
+    if (existsSync(writeTarget)) {
+      copyFileSync(writeTarget, writeTarget + '.bak');
+      console.error(`Existing ${outPath} backed up to ${outPath}.bak`);
+    }
+    if (trackerTransaction) trackerTransaction.replace(out);
+    else writeFileAtomic(outPath, out);
+    console.error(`Exported ${rows.length} applications to ${outPath}`);
+  } finally {
+    trackerTransaction?.close();
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // ── Main ────────────────────────────────────────────────────────────
 
+<<<<<<< HEAD
 function trackerRowNums(content) {
   const lines = content.split('\n');
   const colmap = resolveColumns(lines.map(l => l.trim()));
@@ -1469,16 +1570,23 @@ async function reportFollowupNote(ctx, num, liveNums, wrap) {
   if (result.failures.length > 0) ctx.error(`(follow-up notice incomplete: could not read ${result.failures.join(' and ')})`);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // `delete --num N` removes one application row from applications.md and rebuilds
 // the derived index. The markdown stays the source of truth: callers (incl. the
 // web) orchestrate this script rather than editing applications.md directly.
 // The read and atomic replacement share merge-tracker's cross-process lock.
+<<<<<<< HEAD
 async function deleteApp(args, ctx) {
+=======
+async function deleteApp(args) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const num = flagValue(args, '--num');
   if (!num) {
     ctx.error('Usage: node tracker.mjs delete --num <N> [--dry-run]   (remove one application row by its number)');
     throw new TrackerExit(1);
   }
+<<<<<<< HEAD
   if (!existsSync(ctx.mdPath)) {
     ctx.error(`Error: ${ctx.mdPath} not found — nothing to delete.`);
     throw new TrackerExit(1);
@@ -1516,6 +1624,33 @@ async function deleteApp(args, ctx) {
     // holds them. If the backup cannot be written this throws and the row is
     // not removed.
     writeFileAtomic(backupPath, before);
+=======
+  if (!existsSync(MD_PATH)) {
+    console.error(`Error: ${MD_PATH} not found — nothing to delete.`);
+    process.exit(1);
+  }
+  if (args.includes('--dry-run')) {
+    const { removed, removedCount, report } = removeRowByNum(readFileSync(MD_PATH, 'utf-8'), num);
+    if (!removed) {
+      console.error(`No application numbered ${num} in ${MD_PATH}.`);
+      process.exit(1);
+    }
+    console.error(`Would remove application ${num} (${removedCount} row${removedCount > 1 ? 's' : ''}) from ${MD_PATH}.`);
+    if (report) console.error(`(report file would be orphaned: ${report})`);
+    return;
+  }
+
+  const trackerTransaction = await openTrackerTransaction(MD_PATH);
+
+  let removal;
+  try {
+    removal = removeRowByNum(trackerTransaction.read(), num);
+    if (!removal.removed) {
+      console.error(`No application numbered ${num} in ${MD_PATH}.`);
+      process.exitCode = 1;
+      return;
+    }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     trackerTransaction.replace(removal.newContent);
   } finally {
     trackerTransaction.close();

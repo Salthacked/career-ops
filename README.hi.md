@@ -1,5 +1,6 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg"><img src="docs/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
+<<<<<<< HEAD
 <p align="center">नौकरी की तलाश के लिए ओपन सोर्स AI एजेंट।</p>
 
 <p align="center">
@@ -32,6 +33,16 @@
 <p align="center">
 <strong>महीनों तक CV भेजता रहा, जवाब में सिर्फ़&nbsp;खामोशी।</strong><br>
 तो मैंने वह फ़िल्टर खुद बना लिया जिसकी मुझे ज़रूरत&nbsp;थी।
+=======
+<div align="center">
+
+[English](README.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (Brasil)](README.pt-BR.md) | [한국어](README.ko-KR.md) | [日本語](README.ja.md) | [简体中文](README.cn.md) | [繁體中文](README.zh-TW.md) | [Українська](README.ua.md) | [Русский](README.ru.md) | [Polski](README.pl.md) | [Dansk](README.da.md) | [العربية](README.ar.md) | [हिन्दी](README.hi.md)
+
+</div>
+
+<p align="center">
+  <a href="https://x.com/santifer"><img src="docs/hero-banner.jpg" alt="career-ops Multi-Agent Job Search System" width="800"></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -45,7 +56,11 @@
 </p>
 
 <p align="center">
+<<<<<<< HEAD
   <img src="docs/demo.gif" alt="career-ops डैशबोर्ड में लेखक की अपनी खोज: स्कोर की गई लिस्टिंग, ‘अप्लाई न करें’ मार्क की गई लिस्टिंग की लाल गिनती, और फिर एक पूरी मूल्यांकन रिपोर्ट" width="800">
+=======
+  <a href="https://www.producthunt.com/products/santifer-io?utm_source=badge-featured&utm_medium=badge" target="_blank" rel="noopener noreferrer"><img src="docs/press/producthunt.svg" alt="career-ops on Claude | Product Hunt" style="width: 206px; height: 54px; vertical-align: middle;" width="206" height="54"/></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center"><sub>मेरी अपनी खोज, बीच रास्ते पर, UI&nbsp;स्पेनिश&nbsp;में।</sub></p>
@@ -86,7 +101,22 @@
 </p>
 
 <p align="center">
+<<<<<<< HEAD
   <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
+=======
+  <img src="docs/demo.gif" alt="career-ops Demo" width="800">
+</p>
+
+<p align="center"><strong>740+ job listings evaluated · 100+ personalized CVs · 1 dream role landed</strong></p>
+
+<p align="center">
+  <a href="https://warpchart.dev/hq">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://warpchart.dev/api/chart?theme=dark&v=3">
+      <img alt="Live star telemetry of santifer/career-ops" src="https://warpchart.dev/api/chart?theme=light&v=3" loading="lazy">
+    </picture>
+  </a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -97,7 +127,70 @@
 
 ## अब आपकी बारी
 
+<<<<<<< HEAD
 वह एक नौकरी पेस्ट करें जिस पर आप आज रात अप्लाई करने वाले थे। अगर जवाब <em>अप्लाई न करें</em> आया, तो आपने अभी-अभी अपनी रात वापस पा ली। अगर जवाब एक प्लान के साथ आया, तो आपको पता है कि आगे क्या करना है।
+=======
+<p align="center">
+  <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Built_with-Claude_Code-000?style=for-the-badge&logo=anthropic&logoColor=white" alt="Built with Claude Code"></a>
+</p>
+
+<p align="center">
+  <sub>किसी भी agent-skill-standard CLI पर भी चलता है। देखें <a href="docs/SUPPORTED_CLIS.md">Supported CLIs</a>।</sub><br>
+  <img src="https://img.shields.io/badge/Claude_Code-000?style=flat&logo=anthropic&logoColor=white" alt="Claude Code">
+  <img src="https://img.shields.io/badge/OpenCode-111827?style=flat&logo=terminal&logoColor=white" alt="OpenCode">
+  <img src="https://img.shields.io/badge/Antigravity_CLI-4285F4?style=flat&logo=google&logoColor=white" alt="Antigravity CLI">
+  <img src="https://img.shields.io/badge/Codex-412991?style=flat&logo=openai&logoColor=white" alt="Codex">
+  <img src="https://img.shields.io/badge/Qwen-615CED?style=flat" alt="Qwen">
+  <img src="https://img.shields.io/badge/Kimi-FF4B4B?style=flat" alt="Kimi">
+  <img src="https://img.shields.io/badge/GitHub_Copilot-000?style=flat&logo=githubcopilot&logoColor=white" alt="GitHub Copilot">
+  <img src="https://img.shields.io/badge/Grok_Build_CLI-000?style=flat&logo=x&logoColor=white" alt="Grok Build CLI">
+  <br>
+  <img src="https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Go-00ADD8?style=flat&logo=go&logoColor=white" alt="Go">
+  <img src="https://img.shields.io/badge/Playwright-2EAD33?style=flat&logo=playwright&logoColor=white" alt="Playwright">
+  <img src="https://img.shields.io/badge/Bubble_Tea-FF75B5?style=flat&logo=go&logoColor=white" alt="Bubble Tea">
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT">
+  <a href="TRADEMARK.md"><img src="https://img.shields.io/badge/Trademark-Policy-blue.svg" alt="Trademark Policy"></a>
+</p>
+
+## यह क्या है
+
+career-ops ([career-ops.org](https://career-ops.org), जिसे **careerops** भी कहते हैं) किसी भी AI coding CLI को एक पूर्ण job search command center में बदल देता है। Applications को spreadsheet में manually track करने की जगह, आपको एक AI-powered pipeline मिलती है जो:
+
+- **Offers evaluate करती है** एक structured A-H evaluation के साथ (पाँच dimensions जो 1.0-5.0 का score देते हैं)
+- **Tailored PDFs generate करती है** -- job description के अनुसार customize किए गए ATS-optimized CVs
+- **Portals scan करती है** automatically (Greenhouse, Ashby, Lever, company pages)
+- **Batch में process करती है** -- sub-agents के साथ parallel में 10+ offers evaluate करती है
+- **सब कुछ track करती है** integrity checks के साथ single source of truth में
+
+> **Important: यह spray-and-pray tool नहीं है।** career-ops एक filter है -- यह सैकड़ों offers में से उन कुछ offers को ढूंढने में मदद करता है जो आपके समय के लायक हैं। System strongly recommend करता है कि 4.0/5 से कम score वाले offers पर apply न करें। आपका समय मूल्यवान है, और recruiter का भी। Submit करने से पहले हमेशा review करें।
+
+career-ops agentic है: जो भी AI coding CLI आप चुनें वह Playwright से career pages navigate करता है, आपके CV बनाम job description के बारे में reasoning करके fit evaluate करता है (keyword matching नहीं), और हर listing के लिए आपका resume adapt करता है।
+
+> **ध्यान दें: पहले कुछ evaluations बहुत अच्छे नहीं होंगे।** System अभी आपको नहीं जानता। इसे context दें -- आपका CV, आपकी career story, आपके proof points, आपकी preferences, आप किसमें अच्छे हैं, क्या avoid करना चाहते हैं। जितना ज़्यादा nurture करेंगे, उतना बेहतर होगा। इसे एक नए recruiter को onboard करने की तरह समझें: पहले हफ्ते उन्हें आपके बारे में सीखना है, फिर वे invaluable बन जाते हैं।
+
+किसी ऐसे व्यक्ति ने बनाया जिसने इसे 740+ job offers evaluate करने, 100+ tailored CVs generate करने, और Head of Applied AI role land करने के लिए use किया। [पूरा case study पढ़ें](https://santifer.io/career-ops-system)।
+
+## Features
+
+| Feature                  | Description                                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auto-Pipeline**        | URL paste करें, पूरा evaluation + PDF + tracker entry पाएं                                                                              |
+| **6-Block Evaluation**   | Role summary, CV match, level strategy, comp research, personalization, interview prep (STAR+R) -- plus Block G posting-legitimacy check जो scams और ghost jobs flag करता है |
+| **Interview Story Bank** | Evaluations में STAR+Reflection stories accumulate करता है -- 5-10 master stories जो किसी भी behavioral question का जवाब देती हैं     |
+| **Negotiation Scripts**  | Salary negotiation frameworks, geographic discount pushback, competing offer leverage                                                    |
+| **ATS PDF Generation**   | Keyword-injected CVs with Space Grotesk + DM Sans design                                                                                 |
+| **Cover Letter Generator** | Research-backed cover letters with keyword mirroring, four interactive angle prompts (why/problems/approach/tone), draft-in-chat approval gate, और A4 PDF। Auto-drafts हर evaluation पर; demand पर `/career-ops cover` से generate करें |
+| **Portal Scanner**       | 45+ companies pre-configured (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + custom queries across Ashby, Greenhouse, Lever, Wellfound |
+| **Batch Processing**     | Headless CLI workers के साथ parallel evaluation (`claude -p` / `opencode run`)                                                          |
+| **Dashboard TUI**        | Pipeline browse, filter, और sort करने के लिए Terminal UI                                                                               |
+| **Human-in-the-Loop**    | AI evaluate और recommend करता है, आप decide और act करते हैं। System कभी application submit नहीं करता -- final call हमेशा आपका        |
+| **Pipeline Integrity**   | Automated merge, dedup, status normalization, health checks                                                                              |
+
+## Quick Start
+
+**सबसे तेज़ तरीका — एक command:**
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ```bash
 npx @santifer/career-ops init
@@ -330,7 +423,11 @@ Codex में स्लैश कमांड की गारंटी नह
 
 ## Antigravity CLI Integration
 
+<<<<<<< HEAD
 career-ops Antigravity CLI को नेटिव रूप से सपोर्ट करता है, ठीक वैसे ही जैसे Claude Code और OpenCode को। सभी स्लैश कमांड साझा स्किल एंट्रीपॉइंट से उपलब्ध हैं, उसी `modes/*.md` मूल्यांकन लॉजिक के साथ।
+=======
+career-ops Antigravity CLI को natively support करता है, वैसे ही जैसे Claude Code और OpenCode को। सभी slash commands shared skill entrypoint के through available हैं, same `modes/*.md` evaluation logic use करके।
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Google ने उपभोक्ता Gemini CLI एक्सेस को Antigravity CLI में स्थानांतरित कर दिया है। `GEMINI.md` अब एक निष्क्रिय संगतता गार्ड है ताकि Antigravity `AGENTS.md` और `GEMINI.md` दोनों पढ़ते समय पूरे प्रोजेक्ट निर्देश दोहराए नहीं।
 
@@ -353,7 +450,11 @@ agy
 
 ## Codex Integration
 
+<<<<<<< HEAD
 career-ops Codex को उसी साझा राउटर से सपोर्ट करता है, लेकिन इनवोकेशन मॉडल उन CLI से अलग है जो स्लैश कमांड अपने आप रजिस्टर करती हैं। पूरी गाइड के लिए [docs/CODEX.md](docs/CODEX.md) देखें।
+=======
+career-ops Codex को same shared router के through support करता है, लेकिन invocation model CLIs से अलग है जो slash commands auto-register करते हैं। Full guide के लिए [docs/CODEX.md](docs/CODEX.md) देखें।
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ### इंटरैक्टिव Codex
 
@@ -384,7 +485,11 @@ codex exec "Run career-ops tracker mode and summarize the current statuses."
 
 ## Grok Build CLI Integration
 
+<<<<<<< HEAD
 career-ops Grok Build CLI को नेटिव रूप से सपोर्ट करता है, ठीक वैसे ही जैसे Claude Code और OpenCode को। `AGENTS.md` प्रोजेक्ट नियमों के रूप में अपने आप लोड होता है, और सभी स्लैश कमांड साझा स्किल एंट्रीपॉइंट से उपलब्ध हैं।
+=======
+career-ops Grok Build CLI को natively support करता है, वैसे ही जैसे Claude Code और OpenCode को। `AGENTS.md` project rules के रूप में auto-load होता है, और सभी slash commands shared skill entrypoint के through available हैं।
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ### नेटिव Grok Build CLI
 
@@ -450,7 +555,57 @@ node agent-inbox.mjs add "..."   # queue a request for the next session
 npm run gemini:eval -- "JD text here"
 ```
 
+<<<<<<< HEAD
 > **फ़्री टियर:** दोनों विकल्प बिना बिलिंग के काम करते हैं। नेटिव CLI Google OAuth इस्तेमाल करती है; API स्क्रिप्ट `gemini-3.6-flash` इस्तेमाल करती है (रेट लिमिट मॉडल और टियर पर निर्भर है; मौजूदा कोटा के लिए Google AI दस्तावेज़ देखें)।
+=======
+> **Free tier:** दोनों options billing के बिना काम करते हैं। Native CLI Google OAuth use करता है; API script `gemini-2.5-flash` use करता है (15 RPM, 1M tokens/day free)।
+
+## Usage
+
+career-ops एक shared command router use करता है। CLIs में जो slash commands register करते हैं, यह इस तरह दिखता है:
+
+```
+/career-ops                → सभी available commands दिखाएं
+/career-ops {JD paste करें}   → Full auto-pipeline (evaluate + PDF + tracker)
+/career-ops scan           → नए offers के लिए portals scan करें
+/career-ops pdf            → ATS-optimized CV generate करें
+/career-ops cover          → Cover letter generator (JD paste करें या /career-ops cover {slug})
+/career-ops batch          → Multiple offers batch evaluate करें
+/career-ops tracker        → Application status देखें
+/career-ops apply          → AI से application forms fill करें
+/career-ops pipeline       → Pending URLs process करें
+/career-ops contacto       → LinkedIn outreach message
+/career-ops deep           → Deep company research
+/career-ops training       → Course/cert evaluate करें
+/career-ops project        → Portfolio project evaluate करें
+```
+
+या बस job URL या description directly paste करें -- career-ops auto-detect करेगा और full pipeline run करेगा।
+
+Codex में, slash commands guaranteed नहीं हैं। Same mode names को एक prompt में use करें, या उन्हें `codex exec` से call करें।
+
+## यह कैसे काम करता है
+
+```
+आप job URL या description paste करते हैं
+        │
+        ▼
+┌──────────────────┐
+│  Archetype       │  Classify करता है: LLMOps / Agentic / PM / SA / FDE / Transformation
+│  Detection       │
+└────────┬─────────┘
+         │
+┌────────▼─────────┐
+│  A-H Evaluation  │  Match, gaps, comp research, STAR stories
+│  (cv.md पढ़ता है) │
+└────────┬─────────┘
+         │
+    ┌────┼────┐
+    ▼    ▼    ▼
+ Report  PDF  Tracker
+  .md   .pdf   .tsv
+```
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Pre-configured Portals
 
@@ -624,15 +779,31 @@ career-ops Windows पर चलता है। प्लेटफ़ॉर्�
 **क्या career-ops मुफ़्त और ओपन सोर्स है?**
 हाँ। career-ops मुफ़्त और ओपन सोर्स है, और उम्मीदवार के लिए हमेशा रहेगा। यह [CareerOps घोषणापत्र](https://career-ops.org/manifesto) का पहला संदर्भ कार्यान्वयन है। इसे पढ़ें, और अगर यह वही कहता है जो आप मानते हैं, तो हस्ताक्षर करें।
 
+## अक्सर पूछे जाने वाले प्रश्न (FAQ)
+
+**career-ops क्या है?**  
+career-ops एक ओपन-सोर्स, CLI-agnostic जॉब सर्च कमांड सेंटर है। यह किसी भी AI कोडिंग CLI को ऐसे पाइपलाइन में बदल देता है जो आपके CV के अनुसार नौकरी के ऑफ़र्स का मूल्यांकन करता है, ATS-अनुकूल PDF तैयार करता है, सही व्यक्ति का संपर्क ढूँढता है, और पूरी प्रक्रिया को एक ही जगह ट्रैक करता है — जबकि अंतिम निर्णय हमेशा आपका होता है। यह CareerOps Manifesto का पहला reference implementation है। अधिक जानकारी के लिए देखें: [career-ops.org](https://career-ops.org).
+
+**क्या मैं career-ops को मुफ्त में या किसी सस्ते / लोकल मॉडल के साथ चला सकता हूँ?**  
+हाँ। career-ops CLI-agnostic है और OpenRouter के मुफ्त मॉडल, Ollama, या किसी भी OpenAI-compatible endpoint के माध्यम से मुफ्त तथा लोकल मॉडलों पर चल सकता है। इसलिए आप किसी पेड सब्सक्रिप्शन पर निर्भर नहीं हैं। पूरी सेटअप प्रक्रिया के लिए [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) देखें।
+
 ## Author के बारे में
 
+<<<<<<< HEAD
 मैं [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about) (santifer) हूँ, एक पूर्व फ़ाउंडर: मैंने एक व्यवसाय बनाया और बेचा जो आज भी मेरे नाम से चलता है। मैंने अपनी जॉब सर्च संभालने के लिए career-ops बनाया, और यह काम आया: इसी की बदौलत मुझे Head of Applied AI की भूमिका मिली। छह महीने बाद मैंने वह भूमिका छोड़ दी, ताकि पूरा समय career-ops बनाने में लगा सकूँ।
+=======
+मैं [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about) (santifer) हूँ -- Head of Applied AI, former founder (एक ऐसा business build किया और बेचा जो अभी भी मेरे नाम से चलता है)। मैंने career-ops अपनी खुद की job search manage करने के लिए बनाया। यह काम आया: मैंने इसे अपना current role land करने के लिए use किया।
+
+क्या आप जानना चाहते हैं कि यह repo हफ्ते में सिर्फ ~4 घंटे में कैसे maintain होता है? पढ़ें [Agentic maintenance: how career-ops is run by a fleet of AI agents](https://santifer.io/ai-agent-fleet)।
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 जानना चाहते हैं कि इतनी बड़ी रिपॉज़िटरी AI एजेंटों के एक बेड़े और हर मर्ज का फ़ैसला करने वाले एक इंसान के साथ कैसे मेंटेन होती है? [Agentic maintenance: how career-ops is run by a fleet of AI agents](https://santifer.io/ai-agent-fleet) पढ़ें।
 
 मेरा पोर्टफ़ोलियो और अन्य ओपन सोर्स प्रोजेक्ट → [santifer.io](https://santifer.io)
 
 Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/wiki/Q138710224) · [career-ops](https://www.wikidata.org/wiki/Q139007988)।
+
+Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/wiki/Q138710224) · [career-ops](https://www.wikidata.org/wiki/Q139007988).
 
 ## Disclaimer
 

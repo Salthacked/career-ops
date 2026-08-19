@@ -10,9 +10,15 @@
  *   - under-normalizing leaves two spellings of the SAME posting as two keys
  *     → a VISIBLE duplicate row you can see and fix.
  * So we strip only a denylist of known tracking params, lowercase the host,
+<<<<<<< HEAD
  * force https, drop non-identity fragments + a trailing slash, and sort the
  * remaining query — and KEEP every functional query param (e.g. gh_jid, which
  * on some corporate-hosted Greenhouse boards is the canonical posting id).
+=======
+ * force https, drop the fragment + a trailing slash, and sort the remaining
+ * query — and KEEP every functional query param (e.g. gh_jid, which on some
+ * corporate-hosted Greenhouse boards is the canonical posting id).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * This mirrors RFC 3986 §6, whose comparison ladder runs simple-string →
  * syntax-based → scheme-based → protocol-based, and whose stated design goal is
@@ -32,6 +38,7 @@
  * is UNKNOWN rather than true. Returning s.toLowerCase() gave every "N/A" row
  * one shared key, so unrelated employers compared equal on it.
  *
+<<<<<<< HEAD
  * The tracker scripts compare posting URLs through it, and scan.mjs takes its
  * fragment and language-param handling from it, so the scanner and the tracker
  * do not keep two copies that can drift apart.
@@ -43,12 +50,19 @@ import { fileURLToPath } from 'node:url';
 import { linkedInCanonicalKey, linkedInPathJobId } from './lib/linkedin-url.mjs';
 import { resolveHimalayasPosting } from './himalayas-posting.mjs';
 
+=======
+ * Used by merge-tracker.mjs. Kept in its own module so scan.mjs / scan-history
+ * can adopt the same key later without the definitions drifting.
+ */
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Query params that identify a click/campaign, never the posting itself. Keep
 // this list literal and board-specific; see the RFC note above on why generic
 // names are absent.
 const TRACKING_PARAMS = [
   /^utm_/i, /^gh_src$/i, /^fbclid$/i, /^gclid$/i,
   /^mc_cid$/i, /^mc_eid$/i, /^igshid$/i, /^_hsenc$/i, /^_hsmi$/i, /^trk$/i, /^trackingid$/i,
+<<<<<<< HEAD
   /^msclkid$/i, /^gbraid$/i, /^wbraid$/i, /^yclid$/i, /^ttclid$/i, /^twclid$/i, /^li_fat_id$/i, /^mkt_tok$/i,
 ];
 
@@ -556,6 +570,10 @@ export function googleCareersJobId(raw) {
   return /^\/about\/careers\/applications\/jobs\/results\/(\d+)(?:-[^/]*)?\/?$/i.exec(u.pathname)?.[1] ?? null;
 }
 
+=======
+];
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Reduce a posting URL to a stable comparison key.
  *
@@ -584,10 +602,15 @@ export function normalizeUrl(raw) {
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
 
   u.protocol = 'https:';            // http vs https is the same posting
+<<<<<<< HEAD
   u.hostname = foldHostname(u.hostname);
   promoteKnownFragmentIdentity(u);
   canonicalizeKnownPostingUrl(u);
   u.hash = '';                      // unrecognized fragments do not identify it
+=======
+  u.hostname = u.hostname.toLowerCase();
+  u.hash = '';                      // fragments never identify the posting
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Drop tracking params, keep functional ones, sort for order-independence.
   const keep = [];
@@ -606,6 +629,7 @@ export function normalizeUrl(raw) {
   return u.toString();
 }
 
+<<<<<<< HEAD
 // Query params naming the language a posting page renders in. An ATS that
 // serves every language version of one posting at one URL tells the versions
 // apart by one of these (Personio `?language=`, Recruitee `?lang=`). scan.mjs
@@ -985,4 +1009,6 @@ export function postingKey(raw) {
   return canonicalJobKey(raw);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export default normalizeUrl;

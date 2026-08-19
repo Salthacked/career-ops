@@ -72,6 +72,7 @@ const USAGE = `Usage:
   node plugin-audit.mjs <plugin-dir>
   node plugin-audit.mjs --help`;
 
+<<<<<<< HEAD
 const isP = (t, v) => t !== undefined && t.t === 'punct' && t.v === v;
 const isId = (t, v) => t !== undefined && t.t === 'ident' && t.v === v;
 const isStr = (t) => t !== undefined && t.t === 'string';
@@ -88,6 +89,36 @@ function memberAfter(T, i) {
   if (isDot(T[j])) return T[j + 1]?.t === 'ident' ? { name: T[j + 1].v } : { name: null };
   if (isP(T[j], '[')) return isStr(T[j + 1]) && isP(T[j + 2], ']') ? { name: T[j + 1].v } : { name: null };
   return undefined;
+=======
+function parseArgs(argv) {
+  const args = argv.slice(2);
+
+  const unknownFlags = args.filter(a => a.startsWith('-') && !KNOWN_FLAGS.includes(a));
+  if (unknownFlags.length) {
+    console.error(`Error: unrecognized flag(s): ${unknownFlags.join(', ')}`);
+    console.error(USAGE);
+    process.exit(1);
+  }
+
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+
+  return {
+    dir: args.find(a => !a.startsWith('-'))
+  };
+}
+
+function collectSpecifiers(src) {
+  const specs = [];
+  for (const re of [IMPORT_RE, DYN_IMPORT_RE, REQUIRE_RE]) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(src)) !== null) specs.push(m[1]);
+  }
+  return specs;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /** The module specifier of `import <clause> from 'x'`, or undefined. T[i] is `import`. */
@@ -538,10 +569,15 @@ export function auditPlugin(dir) {
 }
 
 // CLI: node plugin-audit.mjs <dir>
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
   validateFlags(args, KNOWN_FLAGS, USAGE);
   const dir = args.find(a => !a.startsWith('-'));
+=======
+if (import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1] || '').href) {
+  const { dir } = parseArgs(process.argv);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!dir) { console.error(USAGE); process.exit(2); }
   let result;
   try { result = auditPlugin(path.resolve(dir)); } catch (e) { console.error('audit failed:', e.message); process.exit(2); }

@@ -27,12 +27,17 @@ version: 1.0.0
 
   :root {
     --accent-color: hsl(222 47% 34%);
+<<<<<<< HEAD
     --font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
+=======
+    --font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     --font-size: 10px;
     /* Must match generate-pdf.mjs's PDF_PAGE_MARGIN — the real @page margin is
        appended later by injectPrintPageCss reading this same variable. */
     --page-margin: 0.6in;
     --rail-width: 96px;
+<<<<<<< HEAD
     /* #3242: unchanged default — see templates/cv-template.html. */
     --job-break-inside: auto;
     /* Whether a Projects entry may split across a page break. Unchanged
@@ -41,6 +46,8 @@ version: 1.0.0
        one unit, never split", which removes the one-word widow a description
        can leave above its tech line, at the cost of a bottom gap. */
     --project-break-inside: auto;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   @page { margin: var(--page-margin); }
 
@@ -100,6 +107,7 @@ version: 1.0.0
     line-height: 1.1;
   }
 
+<<<<<<< HEAD
   .header-title {
     font-size: 12px;
     font-weight: 600;
@@ -110,6 +118,8 @@ version: 1.0.0
     line-height: 1.2;
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .contact-row {
     margin-top: 2px;
     font-size: 9px;
@@ -118,6 +128,7 @@ version: 1.0.0
 
   .contact-row a { color: #4a5260; text-decoration: none; }
 
+<<<<<<< HEAD
   /* Generated on the item BEFORE it, so a wrap cannot start a line with the
      separator. See cv-template.html for the full rationale. */
   .contact-row > *:not(:last-child)::after {
@@ -132,6 +143,9 @@ version: 1.0.0
     margin-inline: 4px;
     color: #b0b7c2;
   }
+=======
+  .separator { margin: 0 4px; color: #b0b7c2; }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   /* === SECTIONS ===
      Each section is a two-part flex row: a fixed label rail on the left and the
@@ -224,6 +238,7 @@ version: 1.0.0
     font-size: 8.5px;
     color: #6b7480;
   }
+<<<<<<< HEAD
 
   /* Floated full-width so it drops below the role · location line instead
      of splitting it; the bullets clear it. */
@@ -237,6 +252,8 @@ version: 1.0.0
     margin-top: 2px;
   }
   .job-context ~ ul { clear: both; }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .job-location::before {
     content: "  \00B7  ";
     color: #b0b7c2;
@@ -287,8 +304,11 @@ version: 1.0.0
 
   .edu-year { font-size: 8.5px; color: #626b78; white-space: nowrap; }
 
+<<<<<<< HEAD
   .edu-location { font-size: 8.5px; color: #6b7480; }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .edu-desc { text-align: justify; }
 
   /* === CERTIFICATIONS === */
@@ -314,6 +334,7 @@ version: 1.0.0
 
   .skill-category { font-weight: 700; color: var(--accent-color); }
 
+<<<<<<< HEAD
   /* === GDPR / RODO CONSENT (footer) === */
   /* Opt-in footer slot filled from payload.consent. Empty by default — the
      :empty rule hides the div (and its border-top) when no consent text is
@@ -330,6 +351,8 @@ version: 1.0.0
   }
   .cv-consent:empty { display: none; }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /* === PAGE BREAK CONTROL === */
   .header,
   .edu-item,
@@ -340,6 +363,7 @@ version: 1.0.0
     page-break-inside: avoid;
   }
 
+<<<<<<< HEAD
   /* #3242: opt-in — see the --job-break-inside default above. */
   .job {
     page-break-inside: var(--job-break-inside, auto);
@@ -360,11 +384,18 @@ version: 1.0.0
   .job-role,
   .job-location,
   .job-context,
+=======
+  .section-title,
+  .job-company,
+  .job-role,
+  .job-location,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .project-title {
     break-after: avoid;
     page-break-after: avoid;
   }
 
+<<<<<<< HEAD
   /* Keep a project's tech line attached to the description above it, so a bare
      "Python | github.com/..." line is never stranded atop the next page. */
   .project-tech {
@@ -372,6 +403,8 @@ version: 1.0.0
     page-break-before: avoid;
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /* === RTL (Arabic) support === */
   html[lang="ar"] body {
     direction: rtl;
@@ -391,13 +424,21 @@ version: 1.0.0
 
   /* === CJK fallback === */
   html[lang="ja"] body {
+<<<<<<< HEAD
     font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'Arial Unicode MS', 'Hiragino Sans',
+=======
+    font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'Hiragino Sans',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Yu Gothic', 'Noto Sans CJK JP', Meiryo, sans-serif;
     line-height: 1.55;
   }
   html[lang="zh-CN"] body,
   html[lang="zh"] body {
+<<<<<<< HEAD
     font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'Arial Unicode MS', 'PingFang SC',
+=======
+    font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'PingFang SC',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
     line-height: 1.55;
     line-break: strict;
@@ -413,12 +454,24 @@ version: 1.0.0
   <!-- HEADER -->
   <div class="header">
     <h1>{{NAME}}</h1>
+<<<<<<< HEAD
     {{TITLE_BLOCK}}
     <div class="contact-row">
       <a href="tel:{{PHONE}}">{{PHONE}}</a>
       <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
       <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
       <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
+=======
+    <div class="contact-row">
+      <a href="tel:{{PHONE}}">{{PHONE}}</a>
+      <span class="separator">|</span>
+      <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+      <span class="separator">|</span>
+      <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
+      <span class="separator">|</span>
+      <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
+      <span class="separator">|</span>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       <span>{{LOCATION}}</span>
     </div>
   </div>
@@ -483,9 +536,12 @@ version: 1.0.0
 
   <!-- END -->
 
+<<<<<<< HEAD
   <!-- GDPR / RODO consent -->
   <div class="cv-consent">{{CONSENT}}</div>
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </div>
 </body>
 </html>

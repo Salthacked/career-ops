@@ -2,8 +2,11 @@
 /** @typedef {import('./_types.js').Provider} Provider */
 
 import { sleep } from './_http.mjs';
+<<<<<<< HEAD
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markKeywordScope, markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Meituan careers provider — posts to the public zhaopin.meituan.com JSON API
 // (no auth, no browser, no special headers). Verified 2026-07 by capturing the
@@ -19,15 +22,24 @@ import { markKeywordScope, markTruncated } from '../lib/board-truncation.mjs';
 //   - name: 美团
 //     careers_url: https://zhaopin.meituan.com/web/social   # auto-detected
 //     keywords: ["AI", "大模型"]   # each keyword is a separate server-side query, results deduped;
+<<<<<<< HEAD
 //                                  # omit to pull the whole board (~2500 postings)
 //     max_pages: 100               # per keyword, pageSize 100
+=======
+//                                  # omit to pull the whole board (~2300 postings)
+//     max_pages: 30                # per keyword, pageSize 100
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const API_HOST = 'zhaopin.meituan.com';
 const API = `https://${API_HOST}/api/official/job/getJobList`;
 const DETAIL = `https://${API_HOST}/web/position/detail?jobUnionId=`;
 const PAGE_SIZE = 100;
 const DEFAULT_KEYWORDS = [''];  // empty keyword = the whole board, no topical bias
+<<<<<<< HEAD
 const DEFAULT_MAX_PAGES = 100;
+=======
+const DEFAULT_MAX_PAGES = 30;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Every request after the first pays it — across pages and keyword switches
 // (same idiom as avature/workday); 400ms instead of their 150 because this
 // board rate-limits harder (see EMPTY_RETRIES below).
@@ -75,6 +87,7 @@ export function parseMeituanResponse(json, companyName) {
 
   const jobs = [];
   for (const p of list) {
+<<<<<<< HEAD
     if (!p || typeof p !== 'object') continue;
     const title = typeof p.name === 'string' ? p.name.trim() : '';
     const id = p.jobUnionId;
@@ -86,6 +99,14 @@ export function parseMeituanResponse(json, companyName) {
     jobs.push({
       title,
       url: DETAIL + encodedId,
+=======
+    const title = p.name || '';
+    const id = p.jobUnionId;
+    if (!title || !id) continue;
+    jobs.push({
+      title,
+      url: DETAIL + encodeURIComponent(id),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       company: companyName,
       location: names(p.cityList),
       // Meituan posts carry full-text JDs (duty + requirements), much longer
@@ -100,7 +121,11 @@ export function parseMeituanResponse(json, companyName) {
       postedAt: toEpochMs(p.refreshTime ?? p.firstPostTime),
     });
   }
+<<<<<<< HEAD
   return { jobs, total, rawCount: list.length };
+=======
+  return { jobs, total };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /** @type {Provider} */
@@ -109,15 +134,22 @@ export default {
 
   detect(entry) {
     // Match the host, not a path segment, to avoid spoofed URLs.
+<<<<<<< HEAD
     if (!entry || typeof entry !== 'object') return null;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const url = entry.careers_url;
     if (typeof url !== 'string') return null;
     let u;
     try { u = new URL(url); } catch { return null; }
+<<<<<<< HEAD
     if (u.protocol !== 'https:' || u.username || u.password) return null;
     if (u.port && u.port !== '443') return null;
     const hostname = u.hostname.replace(/\.$/, '').toLowerCase();
     if (hostname !== API_HOST) return null;
+=======
+    if (u.protocol !== 'https:' || u.hostname !== API_HOST) return null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return { url };
   },
 
@@ -125,28 +157,42 @@ export default {
     const keywords = Array.isArray(entry.keywords) && entry.keywords.length
       ? entry.keywords
       : DEFAULT_KEYWORDS;
+<<<<<<< HEAD
     const entryLimit = Number(entry.max_pages);
     const probeLimit = Number(ctx?.maxPages);
     const entryMaxPages = Number.isSafeInteger(entryLimit) && entryLimit > 0 ? entryLimit : DEFAULT_MAX_PAGES;
     // Honor the ctx.maxPages pagination hint (verify-portals' health probe passes 1).
     const probeMaxPages = Number.isSafeInteger(probeLimit) && probeLimit > 0 ? probeLimit : Infinity;
     const maxPages = Math.min(entryMaxPages, probeMaxPages);
+=======
+    const entryMaxPages = Number(entry.max_pages) > 0 ? Number(entry.max_pages) : DEFAULT_MAX_PAGES;
+    // Honor the ctx.maxPages pagination hint (verify-portals' health probe passes 1).
+    const maxPages = Math.min(entryMaxPages, Number(ctx?.maxPages) > 0 ? Number(ctx.maxPages) : Infinity);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     /** @type {Map<string, import('./_types.js').Job>} */
     const seen = new Map();
     let firstRequest = true;
     let succeededOnce = false;
+<<<<<<< HEAD
     // Why part of the board went unread, first cause first; null while it is whole.
     /** @type {'source-reports-more' | 'page-cap' | null} */
     let partialReason = null;
 
     for (const [keywordIndex, keyword] of keywords.entries()) {
+=======
+
+    for (const keyword of keywords) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       let total = 0;
 
       for (let pageNo = 1; pageNo <= maxPages; pageNo++) {
         /** @type {import('./_types.js').Job[]|null} */
         let jobs = null;
+<<<<<<< HEAD
         let rawCount = 0;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
         for (let attempt = 0; attempt <= EMPTY_RETRIES; attempt++) {
           if (firstRequest) firstRequest = false;
@@ -167,21 +213,32 @@ export default {
             // can legitimately match 0 jobs, so seen.size is not the signal.
             if (!succeededOnce) throw err;
             console.error(`  ⚠ meituan: keyword "${keyword}" page ${pageNo} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
+<<<<<<< HEAD
             // The rest of the board was never read: the result says so, so scan.mjs
             // logs it partial instead of reachable (ADDING_A_PROVIDER.md).
             return markKeywordScope(markTruncated([...seen.values()], partialReason ?? 'fetch-error', { fetched: seen.size }), 'keywords', keywords.slice(0, keywordIndex + 1));
+=======
+            return [...seen.values()];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           }
           const parsed = parseMeituanResponse(json, entry.name || '美团');
           succeededOnce = true;
           if (parsed.total) total = parsed.total;
+<<<<<<< HEAD
           if (parsed.jobs.length > 0) { jobs = parsed.jobs; rawCount = parsed.rawCount; break; }
+=======
+          if (parsed.jobs.length > 0) { jobs = parsed.jobs; break; }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           if (total && (pageNo - 1) * PAGE_SIZE >= total) break; // legitimately past the end
         }
 
         if (!jobs) {
           if (total && (pageNo - 1) * PAGE_SIZE < total) {
             console.error(`  ⚠ meituan: keyword "${keyword}" page ${pageNo} still empty after ${EMPTY_RETRIES} retries — keeping the ${seen.size} jobs collected so far`);
+<<<<<<< HEAD
             partialReason ??= 'source-reports-more';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           }
           break;
         }
@@ -191,6 +248,7 @@ export default {
         }
 
         if (total && pageNo * PAGE_SIZE >= total) break;
+<<<<<<< HEAD
         // The page cap, not the board, ended this keyword. Stay quiet when the
         // cap is the health probe's, not max_pages.
         // A short page is the board's natural end, even at the cap and with no
@@ -205,5 +263,11 @@ export default {
     const result = [...seen.values()];
     if (partialReason) markTruncated(result, partialReason, { fetched: result.length });
     return markKeywordScope(result, 'keywords', keywords);
+=======
+      }
+    }
+
+    return [...seen.values()];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

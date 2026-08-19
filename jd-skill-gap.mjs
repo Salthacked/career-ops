@@ -27,6 +27,7 @@
  */
 
 import { readFileSync, existsSync } from 'fs';
+<<<<<<< HEAD
 import { canonicalize, extractSkills, SKILL_PATTERN } from './skill-extract.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
@@ -49,6 +50,14 @@ import { collapseMarkdownLinks } from './verify-cv-facts.mjs';
 // sitting outside the data root this resolver just looked in. Naming only one
 // of them sends the other to the wrong fix.
 const CV_PATH = join(getCareerOpsRoot(), 'cv.md');
+=======
+import { fileURLToPath } from 'url';
+import { canonicalize, extractSkills } from './skill-extract.mjs';
+
+// ── Config ──────────────────────────────────────────────────────────
+
+const CV_PATH = 'cv.md';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── JD skill extraction (regex, no LLM) ─────────────────────────────
 //
@@ -58,6 +67,7 @@ const CV_PATH = join(getCareerOpsRoot(), 'cv.md');
 // over-extracting noise into "required skills" is not — it would misreport
 // gaps that aren't real.
 
+<<<<<<< HEAD
 // Qualified requirement headings (#6255), kept apart so scanJd() can tell a
 // line matched by one of them from the older requirement headings.
 const QUALIFIED_REQUIREMENT_ARMS = [
@@ -85,11 +95,14 @@ const QUALIFIED_REQUIREMENT_HEADER_RE = new RegExp(
   'im'
 );
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Real postings rarely use the word "Requirements". The literal-only list
 // missed the phrasings most modern ATS boards actually ship ("What we're
 // looking for", "Who you are", "You may be a good fit if", "You have"), so a
 // JD could yield zero skills - which reads identically to "no gaps found" and
 // is the more dangerous of the two failure modes this file warns about.
+<<<<<<< HEAD
 //
 // CJK characters are \W (non-word), so the s?\b suffix that works for ASCII
 // terms would always fail after a Chinese heading: \b asserts between \w and
@@ -177,6 +190,12 @@ const REQUIREMENT_HEADER_RE = new RegExp(
     // (#4273 — the Netflix posting that surfaced this used the uncontracted,
     // bolded form of this exact heading).
     "what\\s+we(?:(?:'|’)?\\s*re|\\s+are)\\s+looking\\s+for",
+=======
+const REQUIREMENT_HEADER_RE = new RegExp(
+  '^#{0,6}\\s*(?:' + [
+    'required', 'requirements', 'qualifications', 'must[- ]have', 'preferred', 'nice[- ]to[- ]have',
+    "what\\s+we(?:'|’)?\\s*re\\s+looking\\s+for",
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     "what\\s+you(?:(?:'|’)ll|\\s+will)?\\s+bring",
     'who\\s+you\\s+are',
     'about\\s+you',
@@ -190,6 +209,7 @@ const REQUIREMENT_HEADER_RE = new RegExp(
     // Postings that phrase must-have/nice-to-have as full sentences rather
     // than noun headings.
     "it(?:'|’)?s\\s+important\\s+to\\s+us\\s+that\\s+you\\s+have",
+<<<<<<< HEAD
     'ideal\\s+candidate',
     'skills\\s+(?:and|&)\\s+experience',
     ...QUALIFIED_REQUIREMENT_ARMS,
@@ -268,6 +288,12 @@ const REQUIREMENT_HEADER_RE = new RegExp(
     '\u6C42\u3081\u308B\u30B9\u30AD\u30EB' + JA_HEADING_END, // 求めるスキル
     ...PREFERRED_HEADER_TERMS_CJK,
   ].join('|') + ')).*$',
+=======
+    'it\\s+would\\s+be\\s+great\\s+if\\s+you\\s+ha(?:ve|d)',
+    'ideal\\s+candidate',
+    'skills\\s+(?:and|&)\\s+experience',
+  ].join('|') + ')s?\\b.*$',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'im'
 );
 
@@ -275,6 +301,7 @@ const REQUIREMENT_HEADER_RE = new RegExp(
 // heading levels. Without this the block stayed open to end-of-file and swept
 // the benefits list into "required skills" - turning perks like "401k",
 // "Equity" and "Carrot" into reported skill gaps.
+<<<<<<< HEAD
 //
 // Same #{0,6} prefix, same reason for leaving it unwidened, as
 // REQUIREMENT_HEADER_RE above: a bolded "**Benefits**" with no markdown hash
@@ -282,6 +309,10 @@ const REQUIREMENT_HEADER_RE = new RegExp(
 // not by letting the prefix itself swallow `*`/`_` (#4273).
 const NON_REQUIREMENT_HEADER_RE = new RegExp(
   '^#{0,6}\\s*\u3010?\\s*(?:(?:' + [
+=======
+const NON_REQUIREMENT_HEADER_RE = new RegExp(
+  '^#{0,6}\\s*(?:' + [
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Responsibilities. The negative lookahead keeps "You will have" on the
     // requirements side — this list is tested BEFORE REQUIREMENT_HEADER_RE in
     // scanJd(), so without it a "You will have:" heading would close a block
@@ -297,6 +328,7 @@ const NON_REQUIREMENT_HEADER_RE = new RegExp(
     'equal\\s+opportunity', 'eeo', 'diversity',
     'interview\\s+process', 'how\\s+to\\s+apply', 'to\\s+apply',
     'our\\s+(?:stack|process|values|mission)',
+<<<<<<< HEAD
     // Spanish (es-419 / es-ES) closing headers. Without them a Spanish
     // posting's "Beneficios" block stays open and its perks are scored as
     // required skills — the same failure the English closers prevent.
@@ -351,11 +383,15 @@ const NON_REQUIREMENT_HEADER_RE = new RegExp(
     '\u7D66\u4E0E' + JA_HEADING_END,               // 給与
     '\u4F1A\u793E\u6982\u8981' + JA_HEADING_END,   // 会社概要
   ].join('|') + ')).*$',
+=======
+  ].join('|') + ')\\b.*$',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'im'
 );
 
 // `\r?$` is required, not cosmetic: JS treats \r as a line terminator, so `.`
 // cannot consume it and a bare `$` never matches on a CRLF-split line.
+<<<<<<< HEAD
 //
 // Numbered items count as list items too. Chinese postings (and many others)
 // number their requirements instead of bulleting them: "1、", "1．", "1)",
@@ -378,6 +414,9 @@ const BULLET_LINE_RE = /^\s*(?:[-*•]|\d{1,2}(?:[.)]\s|[、．）])|[(（]\d{1,
 function stripBoldMarkers(line) {
   return line.replace(/\*\*|__/g, '');
 }
+=======
+const BULLET_LINE_RE = /^\s*[-*•]\s*(.+)\r?$/;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // A conservative skill-token extractor: pulls comma/slash/and-separated
 // technical-looking tokens out of a requirement bullet, rather than treating
@@ -389,6 +428,7 @@ function stripBoldMarkers(line) {
 // word-char edges and correct for symbol edges. Because the char class here
 // is greedy and contains ".", the last token char is additionally pinned to
 // a word char / # / + so a sentence-ending period is never swallowed into
+<<<<<<< HEAD
 // the token ("Docker." still extracts as "Docker").
 //
 // Both edges test Latin-script letters, not \w, which is ASCII only: with
@@ -398,6 +438,11 @@ function stripBoldMarkers(line) {
 // other scripts still end a token, as \w did: Chinese is written without
 // spaces, so "熟悉Python" must still give "Python".
 const SKILL_TOKEN_RE = /(?<![\p{Script=Latin}\p{M}\p{N}_])([A-Z][A-Za-z0-9+.#]{0,29}[A-Za-z0-9+#](?:\.[a-z]{2,4})?)(?![\p{Script=Latin}\p{M}\p{N}_])/gu;
+=======
+// the token ("Docker." still extracts as "Docker"). The leading \b stays:
+// tokens start with [A-Z], a word char, where \b and (?<!\w) are equivalent.
+const SKILL_TOKEN_RE = /\b([A-Z][A-Za-z0-9+.#]{0,29}[A-Za-z0-9+#](?:\.[a-z]{2,4})?)(?!\w)/g;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Deliberately broad: this list exists specifically to stop generic
 // capitalized nouns/adjectives from JD bullets (e.g. "Bachelor's degree
@@ -410,8 +455,11 @@ const STOPWORDS = new Set([
   'bachelor', 'bachelors', 'master', 'masters', 'degree', 'diploma', 'certification', 'certificate',
   // experience / seniority boilerplate
   'experience', 'years', 'year', 'senior', 'junior', 'entry', 'level', 'minimum', 'preferred', 'required',
+<<<<<<< HEAD
   // Preferred bullet markers are not skill names.
   'nice', 'plus',
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // generic sentence-starters that show up capitalized at the start of a bullet
   'candidates', 'candidate', 'applicants', 'applicant', 'ideal', 'successful',
   'knowledge', 'understanding', 'familiarity', 'exposure', 'background',
@@ -421,6 +469,7 @@ const STOPWORDS = new Set([
   'deep', 'interest', 'genuine', 'solid', 'comfortable', 'passion', 'passionate',
   'track', 'record', 'real', 'bonus', 'plus', 'hands', 'proficiency', 'fluency',
   'expertise', 'demonstrated', 'extensive', 'practical', 'good', 'great', 'clear',
+<<<<<<< HEAD
   // Capitalized words that name a field or an artifact, not a skill a CV can
   // list: "AI tools", "build a Demo" (#5292). Specific AI skills (RAG, LLMs,
   // Prompt Engineering, ...) are still read through the shared vocabulary.
@@ -526,6 +575,10 @@ class SkillCollector extends Set {
   }
 }
 
+=======
+]);
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Scan a JD once, returning both the extracted skills and whether a
  * requirement-style section was ever opened.
@@ -541,6 +594,7 @@ class SkillCollector extends Set {
  * failure the shared skill-extract.mjs module was introduced to end.
  *
  * @param {string} jdText
+<<<<<<< HEAD
  * @returns {{skills: string[], sawRequirementSection: boolean, unreadLines: string[],
  *   required: string[], preferred: string[], sawRequiredSection: boolean, sawPreferredSection: boolean, hasAlternativeRequirements: boolean}}
  */
@@ -693,6 +747,47 @@ function addSkillTokens(text, skills) {
     const hanLeft = (rest.replace(SKILL_TOKEN_RE, ' ').match(HAN_RE) || []).length;
     if (hanLeft >= UNREAD_HAN_MIN) skills.unreadLines.push(text.trim());
   }
+=======
+ * @returns {{skills: string[], sawRequirementSection: boolean}}
+ */
+function scanJd(jdText) {
+  const lines = jdText.split('\n');
+  const skills = new Set();
+  let inRequirementsBlock = false;
+  let sawRequirementSection = false;
+
+  for (const line of lines) {
+    // Checked before the requirement test so a heading that satisfies both
+    // (e.g. "Why this role") closes the block rather than reopening it.
+    if (NON_REQUIREMENT_HEADER_RE.test(line)) {
+      inRequirementsBlock = false;
+      continue;
+    }
+    if (REQUIREMENT_HEADER_RE.test(line)) {
+      inRequirementsBlock = true;
+      sawRequirementSection = true;
+      continue;
+    }
+    if (inRequirementsBlock && line.trim() === '') continue;
+    if (inRequirementsBlock && /^#{1,6}\s/.test(line) && !REQUIREMENT_HEADER_RE.test(line)) {
+      inRequirementsBlock = false;
+    }
+
+    const bulletMatch = BULLET_LINE_RE.exec(line);
+    if (inRequirementsBlock && bulletMatch) {
+      const bulletText = bulletMatch[1];
+      let m;
+      SKILL_TOKEN_RE.lastIndex = 0;
+      while ((m = SKILL_TOKEN_RE.exec(bulletText)) !== null) {
+        const token = m[1].trim();
+        if (!STOPWORDS.has(token.toLowerCase()) && token.length > 1) {
+          skills.add(token);
+        }
+      }
+    }
+  }
+  return { skills: [...skills], sawRequirementSection };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -705,6 +800,7 @@ function extractJdSkills(jdText) {
 }
 
 /**
+<<<<<<< HEAD
  * The same extraction, split by whether the header that opened the block asked
  * for a MUST-have or a NICE-to-have.
  *
@@ -731,6 +827,8 @@ function extractJdSkillsByClass(jdText) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Explain an empty extraction, so "found nothing to check" stops reading as
  * "checked and found no gaps".
  *
@@ -784,6 +882,7 @@ function diagnoseExtraction(jdText, jdSkills) {
   };
 }
 
+<<<<<<< HEAD
 /**
  * Say when a run classified skills but could not read part of the
  * requirements. diagnoseExtraction() covers the empty run; this covers the
@@ -810,6 +909,8 @@ function diagnoseCoverage(jdText) {
   };
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── Word-boundary text matching (same technique as Resume-Matcher's
 //    _skill_mentioned_in_text — prevents "Java" matching inside "JavaScript") ──
 
@@ -833,6 +934,7 @@ function skillMentionedInText(skill, text) {
 // section at all or matches a literal "Z" character later in the text.
 // Scanning line-by-line for the next heading avoids the anchor entirely.
 
+<<<<<<< HEAD
 const ANY_HEADING_RE = /^#{1,6}\s/;
 
 // Which headings open a named skills section (#4879). The heading is read
@@ -902,10 +1004,19 @@ function isSkillsHeading(line, underSkillsSection = false) {
  * skills heading contributes its section, up to the next heading of any
  * level, so a CV with both "## Core Skills" and "## Technical Platforms &
  * Tools" counts both.
+=======
+const SKILLS_HEADING_RE = /^#{1,6}\s*Skills\s*$/i;
+const ANY_HEADING_RE = /^#{1,6}\s/;
+
+/**
+ * Split cv.md into its named "Skills" section (if any) and the remaining
+ * prose, without relying on a Python-style end-of-string regex anchor.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * @param {string} cvText
  * @returns {{namedSkillsText: string, proseText: string}}
  */
 function splitSkillsSection(cvText) {
+<<<<<<< HEAD
   const named = [];
   const prose = [];
   let inSkills = false;
@@ -922,6 +1033,31 @@ function splitSkillsSection(cvText) {
     (inSkills ? named : prose).push(line);
   }
   return { namedSkillsText: named.join('\n'), proseText: prose.join('\n') };
+=======
+  const lines = cvText.split('\n');
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (SKILLS_HEADING_RE.test(lines[i])) {
+      start = i + 1;
+      break;
+    }
+  }
+  if (start === -1) {
+    return { namedSkillsText: '', proseText: cvText };
+  }
+
+  let end = lines.length;
+  for (let i = start; i < lines.length; i++) {
+    if (ANY_HEADING_RE.test(lines[i])) {
+      end = i;
+      break;
+    }
+  }
+
+  const namedSkillsText = lines.slice(start, end).join('\n');
+  const proseText = lines.slice(0, start - 1).concat(lines.slice(end)).join('\n');
+  return { namedSkillsText, proseText };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // ── Classification ───────────────────────────────────────────────────
@@ -933,12 +1069,16 @@ function splitSkillsSection(cvText) {
  * @returns {{existing: string[], supportedByResume: string[], gap: string[]}}
  */
 function classifySkillGaps(jdSkills, cvText) {
+<<<<<<< HEAD
   // Only what a reader of the CV sees is evidence: a link's text, not its target,
   // the rule verify-cv-facts.mjs applies (#6606). "[infrastructure modules](
   // https://github.com/jane/terraform-modules)" says nothing about Terraform, but
   // its URL put Terraform in supportedByResume, which modes/pdf.md offers to the
   // tailored CV's Skills section.
   const { namedSkillsText, proseText } = splitSkillsSection(collapseMarkdownLinks(cvText));
+=======
+  const { namedSkillsText, proseText } = splitSkillsSection(cvText);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Canonical skill sets present in each CV region. Folding BOTH the JD token
   // and the CV text through skill-extract.mjs's canonicalize() is what closes
@@ -955,6 +1095,7 @@ function classifySkillGaps(jdSkills, cvText) {
 
   for (const skill of jdSkills) {
     const canon = canonicalize(skill);
+<<<<<<< HEAD
     // "Known" = skill-extract reads this token as its own canonical skill. For
     // known skills the canonical-set lookup is authoritative and alias-safe.
     // Unknown/free tokens canonicalize to themselves and fall through to the
@@ -966,14 +1107,29 @@ function classifySkillGaps(jdSkills, cvText) {
     // a skill is not being one: "React.js" extracts as React, never as itself,
     // so it stays a free token and the heuristic still finds it in a CV.
     const known = extractSkills(skill).has(canon);
+=======
+    // "Known" = skill-extract recognizes this token (canonicalize rewrote it,
+    // or SKILL_PATTERN matches it). For known skills the canonical-set lookup
+    // is authoritative and alias-safe. Unknown/free tokens canonicalize to
+    // themselves and fall through to the word-boundary heuristic below, which
+    // is byte-for-byte the prior behavior — jd-skill-gap keeps its own
+    // heuristics for free tokens (#1896 answer 2).
+    const known = canon !== skill || extractSkills(skill).size > 0;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     if (known && namedCanon.has(canon)) {
       existing.push(skill);
     } else if (known && proseCanon.has(canon)) {
       supportedByResume.push(skill);
+<<<<<<< HEAD
     } else if (!known && skillMentionedInText(skill, namedSkillsText)) {
       existing.push(skill);
     } else if (!known && skillMentionedInText(skill, proseText)) {
+=======
+    } else if (skillMentionedInText(skill, namedSkillsText)) {
+      existing.push(skill);
+    } else if (skillMentionedInText(skill, proseText)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       supportedByResume.push(skill);
     } else {
       gap.push(skill);
@@ -984,7 +1140,11 @@ function classifySkillGaps(jdSkills, cvText) {
 }
 
 // ── Exports (for test-all.mjs and other consumers) ───────────────────
+<<<<<<< HEAD
 export { extractJdSkills, extractJdSkillsByClass, skillMentionedInText, classifySkillGaps, diagnoseExtraction, diagnoseCoverage };
+=======
+export { extractJdSkills, skillMentionedInText, classifySkillGaps, diagnoseExtraction };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── CLI ──────────────────────────────────────────────────────────────
 
@@ -1071,6 +1231,7 @@ Python, Docker, Zookeeper
   eq('the named section stops at the h6 heading (Kubernetes stays prose)', deepCvResult.existing.includes('Kubernetes'), false);
   eq('prose under the h6 still classifies as supportedByResume', deepCvResult.supportedByResume.includes('Kubernetes'), true);
 
+<<<<<<< HEAD
   // Pandoc-flavored and differently named skills headings (#4879). The
   // issue's repro: skills under "## **[Technical Platforms & Tools]{.smallcaps}**"
   // were reported as resume prose, so the existing bucket was always empty.
@@ -1102,6 +1263,8 @@ Python, Docker, Zookeeper
   eq('every skills section counts, not just the first', twoSectionsResult.existing.sort(), ['Python', 'Terraform']);
   eq('prose between two skills sections stays prose', twoSectionsResult.supportedByResume, ['Docker']);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Regression: requirement headings that are full sentences or bare
   // uppercase rather than the noun forms ("Requirements", "Qualifications").
   // Each of these silently yielded ZERO skills, which is indistinguishable
@@ -1277,6 +1440,7 @@ Benefits and Perks (US Only)
   const crlfSkills = extractJdSkills(lineEndingJd.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n'));
   eq('CRLF JD extracts the same skills as the LF JD', crlfSkills, lfSkills);
   eq('CRLF JD extracts a non-zero number of skills', crlfSkills.length > 0, true);
+<<<<<<< HEAD
   const lfClassification = classifySkillGaps(lfSkills, fakeCv);
   const crlfClassification = classifySkillGaps(crlfSkills, fakeCv);
   eq(
@@ -1284,6 +1448,8 @@ Benefits and Perks (US Only)
     JSON.stringify(crlfClassification),
     JSON.stringify(lfClassification)
   );
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Regression (#1896): the reported bug. A CV alias and a JD's canonical name
   // must not read as a gap. Before the shared skill-extract canonicalization,
@@ -1318,6 +1484,7 @@ Maintained the internal Fabrikam-SDK build.
   eq('unknown token present in CV still matches (word-boundary fallback preserved)', freeResult.existing.includes('Fabrikam-SDK'), true);
   eq('unknown token absent from CV is still a real gap', freeResult.gap.includes('Contoso-Cloud'), true);
 
+<<<<<<< HEAD
   // Regression: a known skill is decided by the canonical sets alone. Falling
   // through to the word-boundary search matched the JD's spelling in prose that
   // skill-extract declines to count, so a marketing CV "fine-tuning the funnel"
@@ -1354,6 +1521,8 @@ Shipped a support assistant on Llama 3.
     ['React.js', 'TypeScript']
   );
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Regression (#2278): a JD the extractor cannot read returns zero skills, and
   // the three buckets then print exactly like "checked, no gaps found".
   // modes/pdf.md Step 4 uses this output as a gate, so the two cases have to be
@@ -1433,6 +1602,7 @@ Shipped a support assistant on Llama 3.
     false
   );
 
+<<<<<<< HEAD
   // Text copied from a rendered posting page has no list markers. Each
   // requirement is a bare line, and the next section is a bare heading
   // between blank lines.
@@ -1461,6 +1631,8 @@ Be a flexible thinker
     null
   );
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // An empty file is its own cause and should not be blamed on header matching.
   eq(
     'an empty JD is reported as empty-jd',
@@ -1468,6 +1640,7 @@ Be a flexible thinker
     'empty-jd'
   );
 
+<<<<<<< HEAD
   // Regression (#3601): Chinese headers (zh-TW / zh-CN) like 應徵條件 or 職務需求
   // must be recognized as requirement section openers, and headers like 工作內容
   // or 福利 must close the section.
@@ -1592,6 +1765,14 @@ Be a flexible thinker
     'inline zh header with ： and no separator is not read as a list',
     extractJdSkills('任职要求：Curious and kind\n').length,
     0
+=======
+  // The warning must carry a caller-facing message, not just a code — the agent
+  // following modes/pdf.md Step 4 surfaces this text to the user.
+  eq(
+    'the diagnosis carries a non-empty message',
+    diagnoseExtraction(unreadableJd, []).message.length > 0,
+    true
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   );
 
   console.log(`\njd-skill-gap self-test: ${passed} passed, ${failed} failed`);
@@ -1600,6 +1781,7 @@ Be a flexible thinker
 
 // ── Main ─────────────────────────────────────────────────────────────
 
+<<<<<<< HEAD
 // Derived from the flags this file actually accepts, so `--help` cannot
 // describe an option that does not exist.
 const USAGE = `Usage:
@@ -1614,6 +1796,9 @@ if (isMainModule(import.meta.url)) {
   // BEFORE any work: rejects unknown flags, then handles --help/-h. No
   // value-taking flags here, so no valueFlags/requireOperand options apply.
   validateFlags(args, KNOWN_FLAGS, USAGE);
+=======
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 if (selfTestMode) {
   runSelfTest();
 } else {
@@ -1623,8 +1808,12 @@ if (selfTestMode) {
     process.exit(1);
   }
   if (!existsSync(CV_PATH)) {
+<<<<<<< HEAD
     console.error(`Error: cv.md not found at ${CV_PATH}`);
     console.error('Create it there, or point CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR (or a .career-ops-data marker) at the directory that already has it.');
+=======
+    console.error(`Error: ${CV_PATH} not found — this is a user-layer file, create it first.`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     process.exit(1);
   }
 
@@ -1637,7 +1826,10 @@ if (selfTestMode) {
   // needs to say "nothing was classified" out loud - an empty three-bucket
   // object is otherwise indistinguishable from a clean bill of health.
   const diagnosis = diagnoseExtraction(jdText, jdSkills);
+<<<<<<< HEAD
   const coverage = diagnoseCoverage(jdText);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (summaryMode) {
     console.log(`\nJD Skill-Gap Check`);
@@ -1646,6 +1838,7 @@ if (selfTestMode) {
     console.log(`  ✅ Already in Skills section:   ${result.existing.join(', ') || '(none)'}`);
     console.log(`  📝 Mentioned in resume prose:   ${result.supportedByResume.join(', ') || '(none)'}`);
     console.log(`  ⚠️  Real gaps (not found anywhere): ${result.gap.join(', ') || '(none)'}`);
+<<<<<<< HEAD
     // Without a recognized skills heading every match lands in "prose", which
     // reads like a CV that lists no skills rather than a heading this script
     // did not recognize (#4879).
@@ -1654,6 +1847,8 @@ if (selfTestMode) {
       console.log('  ℹ️  No skills section recognized in cv.md (a heading containing "Skills" or "Competencies", or a top-level');
       console.log('     "Tools" / "Technologies" / "Tech Stack" heading), so nothing can be "already in Skills section".');
     }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     // An empty three-bucket summary is indistinguishable from a clean bill of
     // health, and modes/pdf.md Step 4 treats this output as a gate. Say out loud
@@ -1665,6 +1860,7 @@ if (selfTestMode) {
       console.log(`     ${diagnosis.message}`);
       console.log(`     (reason: ${diagnosis.reason})`);
     }
+<<<<<<< HEAD
     if (coverage) {
       console.log('');
       console.log('  ℹ️  PARTIAL COVERAGE: not every requirement was checked.');
@@ -1676,6 +1872,12 @@ if (selfTestMode) {
     // null when the run was conclusive, {reason, message} when it was not.
     // partialCoverage: null, or the requirement lines that were not read.
     console.log(JSON.stringify({ ...result, lowConfidence: diagnosis, partialCoverage: coverage }, null, 2));
+=======
+  } else {
+    // Additive key: existing consumers reading the three buckets are unaffected.
+    // null when the run was conclusive, {reason, message} when it was not.
+    console.log(JSON.stringify({ ...result, lowConfidence: diagnosis }, null, 2));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }
 } // end CLI guard

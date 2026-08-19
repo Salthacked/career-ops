@@ -26,6 +26,7 @@ func TestCanonicalizeArchetype(t *testing.T) {
 		{raw: "None", expected: "Unclassified"},
 		{raw: "Unknown", expected: "Unclassified"},
 		{raw: "random other role", expected: "Other / Cross-Functional"},
+<<<<<<< HEAD
 		// Word-boundary guards: short tokens (pm, ai, admin) must not match inside unrelated words
 		{raw: "AI Development Lead", expected: "Other / Cross-Functional"},
 		{raw: "Deployment Engineer", expected: "Other / Cross-Functional"},
@@ -40,6 +41,8 @@ func TestCanonicalizeArchetype(t *testing.T) {
 		{raw: "Senior PMs", expected: "Product & Program Mgmt"},
 		{raw: "AI PMs", expected: "Technical AI PM"},
 		{raw: "Headless CMS Engineers", expected: "Other / Cross-Functional"},
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	for _, tt := range tests {
@@ -50,6 +53,7 @@ func TestCanonicalizeArchetype(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 func TestDeriveSeniorityWordBoundaries(t *testing.T) {
 	tests := []struct {
 		role string
@@ -88,6 +92,8 @@ func TestDeriveSeniorityWordBoundaries(t *testing.T) {
 	}
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 func TestCanonicalizeLocation(t *testing.T) {
 	tests := []struct {
 		raw      string
@@ -122,6 +128,7 @@ func TestCanonicalizeLocation(t *testing.T) {
 		{raw: "munich,", expected: "Munich"},
 		// Trailing-comma with whitespace: "Berlin, " -> state trims to "" -> return city
 		{raw: "Berlin, ", expected: "Berlin"},
+<<<<<<< HEAD
 		// Regional and city acronyms preserve canonical uppercase casing
 		{raw: "usa", expected: "USA"},
 		{raw: "uk", expected: "UK"},
@@ -129,6 +136,8 @@ func TestCanonicalizeLocation(t *testing.T) {
 		{raw: "emea", expected: "EMEA"},
 		{raw: "apac", expected: "APAC"},
 		{raw: "latam", expected: "LATAM"},
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	for _, tt := range tests {
@@ -145,7 +154,10 @@ func TestComputeStatsMetrics(t *testing.T) {
 		{
 			Archetype: "Technical AI PM",
 			Score:     4.5,
+<<<<<<< HEAD
 			HasScore:  true,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			WorkMode:  "Remote",
 			Location:  "Berlin",
 			PayMax:    180000,
@@ -155,7 +167,10 @@ func TestComputeStatsMetrics(t *testing.T) {
 		{
 			Archetype: "Senior AI Product Manager",
 			Score:     4.0,
+<<<<<<< HEAD
 			HasScore:  true,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			WorkMode:  "Remote",
 			Location:  "Berlin",
 			PayMax:    200000,
@@ -165,7 +180,10 @@ func TestComputeStatsMetrics(t *testing.T) {
 		{
 			Archetype: "Solutions Architect AI",
 			Score:     3.2,
+<<<<<<< HEAD
 			HasScore:  true,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			WorkMode:  "Hybrid",
 			Location:  "Munich",
 			PayMax:    120000,
@@ -175,7 +193,10 @@ func TestComputeStatsMetrics(t *testing.T) {
 		{
 			Archetype: "Research Scientist",
 			Score:     2.1,
+<<<<<<< HEAD
 			HasScore:  true,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			WorkMode:  "Onsite",
 			Location:  "Munich",
 			PayMax:    90000,
@@ -311,6 +332,7 @@ func TestComputeStatsMetrics(t *testing.T) {
 		t.Errorf("expected QualityBarPct ~50.0, got %f", metrics.QualityBarPct)
 	}
 }
+<<<<<<< HEAD
 
 // Every tier label ComputeStatsMetrics can emit is in ScoreTierLabels, in its
 // order. The stats screen colours slices by looking a label up there, so a
@@ -327,3 +349,5 @@ func TestScoreTiersUseTheExportedLabels(t *testing.T) {
 		}
 	}
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

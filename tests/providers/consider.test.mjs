@@ -16,12 +16,21 @@ try {
   if (consider.id === 'consider') pass('consider.id is "consider"');
   else fail(`consider.id is ${JSON.stringify(consider.id)}`);
 
+<<<<<<< HEAD
   const okEntry = { name: 'Acme Ventures', consider_board: 'acme-portfolio', careers_url: 'https://jobs.acmevc.example/jobs' };
   const hit = consider.detect(okEntry);
   if (hit && hit.url === 'https://jobs.acmevc.example/api-boards/search-jobs') pass('consider.detect() claims a valid https board');
   else fail(`consider.detect() returned ${JSON.stringify(hit)}`);
 
   if (consider.detect({ name: 'X', careers_url: 'https://jobs.acmevc.example/jobs' }) === null) {
+=======
+  const okEntry = { name: 'Founderful', consider_board: 'wingman', careers_url: 'https://jobs.founderful.com/jobs' };
+  const hit = consider.detect(okEntry);
+  if (hit && hit.url === 'https://jobs.founderful.com/api-boards/search-jobs') pass('consider.detect() claims a valid https board');
+  else fail(`consider.detect() returned ${JSON.stringify(hit)}`);
+
+  if (consider.detect({ name: 'X', careers_url: 'https://jobs.founderful.com/jobs' }) === null) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     pass('consider.detect() returns null without consider_board');
   } else {
     fail('consider.detect() must require consider_board');
@@ -29,7 +38,11 @@ try {
 
   // SSRF: non-https + IP-literal + loopback/internal hosts are all rejected.
   const considerEvil = [
+<<<<<<< HEAD
     ['http://jobs.acmevc.example/jobs', 'non-https'],
+=======
+    ['http://jobs.founderful.com/jobs', 'non-https'],
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     ['https://127.0.0.1/jobs', 'IPv4 loopback'],
     ['https://169.254.169.254/jobs', 'cloud metadata IPv4'],
     ['https://[::1]/jobs', 'IPv6 loopback'],
@@ -44,6 +57,7 @@ try {
   }
   if (considerBlocked === considerEvil.length) pass(`consider host guard rejects ${considerEvil.length} unsafe hosts (SSRF)`);
 
+<<<<<<< HEAD
   // Shared no-op stub: prevents acquireCsrfHandshake from touching the network
   // in unit tests. Tests that verify CSRF behaviour supply their own stub below.
   const noHandshake = async () => ({ cookie: null, csrfToken: null });
@@ -55,6 +69,14 @@ try {
     fetchJson: async (_url, opts) => {
       considerOpts = opts;
       return { jobs: [{ title: 'AI Eng', url: 'https://jobs.acmevc.example/x', companyName: 'Acme', locations: ['Remote'], timeStamp: '2026-01-02' }] };
+=======
+  // fetch() passes redirect:'error' on the happy path.
+  let considerOpts = null;
+  const considerJobs = await consider.fetch(okEntry, {
+    fetchJson: async (_url, opts) => {
+      considerOpts = opts;
+      return { jobs: [{ title: 'AI Eng', url: 'https://jobs.founderful.com/x', companyName: 'Acme', locations: ['Remote'], timeStamp: '2026-01-02' }] };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     },
   });
   if (considerOpts?.redirect === 'error') pass('consider.fetch() passes redirect:"error"');
@@ -69,12 +91,17 @@ try {
   // A non-positive stamp is treated as missing, not as 1970 (which would read
   // as permanently stale to the freshness filter).
   const considerZeroStamp = await consider.fetch(okEntry, {
+<<<<<<< HEAD
     _acquireHandshake: noHandshake,
     fetchJson: async () => ({ jobs: [{ title: 'T', url: 'https://jobs.acmevc.example/y', companyName: 'Acme', timeStamp: 0 }] }),
+=======
+    fetchJson: async () => ({ jobs: [{ title: 'T', url: 'https://jobs.founderful.com/y', companyName: 'Acme', timeStamp: 0 }] }),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   });
   if (considerZeroStamp[0]?.postedAt == null) pass('consider.fetch() treats a 0 timeStamp as missing, not epoch 0');
   else fail(`consider.fetch() postedAt for timeStamp=0 = ${JSON.stringify(considerZeroStamp[0]?.postedAt)}`);
 
+<<<<<<< HEAD
   // workplaceType comes from the board's remote and hybrid flags. Both flags,
   // or neither, set no type: the role can be done either way, or onsite.
   const considerModes = await consider.fetch(okEntry, {
@@ -112,6 +139,8 @@ try {
     pass('consider.fetch() sets no salary for an hourly or monthly figure, a zero or text bound, a missing currency or no salary');
   else fail(`consider.fetch() no-salary cases = ${JSON.stringify(salaries.slice(3))}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // fetch() refuses an unsafe host BEFORE touching the network.
   let considerThrew = false;
   try {
@@ -124,13 +153,19 @@ try {
   else fail('consider.fetch() must throw on an unsafe host without fetching');
 
   // Malformed / empty payloads → empty array, no crash.
+<<<<<<< HEAD
   const considerEmpty = await consider.fetch(okEntry, { _acquireHandshake: noHandshake, fetchJson: async () => ({}) });
   const considerNoUrl = await consider.fetch(okEntry, { _acquireHandshake: noHandshake, fetchJson: async () => ({ jobs: [{ title: 'No URL' }] }) });
+=======
+  const considerEmpty = await consider.fetch(okEntry, { fetchJson: async () => ({}) });
+  const considerNoUrl = await consider.fetch(okEntry, { fetchJson: async () => ({ jobs: [{ title: 'No URL' }] }) });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (Array.isArray(considerEmpty) && considerEmpty.length === 0 && Array.isArray(considerNoUrl) && considerNoUrl.length === 0) {
     pass('consider.fetch() tolerates malformed/empty payloads');
   } else {
     fail(`consider.fetch() malformed handling: ${JSON.stringify({ considerEmpty, considerNoUrl })}`);
   }
+<<<<<<< HEAD
   // ── CSRF handshake ──────────────────────────────────────────────────────────
 
   // The handshake must be called with the board origin (not the full careers_url).
@@ -697,6 +732,8 @@ try {
   const probeLaterFailure = await walkRun({}, { maxPages: 2, shape: failing(httpError(500)) });
   if (probeLaterFailure.thrown?.status === 500 && probeLaterFailure.metas.length === 2) pass('consider.fetch() passes a later page rejection to a probe unchanged');
   else fail(`consider.fetch() probe later failure: ${JSON.stringify({ thrown: probeLaterFailure.thrown?.message, requests: probeLaterFailure.metas.length })}`);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`consider provider tests crashed: ${e.message}`);
 }

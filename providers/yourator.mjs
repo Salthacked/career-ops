@@ -1,8 +1,11 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
 
+<<<<<<< HEAD
 import { sleep } from './_http.mjs';
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Yourator provider — yourator.co, a Taiwanese job board focused on startups
 // and digital roles. Public JSON API, no auth, no cookie, no Referer:
 //
@@ -11,8 +14,12 @@ import { sleep } from './_http.mjs';
 //       salary, lastActiveAt, location, companyId, tags, company: { brand, … },
 //       thirdPartyUrl, externalSource } ], recommendedJobs, trendingKeywords } }
 //
+<<<<<<< HEAD
 // Configure via a `job_boards` (or `tracked_companies`) entry with
 // `provider: yourator`:
+=======
+// Wire in as a tracked_companies entry:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //
 //   - name: Yourator (Taiwan startup board)
 //     provider: yourator
@@ -203,7 +210,11 @@ export default {
       // intermediate page would silently truncate the board.
       if (json.payload.hasMore !== true) break;
       if (page < maxPages) {
+<<<<<<< HEAD
         await sleep(PAGE_DELAY_MS, ctx);
+=======
+        await (ctx.sleep ? ctx.sleep(PAGE_DELAY_MS) : new Promise(r => setTimeout(r, PAGE_DELAY_MS)));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       }
     }
     return out;

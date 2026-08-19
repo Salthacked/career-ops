@@ -13,11 +13,15 @@
  * @returns {number}
  */
 export function intInRange(val, def, min, max) {
+<<<<<<< HEAD
   if (val === undefined || val === null || typeof val === 'boolean' || String(val).trim() === '') return def;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const n = Number(val);
   if (!Number.isFinite(n)) return def;
   return Math.min(max, Math.max(min, Math.trunc(n)));
 }
+<<<<<<< HEAD
 
 /** @param {string} text */
 export const hasControlChar = (text) => [...text].some((c) => c < ' ' || c === '\u007f');
@@ -41,3 +45,5 @@ export function boundedPositiveInt(value, fallback, cap) {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? Math.min(parsed, cap) : fallback;
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

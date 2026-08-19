@@ -69,6 +69,7 @@ const NAMED_ENTITIES = {
   Yacute: 'Ý',
   // Punctuation these same pages emit around titles.
   deg: '°', hellip: '…', laquo: '«', raquo: '»', ndash: '–', mdash: '—',
+<<<<<<< HEAD
   // URL punctuation and whitespace for the default (title) decoder. Attribute mode
   // reads the full table in _html-entity-table.mjs, not this one.
   colon: ':', sol: '/',
@@ -166,13 +167,74 @@ export function decodeEntities(s, { bareNumeric = false, text = false } = {}) {
       // `&#0;` in a title is visible and inert; a decoded NUL is neither.
       return isEmittableCodePoint(code) ? String.fromCodePoint(code) : m;
     }
+=======
+  lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201C', rdquo: '\u201D', middot: '·', euro: '€',
+};
+
+const CASE_INSENSITIVE_NAMES = new Set(['amp', 'lt', 'gt', 'quot', 'apos', 'nbsp']);
+
+/**
+ * Whether a numeric reference names a code point this decoder will emit.
+ *
+ * The set is XML 1.0 §2.2 Char. That standard is used rather than a bare
+ * `code <= 0x10FFFF` bound because the bound only prevents fromCodePoint from
+ * throwing — it says nothing about whether the result is safe to put in a job
+ * title. It admits NUL, the C0 controls, and the two noncharacters U+FFFE and
+ * U+FFFF, all of which fromCodePoint will happily emit.
+ *
+ * That matters because of where the output goes. A decoded title is not
+ * displayed and discarded: it is written to the scan history, the pipeline, the
+ * tracker, and every document generated downstream. A NUL or a lone surrogate
+ * entering there is not a rendering artefact — it truncates C-string-backed
+ * consumers, produces ill-formed UTF-8 on serialization, and is tedious to
+ * trace back to one malformed entity in one posting weeks later. The feed host
+ * controls this input, so "no legitimate page does that" is not a guarantee.
+ *
+ * Tab, LF and CR are explicitly kept: they are legal per §2.2, they appear in
+ * real postings, and the callers already normalize whitespace.
+ *
+ * NaN needs no separate guard — it fails every comparison below — so this one
+ * predicate subsumes the previous Number.isFinite / >= 0 / <= 0x10FFFF /
+ * surrogate checks, and fromCodePoint cannot throw on what survives it.
+ *
+ * Deliberately NOT done here: the HTML5 windows-1252 remap of C1 references
+ * (`&#146;` → U+2019). Those code points are legal under §2.2, so they pass
+ * through and decode to the raw C1 control exactly as before. Adding that
+ * mapping is a real improvement for the HTML providers, but it changes output
+ * rather than rejecting bad input, so it belongs in its own change.
+ *
+ * @param {number} code
+ */
+function isEmittableCodePoint(code) {
+  return code === 0x9 || code === 0xa || code === 0xd
+    || (code >= 0x20 && code <= 0xd7ff)
+    || (code >= 0xe000 && code <= 0xfffd)
+    || (code >= 0x10000 && code <= 0x10ffff);
+}
+
+/** @param {string} s */
+export function decodeEntities(s) {
+  return s.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (m, body) => {
+    if (body[0] === '#') {
+      const isHex = body[1] === 'x' || body[1] === 'X';
+      const code = parseInt(body.slice(isHex ? 2 : 1), isHex ? 16 : 10);
+      // Anything outside the emittable set is left exactly as written. Raw
+      // `&#0;` in a title is visible and inert; a decoded NUL is neither.
+      return isEmittableCodePoint(code) ? String.fromCodePoint(code) : m;
+    }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Letter entities are CASE-SENSITIVE: `&Eacute;` is É, not é. Looking the
     // name up lowercased would make every uppercase entry unreachable and
     // silently decode `&Eacute;` to the lowercase letter. Only the XML five and
     // nbsp are matched case-insensitively, which is where legacy pages really do
     // write `&AMP;`.
+<<<<<<< HEAD
     if (Object.hasOwn(NAMED_ENTITIES, ref)) return NAMED_ENTITIES[ref];
     const lower = ref.toLowerCase();
+=======
+    if (Object.hasOwn(NAMED_ENTITIES, body)) return NAMED_ENTITIES[body];
+    const lower = body.toLowerCase();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return CASE_INSENSITIVE_NAMES.has(lower) ? NAMED_ENTITIES[lower] : m;
   });
 }

@@ -35,7 +35,11 @@ func TestComputeProgressMetricsCountsHiredInEveryStage(t *testing.T) {
 		label string
 		want  int
 	}{
+<<<<<<< HEAD
 		{"Tracked", 1},
+=======
+		{"Evaluated", 1},
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		{"Applied", 1},
 		{"Responded", 1},
 		{"Interview", 1},
@@ -54,11 +58,19 @@ func TestComputeProgressMetricsCountsHiredInEveryStage(t *testing.T) {
 // With a hire in the denominator and numerator, the rates must be real numbers
 // rather than the 0%% the missing tiers produced.
 func TestComputeProgressMetricsRatesIncludeHired(t *testing.T) {
+<<<<<<< HEAD
 	// Rejection is a reply, but does not by itself prove an interview or offer.
 	pm := ComputeProgressMetrics(appsWithStatuses("Hired", "Rejected"))
 
 	if pm.ResponseRate != 100 {
 		t.Errorf("ResponseRate = %v, want 100", pm.ResponseRate)
+=======
+	// 1 hired + 1 rejected: everApplied = 2, everResponded/Interview/Offer = 1.
+	pm := ComputeProgressMetrics(appsWithStatuses("Hired", "Rejected"))
+
+	if pm.ResponseRate != 50 {
+		t.Errorf("ResponseRate = %v, want 50", pm.ResponseRate)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 	if pm.InterviewRate != 50 {
 		t.Errorf("InterviewRate = %v, want 50", pm.InterviewRate)
@@ -68,6 +80,7 @@ func TestComputeProgressMetricsRatesIncludeHired(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 func TestComputeProgressMetricsTreatsAssessmentAsRespondedBeforeInterview(t *testing.T) {
 	pm := ComputeProgressMetrics(appsWithStatuses("Assessment"))
 
@@ -85,6 +98,8 @@ func TestComputeProgressMetricsTreatsAssessmentAsRespondedBeforeInterview(t *tes
 	}
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // The cumulative tiers must stay ordered: each stage is a superset of the next.
 func TestComputeProgressMetricsFunnelIsMonotonic(t *testing.T) {
 	pm := ComputeProgressMetrics(appsWithStatuses(
@@ -104,9 +119,15 @@ func TestComputeProgressMetricsFunnelIsMonotonic(t *testing.T) {
 	if applied != 6 {
 		t.Errorf("Applied = %d, want 6", applied)
 	}
+<<<<<<< HEAD
 	// responded = responded+interview+offer+hired+rejected = 5
 	if responded != 5 {
 		t.Errorf("Responded = %d, want 5", responded)
+=======
+	// responded = responded+interview+offer+hired = 4
+	if responded != 4 {
+		t.Errorf("Responded = %d, want 4", responded)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 	// interview = interview+offer+hired = 3
 	if interview != 3 {
@@ -117,6 +138,7 @@ func TestComputeProgressMetricsFunnelIsMonotonic(t *testing.T) {
 		t.Errorf("Offer = %d, want 2", offer)
 	}
 }
+<<<<<<< HEAD
 
 // The top funnel stage counts every tracked row, scored or not — a row
 // backfilled without an evaluation (#1799) sits there with no score. So it must
@@ -154,3 +176,5 @@ func TestComputeProgressMetricsActiveAppsAreInFlight(t *testing.T) {
 		t.Fatalf("ActiveApps = %d, want 5", pm.ActiveApps)
 	}
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

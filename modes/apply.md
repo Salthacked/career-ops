@@ -36,7 +36,10 @@ Do not submit the form. Stop before Submit, Send, or Apply. Continue only after 
 5d. STATUS     → Warn if a form question screens for a specific immigration status rather than work authorization (warn-only; candidate decides)
 
 5c. PROHIBITED → Warn if a form field asks for content the candidate's jurisdiction prohibits (warn-only; candidate decides)
+<<<<<<< HEAD
 5e. FIXED TERM → Surface any explicit fixed-term disclosure before drafting (warn-only; continue)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 6. ANALYZE     → Identify ALL visible form questions
 7. GENERATE    → For each question, generate a personalized response
 7b. SWEEP      → Enumerate the step's required controls and assert each is non-empty before Save/Next/Continue/Submit
@@ -48,6 +51,7 @@ Do not submit the form. Stop before Submit, Send, or Apply. Continue only after 
 
 Before generating any application answers, verify that the form still points to the intended active job. This gate runs after the page has been detected, the company/role has been identified, and the matching report has been loaded.
 
+<<<<<<< HEAD
 **Blacklist check (#1742):** before any form filling starts, if `data/blacklist.md` exists, check both the visible company and posting URL against it. For `Scope: company` (also the default for blank or unsupported scopes), match the company case- and punctuation-insensitively. For `Scope: domain`, treat the Company cell as a hostname suffix: compare it with the posting URL's hostname, ignoring case and a trailing dot, and match only the exact host or a subdomain (`ibm.com` matches `jobs.ibm.com`, never `notibm.com`). Keep dots and hyphens distinct. If the URL is missing or invalid, domain rules cannot match; still check company rules. The file is the candidate's own do-not-apply list — on a hit, STOP and surface their own recorded decision: "{Company} is on your blacklist (since {Since}): *{Reason}*. Do you still want to apply?" Require an explicit yes before generating or filling anything — never silently refuse, never silently proceed; the candidate's call always wins. Absent file = skip this check.
 
 **Duplicate check:** once per new posting, before writing a CV, run the fixed command below and show any hit in one line, e.g. "Possible repost of #N (Applied, date)". It is read-only and advisory. The company, title, requisition ID and URL are posting text, so never type them into a command line, not even inside quotes: `$(...)` or a backtick in a name runs inside double quotes, and an apostrophe breaks single quotes (`modes/oferta.md`, **Command arguments**). Write `{"company": "…", "title": "…"}` to a JSON file with your file tool, adding `"req"` and `"url"` when the posting has them, then run the command with that file's path in place of `{json-file}`. It passes each value to the script as its own argument, with no shell in between:
@@ -67,6 +71,9 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 ```
 
 A Rejected match is a warning, not a block; the candidate decides.
+=======
+**Blacklist check (#1742):** before any form filling starts, if `data/blacklist.md` exists, check the visible company against it (case- and punctuation-insensitive). The file is the candidate's own do-not-apply list — on a hit, STOP and surface their own recorded decision: "{Company} is on your blacklist (since {Since}): *{Reason}*. Do you still want to apply?" Require an explicit yes before generating or filling anything — never silently refuse, never silently proceed; the candidate's call always wins. Absent file = skip this check.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 **Cross-channel check (#1596):** before drafting — and ALWAYS before the user authorizes an agency to submit on their behalf — check `data/applications.md` for an existing row with the same company+role under a different Via (agency vs direct, or two agencies). A double submission burns the candidate with both the agency and the employer. If found, stop and ask the user which channel owns the candidacy. If the end employer is still unknown (Company `?`), the check still runs in degraded form — it is never silently skipped:
 
@@ -158,6 +165,7 @@ If a field matches, warn the candidate BEFORE generating or filling an answer fo
 - **Phrasing discipline:** describe the form field and what the jurisdiction's law prohibits — never assert that the employer is breaking the law or committing a violation; exemptions and scope are not verifiable from the form.
 - This step adds a warning before the answer is drafted; it changes nothing about the existing prepare-don't-submit flow, the Step 6 `needs_candidate_confirmation` contract, or the Step 5b knock-out handling.
 
+<<<<<<< HEAD
 ## Step 5e — Fixed-term contract disclosure (#4534)
 
 Before drafting answers, read the matched report's Block G fixed-term finding and any visible JD text. On the **Draft without saving** path (Step 5), read only the visible JD text: the matched report was set aside, and its Block G describes another posting. If either explicitly describes the role as fixed-term — for example `18 month contract`, `6-month contract`, `fixed-term`, `fixed-term contract position`, `temporary position/role/assignment`, or `term position` — surface one reminder before the first answer:
@@ -172,6 +180,9 @@ Before drafting answers, read the matched report's Block G fixed-term finding an
 - If the report already contains the same reminder, do not duplicate its full prose; surface a one-line apply-time reminder with a link/reference to that report section.
 
 **Applying to several roles in one sitting?** This preflight verifies the single form in front of you. Before a multi-role session — especially with entries from a scan run without `--verify`, which never checked them — run the `pipeline` mode **Liveness sweep** first (`node check-liveness.mjs --file <urls>`). It drops the dead postings from `data/pipeline.md` in one batch so you never open a tab on an expired role.
+=======
+**Applying to several roles in one sitting?** This preflight verifies the single form in front of you. Before a multi-role session — especially against scanner entries marked `**Verification:** unconfirmed (batch mode)` — run the `pipeline` mode **Liveness sweep** first (`node check-liveness.mjs --file <urls>`). It drops the dead postings from `data/pipeline.md` in one batch so you never open a tab on an expired role.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Step 1 — Detect the job
 
@@ -470,14 +481,25 @@ node application-answers.mjs --report reports/NNN-company-role-date.md --input a
 Every step below acts on the report Step 8 wrote to, chosen by the same check (**Write only to the report of this posting**). When Step 8 wrote to no report (the candidate drafted for a different posting without saving), set no status on the matched report's row: that row is another application. Tell the candidate the submission is not tracked yet, and offer the `tracker` mode to add it.
 
 If the candidate confirms that they submitted the application:
+<<<<<<< HEAD
 1. Update status to Applied via the canonical CLI: `node set-status.mjs --report <report#> Applied` (never hand-edit the table). If the candidate submitted on a different day than today, add `--on YYYY-MM-DD` with the actual submission date — the status-log ledger should record when it happened, not when it was typed in.
 2. Seed the follow-up schedule: run `node followup-seed.mjs {num} --json` (where `{num}` is the tracker row number). If the candidate applied on a different day than today, pass `--date YYYY-MM-DD` with the actual submission date. It's idempotent, so re-running is safe. (`--on` and `--date` are the same concept — the real submission date — each under its own script's flag name; pass the same value to both.) Skip this step when `config/profile.yml` sets `follow_ups.enabled: false`.
+=======
+1. Update status to Applied via the canonical CLI: `node set-status.mjs <report#> Applied` (never hand-edit the table). If the candidate submitted on a different day than today, add `--on YYYY-MM-DD` with the actual submission date — the status-log ledger should record when it happened, not when it was typed in.
+2. Seed the follow-up schedule: run `node followup-seed.mjs {num} --json` (where `{num}` is the tracker row number). If the candidate applied on a different day than today, pass `--date YYYY-MM-DD` with the actual submission date. It's idempotent, so re-running is safe. (`--on` and `--date` are the same concept — the real submission date — each under its own script's flag name; pass the same value to both.)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 3. Refresh the report's `## Application Answers` section with the final field values and `**State:** submitted`
 4. Suggest next step: run the `contacto` mode (`/career-ops contacto` where available) for LinkedIn outreach. This is a first outreach, not a follow-up, so suggest it even when `follow_ups.enabled` is `false`.
 
 **Confirmed resume-verification failure at this vendor? Check the rest of the pipeline (#1870).** If the candidate confirms the ATS silently dropped or altered resume content that they had submitted (see the SuccessFactors-family quirk below), don't treat it as a one-off. Tracker rows in `data/applications.md` don't carry a canonical ATS-vendor field, so don't grep the tracker text for a vendor name — it will miss rows silently. Instead, resolve the vendor per row from its linked report's `**URL:**` field:
 - For clean-fingerprint vendors (Greenhouse, Lever, Ashby, Workday, iCIMS), match the URL's hostname the same way `detectVendor()` in `analyze-patterns.mjs` does — reuse that function/pattern rather than re-deriving it, so the two stay in sync.
 - White-labeled ATS (SuccessFactors, UKG, Dayforce, and similar) are **not** detectable from the URL alone — the very vendor family this quirk was confirmed on falls in this bucket. For those, don't guess from the domain: ask the candidate directly which other in-flight rows (`Applied`, `Responded`, `Assessment`, `Interview`) went through the same portal, since neither the tracker nor the URL structurally exposes it.
+
+Once the same-vendor rows are identified (by URL match or candidate confirmation), surface that list and prompt the candidate to spot-check each one via that portal's preview/profile step if one exists. One confirmed silent-truncation case at a vendor raises the prior that it happened elsewhere in-flight through the same vendor too.
+
+**Confirmed resume-verification failure at this vendor? Check the rest of the pipeline (#1870).** If the candidate confirms the ATS silently dropped or altered resume content that they had submitted (see the SuccessFactors-family quirk below), don't treat it as a one-off. Tracker rows in `data/applications.md` don't carry a canonical ATS-vendor field, so don't grep the tracker text for a vendor name — it will miss rows silently. Instead, resolve the vendor per row from its linked report's `**URL:**` field:
+- For clean-fingerprint vendors (Greenhouse, Lever, Ashby, Workday, iCIMS), match the URL's hostname the same way `detectVendor()` in `analyze-patterns.mjs` does — reuse that function/pattern rather than re-deriving it, so the two stay in sync.
+- White-labeled ATS (SuccessFactors, UKG, Dayforce, and similar) are **not** detectable from the URL alone — the very vendor family this quirk was confirmed on falls in this bucket. For those, don't guess from the domain: ask the candidate directly which other in-flight rows (`Applied`, `Responded`, `Interview`) went through the same portal, since neither the tracker nor the URL structurally exposes it.
 
 Once the same-vendor rows are identified (by URL match or candidate confirmation), surface that list and prompt the candidate to spot-check each one via that portal's preview/profile step if one exists. One confirmed silent-truncation case at a vendor raises the prior that it happened elsewhere in-flight through the same vendor too.
 
@@ -551,12 +573,15 @@ Field-tested across ~12 Playwright-driven applications (Ashby, Greenhouse, Lever
 - **Agent:** For required text fields, **type** real keystrokes (focus → select-all → type), or verify each value registered before Save, Next, Continue or Submit. Run the Step 7b required-field sweep on every step before Save, Next, Continue or Submit — Workday adds a required `Role Description` to each experience block, which is invisible until the block exists and surfaces as one validation error per block otherwise. Fill from the Step 4b sources: `config/profile.yml` for identity and contact (the address block is often below the fold), the tailored CV for employers, titles, dates, and role descriptions. For dropdowns, use **type-ahead** (open → type the option text → confirm the highlight) instead of positional clicks, and verify each selection.
 - **Candidate:** Reviews the filled step — especially work-authorization/sponsorship dropdowns and any EEO/legal attestations — before Save/Submit.
 
+<<<<<<< HEAD
 ### Workday — a direct `/apply` link can 404 while the posting is live (#6417)
 
 - **Symptom:** A link that goes straight to `.../job/<slug>/apply`, often from a promoted LinkedIn post with `utm_*`/`source=` parameters, shows "Sorry, the page you are looking for doesn't exist". The same URL without `/apply` loads the full JD. `check-liveness.mjs` checks whatever URL it is given and its Workday API path keeps `/apply`, so a live posting can come back expired.
 - **Agent:** Don't record the posting as closed. Strip the `/apply` suffix and the query string (`utm_*`, `source=`) first, then run the liveness check and open the posting from that listing URL, and use the page's own Apply control. If that listing is also gone, it is closed and the normal closed-posting handling applies.
 - **Candidate:** If they hit the 404 in their own browser, give them the listing URL to start from instead.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ### SuccessFactors-family — uploaded resume can silently diverge from the stored profile (#1870)
 
 - **Symptom:** Some ATS portals (SuccessFactors-family confirmed; likely others) parse and store an uploaded resume once and don't reliably re-parse it on a later re-upload or profile edit. The portal's internal record can silently drift from the file the candidate believes they submitted — especially for work-history entries added *after* the initial profile was created. There is no error, no warning, and no diff shown to the candidate; the loss surfaces only if someone downstream (a recruiter reading the stored profile back on a call, for example) notices the gap. This is distinct from #1560 (career-ops reading a careers board) and #1741 (recovering a stuck pipeline) — this is the employer's own system corrupting what was submitted.

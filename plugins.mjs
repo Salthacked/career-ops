@@ -21,8 +21,11 @@ import { randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, writeFileSync, rmSync, mkdirSync, statSync } from 'fs';
 import { fileURLToPath } from 'url';
 import * as yaml from 'js-yaml';
+<<<<<<< HEAD
 import { hasYamlContent, loadYaml } from './lib/yaml-document.mjs';
 import { validateFlags, flagValue } from './lib/cli-flags.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 import {
   discoverPlugins, pluginRoots, loadPluginConfig, pluginStatus,
@@ -300,6 +303,7 @@ async function cmdRun(args) {
     const skipped = formatSkipCounts(counts);
     console.log(`${id} ${hook}: ${found.length} found, ${jobs.length} new${skipped ? ` (skipped: ${skipped})` : ''}.`);
     if (dryRun) { jobs.slice(0, 20).forEach(j => console.log(`  • ${j.title} — ${j.url}`)); console.log('(--dry-run: pipeline not written)'); return; }
+<<<<<<< HEAD
     if (jobs.length) {
       await appendToPipeline(jobs, { pipelinePath: PIPELINE_PATH });
       // Recorded so the next ingest, and every scanner, sees these as known.
@@ -308,6 +312,9 @@ async function cmdRun(args) {
       if (manifest.jobPostings) await appendToScanHistory(jobs, localToday(), 'added');
       console.log(`→ Appended ${jobs.length} to ${PIPELINE_LABEL}. Run /career-ops pipeline to evaluate.`);
     }
+=======
+    if (jobs.length) { await appendToPipeline(jobs); console.log(`→ Appended ${jobs.length} to data/pipeline.md. Run /career-ops pipeline to evaluate.`); }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return;
   }
 

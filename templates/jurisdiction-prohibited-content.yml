@@ -77,6 +77,7 @@ entries:
       - "Ogletree Deakins analysis of California Labor Code 432.3 salary history inquiry ban (AB 168)"
       - "Jackson Lewis guidance on California's salary history ban effective January 1, 2018"
 
+<<<<<<< HEAD
   # Norway: national law, so the key is the country code alone (as the US key in
   # immigration-status-requirements.yml). Quoted: a YAML 1.1 parser reads a bare
   # NO as boolean false. Verified on lovdata.no and ldo.no 2026-11-06.
@@ -126,6 +127,8 @@ entries:
       - "Lovdata — arbeidsmiljøloven § 13-4 Innhenting av opplysninger ved ansettelse (current wording in force 2018-01-01) and § 9-3 Innhenting av helseopplysninger ved ansettelse (lovdata.no/dokument/NL/lov/2005-06-17-62)"
       - "Likestillings- og diskrimineringsombudet — Diskriminerende spørsmål på jobbintervju (ldo.no/diskrimineringssituasjoner/diskriminerende-sporsmal-pa-jobbintervju/)"
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # Known candidate rows for contributors — NOT entries yet. Each needs its own
 # verified statute citation + effective date + matching-scope check before
 # being promoted to an entry (scopes vary a lot; verify individually):

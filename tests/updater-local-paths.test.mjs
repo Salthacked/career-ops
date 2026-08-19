@@ -139,6 +139,7 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
   }
 }
 
+<<<<<<< HEAD
 // ── 8. An ancestor of a SYSTEM_PATHS entry is refused too ──
 //    A local declaration is consumed as a protected path later in apply().
 //    Declaring `modes/` used to pass this validation because the manifest
@@ -224,6 +225,9 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
 }
 
 // ── 10. Absolute paths and parent-directory escapes are refused ──
+=======
+// ── 8. Absolute paths and parent-directory escapes are refused ──
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //    The declaration is a repo-relative statement about this checkout. A path
 //    that leaves it can only widen the "never touch" set over files the
 //    updater does not own.
@@ -243,7 +247,11 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
   }
 }
 
+<<<<<<< HEAD
 // ── 11. The declaration file never declares itself away ──
+=======
+// ── 9. The declaration file never declares itself away ──
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //    It is gitignored, so it is not a tracked file and needs no coverage; a
 //    self-reference is a sign of a confused config, not a valid statement.
 {
@@ -287,8 +295,12 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
   g('config', 'commit.gpgsign', 'false');
   g('config', 'core.hooksPath', join(dir, 'no-such-hooks'));
 
+<<<<<<< HEAD
   mkdirSync(join(dir, 'lib'), { recursive: true });
   for (const f of ['validate-system-paths-coverage.mjs', 'update-system.mjs', 'lib/update-manifest.mjs']) {
+=======
+  for (const f of ['validate-system-paths-coverage.mjs', 'update-system.mjs']) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     copyFileSync(join(ROOT, f), join(dir, f));
   }
   // A fork-local file upstream has never heard of — the reported case.
@@ -411,6 +423,7 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
   }
 }
 
+<<<<<<< HEAD
 // ── 19. Non-canonical spellings of a system path are refused ──
 //
 // userLayerViolations() compares against git's changed-path format, which is
@@ -469,4 +482,6 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 for (const dir of roots) rmSync(dir, { recursive: true, force: true });

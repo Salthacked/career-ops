@@ -15,6 +15,7 @@
  *   node scan-interamt.mjs --dry-run
  *   node scan-interamt.mjs --all            # skip date filter (use for first scan)
  *   node scan-interamt.mjs --keyword "Softwareentwickler"
+<<<<<<< HEAD
  *   node scan-interamt.mjs --debug          # save a screenshot and the page HTML to output/
  */
 
@@ -53,6 +54,19 @@ import { browserLaunchOptions } from './lib/browser-launch.mjs';
 // poison the first one's dedup history.
 const SCAN_HISTORY    = SCAN_HISTORY_PATH;
 const DATA_ROOT       = getCareerOpsRoot();
+=======
+ */
+
+import { chromium } from 'playwright';
+import { readFileSync, existsSync, mkdirSync } from 'fs';
+import * as yaml from 'js-yaml';
+import { appendToPipeline, appendToScanHistory, loadSeenUrls } from './scan.mjs';
+
+// ── Config ───────────────────────────────────────────────────────────
+
+const PORTALS_PATH    = 'portals.yml';
+const SCAN_HISTORY    = 'data/scan-history.tsv';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const INTERAMT_HOME   = 'https://interamt.de/koop/app/';
 // Direct offer URL — constructed from StellenangebotId.
 // Wicket adds a session version number (?28&id=...) during live navigation,
@@ -73,6 +87,7 @@ const DEFAULT_KEYWORDS = [
 
 // ── Args ─────────────────────────────────────────────────────────────
 
+<<<<<<< HEAD
 // Checked by validateFlags() in the main-module block below, before main()
 // runs (#4599). Without it, --help or a mistyped --dryrun fell through to a
 // live scan that appended to data/pipeline.md.
@@ -89,10 +104,13 @@ const USAGE = `Usage:
 
 Exit status: 0 when the scan ran, 1 on a configuration or fatal error, 2 when every search failed.`;
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const args = process.argv.slice(2);
 const DRY_RUN    = args.includes('--dry-run');
 const DEBUG      = args.includes('--debug');
 const NO_DATE_FILTER = args.includes('--all');
+<<<<<<< HEAD
 // flagValue/hasFlag rather than indexOf: validateFlags accepts --keyword=value
 // for a value flag, and indexOf() cannot see that form, so the scan would run
 // every keyword instead of the one asked for.
@@ -101,12 +119,24 @@ if (hasFlag(args, '--keyword') && (!SINGLE_KEYWORD || SINGLE_KEYWORD.startsWith(
   console.error('Error: --keyword requires a value, e.g. --keyword "Softwareentwickler"');
   process.exit(1);
 }
+=======
+const kwIdx = args.indexOf('--keyword');
+if (kwIdx !== -1 && (args[kwIdx + 1] === undefined || args[kwIdx + 1].startsWith('--'))) {
+  console.error('Error: --keyword requires a value, e.g. --keyword "Softwareentwickler"');
+  process.exit(1);
+}
+const SINGLE_KEYWORD = kwIdx !== -1 ? args[kwIdx + 1] : null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── Load portals.yml ─────────────────────────────────────────────────
 
 let config = {};
 if (existsSync(PORTALS_PATH)) {
+<<<<<<< HEAD
   config = loadYaml(readFileSync(PORTALS_PATH, 'utf-8')) || {};
+=======
+  config = yaml.load(readFileSync(PORTALS_PATH, 'utf-8')) || {};
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 const interamtSearches = config.interamt_searches || DEFAULT_KEYWORDS.map(k => ({ was: k }));
@@ -116,11 +146,36 @@ const keywords = SINGLE_KEYWORD
 
 // ── Filters ──────────────────────────────────────────────────────────
 
+<<<<<<< HEAD
 // title_filter, location_filter, data/blacklist.md and the seen set all go
 // through the shared admission gate in main(), built from the same scan.mjs
 // matchers every other scanner uses. The private `includes()` matchers that
 // lived here read `word:Intern` as literal text, matched "KI" inside "Kita",
 // never matched an AND group and ignored always_allow/block_hard (#5478).
+=======
+const titleFilter = config.title_filter || {};
+const positiveKw = (titleFilter.positive || []).map(k => k.toLowerCase());
+const negativeKw = (titleFilter.negative || []).map(k => k.toLowerCase());
+
+function matchesTitle(title) {
+  const lower = title.toLowerCase();
+  if (negativeKw.some(k => lower.includes(k))) return false;
+  if (positiveKw.length === 0) return true;
+  return positiveKw.some(k => lower.includes(k));
+}
+
+const locFilter = config.location_filter || {};
+const locAllow = (locFilter.allow || []).map(k => k.toLowerCase());
+const locBlock = (locFilter.block || []).map(k => k.toLowerCase());
+
+function matchesLocation(loc) {
+  if (!loc) return true;
+  const lower = loc.toLowerCase();
+  if (locBlock.some(k => lower.includes(k))) return false;
+  if (locAllow.length === 0) return true;
+  return locAllow.some(k => lower.includes(k));
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── Date helpers ─────────────────────────────────────────────────────
 
@@ -132,6 +187,7 @@ function parseDE(str) {
   return new Date(`${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}T00:00:00Z`);
 }
 
+<<<<<<< HEAD
 // Marker for the last run that searched every configured keyword (not just
 // the ones it got through before dying). scan-history rows are flushed after
 // EACH keyword (#2789-style crash safety), so a run killed after keyword 1
@@ -168,6 +224,13 @@ export function loadLastScanDate() {
   if (!existsSync(SCAN_HISTORY)) return null;
   let latest = null;
   scanHistoryDataLines(readFileSync(SCAN_HISTORY, 'utf-8')).forEach(line => {
+=======
+// Returns the most recent first_seen date for 'interamt' portal entries, or null
+function loadLastScanDate() {
+  if (!existsSync(SCAN_HISTORY)) return null;
+  let latest = null;
+  readFileSync(SCAN_HISTORY, 'utf-8').split('\n').slice(1).forEach(line => {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const parts = line.split('\t');
     if (parts[2] !== 'interamt') return;
     const d = new Date((parts[1] || '') + 'T00:00:00Z');
@@ -262,6 +325,7 @@ async function searchInteramt(page, keyword, isFirst) {
   ]).catch(() => null);
 
   if (DEBUG) {
+<<<<<<< HEAD
     // output/ is User Layer, so the debug dump follows the data root rather than
     // appearing in whatever directory the scan was launched from (#3510).
     const debugDir = join(DATA_ROOT, 'output');
@@ -273,6 +337,14 @@ async function searchInteramt(page, keyword, isFirst) {
     wf(debugHtml, await page.content());
     console.log(`  [debug] screenshot → ${debugPng}`);
     console.log(`  [debug] html       → ${debugHtml}`);
+=======
+    mkdirSync('output', { recursive: true });
+    await page.screenshot({ path: 'output/debug-interamt.png', fullPage: true });
+    const { writeFileSync: wf } = await import('fs');
+    wf('output/debug-interamt.html', await page.content());
+    console.log('  [debug] screenshot → output/debug-interamt.png');
+    console.log('  [debug] html       → output/debug-interamt.html');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     console.log('  [debug] url:', page.url());
     const rowCount = await page.$$eval('tr', rows => rows.length);
     console.log(`  [debug] total <tr> on page: ${rowCount}`);
@@ -318,10 +390,17 @@ async function searchInteramt(page, keyword, isFirst) {
 // ── Main ─────────────────────────────────────────────────────────────
 
 async function main() {
+<<<<<<< HEAD
   mkdirSync(join(DATA_ROOT, 'data'), { recursive: true });
 
   const gate = createAdmissionGate({ config });
   const date = localToday();
+=======
+  mkdirSync('data', { recursive: true });
+
+  const { seen } = loadSeenUrls();
+  const date = new Date().toISOString().slice(0, 10);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const lastScanDate = NO_DATE_FILTER ? null : loadLastScanDate();
   if (NO_DATE_FILTER) {
@@ -331,13 +410,17 @@ async function main() {
   }
 
   let totalFound = 0;
+<<<<<<< HEAD
   let keywordsRead = 0;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const newOffers = [];
   const titleSkipped = [];
   const locationSkipped = [];
   const dateSkipped = [];
   const dupeSkipped = [];
   const errors = [];
+<<<<<<< HEAD
   // Searches overlap, so one offer often comes back under several keywords.
   // Its first sighting already got the right verdict and scan-history row; a
   // repeat must not add a skipped_dup row, which pins the URL, on top of a
@@ -357,13 +440,24 @@ async function main() {
     context = await browser.newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin' });
     const page = await context.newPage();
 
+=======
+
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  const page = await context.newPage();
+
+  try {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     for (let i = 0; i < keywords.length; i++) {
       const kw = keywords[i];
       process.stdout.write(`  Searching "${kw}"... `);
       try {
         const found = await searchInteramt(page, kw, i === 0);
         totalFound += found.length;
+<<<<<<< HEAD
         keywordsRead++;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         process.stdout.write(`${found.length} found\n`);
 
         for (const offer of found) {
@@ -379,6 +473,7 @@ async function main() {
             postedAt: pubDate ? pubDate.getTime() : undefined,
           };
 
+<<<<<<< HEAD
           if (handledThisRun.has(canonical.url)) continue;
           handledThisRun.add(canonical.url);
           const reason = gate.check(canonical);
@@ -410,12 +505,24 @@ async function main() {
           await appendUnrecordedToScanHistory(dateSkipped, date, 'skipped_date');
           await appendUnrecordedToScanHistory(dupeSkipped, date, 'skipped_dup');
         }
+=======
+          if (!matchesTitle(offer.title)) { seen.add(canonical.url); titleSkipped.push(canonical); continue; }
+          if (!matchesLocation(location)) { seen.add(canonical.url); locationSkipped.push(canonical); continue; }
+          // Same-day offers pass: lastScanDate is the day of the last run, and an
+          // offer published later that same day should not be treated as stale.
+          if (lastScanDate && pubDate && pubDate < lastScanDate) { seen.add(canonical.url); dateSkipped.push(canonical); continue; }
+          if (seen.has(canonical.url)) { dupeSkipped.push(canonical); continue; }
+          seen.add(canonical.url);
+          newOffers.push(canonical);
+        }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       } catch (err) {
         process.stdout.write(`ERROR\n`);
         errors.push({ keyword: kw, error: err.message });
       }
     }
   } finally {
+<<<<<<< HEAD
     await context?.close();
     await browser.close();
   }
@@ -433,11 +540,33 @@ async function main() {
 
   // Summary
   printScanSummaryHeader('Interamt Scan', date);
+=======
+    await context.close();
+    await browser.close();
+  }
+
+  if (!DRY_RUN) {
+    if (newOffers.length > 0) await appendToPipeline(newOffers);
+    if (newOffers.length > 0) await appendToScanHistory(newOffers, date, 'added');
+    if (titleSkipped.length > 0) await appendToScanHistory(titleSkipped, date, 'skipped_title');
+    if (locationSkipped.length > 0) await appendToScanHistory(locationSkipped, date, 'skipped_location');
+    if (dateSkipped.length > 0) await appendToScanHistory(dateSkipped, date, 'skipped_date');
+    if (dupeSkipped.length > 0) await appendToScanHistory(dupeSkipped, date, 'skipped_dup');
+  }
+
+  // Summary
+  console.log(`\n${'━'.repeat(45)}`);
+  console.log(`Interamt Scan — ${date}`);
+  console.log(`${'━'.repeat(45)}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   console.log(`Keywords searched:  ${keywords.length}`);
   console.log(`Total found:        ${totalFound}`);
   console.log(`Filtered by title:  ${titleSkipped.length}`);
   console.log(`Filtered location:  ${locationSkipped.length}`);
+<<<<<<< HEAD
   console.log(`Blacklisted:        ${gate.counts.blacklisted}`);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   console.log(`Filtered by date:   ${dateSkipped.length}`);
   console.log(`Duplicates:         ${dupeSkipped.length}`);
   console.log(`New offers:         ${newOffers.length}`);
@@ -460,6 +589,7 @@ async function main() {
   }
 
   console.log('\n→ Run /career-ops pipeline to evaluate new offers.');
+<<<<<<< HEAD
 
   // A run that read no keyword at all is an outage: exit 2 like scan.mjs (#5720).
   exitIfEveryTargetFailed({ attempted: keywords.length, read: keywordsRead, unit: 'Interamt search', thing: 'search' });
@@ -480,3 +610,11 @@ if (isMainModule(import.meta.url)) {
     process.exitCode = 1;
   });
 }
+=======
+}
+
+main().catch(err => {
+  console.error('Fatal:', err.message);
+  process.exit(1);
+});
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

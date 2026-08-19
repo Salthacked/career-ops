@@ -7,7 +7,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+<<<<<<< HEAD
 	"github.com/charmbracelet/x/ansi"
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 	"github.com/santifer/career-ops/dashboard/internal/data"
 	"github.com/santifer/career-ops/dashboard/internal/i18n"
@@ -46,6 +49,7 @@ func (m StatsModel) Init() tea.Cmd {
 	return nil
 }
 
+<<<<<<< HEAD
 const (
 	// twoColumnMinWidth is the terminal width at which renderBody switches from a
 	// single stacked column to two side-by-side columns. It has to clear the
@@ -73,12 +77,15 @@ const (
 	minReadableBarW = 8
 )
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Resize updates dimensions.
 func (m *StatsModel) Resize(width, height int) {
 	m.width = width
 	m.height = height
 }
 
+<<<<<<< HEAD
 // contentWidth returns the number of columns a single panel may occupy. Above
 // twoColumnMinWidth renderBody places each panel inside a box roughly half the
 // terminal wide, so a panel that sizes itself off m.width overflows that box
@@ -124,6 +131,8 @@ func countCells(stats []model.LabelCountStat, format string) ([]string, int) {
 	return cells, widest
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Update processes navigation and input events for the stats analytics dashboard.
 func (m StatsModel) Update(msg tea.Msg) (StatsModel, tea.Cmd) {
 	switch keyEvent := msg.(type) {
@@ -169,8 +178,19 @@ func (m StatsModel) renderBody() string {
 	archetypes := m.renderArchetypeChart()
 	// showQualityBadge=true for the Fit Quality pie (score metric belongs there),
 	// false for Seniority Mix (the badge would be semantically meaningless).
+<<<<<<< HEAD
 	pieChart := m.renderPieChart(i18n.Current.FitQualityDistribution, i18n.Current.QualityBreakdown, m.metrics.ScoreTiers,
 		scoreTierColors(m.theme, m.metrics.ScoreTiers), true)
+=======
+	pieChart := m.renderPieChart(i18n.Current.FitQualityDistribution, i18n.Current.QualityBreakdown, m.metrics.ScoreTiers, []lipgloss.Color{
+		m.theme.Green,  // Elite (>=4.5)
+		m.theme.Sky,    // Strong (4.0-4.4)
+		m.theme.Yellow, // Viable (3.5-3.9)
+		m.theme.Peach,  // Moderate (3.0-3.4)
+		m.theme.Red,    // Below Bar (<3.0)
+		m.theme.Mauve,
+	}, true)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	seniorityPieChart := m.renderPieChart(i18n.Current.SeniorityMix, i18n.Current.SeniorityMix, m.metrics.SeniorityMix, []lipgloss.Color{
 		m.theme.Mauve,
 		m.theme.Peach,
@@ -179,6 +199,7 @@ func (m StatsModel) renderBody() string {
 		m.theme.Yellow,
 		m.theme.Red,
 	}, false)
+<<<<<<< HEAD
 	modeStats := make([]model.LabelCountStat, len(m.metrics.WorkModes))
 	for i, s := range m.metrics.WorkModes {
 		s.Label = i18n.Current.WorkModeLabel(s.Label)
@@ -191,6 +212,15 @@ func (m StatsModel) renderBody() string {
 	if m.width >= twoColumnMinWidth {
 		leftColWidth := m.contentWidth()
 		rightColWidth := m.rightColumnWidth()
+=======
+	workModes := m.renderLabelCountTable(i18n.Current.WorkModeTitle, m.metrics.WorkModes)
+	locations := m.renderLabelCountTable(i18n.Current.LocationTitle, m.metrics.Locations)
+	pay := m.renderPay()
+
+	if m.width >= 110 {
+		leftColWidth := m.width/2 - 2
+		rightColWidth := m.width - leftColWidth - 4
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 		leftCol := lipgloss.NewStyle().Width(leftColWidth).Render(
 			lipgloss.JoinVertical(lipgloss.Left,
@@ -276,12 +306,29 @@ func (m StatsModel) renderHeader() string {
 		Bold(true).
 		Foreground(m.theme.Text).
 		Background(m.theme.Surface).
+<<<<<<< HEAD
 		Padding(0, 2)
 
 	title := lipgloss.NewStyle().Bold(true).Foreground(m.theme.Mauve).Render("📊 " + i18n.Current.StatsTitle)
 	right := lipgloss.NewStyle().Foreground(m.theme.Subtext)
 	info := right.Render(fmt.Sprintf(i18n.Current.StatsSummary, m.evaluated, len(m.metrics.Archetypes)))
 	return oneLine(m.width, style, fitTitleBar(m.width, title, info))
+=======
+		Width(m.width).
+		Padding(0, 2)
+
+	title := lipgloss.NewStyle().Bold(true).Foreground(m.theme.Mauve).Render("📊 " + i18n.Current.StatsTitle)
+
+	right := lipgloss.NewStyle().Foreground(m.theme.Subtext)
+	info := right.Render(fmt.Sprintf(i18n.Current.StatsSummary, m.evaluated, len(m.metrics.Archetypes)))
+
+	gap := m.width - lipgloss.Width(title) - lipgloss.Width(info) - 4
+	if gap < 1 {
+		gap = 1
+	}
+
+	return style.Render(title + strings.Repeat(" ", gap) + info)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 func (m StatsModel) renderInsights() string {
@@ -293,8 +340,13 @@ func (m StatsModel) renderInsights() string {
 	sectionTitle := lipgloss.NewStyle().Bold(true).Foreground(m.theme.Yellow).Render("💡 " + i18n.Current.StatsStrategicInsights)
 
 	boxW := m.width - 6
+<<<<<<< HEAD
 	if m.width >= twoColumnMinWidth {
 		boxW = m.contentWidth() - 4
+=======
+	if m.width >= 110 {
+		boxW = m.width/2 - 6
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	boxStyle := lipgloss.NewStyle().
@@ -314,6 +366,7 @@ func (m StatsModel) renderInsights() string {
 	return padStyle.Render(boxStyle.Render(strings.Join(bulletLines, "\n")))
 }
 
+<<<<<<< HEAD
 // scoreTierColors returns one colour per tier in tiers, chosen by the tier's
 // label. The palette was positional, but ScoreTiers omits empty tiers, so with
 // only Viable and Below Bar present the Viable wedge took Elite's green and
@@ -338,6 +391,8 @@ func scoreTierColors(t theme.Theme, tiers []model.LabelCountStat) []lipgloss.Col
 	return colors
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // renderPieChart draws a high-definition radial terminal pie chart with aspect ratio correction and legend.
 // showQualityBadge controls whether the ">=4.0 quality bar" summary badge is appended to the legend;
 // it should be true only for the Fit Quality Distribution chart (where the metric is meaningful)
@@ -372,7 +427,11 @@ func (m StatsModel) renderPieChart(title, legendHeading string, stats []model.La
 	var pieLines []string
 	for y := -radius; y <= radius; y++ {
 		var row strings.Builder
+<<<<<<< HEAD
 		for x := -2 * radius; x <= 2*radius; x++ {
+=======
+		for x := -2 * radius; x <= 2 * radius; x++ {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			nx := float64(x) / 2.0 // correct for 2:1 character aspect ratio
 			ny := float64(y)
 			dist := math.Sqrt(nx*nx + ny*ny)
@@ -453,6 +512,7 @@ func (m StatsModel) renderArchetypeChart() string {
 		return strings.Join(lines, "\n")
 	}
 
+<<<<<<< HEAD
 	// Size against the panel column, not the terminal: in the two-column
 	// layout this panel is rendered into a box half the terminal wide.
 	avail := m.contentWidth()
@@ -483,6 +543,37 @@ func (m StatsModel) renderArchetypeChart() string {
 
 	for i, a := range m.metrics.Archetypes {
 		label := ansi.Truncate(a.Label, labelW-1, "…")
+=======
+	labelW := 26
+	if m.width < 90 {
+		labelW = 20
+	}
+
+	maxCount := 0
+	for _, a := range m.metrics.Archetypes {
+		if a.Count > maxCount {
+			maxCount = a.Count
+		}
+	}
+
+	barMaxW := 25
+	if m.width < 90 {
+		barMaxW = 15
+	}
+
+	for _, a := range m.metrics.Archetypes {
+		label := a.Label
+		if lipgloss.Width(label) > labelW-1 {
+			runes := []rune(label)
+			cut := labelW - 2
+			if cut < 0 {
+				cut = 0
+			}
+			if cut < len(runes) {
+				label = string(runes[:cut]) + "…"
+			}
+		}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 		barW := 0
 		if maxCount > 0 {
@@ -495,12 +586,21 @@ func (m StatsModel) renderArchetypeChart() string {
 		color := m.scoreColor(a.AvgScore)
 		barStyle := lipgloss.NewStyle().Foreground(color)
 		labelStyle := lipgloss.NewStyle().Foreground(m.theme.Text).Width(labelW)
+<<<<<<< HEAD
 		countStyle := lipgloss.NewStyle().Foreground(m.theme.Subtext).Width(countW)
 		scoreStyle := lipgloss.NewStyle().Bold(true).Foreground(color).Width(archetypeScoreW).Align(lipgloss.Right)
 
 		bar := barStyle.Render(strings.Repeat("█", barW))
 		lbl := labelStyle.Render(label)
 		countStr := countStyle.Render(counts[i])
+=======
+		countStyle := lipgloss.NewStyle().Foreground(m.theme.Subtext).Width(10)
+		scoreStyle := lipgloss.NewStyle().Bold(true).Foreground(color).Width(10).Align(lipgloss.Right)
+
+		bar := barStyle.Render(strings.Repeat("█", barW))
+		lbl := labelStyle.Render(label)
+		countStr := countStyle.Render(fmt.Sprintf("%4d (%.0f%%)", a.Count, a.Pct))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 		scoreStr := "-"
 		if a.AvgScore > 0 {
@@ -527,6 +627,15 @@ func (m StatsModel) renderLabelCountTable(title string, stats []model.LabelCount
 		return strings.Join(lines, "\n")
 	}
 
+<<<<<<< HEAD
+=======
+	labelW := 18
+	barMaxW := 25
+	if m.width < 90 {
+		barMaxW = 15
+	}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	maxCount := 0
 	for _, s := range stats {
 		if s.Count > maxCount {
@@ -534,10 +643,13 @@ func (m StatsModel) renderLabelCountTable(title string, stats []model.LabelCount
 		}
 	}
 
+<<<<<<< HEAD
 	// The count cell is variable-width, so measure it before budgeting the bar.
 	counts, countW := countCells(stats, "  %d (%.0f%%)")
 	barMaxW := m.barWidth(m.contentWidth(), labelCountW+countW)
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	barColors := []lipgloss.Color{
 		m.theme.Green,
 		m.theme.Blue,
@@ -563,15 +675,36 @@ func (m StatsModel) renderLabelCountTable(title string, stats []model.LabelCount
 			color = barColors[i]
 		}
 
+<<<<<<< HEAD
 		label := ansi.Truncate(s.Label, labelCountW-1, "…")
 
 		barStyle := lipgloss.NewStyle().Foreground(color)
 		labelStyle := lipgloss.NewStyle().Foreground(m.theme.Text).Width(labelCountW)
+=======
+		label := s.Label
+		if lipgloss.Width(label) > labelW-1 {
+			runes := []rune(label)
+			cut := labelW - 2
+			if cut < 0 {
+				cut = 0
+			}
+			if cut < len(runes) {
+				label = string(runes[:cut]) + "…"
+			}
+		}
+
+		barStyle := lipgloss.NewStyle().Foreground(color)
+		labelStyle := lipgloss.NewStyle().Foreground(m.theme.Text).Width(labelW)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		countStyle := lipgloss.NewStyle().Foreground(m.theme.Subtext)
 
 		bar := barStyle.Render(strings.Repeat("█", barW))
 		lbl := labelStyle.Render(label)
+<<<<<<< HEAD
 		count := countStyle.Render(counts[i])
+=======
+		count := countStyle.Render(fmt.Sprintf("  %d (%.0f%%)", s.Count, s.Pct))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 		lines = append(lines, padStyle.Render(lbl+bar+count))
 	}
@@ -627,6 +760,7 @@ func (m StatsModel) renderPay() string {
 			}
 		}
 
+<<<<<<< HEAD
 		// The count cell is variable-width, so measure it before budgeting the bar.
 		counts, countW := countCells(m.metrics.PayHistogram, "  %2d (%.0f%%)")
 		// This panel sits in the right-hand column, which gets whatever the left
@@ -634,6 +768,14 @@ func (m StatsModel) renderPay() string {
 		barMaxW := m.barWidth(m.rightColumnWidth(), payLabelW+countW)
 
 		for i, b := range m.metrics.PayHistogram {
+=======
+		barMaxW := 25
+		if m.width < 90 {
+			barMaxW = 15
+		}
+
+		for _, b := range m.metrics.PayHistogram {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			barW := 0
 			if maxHist > 0 {
 				barW = b.Count * barMaxW / maxHist
@@ -643,12 +785,20 @@ func (m StatsModel) renderPay() string {
 			}
 
 			barStyle := lipgloss.NewStyle().Foreground(m.theme.Green)
+<<<<<<< HEAD
 			labelStyle := lipgloss.NewStyle().Foreground(m.theme.Text).Width(payLabelW)
+=======
+			labelStyle := lipgloss.NewStyle().Foreground(m.theme.Text).Width(16)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			countStyle := lipgloss.NewStyle().Foreground(m.theme.Subtext)
 
 			bar := barStyle.Render(strings.Repeat("█", barW))
 			lbl := labelStyle.Render(b.Label)
+<<<<<<< HEAD
 			cnt := countStyle.Render(counts[i])
+=======
+			cnt := countStyle.Render(fmt.Sprintf("  %2d (%.0f%%)", b.Count, b.Pct))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 			lines = append(lines, padStyle.Render(lbl+bar+cnt))
 		}
@@ -668,10 +818,15 @@ func (m StatsModel) renderHelp() string {
 	style := lipgloss.NewStyle().
 		Foreground(m.theme.Subtext).
 		Background(m.theme.Surface).
+<<<<<<< HEAD
+=======
+		Width(m.width).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		Padding(0, 1)
 
 	keyStyle := lipgloss.NewStyle().Bold(true).Foreground(m.theme.Text)
 	descStyle := lipgloss.NewStyle().Foreground(m.theme.Subtext)
+<<<<<<< HEAD
 	brandPlain := "career-ops by santifer.io"
 	brand := lipgloss.NewStyle().Foreground(m.theme.Overlay).Render(brandPlain)
 	budget := m.width - 2
@@ -685,6 +840,22 @@ func (m StatsModel) renderHelp() string {
 		{keyStyle.Render("Esc") + descStyle.Render(i18n.Current.HelpBack), true},
 	}, brandPlain, brand)
 	return oneLine(m.width, style, keys)
+=======
+
+	brand := lipgloss.NewStyle().Foreground(m.theme.Overlay).Render("career-ops by santifer.io")
+
+	keys := keyStyle.Render("↑↓") + descStyle.Render(i18n.Current.HelpScroll) +
+		keyStyle.Render("PgUp/Dn") + descStyle.Render(i18n.Current.HelpPage) +
+		keyStyle.Render("t") + descStyle.Render(i18n.Current.HelpLanguage) +
+		keyStyle.Render("Esc") + descStyle.Render(i18n.Current.HelpBack)
+
+	gap := m.width - lipgloss.Width(keys) - lipgloss.Width(brand) - 2
+	if gap < 1 {
+		gap = 1
+	}
+
+	return style.Render(keys + strings.Repeat(" ", gap) + brand)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // scoreColor returns a color based on the fit score value, matching

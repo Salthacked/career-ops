@@ -112,6 +112,7 @@ for (const status of [404, 410]) {
     ? pass(`HTTP ${status} still -> expired/http_gone`)
     : fail(`HTTP ${status} classified ${gone.result}/${gone.code}, expected expired/http_gone`);
 }
+<<<<<<< HEAD
 
 console.log('\nliveness-core — Chinese application controls classify active postings');
 
@@ -1081,3 +1082,5 @@ const itjobsLive = itjobs(`DevSecOps Engineer\nO certificado do anúncio anterio
 itjobsLive.result !== 'expired'
   ? pass('ITJobs.pt live ad that mentions "expirou" elsewhere is not read as closed')
   : fail(`ITJobs.pt live ad classified ${itjobsLive.result}/${itjobsLive.code}, expected not expired`);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

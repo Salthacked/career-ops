@@ -43,6 +43,7 @@ reusable tool that feeds the scanner.
 - `portals.yml` — dedupe target and write destination (user layer). Honors the
   `CAREER_OPS_PORTALS` env override for scratch/testing.
 
+<<<<<<< HEAD
 ### Generating the input list from scan history
 
 You don't have to hand-write `companies.yml`. The scanners already log every
@@ -65,6 +66,8 @@ It writes only the candidate list; `portals.yml` stays touched exclusively by
 board. Useful flags: `--since <days>`, `--min-rows <n>`, `--added-only`,
 `--limit <n>`, `--summary`, `--json`.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## Step 1 — Run the script
 
 Preview (the default — writes nothing, prints the entries it would add):
@@ -88,6 +91,7 @@ node discover-ats.mjs Stripe Ramp Mollie          # names as positional args
 node discover-ats.mjs --in companies.yml --summary # human-readable table
 node discover-ats.mjs --in companies.yml --vendors gh,ashby  # restrict probes
 node discover-ats.mjs --in companies.yml --vendors workday   # Workday only
+<<<<<<< HEAD
 node discover-ats.mjs --in companies.yml --small-threshold 10 # what counts as a small board
 ```
 
@@ -98,6 +102,10 @@ resolved, but it is flagged: `smallBoard: true` in the JSON, a
 comment on the entry `--write` appends. It is a prompt to check the board is the
 company's main one, not an error, and exit codes do not change.
 
+=======
+```
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 Vendor keywords for `--vendors`: `gh`, `ashby`, `lever`, `workable`,
 `smartrecruiters`, `recruitee`, `bamboohr`, `breezy`, `pinpoint`, `rippling`,
 `join` (all slug-resolvable) and `workday` (fires only for companies carrying a
@@ -110,10 +118,16 @@ Parse the JSON envelope:
 
 | Key | Contents |
 |-----|----------|
+<<<<<<< HEAD
 | `metadata` | Counts (`resolved`, `unresolved`, `duplicatesSkipped`, `blacklistedSkipped`, `fresh`, `freshWritten`), `written` flag, `previewOnly`, `portalsPath`, `warnings` |
 | `resolved` | Per company: `name`, `vendor`, `slug`, `careers_url`, `api` (Greenhouse only), `provider` (Workday only), `jobCount`, and `smallBoard: true` on a board at or under the small-board threshold |
 | `unresolved` | Per company: `name`, `triedVendors`, `reason`, and (when present) `emptyBoards`, `errors`, `skippedUnsafeSlug`, `unsupportedSlugShape`, `website` |
 | `blacklisted` | Per company skipped for `data/blacklist.md`: `name`, `entry` (the matching blacklist company), `reason` |
+=======
+| `metadata` | Counts (`resolved`, `unresolved`, `duplicatesSkipped`, `fresh`, `freshWritten`), `written` flag, `previewOnly`, `portalsPath`, `warnings` |
+| `resolved` | Per company: `name`, `vendor`, `slug`, `careers_url`, `api` (Greenhouse only), `provider` (Workday only), `jobCount` |
+| `unresolved` | Per company: `name`, `triedVendors`, `reason`, and (when present) `emptyBoards`, `errors`, `skippedUnsafeSlug`, `unsupportedSlugShape`, `website` |
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 | `pendingEntries` | The rendered YAML block — present whenever nothing was written (i.e. on a preview run, the default) so the user can paste it manually |
 
 **Default is preview.** Always show the user the `pendingEntries` / resolved
@@ -141,16 +155,24 @@ careers_url) and the unresolved list with reasons. Call out:
 - **camelCase Ashby slugs** (e.g. `DeepL`, `AlephAlpha`): if a company you know
   is on Ashby came back unresolved, its slug is likely mixed-case — re-run with
   an explicit `slug:` in the input file (derived slugs are lowercased).
+<<<<<<< HEAD
 - **Blacklisted** (`blacklisted`): companies on `data/blacklist.md` — matched
   by name or Workday-hint/`website` host before probing, and by `careers_url`
   host after — are never probed further or written. Report them as skipped; to
   track one anyway, the user removes it from the blacklist first.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - **Genuinely unknown**: for a JS-only portal with no ATS API, paste a specific
   JD into `data/pipeline.md` and run `/career-ops pipeline`.
 
 ## Step 3 — Handoff
 
+<<<<<<< HEAD
 After writing, tell the user to run `/career-ops scan` to pull matching roles from the newly tracked boards.
+=======
+After writing, tell the user to run `/career-ops scan` (or a regional preset
+like `eu-fintech`) to pull matching roles from the newly tracked boards.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Rules
 

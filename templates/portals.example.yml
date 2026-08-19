@@ -31,6 +31,7 @@
 # scan_history:
 #   recheck_after_days: 30
 
+<<<<<<< HEAD
 # -- Location-aware duplicate roles (optional, opt-in) --
 # By default two postings that share a company and a title are ONE role, however
 # many cities they name: an employer that opens one req per city would otherwise
@@ -98,6 +99,8 @@
 #
 # preferred_languages: [en]
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # -- Interamt.de searches (optional, German public sector) --
 # Read by scan-interamt.mjs (`npm run scan:interamt`), a separate Playwright
 # scanner for Interamt.de, a portal for German federal, state, and municipal
@@ -116,6 +119,7 @@
 #   - was: "Datenanalyst"
 #   - was: "Systemadministrator"
 
+<<<<<<< HEAD
 # -- SEEK NZ keyword searches (optional) --
 # Read by scan-seek.mjs (`npm run scan:seek`), which covers NZ-domestic
 # employers and recruiters with no public ATS board. Fetches the SEO path
@@ -181,6 +185,8 @@
 #   - name: LifeLabs
 #     tenant: lifelabs
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # -- Location filter (optional) --
 # Filter scanned jobs by location. Applied AFTER title filter, BEFORE dedup.
 # If this entire block is absent, all locations pass (current default behavior).
@@ -283,10 +289,13 @@
 #     - "Brazil"
 #     - "Australia"
 
+<<<<<<< HEAD
 # Conditional office/hybrid-city + remote-country rules are also opt-in:
 # location_filter.workplace_policy (see docs/WORKPLACE_GEOGRAPHY.md). Unlike
 # an allow entry of "Remote", this checks where remote applicants may work.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # -- Country-eligibility filter (optional, opt-in, #2093) --
 # location_filter only reads the ATS provider's STRUCTURED location field
 # (e.g. "Remote"). Many US companies tag every remote requisition "Remote"
@@ -294,11 +303,15 @@
 # restriction ("US-based candidates only" vs. "US or Canada eligible")
 # often lives only in the job description BODY TEXT. This filter reads that
 # text (same field content_filter reads) and cross-references it against
+<<<<<<< HEAD
 # your own country from `location.country` above. It also reads a board's
 # eligibility line when the board states one outside the description:
 # CryptocurrencyJobs says "can be done remotely anywhere in the United
 # States", which a phrase like "remotely anywhere in the united states"
 # matches and none of the example phrases below do.
+=======
+# your own country from `location.country` above.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #
 # Semantics (case-insensitive substring), same "don't penalize missing
 # data" discipline as location_filter:
@@ -663,6 +676,38 @@
 # and 3) and marks "4+", "5-7" and "5+" above band (or drops them with
 # `action: drop`).
 
+# -- Visa / work-authorization filter (optional) --
+# Surfaces roles that sponsor a work visa (H-1B / H-1B1 / O-1 for the US, plus
+# the generic "visa sponsorship" wording) and drops roles that explicitly refuse
+# it. Like content_filter it reads the job DESCRIPTION text, so it only has
+# signal for providers whose list API ships a description (Lever today).
+# Semantics (case-insensitive substring):
+#   - Any `negative` keyword present → reject (an explicit "no sponsorship")
+#   - require_mention: false (default) → after clearing negatives, pass — jobs
+#     with no description included. Use this to only weed out explicit rejections.
+#   - require_mention: true → keep only jobs whose description advertises
+#     sponsorship (contains a `positive` keyword); missing description → reject.
+#   - `positive`/`negative` default to a curated US-sponsorship vocabulary when
+#     omitted, so `visa_filter: { enabled: true }` works out of the box.
+#   - If this entire block is absent, jobs are not filtered on sponsorship.
+#
+# Minimal: drop only the postings that say they won't sponsor
+# visa_filter:
+#   enabled: true
+#
+# Strict: only surface postings that explicitly advertise US sponsorship
+# visa_filter:
+#   enabled: true
+#   require_mention: true
+#   positive:
+#     - "visa sponsorship"
+#     - "h-1b"
+#     - "h1b1"
+#     - "will sponsor"
+#   negative:
+#     - "no sponsorship"
+#     - "unable to sponsor"
+
 # -- Title filter --
 # The scanner uses these keywords to decide if a title is relevant.
 # At least 1 positive must match AND 0 negatives must match (case-insensitive).
@@ -680,11 +725,15 @@ title_filter:
   # A `positive` entry is matched case-insensitively as a substring — except a
   # 2-3 letter keyword ("AI", "ML", "VP"), which is matched on word boundaries
   # so it does not fire inside another word ("AI" will not match "Maintenance").
+<<<<<<< HEAD
   # A CJK character counts as a boundary, so "AI" does match "AI工程师".
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   # Either way an entry expresses the exact spelling you write, and nothing
   # else: real titles vary in separator and word order, and every variant your
   # list does not literally contain is dropped in silence.
   #
+<<<<<<< HEAD
   # Prefix an entry with `word:` to demand a WHOLE WORD at any length, in either
   # list. This matters most on the negative side, where a short word hides inside
   # longer ones: a bare "Intern" also rejects every "Internal" and
@@ -733,6 +782,8 @@ title_filter:
   # at the START of a word you did not mean, knowing that costs the plural and
   # compound forms as well.
   #
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   # Use " + " (with spaces) to require SEVERAL terms in any order:
   #
   #   - "director + engineering"   matches "Director of Engineering",
@@ -743,6 +794,7 @@ title_filter:
   # One entry replaces the whole {level} x {separator} x {domain word} matrix.
   # An entry with no " + " behaves exactly as before, and a literal "+" without
   # surrounding spaces is left alone — "C++" stays the keyword C++.
+<<<<<<< HEAD
   #
   # A NEGATIVE entry may name exceptions with " unless ", terms separated by "|":
   #
@@ -752,6 +804,8 @@ title_filter:
   # The entry vetoes a title only when no exception term is present. Each side
   # takes the usual `word:` and `stem:` prefixes. A bare "unless" is still an
   # ordinary keyword.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   positive:
     # [CUSTOMIZE] Add keywords matching YOUR target roles
     # -- AI/ML roles --
@@ -892,6 +946,7 @@ title_filter:
     # -- Support roles that match on "Agent" --
     # "Customer Care Agent" and its German equivalent otherwise pass the
     # "AI Agent" / "Agent" side of the positive list.
+<<<<<<< HEAD
     #
     # The ROLE, not the domain. A bare "Customer Care" is a substring, so it also
     # rejected senior AI roles that name customer care as the area they serve -
@@ -902,6 +957,9 @@ title_filter:
     # Operations" - carry no positive keyword at all, so they were already
     # excluded and the shorter negative bought nothing for them.
     - "Customer Care Agent"
+=======
+    - "Customer Care"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     - "Kundenbetreuung"
   seniority_boost:
     # These prefixes add relevance but are not required
@@ -1056,6 +1114,7 @@ title_filter:
 # The scanner extracts title, URL, and company from results.
 
 search_queries:
+<<<<<<< HEAD
   # -- Other professions (examples, disabled by default) --
   # career-ops works for any field, not just engineering. The AI/engineering
   # queries further down are one worked example; the entries below show the same
@@ -1068,6 +1127,29 @@ search_queries:
   - name: Healthcare - Registered Nurse
     query: 'site:boards.greenhouse.io OR site:jobs.lever.co "Registered Nurse" OR "RN" OR "Nurse Practitioner" ("remote" OR "telehealth")'
     enabled: false
+=======
+  # -- Visa sponsorship (US) --
+  # Explicitly hunt for roles that sponsor a US work visa. Pair these with the
+  # `visa_filter` block above (require_mention: true) so the scan-side filter
+  # double-checks the description for sponsorship wording. Disabled by default —
+  # flip enabled: true if you need sponsorship.
+  - name: Greenhouse — AI + visa sponsorship
+    query: 'site:boards.greenhouse.io ("AI Engineer" OR "ML Engineer") ("visa sponsorship" OR "H-1B" OR "H1B1")'
+    enabled: false
+
+  - name: Ashby — AI + visa sponsorship
+    query: 'site:jobs.ashbyhq.com ("AI Engineer" OR "LLM Engineer") ("visa sponsorship" OR "will sponsor")'
+    enabled: false
+
+  - name: Lever — AI + visa sponsorship
+    query: 'site:jobs.lever.co ("AI Engineer" OR "Machine Learning") ("visa sponsorship" OR "H-1B")'
+    enabled: false
+
+  # -- Ashby --
+  - name: Ashby — AI PM
+    query: 'site:jobs.ashbyhq.com "AI Product Manager" OR "Senior Product Manager AI" remote'
+    enabled: true
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   - name: Finance & Accounting
     query: 'site:boards.greenhouse.io OR site:jobs.ashbyhq.com "Financial Analyst" OR "Accountant" OR "FP&A" OR "Controller" remote'
@@ -1471,6 +1553,7 @@ search_queries:
 #   tencent         careers.tencent.com  (zh-CN board; each keywords: entry queried server-side, results deduped)
 #   meituan         zhaopin.meituan.com  (zh-CN board; each keywords: entry queried server-side, results deduped)
 #   alibaba         talent.alibaba.com   (zh-CN board; each keywords: entry queried server-side, results deduped)
+<<<<<<< HEAD
 #   aldi-nord       www.aldi-nord.de, www.aldi.(nl|be|lu|fr|es|pt|pl)  (ALDI Nord's own country sites; optional aldi_nord: block, see below)
 #   gupy            portal.gupy.io       (pt-BR board-wide Gupy search; each gupy.keywords entry swept separately, results
 #                   deduped. A single tenant's <slug>.gupy.io career page is NOT claimed)
@@ -1478,6 +1561,8 @@ search_queries:
 #                   same host's employer profile pages under /firma-profil are NOT claimed)
 #   feishu-jobs     jobs.bytedance.com or <tenant>.jobs.feishu.cn
 #   mokahr          (app|hire-r1).mokahr.com/(social-recruitment|campus-recruitment|apply)/<org>/<siteId>
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #   workday         <tenant>.wd<N>.myworkdayjobs.com[/<locale>]/<board>
 #   avature         <tenant>.avature.net  (branded host → provider: avature + api: the /careers/SearchJobs URL)
 #   amazon          amazon.jobs           (global board; provider: amazon + an amazon: filter block, see below)
@@ -1485,13 +1570,17 @@ search_queries:
 #   tiktok          lifeattiktok.com, careers.tiktok.com  (TikTok careers; the whole board, see below)
 #   successfactors  *.successfactors.(eu|com) / *.jobs2web.com  (SAP SF Recruiting Marketing / RMK boards;
 #                   branded hosts like jobs.<company>.com need provider: successfactors + api: <board origin>)
+<<<<<<< HEAD
 #   successfactors-classic  career<N>.successfactors.(eu|com)/career?company=<ID>  (SAP's own hosted
 #                   job board, no RMK tiles or CSB API; the same host family as above, told apart by
 #                   the /career?company= path, which successfactors leaves to this provider)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #   oraclecloud     <tenant>.fa[.<region>][.ocs].oraclecloud[1-99].com/hcmUI/CandidateExperience/.../sites/<siteNumber>/jobs
 #                   (Oracle Recruiting Cloud / Fusion CX — JPMorgan, Oracle, BNY, Amex, Honeywell; siteNumber
 #                   auto-derived from the URL, override with provider: oraclecloud + siteNumber: / optional locationId:.
 #                   Newer tenants are issued a NUMBERED apex, e.g. <tenant>.fa.ocs.oraclecloud26.com — same shapes,
+<<<<<<< HEAD
 #                   same provider; just use whichever host the employer's careers link actually points at.
 #                   A branded host that serves ORC on the employer's own domain needs oracle_host:, see below.)
 #   taleo           <tenant>.taleo.net/careersection/<section>/jobsearch.ftl (Taleo Enterprise Edition public sections)
@@ -1545,6 +1634,15 @@ search_queries:
 #                   (or api: https://jsapi.recruiterbox.com/v1/openings?client_name=<client>)
 #   talentlink      <tenant>.recruitmentplatform.com/[<site path>/][<page>.html]  (Lumesse TalentLink career page; a
 #                   posting's details.html?jobId=<id> link is claimed too and read as its site's board)
+=======
+#                   same provider; just use whichever host the employer's careers link actually points at.)
+#   eightfold       <tenant>.eightfold.ai  (Eightfold AI talent-acquisition boards; a branded CNAME like
+#                   careers.<company>.com is NOT matched — point at the eightfold.ai host. Optional domain:
+#                   for multi-brand tenants. Page size is server-capped at 10, so bound big boards with max_pages)
+#   gem             jobs.gem.com/<boardId>
+#   join            join.com/companies/<slug>  (SSR __NEXT_DATA__ parse, no separate API)
+#   icims           careers-<tenant>.icims.com / *.icims.com
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #
 # When the public careers URL is a branded custom domain (e.g.
 # careers.adyen.com), set `provider: smartrecruiters` explicitly to
@@ -1558,6 +1656,7 @@ search_queries:
 # origin (the /widgets endpoint lives on that same origin, so no separate
 # `api:` is needed).
 #
+<<<<<<< HEAD
 # rexx is explicit-only too: a rexx systems job portal runs on the employer's
 # own branded host (a CNAME onto rexx's cloud), so there is no URL pattern to
 # claim. Set `provider: rexx` + `careers_url` pointed at the portal's job list
@@ -1598,6 +1697,13 @@ search_queries:
 # stanzas below are the authoritative list of them — each one carries its
 # own `provider:` line. (A provider with a URL-pattern detect() is
 # auto-claimed from its host instead, per the table above.)
+=======
+# Some providers are job boards / aggregators with no per-company careers
+# URL to detect, so they must be selected with an explicit `provider:`
+# field: 4dayweek, agentic-jobs, arbeitnow, arbeitsagentur, flowxtra, getonbrd, glints,
+# himalayas, ibm, jobicy, jobstreet, justjoin, landingjobs, nofluffjobs, remoteok, remotive, senjob,
+# manfred, thehub, vdab, weworkremotely, workingnomads, wttj, a16z-speedrun-talent. Examples for every built-in provider are below.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 # ── Built-in provider examples ────────────────────────────────────
 # One commented stanza per provider in providers/. Uncomment one and adjust.
@@ -1771,11 +1877,14 @@ search_queries:
 #                          # is logged if the cap truncates real results)
 #   enabled: true
 #
+<<<<<<< HEAD
 # - name: Example Trakstar Hire Co
 #   careers_url: https://exampleco.hire.trakstar.com   # any <client>.hire.trakstar.com board
 #   max_pages: 20          # optional page cap (100 openings/page, default 20, max 50)
 #   enabled: true
 #
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # - name: Example Jobvite Co
 #   careers_url: https://jobs.jobvite.com/exampleco       # any jobs.jobvite.com/<slug> board
 #   company_eid: q6NaVfwI   # optional but recommended. The XML feed keys on this opaque
@@ -1800,13 +1909,18 @@ search_queries:
 #   careers_url: https://zhaopin.meituan.com/web/social   # any https://zhaopin.meituan.com URL
 #   keywords: ["AI", "大模型"]   # each keyword is a separate server-side query, results deduped;
 #                                # omit keywords to pull the whole board
+<<<<<<< HEAD
 #   max_pages: 100         # optional per-keyword page cap (100 posts/page, default 100)
+=======
+#   max_pages: 30          # optional per-keyword page cap (100 posts/page, default 30)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #   enabled: true
 #
 # - name: 阿里巴巴 (Alibaba)
 #   careers_url: https://talent.alibaba.com/off-campus/position-list   # any https://talent.alibaba.com URL
 #   keywords: ["AI", "大模型"]   # each keyword is a separate server-side query, results deduped;
 #                                # omit keywords to pull the whole board
+<<<<<<< HEAD
 #   max_pages: 100         # optional per-keyword page cap (100 posts/page, default 100)
 #   enabled: true
 #
@@ -1820,12 +1934,16 @@ search_queries:
 #   careers_url: https://app.mokahr.com/social-recruitment/exampleco/123456
 #   keywords: ["AI", "大模型"]
 #   max_pages: 10          # optional per-keyword page cap (20 posts/page)
+=======
+#   max_pages: 50          # optional per-keyword page cap (100 posts/page, default 50)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #   enabled: true
 #
 # - name: Example Workable Co
 #   careers_url: https://apply.workable.com/exampleco   # any apply.workable.com/<slug> host
 #   enabled: true
 #
+<<<<<<< HEAD
 # - name: Example ADP Myjobs Co
 #   careers_url: https://myjobs.adp.com/examplesite/cx/job-listing   # <site> = first path segment of the career site
 #   max_pages: 100          # optional page cap (200 jobs/page, default 100, max 1500)
@@ -1851,6 +1969,8 @@ search_queries:
 #   enabled: true
 
 #
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # - name: Example Workday Co
 #   careers_url: https://exampleco.wd5.myworkdayjobs.com/en-US/exampleco-careers  # any <tenant>.wd<N>.myworkdayjobs.com
 #   keywords: ["Engineer", "Data"]  # optional: each keyword is a server-side CXS searchText
@@ -1879,6 +1999,7 @@ search_queries:
 #   max_pages: 25
 #   enabled: true
 #
+<<<<<<< HEAD
 # - name: Example Branded ORC Co
 #   # Some employers serve Oracle Recruiting Cloud only on their own domain,
 #   # with no *.oraclecloud.com host to point at. Name that one host exactly
@@ -1905,12 +2026,20 @@ search_queries:
 #   # one host exactly to allow it (bare hostname: no scheme, port, path or *):
 #   # careers_url: https://careers.exampleco.com/careers?domain=exampleco.com
 #   # eightfold_host: careers.exampleco.com
+=======
+# - name: Example Eightfold Co
+#   # Eightfold AI talent-acquisition board. Auto-detects any *.eightfold.ai
+#   # tenant host. A branded CNAME (careers.exampleco.com) is NOT matched — the
+#   # API is host-pinned, so point careers_url (or api:) at the eightfold.ai form.
+#   careers_url: https://exampleco.eightfold.ai/careers
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #   # domain: exampleco.com  # optional — the server infers it from the tenant
 #                            # host; set it only for multi-brand tenants that
 #                            # scope their board by domain.
 #   max_pages: 200         # optional page cap. The API caps a page at 10 rows
 #                          # no matter what, so 200 pages ≈ 2000 postings
 #                          # (default 200, max 1000). Raise it for a huge board.
+<<<<<<< HEAD
 #                          # With eightfold.queries it is the cap per query.
 #   # Optional server-side search, for a board too large to walk in full before
 #   # the host rate-limits it. One walk per query, deduped by posting id; the
@@ -1947,6 +2076,8 @@ search_queries:
 #     max_sitemaps: 50           # 1..1000 child sitemaps read from an index
 #     fetchDetails: false        # JSON-LD JobPosting enrichment, title-filter survivors only
 #     detailLimit: 25            # 1..200; ignored unless fetchDetails is true
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #   enabled: true
 #
 # - name: Example Phenom Co
@@ -1966,6 +2097,7 @@ search_queries:
 #     selectedFields: { country: ["Germany"] }   # optional facet filter
 #   enabled: true
 #
+<<<<<<< HEAD
 # - name: Example Rexx Co
 #   # rexx systems job portal on the employer's branded host. No
 #   # auto-detection, so provider: rexx must always be set. careers_url is
@@ -1979,6 +2111,8 @@ search_queries:
 #                          # is logged if the cap truncates real results
 #   enabled: true
 #
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # - name: Example Avature Co
 #   # Avature career site. Auto-detects any *.avature.net host; for a branded
 #   # host that proxies Avature (detect() won't auto-claim it), set
@@ -2053,6 +2187,12 @@ search_queries:
 #   max_pages: 20          # optional cap on listing pages of 100 (default 20, max 200)
 #   enabled: true
 #
+# - name: Example iCIMS Co
+#   # iCIMS hosted-portal board. Auto-detects any *.icims.com host from
+#   # careers_url/api.
+#   careers_url: https://careers-exampleco.icims.com/jobs/search?ss=1
+#   enabled: true
+#
 # - name: Example SuccessFactors Co
 #   # SAP SuccessFactors Recruiting Marketing (RMK, ex-jobs2web) branded board —
 #   # what many large industrials run at their own domain (jobs.<company>.com).
@@ -2075,6 +2215,7 @@ search_queries:
 #   max_pages: 20          # optional cap on search calls of 50 (default 20, max 100)
 #   enabled: true
 #
+<<<<<<< HEAD
 # - name: Example UKG Pro Co
 #   # UKG Pro / UltiPro Recruiting public job board. Auto-detects any
 #   # {host}/<tenant>/JobBoard/<boardId>/ URL across UKG's several recruiting
@@ -2086,6 +2227,27 @@ search_queries:
 #   ultipro:
 #     fetchDetails: true    # optional: fetch each posting's detail page for a full description (off by default — the list payload carries only a brief description)
 #     detailLimit: 25       # optional: max detail calls per sweep when fetchDetails is true
+=======
+# - name: Example join.com Co
+#   # join.com career page. Auto-detects any join.com/companies/<slug> URL and
+#   # parses the __NEXT_DATA__ JSON embedded in the server-rendered HTML — no
+#   # separate API.
+#   careers_url: https://join.com/companies/exampleco
+#   max_pages: 50           # optional page cap (default 50, max 200) — raise it
+#                            # for a tenant with 50+ pages of postings (a warning
+#                            # is logged if the cap truncates real results)
+#   enabled: true
+#
+# -- Job boards / aggregators (no careers_url; set provider: explicitly) --
+#
+# - name: Amazon / AWS                    # global amazon.jobs board
+#   provider: amazon
+#   amazon:                # keys pass straight through to the search.json API
+#     normalized_country_code: [DEU]   # array → facet filter (…[]=DEU); REQUIRED-ish,
+#                                       # the board is 100k+ postings otherwise
+#     base_query: machine learning      # optional keyword filter
+#     # loc_query: Berlin               # optional free-text location (fuzzy, not a hard filter)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #   enabled: true
 #
 # - name: Example join.com Co
@@ -2098,11 +2260,26 @@ search_queries:
 #                            # is logged if the cap truncates real results)
 #   enabled: true
 #
+<<<<<<< HEAD
 # - name: Example Wellfound Co
 #   # A company's jobs on Wellfound. Auto-detects any wellfound.com/company/<slug>
 #   # URL; only the slug is read.
 #   careers_url: https://wellfound.com/company/exampleco
 #   max_pages: 25           # optional page cap (20 jobs/page, default 25, max 100)
+=======
+# - name: The Hub                         # Nordic/EU startup board
+#   provider: thehub
+#   max_pages: 3          # optional page cap (15 jobs/page, default 3, max 67; applies to each pass below)
+#   thehub:
+#     countryCode: EU        # optional; any value the API accepts. Default: EU
+#     includeRemote: false   # optional; also runs a separate isRemote=true pass, merged in. Default: false
+#   enabled: true
+#
+# - name: a16z speedrun talent network    # a16z speedrun + wider a16z portfolio (~200 startups)
+#   provider: a16z-speedrun-talent
+#   max_pages: 3          # optional page cap (50 jobs/page, default 3)
+#   q: machine learning   # optional server-side full-text search (synonyms expand)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #   enabled: true
 #
 # Single-employer career sites on their own dedicated provider. Most auto-detect
@@ -2121,10 +2298,63 @@ search_queries:
 #                                         # 2 requests per locale, since the API returns pages cumulatively
 #   enabled: true
 #
+<<<<<<< HEAD
 # - name: Bolt                           # single-company; Next.js careers page, every position in one HTML response
 #   careers_url: https://bolt.eu/en/careers/positions/   # a branded domain: never auto-detected
 #   provider: bolt                        # required; always reads the English positions page, one request
 #   enabled: true                         # the whole worldwide board (~190 postings, one request); location is left to location_filter
+=======
+# - name: Flowxtra                        # board-wide, every company hosted on Flowxtra
+#   provider: flowxtra
+#   max_pages: 3          # optional page cap (100 jobs/page, default 3, max 50)
+#   enabled: true
+#
+# - name: Arbeitsagentur — AI Roles      # German federal jobs API
+#   provider: arbeitsagentur
+#   arbeitsagentur:
+#     keywords: ["AI Engineer", "Machine Learning"]  # required (>=1)
+#     wo: Berlin          # optional anchor city ('' / omit = all of Germany)
+#     umkreis: 50         # optional km radius around wo (0-1000)
+#     days: 30            # optional recency window (1-1000)
+#     size: 100           # optional results per keyword (1-100)
+#   enabled: true
+#
+# - name: VDAB — AI/ML Vlaanderen        # Flanders (BE) public employment service
+#   provider: vdab
+#   vdab:
+#     # keywords optional: falls back to config/profile.yml's target_roles
+#     # (primary[] + archetypes[].name) when omitted.
+#     # keywords: ["AI Engineer", "Machine Learning"]  # explicit override
+#     days: 30            # optional recency window (1-1000)
+#     size: 100           # optional results per keyword page (1-100)
+#     fetchDetails: false # optional: true fetches detail JSON descriptions
+#     detailLimit: 25     # optional max detail calls when fetchDetails=true
+#   # No location/radius option: VDAB's search API exposes no working geo
+#   # field we could find, so every keyword search is nationwide — use
+#   # location_filter (above) for precision, same recall-first approach
+#   # arbeitsagentur uses for its optional remote pass.
+#   enabled: true
+#
+# - name: Glints — Indonesia             # SE-Asia aggregator (SG/ID/MY/VN)
+#   provider: glints
+#   searchKeywords: "AI Engineer"
+#   countryCode: ID       # optional 2-letter code (default ID)
+#   enabled: true
+#
+# - name: Jobstreet — Indonesia          # SEEK aggregator
+#   provider: jobstreet
+#   searchKeywords: "Software Engineer"
+#   siteKey: ID-Main      # SEEK site key (ID-Main, SG-Main, MY-Main)
+#   searchLocation: ""    # optional location filter
+#   enabled: true
+#
+# - name: IBM — Germany SWE              # IBM global careers
+#   provider: ibm
+#   ibm:
+#     country: Germany                      # optional facet filter
+#     categories: ["Software Engineering"]  # optional facet filter
+#   enabled: true
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #
 # - name: Dassault Systèmes              # single-company; Exalead card_search_api
 #   careers_url: https://www.3ds.com/careers/jobs   # auto-detects on *.3ds.com
@@ -2552,6 +2782,7 @@ search_queries:
 #   provider: senjob                      # listings only; robots.txt keeps CVs off-limits
 #   enabled: true                         # ~40 postings/page, tech roles are a thin slice
 #
+<<<<<<< HEAD
 # - name: ITviec                          # Vietnam's largest IT board (English UI)
 #   provider: itviec                      # server-rendered listing; no auth, no JS
 #   searchKeywords: backend               # optional — narrows via the URL path
@@ -2564,6 +2795,8 @@ search_queries:
 #   searchLocation: Ho Chi Minh           # optional — only Ho Chi Minh's city code is verified live
 #   enabled: true                         # ~50 postings/page; 750ms pacing between pages
 #
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # - name: Hacker News "Who is hiring?"    # monthly "Ask HN: Who is hiring?" thread
 #   provider: hackernews
 #   enabled: true
@@ -2585,6 +2818,7 @@ search_queries:
 #   provider: larajobs
 #   enabled: true
 #
+<<<<<<< HEAD
 # - name: GermanTechJobs                  # German IT jobs, salary on every posting (public RSS feed)
 #   provider: germantechjobs              # whole board in one request; rows carry no location
 #   enabled: true
@@ -2670,6 +2904,19 @@ search_queries:
 #   kariyer:
 #     fetchDetails: false                 # optional: fetch each posting's JD text
 #     detailLimit: 25                     # 1..100, default 25
+=======
+# - name: Welcome to the Jungle           # global board via WTTJ's public Algolia index
+#   provider: wttj
+#   wttj:
+#     queries: ["ai engineer", "data platform engineer"]  # REQUIRED — the board is global,
+#                                 # so explicit searches must be configured; each query is a
+#                                 # separate Algolia search, results deduped across queries
+#     max_hits: 100        # optional per-query hit cap (default 100, max 200)
+#   enabled: true
+#
+# - name: Agentic Engineering Jobs        # AI-agent engineering roles (SSR HTML, one fetch)
+#   provider: agentic-jobs
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 #   enabled: true
 #
 # Comeet needs the full careers-api URL (it carries a per-tenant token that a
@@ -3386,11 +3633,14 @@ tracked_companies:
     notes: "Berlin DE. Digital freight forwarder, product & data roles, German + English."
     enabled: true
 
+<<<<<<< HEAD
   - name: Mubea
     careers_url: https://mubeacareers.recruitmentplatform.com/
     notes: "Attendorn DE. Automotive and aerospace components, engineering and plant roles across DE, CZ, PL, MX, US."
     enabled: false
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   # -- DACH IT services / digital transformation consulting --
 
   - name: Nortal
@@ -3970,6 +4220,7 @@ tracked_companies:
     notes: "African-founded talent marketplace. Verified 2026-08-17: 19 postings, but mostly North America and the UK with a single Kenya role — enable it for the company, not for African coverage."
     enabled: false
 
+<<<<<<< HEAD
   # -- Latin America (employers on already-supported ATS) --
   #
   # The scanner reads LatAm job boards (Get on Board, OCC, Gupy, HiringRoom),
@@ -4181,6 +4432,8 @@ tracked_companies:
     notes: "Greenhouse. Technology and operations roles in Pakistan and the Middle East."
     enabled: false
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 # ── Job Boards ────────────────────────────────────────────────────────
 # Multi-employer aggregators. Unlike tracked_companies (one entry = one employer),
 # job boards return offers from many companies in a single API call.
@@ -4362,6 +4615,7 @@ job_boards:
 
   # ── Getro — VC portfolio "talent network" boards ───────────────────
   # One board aggregates jobs across a fund's portfolio companies (each job
+<<<<<<< HEAD
   # belongs to the portfolio company, not the fund). Required: `provider: getro`
   # (boards live on their own hosts, so there is no auto-detect) and
   # `careers_url`; the board's collection id is read from that page. Optional
@@ -4369,16 +4623,34 @@ job_boards:
   # `getro_max_age_days` (default 90, a pagination bound — newest-first, stops
   # once postings cross the age), `getro_collection` (the collection id, only
   # when the scan reports that it cannot be read from the page).
+=======
+  # belongs to the portfolio company, not the fund). `careers_url` is
+  # required — it also supplies the referer header the search API needs.
+  # `getro_collection` (the board's numeric network id, the `network.id` in
+  # the board page's __NEXT_DATA__) is optional: omit it and the id
+  # auto-resolves from `careers_url` on first fetch; set it to skip that
+  # lookup. Optional knobs: `getro_max_pages` (default 40, hard-capped at
+  # 1500), `getro_max_age_days` (default 90, a pagination bound — newest-first,
+  # stops once postings cross the age).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   - name: b2venture (portfolio)
     careers_url: https://jobs.b2venture.vc/jobs
     provider: getro
+<<<<<<< HEAD
+=======
+    getro_collection: 4283
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     enabled: false
     notes: "Swiss VC portfolio board (Getro)"
 
   - name: Cherry Ventures (portfolio)
     careers_url: https://talent.cherry.vc/jobs
     provider: getro
+<<<<<<< HEAD
+=======
+    getro_collection: 44081
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     enabled: false
     notes: "VC portfolio board (Getro)"
 
@@ -4386,36 +4658,58 @@ job_boards:
                                         # 200+ portfolio companies (Klarna, Lime, Hinge Health among alumni).
     careers_url: https://careers.atomico.com/jobs
     provider: getro
+<<<<<<< HEAD
     enabled: false
     notes: "VC portfolio board (Getro)"
+=======
+    # getro_collection left out on purpose — auto-resolves from careers_url on first fetch
+    enabled: false
+    notes: "VC portfolio board (Getro), collection_id auto-resolved"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   - name: Earlybird Venture Capital (portfolio)   # Berlin. Founded 1997, ~€2.5B AUM across fund streams,
                                                    # one of Europe's oldest and most active VCs (fintech/insurtech, enterprise software, deep tech).
     careers_url: https://jobs.earlybird.com/jobs
     provider: getro
     enabled: false
+<<<<<<< HEAD
     notes: "German VC portfolio board (Getro)"
+=======
+    notes: "German VC portfolio board (Getro), collection_id auto-resolved"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   - name: Speedinvest (portfolio)      # Vienna. Pan-European/CEE early-stage VC, ~€1B+ AUM,
                                         # ~250 portfolio companies (wikifolio, Bitmovin, byrd) — strong DACH presence.
     careers_url: https://careers.speedinvest.com/jobs
     provider: getro
     enabled: false
+<<<<<<< HEAD
     notes: "DACH-region VC portfolio board (Getro)"
+=======
+    notes: "DACH-region VC portfolio board (Getro), collection_id auto-resolved"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   - name: HV Capital (portfolio)       # Munich/Berlin. One of Europe's largest early-to-growth VCs,
                                         # ~€2.8B AUM, 200+ portfolio companies (Zalando, HelloFresh, Delivery Hero, FlixBus).
     careers_url: https://hv.getro.com/jobs
     provider: getro
     enabled: false
+<<<<<<< HEAD
     notes: "VC portfolio board (Getro)"
+=======
+    notes: "VC portfolio board (Getro), collection_id auto-resolved"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   - name: Point Nine (portfolio)       # Berlin. Early-stage "angel-VC" for B2B SaaS/AI, smaller fund (~$550M AUM),
                                         # ~90 portfolio companies (early Zendesk, Algolia, Contentful, Revolut rounds).
     careers_url: https://jobs.pointnine.com/jobs
     provider: getro
     enabled: false
+<<<<<<< HEAD
     notes: "VC portfolio board (Getro)"
+=======
+    notes: "VC portfolio board (Getro), collection_id auto-resolved"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   - name: Insight Partners (portfolio)  # New York. Global growth-equity/VC, one of the largest tech-focused funds,
                                          # 500+ portfolio companies worldwide.
@@ -4423,6 +4717,7 @@ job_boards:
     provider: getro
     getro_max_pages: 700   # large global board — raise the default page cap to reach deeper pages
     enabled: false
+<<<<<<< HEAD
     notes: "VC portfolio board (Getro)"
 
   # ── Getro — regional / economic-development "tech ecosystem" boards ─
@@ -4451,10 +4746,22 @@ job_boards:
   # "P7D": the board's own "Posted" filter, so only jobs posted in that window
   # are read; off by default), `consider_board` (the board id, only when the
   # scan reports that it cannot be read from the page).
+=======
+    notes: "VC portfolio board (Getro), collection_id auto-resolved"
+
+  # ── Consider (getconsider.com) — VC portfolio boards ───────────────
+  # JS board backed by a same-origin JSON API. Set `consider_board` to the
+  # board id — NOT the host (Founderful's board id is "wingman"). `careers_url`
+  # supplies the board origin. Optional: `consider_size` (default 500).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   - name: Founderful (portfolio)
     careers_url: https://jobs.founderful.com/jobs
     provider: consider
+<<<<<<< HEAD
+=======
+    consider_board: wingman
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     enabled: false
     notes: "Swiss VC portfolio board (Consider)"
 
@@ -4462,6 +4769,7 @@ job_boards:
   # Aggregators of Swiss startup roles. No extra config — auto-detected from
   # the careers_url host.
 
+<<<<<<< HEAD
   - name: joinup.ch
     careers_url: https://joinup.ch/browse/jobs
     enabled: false
@@ -4502,3 +4810,19 @@ job_boards:
     careers_url: https://www.magneto365.com/co/trabajos/buscar/tecnologia
     enabled: false
     notes: "Colombia. 'tecnologia' search; swap the last path segment for another search."
+=======
+
+  - name: joinup.ch
+    careers_url: https://joinup.ch/browse/jobs
+    provider: joinup
+    enabled: false
+    notes: "Swiss startup job platform (newest SSR page)"
+  # ── CryptocurrencyJobs (Web3 / crypto) ─────────────────────────────
+  # Curated Web3/crypto job board. Public RSS feed, zero-auth, 100% remote
+  # listings. The feed URL is hardcoded in the provider — no careers_url
+  # or api field needed.
+
+  # - name: CryptocurrencyJobs             # curated Web3/crypto board (RSS, all-remote)
+  #   provider: cryptocurrencyjobs
+  #   enabled: true
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

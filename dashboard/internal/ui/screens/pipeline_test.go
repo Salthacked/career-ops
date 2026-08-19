@@ -428,7 +428,10 @@ func TestRespondedTabFiltersCorrectly(t *testing.T) {
 			Role:       "Backend Engineer",
 			Status:     "Responded",
 			Score:      4.2,
+<<<<<<< HEAD
 			HasScore:   true,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			ReportPath: "reports/001-acme.md",
 		},
 		{
@@ -436,7 +439,10 @@ func TestRespondedTabFiltersCorrectly(t *testing.T) {
 			Role:       "Platform Engineer",
 			Status:     "Applied",
 			Score:      3.8,
+<<<<<<< HEAD
 			HasScore:   true,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			ReportPath: "reports/002-beta.md",
 		},
 		{
@@ -444,7 +450,10 @@ func TestRespondedTabFiltersCorrectly(t *testing.T) {
 			Role:       "AI Engineer",
 			Status:     "Interview",
 			Score:      4.6,
+<<<<<<< HEAD
 			HasScore:   true,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			ReportPath: "reports/003-gamma.md",
 		},
 	}
@@ -480,6 +489,7 @@ func TestRespondedTabSitsBetweenInterviewAndApplied(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 func TestAssessmentTabFiltersCorrectly(t *testing.T) {
 	apps := []model.CareerApplication{
 		{Company: "AirAsia", Role: "Data Engineer", Status: "Assessment"},
@@ -501,6 +511,8 @@ func TestAssessmentTabFiltersCorrectly(t *testing.T) {
 	}
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Regression: with no committed search query, Esc must NOT close the screen.
 // The help bar advertises only `q quit`, so Esc quitting silently was a bug
 // that surfaced as accidental exits when users hit Esc to "back out" of the UI.
@@ -791,6 +803,7 @@ func TestWithReloadedDataPreservesCursorWhenAppRemoved(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 func TestPipelineTabsIncludeSpeculative(t *testing.T) {
 	found := false
 	for _, tab := range getPipelineTabs() {
@@ -809,6 +822,8 @@ func TestStatusLabelSpeculative(t *testing.T) {
 	}
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Regression: the viewer status path starts the discard reason picker (or the
 // hired celebration) on the pipeline model and then immediately reloads data.
 // WithReloadedData must carry that in-progress flow state over — wiping it
@@ -821,7 +836,10 @@ func TestWithReloadedDataPreservesDiscardAndHiredFlow(t *testing.T) {
 			Role:         "Backend Engineer",
 			Status:       "Evaluated",
 			Score:        4.2,
+<<<<<<< HEAD
 			HasScore:     true,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			ReportPath:   "reports/001-acme.md",
 			ReportNumber: "1",
 		},
@@ -900,6 +918,7 @@ func TestGetStatusPairsUnrecognizedStatusFallsBackToStaticOrder(t *testing.T) {
 		}
 	}
 }
+<<<<<<< HEAD
 
 func TestSpeculativeHasItsOwnStatusColour(t *testing.T) {
 	m := NewPipelineModel(theme.NewTheme(""), nil, model.PipelineMetrics{}, t.TempDir(), 120, 30)
@@ -1201,3 +1220,5 @@ func TestWithReloadedDataWillNotNarrowOntoAHiddenRowsIdenticalTwin(t *testing.T)
 		t.Fatalf("want the retained index (Gamma), got %q", app.Company)
 	}
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

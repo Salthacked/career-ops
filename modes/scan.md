@@ -305,7 +305,11 @@ If a non-publicly accessible URL is found:
 
 ## Scan History
 
+<<<<<<< HEAD
 `data/scan-history.tsv` tracks ALL seen URLs. Each row has tab-separated columns in the order `formatScanHistoryRow` emits them (`scan.mjs`):
+=======
+`data/scan-history.tsv` tracks ALL seen URLs. Each row has nine tab-separated columns:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 | # | Column | Example | Notes |
 |---|--------|---------|-------|
@@ -314,6 +318,7 @@ If a non-publicly accessible URL is found:
 | 3 | `portal` | `Ashby — AI PM` | Query name from `portals.yml` |
 | 4 | `title` | `PM AI` | Job title as returned by the ATS |
 | 5 | `company` | `Acme` | Company name |
+<<<<<<< HEAD
 | 6 | `status` | `added` | `added`, `skipped_dup`, `skipped_title`, `skipped_expired`, `skipped_location`, `skipped_age`, `skipped_no_apply_control`, `skipped_content`, `skipped_visa`, `skipped_country_eligibility`, `skipped_experience`, `skipped_date`, `skipped_invalid_url`, `skipped_blocked_host`, `cooldown:{company}:{until}` |
 | 7 | `location` | `Remote — Europe` | Location string (may be empty); persisted for later auditing |
 | 8 | `fingerprint` | `a3f1c8d2e4b70592` | 64-bit SimHash of the JD text (16 hex chars); empty when no usable body was available |
@@ -356,6 +361,22 @@ The first row comes from a provider that reports no requisition id or language, 
 
 `first_seen` (column 2) is when **our scanner** spotted the URL — not when the
 employer actually posted it. That real posting date is column 9 (`posted_at`).
+=======
+| 6 | `status` | `added` | `added`, `skipped_dup`, `skipped_title`, `skipped_expired` |
+| 7 | `location` | `Remote — Europe` | Location string (may be empty); persisted for later auditing |
+| 8 | `jd_fingerprint` | `a3f1c8d2e4b70592` | 64-bit SimHash of the JD text (16 hex chars); empty when no usable body was available |
+| 9 | `postedAt` | `2026-02-08` | ISO date the role was originally posted (as reported by the ATS); empty when not available |
+
+```tsv
+url	first_seen	portal	title	company	status	location	jd_fingerprint	postedAt
+https://...	2026-02-10	Ashby — AI PM	PM AI	Acme	added	Remote	a3f1c8d2e4b70592	2026-02-08
+```
+
+### Filtering by posted date
+
+`first_seen` (column 2) is when **our scanner** spotted the URL — not when the
+employer actually posted it. That real posting date is column 9 (`postedAt`).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 To scope a scan to an absolute posting-date window (e.g. "only postings from
 the 17th to the 20th"), pass `--posted-after`/`--posted-before` on the CLI —
 both optional, both `YYYY-MM-DD`, both inclusive:
@@ -384,7 +405,11 @@ It **filters**, exactly like `--posted-after` does — same semantics as
 
 The bound is also passed to providers as an **early-stop hint** — whichever
 lower bound ends up in effect, so `--posted-after` unlocks this too. Providers
+<<<<<<< HEAD
 that return postings newest-first (currently `providers/workday.mjs`) can stop paginating
+=======
+that return postings newest-first (currently `workday.mjs`) can stop paginating
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 once a page's oldest dated posting is past that bound instead of grinding to
 their `max_pages` cap.
 
@@ -414,7 +439,11 @@ Notes:
   off.** A posting whose provider exposes no date passes every date filter here,
   and a tenant that exposes no dates *at all* is protected — providers are
   explicitly told not to skip it. A tenant that **mixes** dated and undated
+<<<<<<< HEAD
   postings is not: `providers/workday.mjs` decides the early stop from the page's dated
+=======
+  postings is not: `workday.mjs` decides the early stop from the page's dated
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   postings only, so once those are past the bound pagination halts and undated
   postings on later pages are never fetched. This is the one case where the
   early stop narrows results instead of only saving time. If a tenant's undated
@@ -432,11 +461,19 @@ weekly, `--since 10` keeps a margin for a skipped run.
 
 ### Cross-listing detection
 
+<<<<<<< HEAD
 The `fingerprint` column exists to catch a specific double-submission hazard: the same role posted by the direct employer **and** by a recruitment agency, often with the employer name stripped from the agency listing. URL dedup and company+role dedup both miss this pair because the URLs and company names are different — but agencies rarely rewrite the requirements text, so a near-identical JD body is a reliable signal.
 
 How it works:
 
 - When the ATS provider's list API returns a description field (e.g. Lever's description, `lists` and `additionalPlain`), the scanner computes a **64-bit SimHash** of the normalized text and stores it as the 8th column.
+=======
+The `jd_fingerprint` column exists to catch a specific double-submission hazard: the same role posted by the direct employer **and** by a recruitment agency, often with the employer name stripped from the agency listing. URL dedup and company+role dedup both miss this pair because the URLs and company names are different — but agencies rarely rewrite the requirements text, so a near-identical JD body is a reliable signal.
+
+How it works:
+
+- When the ATS provider's list API returns a description field (e.g. Lever's `descriptionPlain`), the scanner computes a **64-bit SimHash** of the normalized text and stores it as the 8th column.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - SimHash is locality-sensitive: near-duplicate texts land within a few bits of each other. The scanner flags any two rows from **different companies** whose fingerprints are ≥ 92 % similar (at most 5 of 64 bits differ) and that appeared within a 90-day window.
 - The check is **warn-only**: nothing is dropped automatically. If one side is an agency, apply through ONE channel only — a double submission burns the candidate with both parties.
 - Postings without a usable description get an **empty fingerprint** and are never flagged. No body → no signal, no false positives.

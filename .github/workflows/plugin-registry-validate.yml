@@ -28,6 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+<<<<<<< HEAD
           # The job only reads a public repository, and the PR controls code
           # that runs here, so the checkout should not leave a token behind.
           persist-credentials: false
@@ -45,6 +46,9 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+=======
+      - uses: actions/setup-node@v7
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         with:
           node-version: '24'
 

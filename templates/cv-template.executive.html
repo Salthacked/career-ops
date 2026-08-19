@@ -22,11 +22,16 @@ version: 1.0.0
 
   :root {
     --accent-color: hsl(215 30% 26%);
+<<<<<<< HEAD
     --font-family: "Liberation Serif", Georgia, 'Times New Roman', 'DejaVu Serif', 'Arial Unicode MS', serif;
+=======
+    --font-family: "Liberation Serif", Georgia, 'Times New Roman', 'DejaVu Serif', serif;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     --font-size: 11px;
     /* Must match generate-pdf.mjs's PDF_PAGE_MARGIN — the real @page margin is
        appended later by injectPrintPageCss reading this same variable. */
     --page-margin: 0.6in;
+<<<<<<< HEAD
     /* #3242: unchanged default — see templates/cv-template.html. */
     --job-break-inside: auto;
     /* Whether a Projects entry may split across a page break. Unchanged
@@ -35,6 +40,8 @@ version: 1.0.0
        one unit, never split", which removes the one-word widow a description
        can leave above its tech line, at the cost of a bottom gap. */
     --project-break-inside: auto;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   @page { margin: var(--page-margin); }
 
@@ -96,6 +103,7 @@ version: 1.0.0
     line-height: 1.15;
   }
 
+<<<<<<< HEAD
   .header-title {
     font-size: 13px;
     font-weight: 600;
@@ -107,6 +115,8 @@ version: 1.0.0
     line-height: 1.2;
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .contact-row {
     margin-top: 6px;
     font-size: 10px;
@@ -119,6 +129,7 @@ version: 1.0.0
     text-decoration: none;
   }
 
+<<<<<<< HEAD
   /* Generated on the item BEFORE it, so a wrap cannot start a line with the
      separator. See cv-template.html for the full rationale. */
   .contact-row > *:not(:last-child)::after {
@@ -131,6 +142,10 @@ version: 1.0.0
        compact, executive, jake and modern in LTR. */
     content: "\00a0|";
     margin-inline: 6px;
+=======
+  .separator {
+    margin: 0 6px;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     color: #999;
   }
 
@@ -141,8 +156,12 @@ version: 1.0.0
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
+<<<<<<< HEAD
     /* Wide tracking splits section names in the PDF text layer. */
     letter-spacing: 0.04em;
+=======
+    letter-spacing: 0.14em;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     color: var(--accent-color);
     border-bottom: 0.75px solid #c4ccd6;
     padding-bottom: 2px;
@@ -201,6 +220,7 @@ version: 1.0.0
     margin-top: 1px;
   }
 
+<<<<<<< HEAD
   .job-context {
     font-style: italic;
     font-size: 10px;
@@ -209,6 +229,8 @@ version: 1.0.0
     margin-top: 3px;
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .job ul {
     margin-top: 4px;
     padding-left: 17px;
@@ -264,8 +286,11 @@ version: 1.0.0
     white-space: nowrap;
   }
 
+<<<<<<< HEAD
   .edu-location { font-size: 9.5px; color: #6b7684; margin-top: 1px; }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .edu-desc { margin-top: 1px; text-align: justify; }
 
   /* === CERTIFICATIONS === */
@@ -297,6 +322,7 @@ version: 1.0.0
     color: #14181f;
   }
 
+<<<<<<< HEAD
   /* === GDPR / RODO CONSENT (footer) === */
   /* Opt-in footer slot filled from payload.consent. Empty by default — the
      :empty rule hides the div (and its border-top) when no consent text is
@@ -313,6 +339,8 @@ version: 1.0.0
   }
   .cv-consent:empty { display: none; }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /* === PAGE BREAK CONTROL ===
      Only small atomic units are protected; sections and multi-bullet roles flow
      across a page boundary so content packs tight instead of leaving gaps. */
@@ -325,6 +353,7 @@ version: 1.0.0
     page-break-inside: avoid;
   }
 
+<<<<<<< HEAD
   /* #3242: opt-in — see the --job-break-inside default above. */
   .job {
     page-break-inside: var(--job-break-inside, auto);
@@ -337,16 +366,22 @@ version: 1.0.0
     break-inside: var(--project-break-inside, auto);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .section-title,
   .job-company,
   .job-role,
   .job-location,
+<<<<<<< HEAD
   .job-context,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   .project-title {
     break-after: avoid;
     page-break-after: avoid;
   }
 
+<<<<<<< HEAD
   /* Keep a project's tech line attached to the description above it, so a bare
      "Python | github.com/..." line is never stranded atop the next page. */
   .project-tech {
@@ -354,6 +389,8 @@ version: 1.0.0
     page-break-before: avoid;
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /* === RTL (Arabic) support === */
   html[lang="ar"] body {
     direction: rtl;
@@ -368,12 +405,20 @@ version: 1.0.0
      The Latin serif stack stays first so ASCII keeps its serif face; the
      browser's per-glyph fallback picks an installed CJK face for kana/kanji. */
   html[lang="ja"] body {
+<<<<<<< HEAD
     font-family: "Liberation Serif", Georgia, 'Times New Roman', 'Arial Unicode MS', 'Hiragino Mincho ProN',
+=======
+    font-family: "Liberation Serif", Georgia, 'Times New Roman', 'Hiragino Mincho ProN',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'Yu Mincho', 'Noto Serif CJK JP', 'MS PMincho', serif;
   }
   html[lang="zh-CN"] body,
   html[lang="zh"] body {
+<<<<<<< HEAD
     font-family: "Liberation Serif", Georgia, 'Times New Roman', 'Arial Unicode MS', 'Songti SC',
+=======
+    font-family: "Liberation Serif", Georgia, 'Times New Roman', 'Songti SC',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'SimSun', 'Noto Serif CJK SC', serif;
     line-break: strict;
     word-break: normal;
@@ -388,12 +433,24 @@ version: 1.0.0
   <!-- HEADER -->
   <div class="header">
     <h1>{{NAME}}</h1>
+<<<<<<< HEAD
     {{TITLE_BLOCK}}
     <div class="contact-row">
       <a href="tel:{{PHONE}}">{{PHONE}}</a>
       <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
       <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
       <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
+=======
+    <div class="contact-row">
+      <a href="tel:{{PHONE}}">{{PHONE}}</a>
+      <span class="separator">|</span>
+      <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+      <span class="separator">|</span>
+      <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
+      <span class="separator">|</span>
+      <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
+      <span class="separator">|</span>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       <span>{{LOCATION}}</span>
     </div>
   </div>
@@ -450,9 +507,12 @@ version: 1.0.0
 
   <!-- END -->
 
+<<<<<<< HEAD
   <!-- GDPR / RODO consent -->
   <div class="cv-consent">{{CONSENT}}</div>
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </div>
 </body>
 </html>

@@ -22,7 +22,11 @@ Setelah wawancara yang sebenarnya, catat apa yang ditanyakan, nilai apa yang ber
 6. **Story bank** di `interview-prep/story-bank.md` — tambahkan cerita baru jika muncul
 7. **CV** di `cv.md` + `article-digest.md` (jika ada) — untuk mendasarkan jawaban yang disarankan pada pengalaman nyata
 8. **Retracted claims** di `interview-prep/retracted-claims.md` (jika ada) — hard gate; jangan pernah menggunakan retracted claim dalam jawaban yang disarankan meskipun kandidat mengatakannya saat wawancara
+<<<<<<< HEAD
 9. **Role-specific prep file** — tambahkan catatan debrief (atau ganti entri round ini saat pengulangan, lihat Step 1d); koreksi secara langsung setiap fakta yang sudah ada yang bertentangan dengan hasil wawancara (lihat Step 1b)
+=======
+9. **Role-specific prep file** — tambahkan catatan debrief; koreksi secara langsung setiap fakta yang sudah ada yang bertentangan dengan hasil wawancara (lihat Step 1b)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -55,8 +59,11 @@ Jika ingatan tidak lengkap, ajukan prompt yang terarah:
 
 Tetapkan source marker eksplisit: **`input_source: recall`**.
 
+<<<<<<< HEAD
 **Format dan tone (kedua path, satu pertanyaan singkat, boleh dilewati).** Tanyakan sekali: "Satu pertanyaan cepat tentang nuansa round ini: apa formatnya (recruiter screen / 1:1 / panel / group / take-home review), berapa orang yang ada di call, bagaimana Anda menggambarkan tone-nya (relaxed-conversational / structured-formal / rapid-fire / adversarial), dan seberapa nyaman perasaan Anda (1-5, atau beberapa kata Anda sendiri)?" Jika transcript menunjukkan format, jumlah orang, atau tone, tawarkan itu sebagai saran untuk dikonfirmasi. **Jangan pernah menyimpulkan atau mengisi tingkat kenyamanan untuk kandidat**: itu adalah laporan subjektif mereka, jadi catat hanya dengan kata-kata mereka sendiri, dan hilangkan jika mereka melewatinya. Jika mereka melewati seluruh pertanyaan, jangan tulis satu pun dari keempat nilai tersebut.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 Apa pun path yang menghasilkan data question/answer, Steps 2 onward bekerja dengan cara yang sama — penilaian yang jujur, menutup kesenjangan, serta pembaruan question-bank/story-bank tidak membedakan antara debrief `input_source: transcript` dan `input_source: recall`. Marker itu sendiri tetap dibawa tanpa perubahan sehingga Step 9 dapat membacanya.
 
 ---
@@ -82,6 +89,7 @@ Step ini tidak pernah menyentuh `interview-prep/retracted-claims.md` atau story 
 
 ---
 
+<<<<<<< HEAD
 ## Step 1c — Capture Interviewer-Stated Priorities
 
 Saat mencatat apa yang ditanyakan, catat juga apa yang menurut pewawancara paling dibutuhkan role ini: prioritas, pain points, "the biggest projects are X", "the gap is day-to-day behaviour, not the written policy", "we need someone who can run Z on their own". Hal-hal ini sering baru muncul di bagian paling akhir, sebagai jawaban atas pertanyaan kandidat sendiri (misalnya apa yang harus dihasilkan role ini dalam enam bulan), jadi periksa juga menit-menit penutup, bukan hanya bagian utama wawancara.
@@ -108,6 +116,8 @@ Sebelum menyimpan apa pun (Step 8 dan Step 9 sama-sama bergantung pada jawabanny
 
 ---
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## Step 2 — Honest Assessment Per Question
 
 Untuk setiap pertanyaan, hasilkan:
@@ -144,7 +154,11 @@ Untuk setiap gap 🔴 yang ditemukan:
 1. **Explain the correct answer** — jelas dan ringkas, dengan worked example (code, calculation, diagram) jika membantu
 2. **Connect to a real story** jika memungkinkan — "Anda sebenarnya memiliki ini dalam [existing story from the story bank] — berikut cara menggunakannya"
 3. **Add to role-specific prep file** di bawah section "Gaps to Close Before Round N"
+<<<<<<< HEAD
 4. **Add to `interview-prep/interview-prep-guide.md`** (jika kandidat memelihara file tersebut) ketika hal tersebut merupakan prinsip yang dapat digunakan kembali di luar role ini
+=======
+4. **Add to** `interview-prep/interview-prep-guide.md`** (jika kandidat memelihara file tersebut) ketika hal tersebut merupakan prinsip yang dapat digunakan kembali di luar role ini
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -154,7 +168,11 @@ Terkadang wawancara yang sebenarnya memunculkan story yang belum dipersiapkan ka
 
 > "Anda menyebutkan [X] dalam jawaban Anda — sepertinya ini bisa menjadi proper STAR+R story. Ingin kita mengembangkannya sekarang selagi masih segar?"
 
+<<<<<<< HEAD
 Jika ya, kembangkan sebagai STAR+R story (Situation, Task, Action, Result, Reflection) dan tambahkan ke `interview-prep/story-bank.md` sebagai blok `### ` dengan format persis seperti `templates/story-bank.template.md` (buat file dari template tersebut jika belum ada). Pertahankan label dalam bahasa Inggris, selalu sertakan `**A (Action):**`, dan jangan tambahkan baris `**Provenance:**`.
+=======
+Jika ya, kembangkan sebagai STAR+R story (Situation, Task, Action, Result, Reflection) dan tambahkan ke `interview-prep/story-bank.md`.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -170,7 +188,11 @@ Jika kandidat mengetahui format round berikutnya:
 
    Beri label setiap prediksi dengan `[inferred]` — jangan pernah menyajikan predicted question seolah-olah berasal dari kandidat nyata atau insider.
 
+<<<<<<< HEAD
 2. **Build a priority list** untuk persiapan round berikutnya — diurutkan berdasarkan gap severity dan kemungkinan diuji. Jika Step 1c mencatat stated priorities, prioritas tersebut diurutkan sejajar dengan gap: untuk masing-masing, sebutkan story kandidat yang sudah ada (dari `interview-prep/story-bank.md`, `cv.md`, `article-digest.md`) yang menjawabnya, atau tandai sebagai "no story yet" agar kandidat dapat mengatakannya dengan jujur. Prioritas menentukan pengalaman nyata mana yang ditonjolkan lebih dulu; prioritas tidak pernah menambahkan claim tentang kandidat.
+=======
+2. **Build a priority list** untuk persiapan round berikutnya — diurutkan berdasarkan gap severity dan kemungkinan diuji
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 3. **Suggest running** `interview/plan` dengan detail round berikutnya untuk membuat full prep plan
 
@@ -193,15 +215,23 @@ Bersikaplah jujur. Rentang probabilitas dengan alasan yang jelas lebih berguna d
 
 ## Step 8 — Save Debrief
 
+<<<<<<< HEAD
 Tambahkan ke `interview-prep/{company-slug}-{role-slug}.md`. **Jika Step 1d mengonfirmasi pengulangan**, ganti entri `## Round [N] Debrief — [YYYY-MM-DD]` yang sudah ada untuk round itu (heading dan semuanya sampai heading `## ` berikutnya), sehingga satu wawancara tetap punya satu entri; tambahkan entri baru hanya jika file belum punya entri untuk round dan tanggal itu.
 
 ```markdown
 ## Round [N] Debrief — [YYYY-MM-DD]
+=======
+Tambahkan ke `interview-prep/{company-slug}-{role-slug}.md`:
+
+```markdown
+**## Round [N] Debrief — [YYYY-MM-DD]**
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 **Interviewer:** [name, role]
 **Round type:** [screening / technical / design-case-study / behavioral]
 **Outcome:** [pending / moved forward / rejected]
 
+<<<<<<< HEAD
 ### Questions Asked
 [list]
 
@@ -209,18 +239,32 @@ Tambahkan ke `interview-prep/{company-slug}-{role-slug}.md`. **Jika Step 1d meng
 [list with correct answers]
 
 ### Next Round
+=======
+**### Questions Asked**
+[list]
+
+**### Gaps Identified**
+[list with correct answers]
+
+**### Next Round**
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 **Format:** [if known]
 **Interviewers:** [if known]
 **Priority prep:** [top 3 topics to close before next round]
 
+<<<<<<< HEAD
 ### Stated Priorities (omit if the interviewer named none)
 - "[short verbatim quote, or for recall input a paraphrase marked (recalled)]" — [speaker], [round]
 
 ### Process Intel (recruiter / HM screens — omit if not applicable)
+=======
+**### Process Intel (recruiter / HM screens — omit if not applicable)**
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 **Comp discussed:** [yes / no — if yes, what was said and what was anchored]
 **Timeline:** [any dates or deadlines mentioned]
 **Other candidates:** [if disclosed]
 **Next steps:** [what the interviewer said happens next and by when]
+<<<<<<< HEAD
 
 ### Interview Format and Tone (any round — omit if the candidate skipped it)
 **Interview format and tone:** (list only the fields the candidate answered; drop unanswered bullets entirely, with no placeholders and no inferred values)
@@ -231,16 +275,27 @@ Tambahkan ke `interview-prep/{company-slug}-{role-slug}.md`. **Jika Step 1d meng
 ```
 
 **Jika compensation number disebutkan secara verbal pada round ini** (kandidat memberikan figure, bukan hanya "comp came up"), tambahkan satu `stated` line ke `data/salary-observations.tsv` (buat file jika belum ada; format sesuai `docs/SCRIPTS.md` → salary-gap) dengan tracker#, tanggal round ini, amount/currency, source `user`, short note, round label, dan nama pewawancara. Ini memungkinkan `interview/plan` mengingatkan kandidat mengenai angka tersebut sebelum round berikutnya — lihat Inputs #9 di sana. Saat pengulangan, lewati baris ini jika file sudah memuat baris `stated` dengan tracker#, round, tanggal, angka, dan mata uang yang sama.
+=======
+```
+
+**Jika compensation number disebutkan secara verbal pada round ini** (kandidat memberikan figure, bukan hanya "comp came up"), tambahkan satu `stated` line ke `data/salary-observations.tsv` (buat file jika belum ada; format sesuai `docs/SCRIPTS.md` → salary-gap) dengan tracker#, tanggal round ini, amount/currency, source `user`, short note, round label, dan nama pewawancara. Ini memungkinkan `interview/plan` mengingatkan kandidat mengenai angka tersebut sebelum round berikutnya — lihat Inputs #9 di sana.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
 ## Step 9 — Write Session Transcript
 
+<<<<<<< HEAD
 Setelah debrief, tulis juga machine-readable session transcript ke `interview-prep/sessions/{company-slug}-{role-slug}-{round}-{YYYY-MM-DD}.md`. Gunakan jawaban dari Step 1d, jangan pernah menimpa diam-diam: tanpa file sebelumnya, tulis nama dasar; untuk round terpisah, tulis counter bebas berikutnya (`-2`, `-3`, ...) sebelum `.md`; untuk pengulangan, perbarui file yang dipilih kandidat di tempat. Lihat bagian "File names" di README. Ini merupakan catatan terstruktur dari round untuk downstream analysis modes; speaker-labelled turns memungkinkan consumer membaca kedua sisi tanpa perlu menyimpulkan ulang siapa yang berbicara. Kontrak lengkapnya terdapat di `interview-prep/sessions/README.md`.
 
 **Periksa marker** `input_source` **yang ditetapkan di Step 1.** Jika `input_source: transcript`, lewati reconstruction: jangan membuat ulang transcript dari output Step 1/Step 2 — itu akan menjadi salinan yang lebih lossy dari real source. Sebaliknya, simpan original transcript secara langsung, dengan normalisasi ringan agar sesuai dengan schema di bawah (speaker labels, front-matter, competency tags dari Step 2 assessment). Jika `input_source: recall`, rekonstruksi transcript dari output Step 1/Step 2 seperti sebelumnya — file recall yang baru tidak memiliki original verbatim yang dapat dipertahankan.
 
 **Aturan pengulangan (Step 1d mengonfirmasi pengulangan).** File yang dipilih mungkin berisi turn verbatim dari debrief transcript sebelumnya, dan tidak ada apa pun di dalamnya yang menandakan hal itu. Dengan `input_source: transcript`, transcript menggantikan turn dan `stated_priorities` file tersebut. Dengan `input_source: recall`, pertahankan turn dan `stated_priorities` yang sudah ada persis seperti adanya, dan tambahkan hanya apa yang didapat dari run recall: pertanyaan yang belum ada di file (sebagai turn `## Q` baru sesuai urutan wawancara), competency tag pada jawaban yang belum punya tag, serta key format dan tone yang diberikan kandidat pada run ini. Jangan pernah menulis ulang turn yang sudah ada dari recall.
+=======
+Setelah debrief, tulis juga machine-readable session transcript ke `interview-prep/sessions/{company-slug}-{role-slug}-{round}-{YYYY-MM-DD}.md`. Ini merupakan catatan terstruktur dari round untuk downstream analysis modes; speaker-labelled turns memungkinkan consumer membaca kedua sisi tanpa perlu menyimpulkan ulang siapa yang berbicara. Kontrak lengkapnya terdapat di `interview-prep/sessions/README.md`.
+
+**Periksa marker** `input_source` **yang ditetapkan di Step 1.** Jika `input_source: transcript`, lewati reconstruction: jangan membuat ulang transcript dari output Step 1/Step 2 — itu akan menjadi salinan yang lebih lossy dari real source. Sebaliknya, simpan original transcript secara langsung, dengan normalisasi ringan agar sesuai dengan schema di bawah (speaker labels, front-matter, competency tags dari Step 2 assessment). Jika `input_source: recall`, rekonstruksi transcript dari output Step 1/Step 2 seperti sebelumnya — recall tidak memiliki original verbatim yang dapat dipertahankan.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Format:
 
@@ -252,6 +307,7 @@ round: [screen | hiring-manager | technical | system-design | behavioral | onsit
 date: YYYY-MM-DD
 interviewer_role: [role, if known]
 source: debrief
+<<<<<<< HEAD
 stated_priorities:        # written from transcript input only; omit if none were stated (Step 1c); a recall re-run keeps the existing list
   - speaker: "[name or role, or unknown]"
     quote: "[short verbatim quote, double-quoted]"
@@ -259,6 +315,8 @@ format: [recruiter screen | 1:1 | panel | group | take-home review]   # optional
 people_on_call: [number]                                              # optional
 tone: [relaxed-conversational | structured-formal | rapid-fire | adversarial]   # optional
 candidate_comfort: "[1-5, or a short phrase in the candidate's own words]"      # optional
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ---
 
 ## Q1
@@ -276,12 +334,16 @@ Rules for the transcript:
 * **Tag each answer.** Pada baris tepat di atas setiap `**Candidate:**` line, keluarkan `<!-- competency: tag[, tag...] -->` — lowercase-kebab-case, dipisahkan koma untuk jawaban dengan beberapa competency (misalnya `system-design`, `people-leadership`, `incident-response`). Anda sudah menilai setiap jawaban di Step 2, jadi gunakan tag dari assessment tersebut alih-alih membaca ulang. Tags bersifat free-form; pilih competency yang benar-benar diuji oleh pertanyaan.
 * **Reconstruct the candidate turn faithfully.** Gunakan apa yang kandidat laporkan telah mereka katakan di Step 1, bukan jawaban yang diidealkan. "Correct/complete answer" dari Step 2 berada di debrief file, tidak pernah di transcript — transcript mencatat apa yang terjadi.
 * **`source: debrief`.**
+<<<<<<< HEAD
 * **`stated_priorities` goes in the front matter** (Step 1c), sebagai YAML list berisi item `speaker` + `quote`, agar script dan `interview/plan` dapat membacanya tanpa mem-parsing isi file. Apit setiap `quote` dengan tanda kutip ganda agar front matter tetap valid YAML dan terbaca kembali sebagai nilai yang persis diucapkan: jika melakukan escape secara manual, escape backslash terlebih dahulu sebelum meng-escape tanda kutip ganda di dalamnya, sehingga `\n` literal dalam kutipan tetap dua karakter dan tidak berubah menjadi baris baru. Round dan tanggal item adalah `round` dan `date` milik file itu sendiri. Apit juga setiap `speaker` dengan tanda kutip ganda dan escape seperti `quote` (backslash terlebih dahulu, lalu tanda kutip ganda di dalamnya): nilai seperti `Hiring Manager: Jane` mengandung titik dua dan tidak valid sebagai YAML tanpa tanda kutip. Hilangkan field ini jika tidak ada yang disebutkan, dan jangan pernah menulisnya dari `input_source: recall`: file recall baru tidak mendapatkannya, dan pengulangan recall mempertahankan list yang sudah ada di file yang dipilih tanpa perubahan. Jangan pernah menaruh prioritas di file practice-session, karena sesi tersebut tidak memiliki pewawancara nyata.
 * **`format`, `people_on_call`, `tone`, dan `candidate_comfort` adalah key front matter opsional** yang membawa nilai dari Step 1 / Step 8, agar downstream modes dapat membacanya tanpa mem-parsing prosa. Tulis hanya key yang dijawab kandidat; hilangkan sisanya, dan jangan pernah menulis `candidate_comfort` kecuali kandidat memberikannya. Apit `candidate_comfort` dengan tanda kutip ganda (bisa berupa teks bebas); jika melakukan escape secara manual, escape backslash terlebih dahulu sebelum tanda kutip ganda di dalamnya, sama seperti untuk `quote`. File practice-session tidak memuatnya.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 * File session berada di direktori yang di-gitignore (nama asli/perusahaan tidak pernah masuk version control); tulis file tersebut tanpa melakukan redaction.
 
 ---
 
+<<<<<<< HEAD
 ## Step 10 — Record the call on the tracker
 
 Setelah debrief disimpan, catat fakta yang sudah dikonfirmasi pada lamaran. Cocokkan setiap fakta baru dengan dealbreaker yang sudah ditulis pengguna di `modes/_profile.md` atau `config/profile.yml`. Tanyakan setiap kecocokan secara terpisah dan tunjukkan fakta tersebut serta kalimat dari profil. `debrief-sync.mjs` menolak nilai `--dealbreaker` yang berisi titik koma (`;`), tab, atau baris baru, dan itu menghentikan seluruh panggilan. Jika kalimatnya berisi salah satunya, beri tahu pengguna karakter mana itu dan minta versi satu baris tanpa karakter tersebut yang maknanya sama. Jangan menghapus karakter itu atau menulis ulang kalimatnya sendiri. Periksa versi pengguna untuk ketiga karakter itu, dan minta lagi sampai tidak ada satu pun. Lalu tanyakan `Record this dealbreaker on the report and the tracker? [y/N]`. Simpan setiap kalimat yang dikonfirmasi pengguna, atau versi satu barisnya. Buang setiap kalimat yang ditolak pengguna.
@@ -305,12 +367,18 @@ Menjalankan ulang perintah yang sama aman: kalimat, kontak, atau tanggal yang su
 
 ---
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## Rules
 
 * **Debrief immediately.** Ingatan mengenai detail wawancara cepat menurun — dalam hitungan jam, pertanyaan dan reaksi spesifik mulai terlupakan. Jalankan skill ini pada hari yang sama.
 * **Don't soften gaps.** Gap 🔴 yang diberi label 🟡 karena ingin bersikap baik akan muncul lagi pada round berikutnya.
+<<<<<<< HEAD
 * **Never put invented claims in the candidate's mouth.** Correct/complete answers boleh menggunakan general domain knowledge, tetapi setiap personal claim atau metric yang disarankan harus berasal dari apa yang kandidat katakan, `cv.md`, `article-digest.md`, atau story bank sesuai aturan provenance di bawah.
 * **Story-bank figures need provenance.** Story bank menyediakan narasi dan phrasing; angka-angkanya tidak setara dengan `cv.md` (AGENTS.md, Source-of-Truth Boundary). Sebelum angka dari story bank masuk ke corrected answer, gap fix, atau story baru, jalankan `node story-provenance-check.mjs --summary` dan ikuti bucket-nya untuk angka tersebut: `existing` boleh digunakan; `supportedByResume` dan `derived-unverified` tidak pernah dinyatakan ulang sebagai fakta, jadi hilangkan angkanya atau tanyakan kepada kandidat dengan empat outcome dari AGENTS.md (konfirmasi sesuai yang tertulis, berikan angka yang benar, narasi saja, "saya tidak tahu") alih-alih pertanyaan konfirmasi/bantah yang mengarahkan; `user-cannot-confirm` tidak pernah digunakan sebagai angka, hanya sebagai narasi. Mode ini tidak menulis marker `**Provenance:**`; jawaban kandidat berlaku untuk sesi ini.
+=======
+* **Never put invented claims in the candidate's mouth.** Correct/complete answers boleh menggunakan general domain knowledge, tetapi setiap personal claim atau metric yang disarankan harus berasal dari apa yang kandidat katakan, `cv.md`, `article-digest.md`, atau story bank.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 * **Retracted claims are a hard gate.** Jika sebuah claim muncul di `interview-prep/retracted-claims.md`, jangan pernah menyarankan kandidat menggunakannya — bahkan jika mereka mengatakannya dalam wawancara sebenarnya. Tandai: "Claim tersebut ada dalam daftar retracted Anda — claim itu tidak dapat dipertahankan di bawah tekanan. Berikut versi yang tidak bergantung padanya."
 * **Record new retractions.** Jika debrief mengungkapkan claim yang digunakan kandidat dalam wawancara sebenarnya dan sekarang mereka setuju bahwa claim tersebut tidak dapat dipertahankan, tawarkan untuk menambahkannya ke `interview-prep/retracted-claims.md`: `**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 * **Extract vocabulary gaps explicitly.** Jika kandidat menggunakan istilah yang tidak tepat padahal ada istilah yang lebih presisi, tambahkan ke `interview-prep/interview-prep-guide.md` di bawah bagian vocabulary (jika kandidat memelihara satu).

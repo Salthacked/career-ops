@@ -1,9 +1,13 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
+<<<<<<< HEAD
 import { randomUUID } from 'node:crypto';
 import { decodeEntities } from './_html-entities.mjs';
 import { fetchJsonWithRetry, fetchTextWithRetry, sleep } from './_http.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+import { decodeEntities } from './_html-entities.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Radancy (TalentBrew) provider — the career sites Radancy hosts for large
 // employers (careers.munichre.com and its ERGO brands, plus many others). The
@@ -39,6 +43,7 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 //          <button class="js-save-job-btn" data-job-id="{id}">…</button></li>
 //     Parsed by parseLegacyResults(). The save-job <button> repeats data-job-id,
 //     which is why the parser anchors on <a> and dedupes by id.
+<<<<<<< HEAD
 //     search.jobs.barclays is the same family in a card layout: the title sits
 //     in <strong> inside the anchor and the location is a SIBLING
 //     <div class="job-location"> after </a>, so the parser also looks between
@@ -49,6 +54,8 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 //     The location element is a span, p or div
 //     depending on the tenant; its class is `job-location`, or a bare
 //     `location` on careers.arm.com.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //
 // TRANSPORT: the plain `?p=N` HTML page is the fallback, not the preference —
 // on these tenants it is catastrophically wasteful. A UHG results page is
@@ -69,6 +76,7 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 //
 // The returned fragment re-embeds <section id="search-results"
 // data-total-results data-total-pages …>, so pagination is bounded by the
+<<<<<<< HEAD
 // server's own page count instead of probing until an empty page.
 //
 // Neither number is trusted as proof of completeness, for two independent,
@@ -109,12 +117,18 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 // (15/page, hard-coded by the site), ~20,000 via the preferred JSON fragment
 // transport (100/page — see MAX_JOBS_CAP, the more generous of the two).
 const MAX_PAGES = 200;
+=======
+// server's own count instead of probing until an empty page.
+
+const MAX_PAGES = 200; // safety cap (~15/page ⇒ up to ~3000 postings)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const DEFAULT_MAX_JOBS = 2000; // default cap on total postings pulled
 const PAGE_DELAY_MS = 150; // polite pacing — full walks are >100 sequential requests
 
 // Page size for the JSON fragment transport. 100 is honored live by both known
 // legacy tenants (UHG, Kaiser); the HTML page hard-codes 15.
 const FRAGMENT_RECORDS_PER_PAGE = 100;
+<<<<<<< HEAD
 // The HTML ?p=N page size the site hard-codes (see the transport notes above).
 // A page with fewer rows is the board's natural end, even at the max_pages
 // boundary.
@@ -128,6 +142,8 @@ const HTML_RECORDS_PER_PAGE = 15;
 // absurd config value, not a known real-world ceiling. Set at the JSON
 // transport's own true ceiling (see the MAX_PAGES comment above).
 const MAX_JOBS_CAP = MAX_PAGES * FRAGMENT_RECORDS_PER_PAGE;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /** @param {string} s */
 function clean(s) {
@@ -161,12 +177,15 @@ export function resolveListUrl(entry) {
  * top of this file. Adding it back re-attaches a multi-megabyte facet blob to
  * every page and is the single most expensive mistake available here.
  *
+<<<<<<< HEAD
  * `_` is a random cache-buster, not a documented TalentBrew parameter — see
  * the transport note at the top of this file for why. It must be unique per
  * call (not, say, derived from `page`): a caching layer keying on the URL
  * still produces a stable, wrong, repeatable mapping if the extra parameter
  * is itself deterministic.
  *
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * @param {string} listUrl Base search-jobs URL (no trailing slash).
  * @param {number} page 1-based page number.
  * @param {number} recordsPerPage
@@ -189,7 +208,10 @@ export function buildFragmentUrl(listUrl, page, recordsPerPage = FRAGMENT_RECORD
     SortCriteria: '0',
     SortDirection: '0',
     SearchType: '5',
+<<<<<<< HEAD
     _: randomUUID(),
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   });
   return `${listUrl}/results?${q.toString()}`;
 }
@@ -213,6 +235,7 @@ export function readFragmentTotals(html) {
   };
 }
 
+<<<<<<< HEAD
 // The element carrying the location varies per tenant (span on UHG/KP, div on
 // Barclays); the class is the stable part. It is `job-location` on those
 // tenants and a bare `location` token on careers.arm.com
@@ -289,6 +312,8 @@ function resolvePostingUrl(href, origin) {
   return url.href;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Parse the LEGACY markup: the anchor IS the row, with no list-item class to
  * split on. Anchored on <a> carrying both data-job-id and a /job/ href, so the
@@ -302,8 +327,13 @@ export function parseLegacyResults(html, origin) {
   const out = [];
   const seen = new Set();
   // Anchors never nest, so a non-greedy run to </a> is a safe row boundary.
+<<<<<<< HEAD
   const anchors = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)];
   for (const [n, a] of anchors.entries()) {
+=======
+  const anchors = html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi);
+  for (const a of anchors) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const attrs = a[1];
     const inner = a[2];
     const idM = attrs.match(/data-job-id="([^"]+)"/i);
@@ -318,6 +348,7 @@ export function parseLegacyResults(html, origin) {
     // Title lives in the heading. Falling back to the anchor's full text would
     // swallow the req-number and location spans (UHG renders both inside the
     // anchor), so strip element content first and only then accept bare text.
+<<<<<<< HEAD
     const title = titleElementText(inner) ?? clean(inner.replace(/<span[\s\S]*?<\/span>/gi, ' '));
     if (!title) continue;
 
@@ -328,6 +359,19 @@ export function parseLegacyResults(html, origin) {
     // the last row — the results fragment carries nothing else after it).
     const locM = inner.match(LEGACY_LOCATION_RE)
       || html.slice(a.index + a[0].length, anchors[n + 1]?.index ?? html.length).match(LEGACY_LOCATION_RE);
+=======
+    const headM = inner.match(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i);
+    const title = clean(headM ? headM[1] : inner.replace(/<span[\s\S]*?<\/span>/gi, ' '));
+    if (!title) continue;
+
+    let url;
+    try {
+      url = new URL(href, origin).href;
+    } catch {
+      continue;
+    }
+    const locM = inner.match(/class="[^"]*job-location[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     seen.add(id);
     out.push({ id, title, url, location: locM ? clean(locM[1]) : '' });
   }
@@ -335,6 +379,7 @@ export function parseLegacyResults(html, origin) {
 }
 
 /**
+<<<<<<< HEAD
  * How many result cards a results page carries as the source sent it, before
  * parseResults drops malformed or repeated ones: the modern list items, or the
  * distinct job ids the legacy layouts put on their links. Page fullness is read
@@ -350,6 +395,8 @@ export function countResultCards(html) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Parse one search-results page (or results fragment) into raw
  * {id, title, url, location} records. Tries the modern markup first so existing
  * tenants keep their exact behavior, then falls back to the legacy markup.
@@ -405,9 +452,15 @@ function resolveMaxPages(entry) {
 }
 
 /** Resolve the total-postings cap: positive integer `max_jobs`, else default. */
+<<<<<<< HEAD
 export function resolveMaxJobs(entry) {
   const v = entry?.max_jobs;
   if (Number.isInteger(v) && v > 0) return Math.min(v, MAX_JOBS_CAP);
+=======
+function resolveMaxJobs(entry) {
+  const v = entry?.max_jobs;
+  if (Number.isInteger(v) && v > 0) return v;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return DEFAULT_MAX_JOBS;
 }
 
@@ -428,6 +481,7 @@ export default {
 
     const maxPages = resolveMaxPages(entry);
     const maxJobs = resolveMaxJobs(entry);
+<<<<<<< HEAD
     // ctx.maxPages is set only by verify-portals.mjs's bounded liveness probe
     // (never during a real scan). While probing: cap the walk to that budget
     // (SHOULD — reference providers/workday.mjs) so a healthy large board
@@ -440,6 +494,8 @@ export default {
     // misreports a healthy board as broken. Reference: providers/vdab.mjs.
     const probing = Number.isInteger(ctx?.maxPages) && ctx.maxPages > 0;
     const effectiveMaxPages = probing ? Math.min(maxPages, ctx.maxPages) : maxPages;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const jobs = [];
     const seen = new Set();
     // Proof of life across BOTH transports: any resolved request — including a
@@ -454,16 +510,23 @@ export default {
     // the HTML walk below, so tenants without this endpoint are unaffected.
     if (typeof ctx.fetchJson === 'function') {
       try {
+<<<<<<< HEAD
         const first = await fetchJsonWithRetry(ctx, buildFragmentUrl(listUrl, 1), {
           redirect: 'error',
+=======
+        const first = await ctx.fetchJson(buildFragmentUrl(listUrl, 1), {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           headers: { accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' },
         });
         const firstIsString = typeof first?.results === 'string';
         const firstHtml = firstIsString ? first.results : '';
         const firstRows = firstHtml ? parseResults(firstHtml, origin) : [];
+<<<<<<< HEAD
         // A short last page is the board's natural end and takes precedence over
         // our caps: fullness counts the cards the source sent (100 requested).
         let lastFragmentFull = countResultCards(firstHtml) >= FRAGMENT_RECORDS_PER_PAGE;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         // Proof of life only for a WELL-FORMED fragment response: a string
         // `results` — even "" (zero rows) — counts, but a missing/non-string
         // `results` or a response that crashes parsing leaves this false, so
@@ -474,7 +537,11 @@ export default {
           const { totalResults, totalPages } = readFragmentTotals(firstHtml);
           // Bound by the server's own page count when it gives one; the local
           // caps still apply so a bogus total can't drive an unbounded walk.
+<<<<<<< HEAD
           const lastPage = Math.min(totalPages ?? effectiveMaxPages, effectiveMaxPages);
+=======
+          const lastPage = Math.min(totalPages ?? maxPages, maxPages);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           const push = (rows) => {
             let fresh = 0;
             for (const row of rows) {
@@ -487,6 +554,7 @@ export default {
           };
           push(firstRows);
 
+<<<<<<< HEAD
           // Why the walk stopped, driving the warning below — never the
           // results-count mismatch (see the transport note up top: a source
           // total falling short of what pagination collected is routine here
@@ -597,6 +665,41 @@ export default {
         // explicitly anyway so a probe's budget sentinel doesn't depend on
         // that chain of reasoning to be read correctly.
         if (probing) throw err;
+=======
+          for (let page = 2; page <= lastPage && jobs.length < maxJobs; page++) {
+            await wait(PAGE_DELAY_MS);
+            let rows;
+            try {
+              const json = await ctx.fetchJson(buildFragmentUrl(listUrl, page), {
+                headers: { accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' },
+              });
+              const frag = typeof json?.results === 'string' ? json.results : '';
+              rows = frag ? parseResults(frag, origin) : [];
+            } catch {
+              break; // keep what we have; a mid-walk blip shouldn't discard earlier pages
+            }
+            if (rows.length === 0) break;
+            if (push(rows) === 0) break; // server clamped the page — stop
+          }
+
+          // Never truncate silently (AGENTS.md): say what was left behind — and
+          // report the count actually RETURNED. `jobs.length` is the pre-slice
+          // buffer: the page loop only checks `jobs.length < maxJobs` before
+          // fetching, so the final page can push the buffer past the cap (100
+          // rows landing on a buffer of 1,950 with max_jobs 2,000). Logging the
+          // pre-slice length would overstate delivery in the one message whose
+          // entire job is to be accurate about what the caller did not get.
+          const returned = Math.min(jobs.length, maxJobs);
+          if (totalResults && returned < totalResults) {
+            console.error(
+              `⚠️  radancy: ${entry.name} truncated at ${returned} of ${totalResults} postings`
+              + ` — raise max_jobs/max_pages on this entry for more`,
+            );
+          }
+          return jobs.slice(0, maxJobs);
+        }
+      } catch {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         // fall through to the HTML transport
       }
     }
@@ -606,21 +709,30 @@ export default {
     // THROW so scan/portal-health record a failure instead of "live but empty"
     // (meituan/tencent idiom). A resolved fragment request above, or a mid-scan
     // failure here, keeps partials instead.
+<<<<<<< HEAD
     let stoppedOnError = false;
     let lastPageFull = false;
     let pageCards = 0;
     let page = 1;
     for (; page <= effectiveMaxPages; page++) {
       if (page > 1) await sleep(PAGE_DELAY_MS, ctx);
+=======
+    for (let page = 1; page <= maxPages; page++) {
+      if (page > 1) await wait(PAGE_DELAY_MS);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       let rows;
       try {
         const html = await fetchTextWithRetry(ctx, `${listUrl}?p=${page}`, { redirect: 'error', headers: { accept: 'text/html' } });
         pageCards = countResultCards(html);
         rows = parseResults(html, origin);
       } catch (err) {
+<<<<<<< HEAD
         if (probing) throw err; // propagate ProbePageBudgetReached (or any rejection) unwrapped
         if (!succeededOnce) throw err;
         stoppedOnError = true;
+=======
+        if (!succeededOnce) throw err;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         break; // keep jobs collected so far — a transient mid-scan failure shouldn't discard earlier pages
       }
       succeededOnce = true;
@@ -640,6 +752,7 @@ export default {
       if (fresh === 0) break;
       if (jobs.length >= maxJobs) break;
     }
+<<<<<<< HEAD
     const result = jobs.slice(0, maxJobs);
     if (stoppedOnError) {
       // The pages after the failure were never read: marked, as on the fragment path.
@@ -658,5 +771,8 @@ export default {
       markTruncated(result, 'page-cap', { fetched: result.length });
     }
     return result;
+=======
+    return jobs.slice(0, maxJobs);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

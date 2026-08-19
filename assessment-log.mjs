@@ -15,6 +15,7 @@
  * `add`). Threshold/score are percentages; both optional — vendors often hide
  * the threshold, and some platforms never reveal the score.
  *
+<<<<<<< HEAD
  * Take-home / demo-recording assignments (#5733) share the file as an optional
  * `kind` (default skills-test) plus trailing columns 9-14:
  *   kind, deadline, deliverable, requirements_url, submitted_at, proof
@@ -23,12 +24,15 @@
  * same company+report#+subject (`submit`), and the newest non-empty value wins
  * when `open` folds the rows. Nothing is ever submitted by this tool.
  *
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Future work (out of scope here): fold per-vendor staleness rates into
  * analyze-patterns.mjs the way ATS channel yield is analyzed today.
  *
  * Run: node assessment-log.mjs add --company <name> [--report <num>] \
  *        --platform <vendor> --subject <topic> [--threshold <pct>] \
  *        [--score <pct>] [--stale "<observed staleness note>"]
+<<<<<<< HEAD
  *      node assessment-log.mjs add --kind take-home --company <name> \
  *        --platform <channel> --subject <topic> --deadline <ISO with offset> \
  *        [--deliverable video|file|link] [--requirements-url <url>] \
@@ -36,6 +40,8 @@
  *      node assessment-log.mjs submit --company <name> --subject <topic> \
  *        [--report <num>] --submitted-at <ISO> [--proof "<text or path>"]
  *      node assessment-log.mjs open [--tz <IANA zone>] [--json]
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *      node assessment-log.mjs             (JSON)
  *      node assessment-log.mjs --summary   (human-readable)
  *      node assessment-log.mjs --self-test
@@ -44,6 +50,7 @@
 import { readFileSync, existsSync, appendFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+<<<<<<< HEAD
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { localToday } from './lib/local-today.mjs';
@@ -66,6 +73,17 @@ const USAGE = `Usage:
   node assessment-log.mjs add --kind take-home --company <name> --platform <channel> --subject <topic> --deadline <ISO with offset> [--deliverable video|file|link] [--requirements-url <url>] [--submitted-at <ISO>] [--proof "<text|path>"]
   node assessment-log.mjs submit --company <name> --subject <topic> [--report <num>] --submitted-at <ISO> [--proof "<text|path>"]   # records a submission you already made; submits nothing
   node assessment-log.mjs open [--tz <IANA zone>] [--json]   # open take-homes by deadline, converted to your timezone
+=======
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+const LOG_PATH = join(CAREER_OPS, 'data/assessments.tsv');
+
+const KNOWN_FLAGS = ['--self-test', '--summary', '--help', '-h'];
+const ADD_VALUE_FLAGS = ['--company', '--report', '--platform', '--subject', '--threshold', '--score', '--stale'];
+
+const USAGE = `Usage:
+  node assessment-log.mjs add --company <name> [--report <num>] --platform <vendor> --subject <topic> [--threshold <pct>] [--score <pct>] [--stale "<note>"]
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   node assessment-log.mjs                         # print the assessment log as JSON
   node assessment-log.mjs --summary               # print a human-readable summary
   node assessment-log.mjs --self-test             # run the in-memory test suite
@@ -74,7 +92,10 @@ const USAGE = `Usage:
 const HEADER_COMMENT = [
   '# assessments.tsv — append-only skills-assessment log (user layer). Never rewrite rows.',
   '# {YYYY-MM-DD}\\t{company}\\t{report#|-}\\t{platform}\\t{subject}\\t{threshold%|-}\\t{score%|-}\\t{stale_note}',
+<<<<<<< HEAD
   '# optional trailing cells: \\t{kind}\\t{deadline}\\t{deliverable}\\t{requirements_url}\\t{submitted_at}\\t{proof}  (kind: skills-test|take-home)',
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ].join('\n');
 
 // --- Percent parsing ---
@@ -97,10 +118,15 @@ export function parseAssessments(content) {
     const t = line.trim();
     if (!t || t.startsWith('#')) continue;
     const cells = t.split('\t').map(c => c.trim());
+<<<<<<< HEAD
     const [date, company, reportNum = '', platform = '', subject = '', threshold = '', score = '', staleNote = '',
       kindRaw = '', deadline = '', deliverable = '', requirementsUrl = '', submittedAt = '', proof = ''] = cells;
     const kind = kindRaw === '' || kindRaw === '-' ? 'skills-test' : kindRaw;
     if (cells.length < 5 || !date || !company || !platform || !subject || !KINDS.includes(kind)) {
+=======
+    const [date, company, reportNum = '', platform = '', subject = '', threshold = '', score = '', staleNote = ''] = cells;
+    if (cells.length < 5 || !date || !company || !platform || !subject) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       malformed.push({ line: t.slice(0, 80) });
       continue;
     }
@@ -112,12 +138,15 @@ export function parseAssessments(content) {
       threshold: parsePct(threshold),
       score: parsePct(score),
       staleNote: norm(staleNote),
+<<<<<<< HEAD
       kind,
       deadline: norm(deadline),
       deliverable: norm(deliverable),
       requirementsUrl: norm(requirementsUrl),
       submittedAt: norm(submittedAt),
       proof: norm(proof),
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     });
   }
   return { rows, malformed };
@@ -128,9 +157,12 @@ export function summarize(rows, malformed = []) {
   const byPlatform = {};
   let staleFlagged = 0;
   for (const r of rows) {
+<<<<<<< HEAD
     // Take-home assignments have no threshold/score; counting them would pad
     // every platform's "unknown outcome" tally. They are read via `open`.
     if (r.kind === 'take-home') continue;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     byPlatform[r.platform] ??= { count: 0, staleFlagged: 0, passed: 0, failed: 0, unknownOutcome: 0 };
     const agg = byPlatform[r.platform];
     agg.count += 1;
@@ -149,15 +181,24 @@ export function summarize(rows, malformed = []) {
     quality: {
       total: rows.length,
       staleFlagged,
+<<<<<<< HEAD
       withoutScore: rows.filter(r => r.kind !== 'take-home' && r.score === null).length,
       withoutThreshold: rows.filter(r => r.kind !== 'take-home' && r.threshold === null).length,
+=======
+      withoutScore: rows.filter(r => r.score === null).length,
+      withoutThreshold: rows.filter(r => r.threshold === null).length,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       malformedLines: malformed,
     },
   };
 }
 
 // --- Append (`add` subcommand) ---
+<<<<<<< HEAD
 export function buildRow(fields, today, { existingDeadline } = {}) {
+=======
+export function buildRow(fields, today) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const req = (name) => {
     const v = String(fields[name] ?? '').trim();
     if (!v) throw new Error(`--${name} is required`);
@@ -175,6 +216,7 @@ export function buildRow(fields, today, { existingDeadline } = {}) {
     if (parsePct(v) === null) throw new Error(`--${name} must be a percentage (e.g. 70 or 70%), got "${v}"`);
     return v;
   };
+<<<<<<< HEAD
   const kind = String(fields.kind ?? '').trim() || 'skills-test';
   if (!KINDS.includes(kind)) throw new Error(`--kind must be one of ${KINDS.join(', ')}, got "${kind}"`);
   const base = [
@@ -353,6 +395,24 @@ function addEntry(args, mode = 'add') {
       fields['requirements-url'] = prior.requirementsUrl ?? '';
     }
     row = buildRow(fields, today, { existingDeadline });
+=======
+  return [
+    today, req('company'), opt('report'), req('platform'), req('subject'),
+    optPct('threshold'), optPct('score'), opt('stale') === '-' ? '' : opt('stale'),
+  ].join('\t');
+}
+
+function addEntry(args) {
+  const fields = {};
+  for (let i = 0; i < args.length; i++) {
+    const m = args[i].match(/^--(company|report|platform|subject|threshold|score|stale)$/);
+    if (m) { fields[m[1]] = args[i + 1] ?? ''; i++; }
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  let row;
+  try {
+    row = buildRow(fields, today);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (e) {
     console.error(`assessment-log: ${e.message}`);
     console.error(USAGE);
@@ -361,6 +421,7 @@ function addEntry(args, mode = 'add') {
   // Append-only: existing rows are never rewritten. Create with header comment on first use.
   mkdirSync(dirname(LOG_PATH), { recursive: true });
   let prefix;
+<<<<<<< HEAD
   let eol = '\n';
   if (existsSync(LOG_PATH)) {
     const existing = readFileSync(LOG_PATH, 'utf-8');
@@ -371,6 +432,15 @@ function addEntry(args, mode = 'add') {
     prefix = HEADER_COMMENT + '\n';
   }
   appendFileSync(LOG_PATH, prefix + row + eol);
+=======
+  if (existsSync(LOG_PATH)) {
+    const existing = readFileSync(LOG_PATH, 'utf-8');
+    prefix = existing.endsWith('\n') || existing === '' ? '' : '\n';
+  } else {
+    prefix = HEADER_COMMENT + '\n';
+  }
+  appendFileSync(LOG_PATH, prefix + row + '\n');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   console.log(JSON.stringify({ added: true, row: row.split('\t') }, null, 2));
 }
 
@@ -459,10 +529,13 @@ function printSummary(result) {
   } else {
     console.log('  Events:');
     for (const a of assessments) {
+<<<<<<< HEAD
       if (a.kind === 'take-home') {
         console.log(`  ${a.date} ${a.company}${a.reportNum ? ` (#${a.reportNum})` : ''} — take-home: ${a.subject}${a.submittedAt ? ` (submitted ${a.submittedAt})` : ''}`);
         continue;
       }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const ref = a.reportNum ? ` (#${a.reportNum})` : '';
       const outcome = a.threshold !== null && a.score !== null
         ? `${a.score}% vs threshold ${a.threshold}% — ${a.score >= a.threshold ? 'passed' : 'failed'}`
@@ -490,6 +563,7 @@ function printSummary(result) {
   console.log('');
 }
 
+<<<<<<< HEAD
 function openCommand(args) {
   const tzIdx = args.indexOf('--tz');
   let zone;
@@ -508,6 +582,8 @@ function openCommand(args) {
   else printOpen(open, zone.tz, zone.source);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function main() {
   const args = process.argv.slice(2);
 
@@ -519,17 +595,28 @@ function main() {
   // Values passed to the add subcommand remain positional data even when they
   // start with a dash (for example an explicitly unknown "-" percentage).
   // Only a leading-dash argument outside those value slots is a CLI flag.
+<<<<<<< HEAD
   const valueFlags = args[0] === 'add' || args[0] === 'submit' ? ADD_VALUE_FLAGS : args[0] === 'open' ? OPEN_VALUE_FLAGS : [];
   const consumedValueIndices = new Set();
   if (valueFlags.length) {
     args.forEach((arg, index) => {
       if (valueFlags.includes(arg) && args[index + 1] !== undefined && !args[index + 1].startsWith('--')) {
+=======
+  const consumedValueIndices = new Set();
+  if (args[0] === 'add') {
+    args.forEach((arg, index) => {
+      if (ADD_VALUE_FLAGS.includes(arg) && args[index + 1] !== undefined && !args[index + 1].startsWith('--')) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         consumedValueIndices.add(index + 1);
       }
     });
   }
 
+<<<<<<< HEAD
   const validFlags = [...KNOWN_FLAGS, ...valueFlags, ...(args[0] === 'open' ? OPEN_FLAGS : [])];
+=======
+  const validFlags = args[0] === 'add' ? [...KNOWN_FLAGS, ...ADD_VALUE_FLAGS] : KNOWN_FLAGS;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const unknownFlags = args.filter((arg, index) =>
     arg.startsWith('-') && !consumedValueIndices.has(index) && !validFlags.includes(arg));
   if (unknownFlags.length) {
@@ -539,8 +626,12 @@ function main() {
   }
 
   if (args.includes('--self-test')) { selfTest(); return; }
+<<<<<<< HEAD
   if (args[0] === 'add' || args[0] === 'submit') { addEntry(args.slice(1), args[0]); return; }
   if (args[0] === 'open') { openCommand(args.slice(1)); return; }
+=======
+  if (args[0] === 'add') { addEntry(args.slice(1)); return; }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const content = existsSync(LOG_PATH) ? readFileSync(LOG_PATH, 'utf-8') : '';
   const { rows, malformed } = parseAssessments(content);
@@ -553,6 +644,10 @@ function main() {
   }
 }
 
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
+=======
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   main();
 }

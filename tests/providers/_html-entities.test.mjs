@@ -84,6 +84,7 @@ try {
   // come back byte-identical, including its terminating semicolon.
   eq('a rejected entity keeps its exact source text',
     decodeEntities('&#0;&#xD800;&#x110000;&#xFFFF;'), '&#0;&#xD800;&#x110000;&#xFFFF;');
+<<<<<<< HEAD
 
   // bareNumeric: an attribute-value caller (renderLint) sees what the browser
   // sees. Named references and the default mode keep requiring the semicolon.
@@ -134,6 +135,8 @@ try {
 
   // URL punctuation: a scheme or authority written as references must decode.
   eq('decodeEntities decodes &colon; and &sol;', decodeEntities('https&colon;&sol;&sol;x'), 'https://x');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`_html-entities tests crashed: ${e.message}`);
 }

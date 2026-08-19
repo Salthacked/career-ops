@@ -29,11 +29,19 @@ Voeg in `config/profile.yml` toe:
 
 ```yaml
 language:
+<<<<<<< HEAD
   output: nl
   modes_dir: modes/nl
 ```
 
 De career-ops-router leest `language.modes_dir` in elke sessie uit `config/profile.yml` en laadt de modi uit `modes/nl/` zelf. Je hoeft de agent er niet aan te herinneren.
+=======
+  primary: nl
+  modes_dir: modes/nl
+```
+
+Herinner Claude hieraan tijdens je eerste sessie ("Kijk in `config/profile.yml`, ik heb `language.modes_dir` geconfigureerd"). Claude gebruikt automatisch de Nederlandse modi.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Welke modi zijn vertaald?
 
@@ -42,7 +50,11 @@ Deze eerste iteratie omvat de vier modi met de hoogste impact:
 | Bestand | Vertaald uit | Rol |
 |--------|----------------|------|
 | `_shared.md` | `modes/fr/_shared.md` (FR) | Gedeelde context, archetypen, algemene regels, Nederlandstalige marktspecifieke kenmerken |
+<<<<<<< HEAD
 | `vacature.md` | `modes/fr/offre.md` (FR) | Volledige evaluatie van een vacature (blokken A-H) |
+=======
+| `vacature.md` | `modes/fr/offre.md` (FR) | Volledige evaluatie van een vacature (blokken A-F) |
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 | `solliciteren.md` | `modes/fr/postuler.md` (FR) | Live assistent bij het invullen van sollicitatieformulieren |
 | `pipeline.md` | `modes/fr/pipeline.md` (FR) | URL inbox / Second Brain voor verzamelde vacatures |
 
@@ -101,5 +113,9 @@ Om een ​​vertaling te verbeteren of een modus toe te voegen:
 1. Open een probleem met uw voorstel (zie `CONTRIBUTING.md`)
 2. Respecteer de bovenstaande woordenlijst om de toon consistent te houden
 3. Vertaal idiomatisch - geen woord-voor-woordvertaling
+<<<<<<< HEAD
 4. Houd structurele elementen (blokken A-H, tabellen, codeblokken, gereedschapsinstructies) identiek
+=======
+4. Houd structurele elementen (blokken A-F, tabellen, codeblokken, gereedschapsinstructies) identiek
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 5. Test met een echte Nederlandstalige vacature (LinkedIn, Indeed NL, Nationale Vacaturebank) voordat je de PR indient

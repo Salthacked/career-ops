@@ -1,8 +1,11 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
+<<<<<<< HEAD
 /** @typedef {import('./_types.js').Job} Job */
 
 import { employmentTypeField } from './_employment-type.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Welcome to the Jungle provider — queries WTTJ's public Algolia search index
 // (the same one the welcometothejungle.com jobs UI calls). The Algolia app id
@@ -11,13 +14,20 @@ import { employmentTypeField } from './_employment-type.mjs';
 // hardcoded. The key is referer-locked, so every Algolia request sends a
 // welcometothejungle.com Referer header.
 //
+<<<<<<< HEAD
 // The board is global and enormous, so a `wttj:` config block that narrows it is
 // REQUIRED — without one the provider throws rather than silently scanning an
 // arbitrary slice. Narrow it with `filters`, with `queries`, or with both:
+=======
+// The board is global and enormous, so a `wttj:` config block with explicit
+// search queries is REQUIRED — without one the provider throws rather than
+// silently scanning an arbitrary slice:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //
 //   - name: Welcome to the Jungle
 //     provider: wttj
 //     wttj:
+<<<<<<< HEAD
 //       # Algolia filter expression, applied server-side (recommended).
 //       filters: 'offices.country_code:FR AND contract_type:full_time'
 //       queries: ["finops", "data platform engineer", "snowflake"]
@@ -42,6 +52,12 @@ import { employmentTypeField } from './_employment-type.mjs';
 // When `filters` is set, `queries` becomes optional — the empty query means
 // "everything that passes the filter", which is usually what you want.
 //
+=======
+//       queries: ["finops", "data platform engineer", "snowflake"]
+//       max_hits: 100        # optional, per query, capped at 200
+//     enabled: true
+//
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Each hit maps to the normalized Job shape; salary_yearly_minimum (when
 // present) is attached as `salary: {min, max, currency}` so scan.mjs's
 // salary_filter can gate on it.
@@ -51,6 +67,7 @@ const SITE_ORIGIN = 'https://www.welcometothejungle.com';
 const INDEX = 'wttj_jobs_production_en';
 const DEFAULT_MAX_HITS = 100;
 const MAX_HITS_CAP = 200;
+<<<<<<< HEAD
 // An unfiltered keyword query matches a large slice of a global board — "product
 // manager" alone returns ~14k hits — so Algolia's own relevance ranking, not the
 // scanner's filters, decides which 200 are seen. A server-side `filters`
@@ -59,6 +76,8 @@ const MAX_HITS_CAP = 200;
 // raised to Algolia's per-request ceiling for this index when one is configured.
 const FILTERED_MAX_HITS_CAP = 1000;
 const FILTERS_MAX_LEN = 1000;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /** Pin a URL to an expected https host. */
 function assertHost(url, host, label) {
@@ -116,10 +135,16 @@ export function parseEnvPayload(text) {
  *               posting allows fulltime remote
  *   - postedAt: `published_at_timestamp` (epoch seconds → ms)
  *   - salary:   {min, max, currency} from salary_yearly_minimum/salary_maximum
+<<<<<<< HEAD
  *   - employmentType: `contract_type`, normalized (_employment-type.mjs); absent when unknown
  *
  * @param {any} h
  * @returns {Job | null}
+=======
+ *
+ * @param {any} h
+ * @returns {{ title: string, url: string, company: string, location: string, postedAt?: number, salary?: {min: number, max: number, currency: string} } | null}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 export function normalizeWttjHit(h) {
   if (!h || typeof h !== 'object') return null;
@@ -143,8 +168,13 @@ export function normalizeWttjHit(h) {
   if (h.remote === 'fulltime') parts.push('Remote');
   const location = parts.join(', ');
 
+<<<<<<< HEAD
   /** @type {Job} */
   const job = { title, url, company, location, ...employmentTypeField(h.contract_type) };
+=======
+  /** @type {{ title: string, url: string, company: string, location: string, postedAt?: number, salary?: {min: number, max: number, currency: string} }} */
+  const job = { title, url, company, location };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const ts = h.published_at_timestamp;
   if (Number.isFinite(ts) && ts > 0) job.postedAt = ts * 1000;
@@ -166,12 +196,17 @@ export function normalizeWttjHit(h) {
   return job;
 }
 
+<<<<<<< HEAD
 /** Resolve config: queries and/or an Algolia filter expression, + per-query hit cap. */
+=======
+/** Resolve config: required queries list + optional per-query hit cap. */
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function resolveConfig(entry) {
   const cfg = entry?.wttj && typeof entry.wttj === 'object' ? entry.wttj : {};
   const queries = Array.isArray(cfg.queries)
     ? cfg.queries.filter((q) => typeof q === 'string' && q.trim()).map((q) => q.trim())
     : [];
+<<<<<<< HEAD
   const filters = typeof cfg.filters === 'string' && cfg.filters.trim() ? cfg.filters.trim() : '';
   if (filters.length > FILTERS_MAX_LEN) {
     throw new Error(`wttj: \`filters\` is too long (${filters.length} > ${FILTERS_MAX_LEN} chars)`);
@@ -189,6 +224,16 @@ function resolveConfig(entry) {
   const maxHits =
     Number.isInteger(cfg.max_hits) && cfg.max_hits > 0 ? Math.min(cfg.max_hits, cap) : DEFAULT_MAX_HITS;
   return { queries: effectiveQueries, filters, maxHits };
+=======
+  if (queries.length === 0) {
+    throw new Error(
+      'wttj: the WTTJ board is global — configure explicit searches via `wttj: { queries: ["…"] }`',
+    );
+  }
+  const maxHits =
+    Number.isInteger(cfg.max_hits) && cfg.max_hits > 0 ? Math.min(cfg.max_hits, MAX_HITS_CAP) : DEFAULT_MAX_HITS;
+  return { queries, maxHits };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /** @type {Provider} */
@@ -200,7 +245,11 @@ export default {
   },
 
   async fetch(entry, ctx) {
+<<<<<<< HEAD
     const { queries, filters, maxHits } = resolveConfig(entry);
+=======
+    const { queries, maxHits } = resolveConfig(entry);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     // 1. Fresh Algolia credentials from the site's public env endpoint.
     const envText = await ctx.fetchText(assertHost(ENV_URL, 'www.welcometothejungle.com', 'env'), {
@@ -221,12 +270,17 @@ export default {
         query,
         hitsPerPage: String(maxHits),
         attributesToRetrieve:
+<<<<<<< HEAD
           'name,slug,organization,offices,remote,published_at_timestamp,salary_yearly_minimum,salary_maximum,salary_period,salary_currency,contract_type',
       });
       // Algolia parses `filters` as a filter expression against the index's
       // faceted attributes; it never reaches a URL or host, so the assertHost
       // guard above still covers every request target.
       if (filters) params.set('filters', filters);
+=======
+          'name,slug,organization,offices,remote,published_at_timestamp,salary_yearly_minimum,salary_maximum,salary_period,salary_currency',
+      });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const json = /** @type {any} */ (
         await ctx.fetchJson(url, {
           method: 'POST',

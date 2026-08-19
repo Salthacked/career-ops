@@ -3,9 +3,13 @@
 /** @typedef {import('./_types.js').Job} Job */
 //
 // CryptocurrencyJobs — curated Web3/crypto job board. RSS 2.0, no auth.
+<<<<<<< HEAD
 // Feed: https://cryptocurrencyjobs.co/index.xml. Most listings are remote with
 // no restriction; others are limited to a region or based in a city, as the
 // <description> teaser states (see locationFromClause).
+=======
+// Feed: https://cryptocurrencyjobs.co/index.xml (listings are 100% remote).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Title format: "Role at Company" — split on the last " at " to extract company.
 //
 // The feed URL is a hardcoded constant (never user-supplied), so there is no
@@ -57,6 +61,7 @@ export function splitTitle(raw) {
 }
 
 /**
+<<<<<<< HEAD
  * Return the location clause of a feed teaser: the text after "This is a
  * {full-time|part-time|contract} position that", without its final period.
  * Live shapes (2026-11-09): "is 100% remote with no geographical
@@ -135,6 +140,8 @@ export function locationFromClause(clause) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Parse a CryptocurrencyJobs RSS document into normalized Job objects.
  * Exported for unit testing; fetch() wraps it around an HTTP fetch.
  * @param {string} xml
@@ -159,6 +166,7 @@ export function parseCryptocurrencyJobsRss(xml) {
       const pubDateStr = extractTag(block, 'pubDate');
       const postedAt = pubDateStr ? new Date(pubDateStr).getTime() : undefined;
 
+<<<<<<< HEAD
       // No `description`: the feed's <description> is not the job description.
       // Every item carries the same one-sentence template ("{Company} is
       // looking to hire a {Role} to join their team. This is a full-time
@@ -187,13 +195,26 @@ export function parseCryptocurrencyJobsRss(xml) {
       //
       // The same clause also gives `location`, through locationFromClause.
       const eligibilityText = teaserLocationClause(decodeFeedText(extractTag(block, 'description')));
+=======
+      // The feed carries the job description for free in the same payload;
+      // populate it so scan.mjs's content_filter can run (it's a remote-only
+      // board, so location stays 'Remote').
+      const description = decodeFeedText(extractTag(block, 'description'));
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       results.push({
         title,
         url: link,
         company,
+<<<<<<< HEAD
         location: locationFromClause(eligibilityText),
         ...(postedAt && Number.isFinite(postedAt) ? { postedAt } : {}),
         ...(eligibilityText ? { eligibilityText } : {}),
+=======
+        location: 'Remote',
+        ...(description ? { description } : {}),
+        ...(postedAt && Number.isFinite(postedAt) ? { postedAt } : {}),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       });
     } catch {
       // Malformed item — skip, don't abort the whole feed.

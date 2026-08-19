@@ -14,11 +14,17 @@
  * anything ambiguous (unknown ATS, redirect, 429/5xx, network/timeout) we return
  * `null` (→ caller falls back to Playwright).
  *
+<<<<<<< HEAD
  * Three endpoint shapes:
  *   - Per-job (Greenhouse, Lever, Workday): the URL maps to a single-job endpoint,
  *     so a 200 is itself proof the posting is live. Workday also reads its 403
  *     body, whose error code tells a withdrawn posting apart from a blocked
  *     request.
+=======
+ * Two endpoint shapes:
+ *   - Per-job (Greenhouse, Lever, Workday): the URL maps to a single-job endpoint,
+ *     so a 200 is itself proof the posting is live.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *   - Org-level (Ashby): the URL maps to the org's whole job board. A 200 only
  *     proves the board exists, so the provider's `interpret` step parses the board
  *     and confirms THIS posting is still listed before returning active/expired.
@@ -36,6 +42,7 @@
  * (no slashes / traversal), and server-side redirects are refused.
  */
 
+<<<<<<< HEAD
 import { resolveHimalayasPosting, retrieveHimalayasPosting } from './himalayas-posting.mjs';
 import { DEFAULT_USER_AGENT } from './user-agent.mjs';
 import { parseWwrFeed } from './providers/weworkremotely.mjs';
@@ -47,6 +54,9 @@ import { PATH_BREAKING_CHAR, PATH_BREAKING_CHAR_ENCODED_ONCE } from './providers
 import { resolveHibobTenant } from './providers/hibob.mjs';
 import { atsVendorOf } from './ats-vendor.mjs';
 import { linkedInJobId, linkedInGuestUrl } from './lib/linkedin-url.mjs';
+=======
+import { DEFAULT_USER_AGENT } from './user-agent.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const TIMEOUT_MS = 8_000;
 // Arbeitsagentur: the hexadecimal digits of an encoded character can be in either case.
@@ -73,10 +83,27 @@ function isSafeValue(v) {
   return v.split('/').every((seg) => seg.length > 0 && SAFE_SEGMENT.test(seg) && !seg.includes('..'));
 }
 
+// Most providers extract single path segments (SAFE_SEGMENT covers those directly).
+// Workday's job path is genuinely multi-segment (a location slug + a title slug,
+// e.g. "Toronto-ON-CAN/Agentic-AI-Engineer_R260010125"), so a `parts` value may
+// itself contain slashes. This still validates every individual segment against
+// the same strict charset (and rejects ".." in any of them) — it only relaxes
+// "no slash at all" to "no *unsafe* content between slashes", so the traversal/
+// injection guarantee is unchanged.
+function isSafeValue(v) {
+  if (typeof v !== 'string' || v.length === 0) return false;
+  // SAFE_SEGMENT's charset includes "." (some real segments use dots), so ".."
+  // alone passes that regex — same as the single-segment guard in
+  // resolveAtsApi below, the explicit `!includes('..')` check per segment is
+  // load-bearing, not redundant with the regex test.
+  return v.split('/').every((seg) => seg.length > 0 && SAFE_SEGMENT.test(seg) && !seg.includes('..'));
+}
+
 // Each ATS: detect its posting URL, then map to a public JSON API URL.
 // `match` returns the extracted path params (or null); `api` builds the FIXED-host URL.
 // Optional per-provider fields:
 //   `timeoutMs`  — override the default fetch timeout (slow/rate-limited APIs).
+<<<<<<< HEAD
 //   `throttleMs` — minimum interval between our requests to this provider.
 //   `accept`     — override the Accept header (providers that answer in HTML).
 //   `headers`    — extra request headers, or a function of the extracted
@@ -107,6 +134,13 @@ const GREENHOUSE_BOARD_HOSTS = new Set([
 ]);
 const SR_POSTING_PATH_RE = /^\/([^/]+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Za-z0-9]+)(?:-[^/]*)?\/?$/i;
 
+=======
+//   `interpret`  — read the 200 response body to decide liveness (org-level APIs
+//                  where a 200 alone doesn't prove THIS posting is live).
+//   `api404Authoritative` — defaults to true (a 404/410 means gone). Set to
+//                  false when the provider's public API can 404 a posting that
+//                  is still genuinely live elsewhere (see the `lever` entry).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const ATS_PROVIDERS = [
   {
     id: 'greenhouse-embedded',
@@ -175,6 +209,7 @@ const ATS_PROVIDERS = [
     // return 200 with the real job title and a working Apply control. A 404
     // here is NOT proof of removal — fall through to Playwright instead.
     api404Authoritative: false,
+<<<<<<< HEAD
   },
   {
     id: 'workable',
@@ -230,6 +265,8 @@ const ATS_PROVIDERS = [
       try { posting = await res.json(); } catch { return null; }
       return classifyWorkablePosting(posting);
     },
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
   {
     id: 'ashby',
@@ -270,6 +307,7 @@ const ATS_PROVIDERS = [
   {
     id: 'workday',
     // {tenant}.{shard}.myworkdayjobs.com[/{xx-XX}]/{site}/job/{jobPath...}
+<<<<<<< HEAD
     // {shard}.myworkdaysite.com[/{xx-XX}]/recruiting/{tenant}/{site}/job/{jobPath...}
     // Mirrors the tenant/shard/site detection in providers/workday.mjs, but for a
     // single posting rather than the board-wide CXS search endpoint. Workday's
@@ -277,6 +315,14 @@ const ATS_PROVIDERS = [
     // genuinely PER-JOB API like Greenhouse/Lever: a live posting returns 200, a
     // missing one returns 404, and a withdrawn posting returns a structured 403,
     // whose body classifyWorkday403 reads.
+=======
+    // Mirrors the tenant/shard/site detection in providers/workday.mjs, but for a
+    // single posting rather than the board-wide CXS search endpoint. Workday's
+    // per-job CXS endpoint (`/wday/cxs/{tenant}/{site}/job/{jobPath}`) is a
+    // genuinely PER-JOB API like Greenhouse/Lever — a 200 is itself proof the
+    // posting is live, confirmed against real tenants (BMO, TD, Manulife, CIBC):
+    // an existing posting returns 200, a garbage job id returns 404.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     //
     // jobPath is intentionally multi-segment (Workday encodes a location slug and
     // a title slug as separate path parts, e.g.
@@ -284,6 +330,7 @@ const ATS_PROVIDERS = [
     // single-segment SAFE_SEGMENT check other providers use directly) validates
     // it component-by-component.
     match(u) {
+<<<<<<< HEAD
       if (atsVendorOf(u.href) !== 'workday') return null;
       const jobs = `${u.hostname}${u.pathname}`.match(
         /^([\w-]+)\.(wd[\w-]*)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/?#]+)\/job\/(.+?)\/?$/
@@ -678,6 +725,17 @@ const ATS_PROVIDERS = [
       try { json = await res.json(); } catch { return null; }
       return classifyVdabVacancy(json, id, res.status);
     },
+=======
+      const m = `${u.hostname}${u.pathname}`.match(
+        /^([\w-]+)\.(wd[\w-]*)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/?#]+)\/job\/(.+?)\/?$/
+      );
+      if (!m) return null;
+      const [, tenant, shard, site, jobPath] = m;
+      return { tenant, shard, site, jobPath };
+    },
+    api: ({ tenant, shard, site, jobPath }) =>
+      `https://${tenant}.${shard}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/job/${jobPath}`,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 ];
 
@@ -1110,7 +1168,11 @@ export function classifyWorkday403(json) {
  * Map a posting URL to its ATS API URL, or null if it isn't a known ATS posting
  * (or any extracted segment fails the strict charset). Pure + deterministic.
  * @param {string} rawUrl
+<<<<<<< HEAD
  * @returns {{ ats: string, apiUrl: string, method: string, body?: string, parts: Record<string, string>, timeoutMs?: number, throttleMs?: number, accept?: string, interpret?: (res: Response, parts: Record<string, string>, signal: AbortSignal) => Promise<{ result: 'active' | 'expired' | 'uncertain', code: string, reason: string } | null>, interpretStatuses?: number[], api404Authoritative: boolean } | null}
+=======
+ * @returns {{ ats: string, apiUrl: string, parts: Record<string, string>, timeoutMs?: number, interpret?: (res: Response, parts: Record<string, string>) => Promise<{ result: 'active' | 'expired', code: string, reason: string } | null>, api404Authoritative: boolean } | null}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 export function resolveAtsApi(rawUrl) {
   let u;
@@ -1134,6 +1196,7 @@ export function resolveAtsApi(rawUrl) {
     return {
       ats: provider.id,
       apiUrl: provider.api(parts),
+<<<<<<< HEAD
       method: provider.method || 'GET',
       body: provider.body?.(parts),
       parts,
@@ -1146,6 +1209,12 @@ export function resolveAtsApi(rawUrl) {
       interpretStatuses: provider.interpretStatuses,
       api404Authoritative: provider.api404Authoritative !== false,
       interpretBoard: provider.interpretBoard,
+=======
+      parts,
+      timeoutMs: provider.timeoutMs,
+      interpret: provider.interpret,
+      api404Authoritative: provider.api404Authoritative !== false,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     };
   }
   return null;
@@ -1225,6 +1294,7 @@ export async function checkLivenessViaApi(url, { boardCache } = {}) {
   }
   const resolved = resolveAtsApi(url);
   if (!resolved) return null;
+<<<<<<< HEAD
   const { ats, apiUrl, method, body, parts, interpret, interpretStatuses, timeoutMs, throttleMs, accept, headers, followEmbed, api404Authoritative, interpretBoard } = resolved;
   const cacheBoard = Boolean(boardCache && interpretBoard);
   // Checked before the throttle: a board already in hand costs no request.
@@ -1233,6 +1303,9 @@ export async function checkLivenessViaApi(url, { boardCache } = {}) {
   // Wait out any provider rate limit BEFORE arming the timeout, so the spacing
   // does not eat the budget the request itself needs.
   await throttleProviderRequest(ats, throttleMs);
+=======
+  const { ats, apiUrl, parts, interpret, timeoutMs, api404Authoritative } = resolved;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // The timeout guards the whole classification (fetch + any `interpret` body read),
   // since aborting the shared signal also tears down an in-flight res.json().
@@ -1242,10 +1315,16 @@ export async function checkLivenessViaApi(url, { boardCache } = {}) {
     let res;
     try {
       res = await fetch(apiUrl, {
+<<<<<<< HEAD
         method,
         headers: { 'user-agent': DEFAULT_USER_AGENT, accept: accept || 'application/json', ...headers },
         body,
         redirect: followEmbed ? 'manual' : 'error',
+=======
+        method: 'GET',
+        headers: { 'user-agent': DEFAULT_USER_AGENT, accept: 'application/json' },
+        redirect: 'error', // refuse server-side redirects (SSRF + ambiguity guard)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         signal: controller.signal,
       });
       if (followEmbed) {
@@ -1262,7 +1341,11 @@ export async function checkLivenessViaApi(url, { boardCache } = {}) {
       return null; // network / timeout / redirect → inconclusive, let Playwright decide
     }
 
+<<<<<<< HEAD
     if ((res.status === 404 || res.status === 410) && !interpretStatuses?.includes(res.status)) {
+=======
+    if (res.status === 404 || res.status === 410) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (!api404Authoritative) return null; // inconclusive → let Playwright check the real page
       return { result: 'expired', code: `${ats}_api_gone`, reason: `ATS API ${res.status} — posting removed` };
     }

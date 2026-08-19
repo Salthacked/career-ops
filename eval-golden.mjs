@@ -18,10 +18,16 @@
  *   - per-model $/run      → COST_PER_RUN_USD (empty until routing rates agreed)
  *
  * Usage:
+<<<<<<< HEAD
  *   node eval-golden.mjs --replay --model cheap-stub --allow-missing  # offline, deterministic ($0);
  *                                          the stub covers only the 10 v1 cases
  *   node eval-golden.mjs --live   --model gpt-4o-mini    # calls openai-eval.mjs (needs key + cv.md)
  *   npm run eval:golden -- --replay --model claude-opus-5-5
+=======
+ *   node eval-golden.mjs --replay --model cheap-stub     # offline, deterministic ($0)
+ *   node eval-golden.mjs --live   --model gpt-4o-mini    # calls openai-eval.mjs (needs key + cv.md)
+ *   npm run eval:golden -- --replay --model cheap-stub
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
@@ -29,7 +35,10 @@ import { join, dirname } from 'path';
 import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
+<<<<<<< HEAD
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const GOLDEN_DIR = join(ROOT, 'evals', 'golden');
@@ -54,13 +63,20 @@ const COST_PER_RUN_USD = {};
 // ---------------------------------------------------------------------------
 // CLI args
 // ---------------------------------------------------------------------------
+<<<<<<< HEAD
 const HELP = `eval-golden.mjs — golden-set eval harness (#1354)
+=======
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) {
+  console.log(`eval-golden.mjs — golden-set eval harness (#1354)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   --replay         Replay recorded fixtures (default; offline, $0, deterministic)
   --live           Call the model live via openai-eval.mjs (needs key + cv.md)
   --model <id>     Candidate model id to evaluate (default: cheap-stub)
   --golden <dir>   Golden-set directory (default: evals/golden)
   --fixtures <dir> Replay fixtures directory (default: sibling of --golden)
+<<<<<<< HEAD
   --allow-missing  Replay: grade only the recorded cases instead of failing on
                    cases with no fixture for --model
   --help           Show this help
@@ -78,12 +94,22 @@ validateFlags(args, ['--replay', '--live', '--model', '--golden', '--fixtures', 
 const mode  = args.includes('--live') ? 'live' : 'replay';
 const model = argValue('--model') || 'cheap-stub';
 const allowMissing = args.includes('--allow-missing');
+=======
+  --help           Show this help
+`);
+  process.exit(0);
+}
+
+const mode  = args.includes('--live') ? 'live' : 'replay';
+const model = argValue('--model') || 'cheap-stub';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const goldenDir = argValue('--golden') || GOLDEN_DIR;
 // Keep fixtures next to the golden set so a custom --golden dir resolves its
 // own fixtures (the default lands on evals/fixtures); override with --fixtures.
 const fixtureDir = argValue('--fixtures') || join(dirname(goldenDir), 'fixtures');
 
 /**
+<<<<<<< HEAD
  * Read a value flag in either spelling, `--flag value` or `--flag=value`.
  *
  * indexOf() alone could not see `--model=gpt-4o-mini`, so the run graded the
@@ -103,6 +129,16 @@ function argValue(flag) {
     process.exit(1);
   }
   return value;
+=======
+ * Read the value following a `--flag` token in argv.
+ *
+ * @param {string} flag - The flag whose following value to return.
+ * @returns {string|undefined} The value, or undefined if the flag is absent/last.
+ */
+function argValue(flag) {
+  const i = args.indexOf(flag);
+  return i >= 0 && i + 1 < args.length ? args[i + 1] : undefined;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -127,10 +163,15 @@ function fixtureModelId(m) {
  * Parse the machine-readable summary block produced by the eval scripts.
  *
  * @param {string} text - Raw model output containing a SCORE_SUMMARY block.
+<<<<<<< HEAD
  * @returns {{score: number, archetype: string, expectFailures: string}} Parsed
  *   score/archetype; score is NaN and archetype is "unknown" when the block is
  *   missing or malformed. expectFailures is the case's failed objective checks
  *   (evals/record-claude.mjs fixtures), empty when none or not recorded.
+=======
+ * @returns {{score: number, archetype: string}} Parsed score/archetype; score
+ *   is NaN and archetype is "unknown" when the block is missing or malformed.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 function parseSummary(text) {
   const block = text.match(/---SCORE_SUMMARY---\s*([\s\S]*?)---END_SUMMARY---/);
@@ -141,7 +182,10 @@ function parseSummary(text) {
   return {
     score:     parseFloat(field('SCORE')),
     archetype: (field('ARCHETYPE') || 'unknown').toLowerCase(),
+<<<<<<< HEAD
     expectFailures: field('EXPECT_FAILURES') === 'none' ? '' : field('EXPECT_FAILURES'),
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   };
 }
 
@@ -239,6 +283,7 @@ console.log(`(row ✅ needs both archetype + score; the gate counts archetype ag
 let archetypeHits = 0;
 const deltas = [];
 const latencies = [];
+<<<<<<< HEAD
 // Replay only: cases never recorded for this model. A missing recording says
 // nothing about the model, so these leave the agreement denominator — but they
 // fail the gate unless --allow-missing asks for the recorded subset, so a plain
@@ -248,14 +293,19 @@ const unrecorded = [];
 // instruction not flagged). Archetype agreement cannot see these; they fail
 // the gate on their own.
 const expectMisses = [];
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 for (const tc of cases) {
   const t0 = Date.now();
   let parsed;
+<<<<<<< HEAD
   if (mode === 'replay' && !existsSync(join(fixtureDir, `${tc.id}__${fixtureModelId(model)}.txt`))) {
     unrecorded.push(tc.id);
     continue;
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   try {
     parsed = parseSummary(getCompletion(tc));
   } catch (err) {
@@ -271,25 +321,38 @@ for (const tc of cases) {
   const scoreOk = Number.isFinite(delta) && delta <= SCORE_TOLERANCE;
   if (archetypeMatch) archetypeHits++;
   deltas.push(delta);
+<<<<<<< HEAD
   if (parsed.expectFailures) expectMisses.push(tc.id);
 
   const ok = archetypeMatch && scoreOk && !parsed.expectFailures;
+=======
+
+  const ok = archetypeMatch && scoreOk;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   console.log(
     `  ${ok ? '✅' : '❌'} ${tc.id}: ` +
     `archetype ${parsed.archetype} vs ${String(tc.label.archetype).toLowerCase()} ` +
     `(${archetypeMatch ? 'match' : 'MISS'}); ` +
     `score ${parsed.score} vs ${tc.label.score} (Δ${Number.isFinite(delta) ? delta.toFixed(2) : 'n/a'}); ` +
+<<<<<<< HEAD
     `${parsed.expectFailures ? `expect FAILED: ${parsed.expectFailures}; ` : ''}` +
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     `${mode === 'live' ? `${latencyMs}ms` : 'replay'}`,
   );
 }
 
+<<<<<<< HEAD
 const graded = cases.length - unrecorded.length;
 const agreement = graded ? archetypeHits / graded : 0;
+=======
+const agreement = archetypeHits / cases.length;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const finiteDeltas = deltas.filter(Number.isFinite);
 const meanDelta = finiteDeltas.length ? finiteDeltas.reduce((a, b) => a + b, 0) / finiteDeltas.length : NaN;
 // Cases whose SCORE was missing/malformed produce a NaN delta and drop out of
 // the mean — surface that count so a model can't hide failures behind a low mean.
+<<<<<<< HEAD
 const unscored = graded - finiteDeltas.length;
 const cost = COST_PER_RUN_USD[model];
 
@@ -318,4 +381,17 @@ const verdict = passed
   ? `archetype agreement meets gate${unrecorded.length ? ` over the ${graded} recorded case(s)` : ''}`
   : reasons.join('; ');
 console.log(`\n  ${passed ? '✅ PASS' : '❌ FAIL'} — ${verdict}\n`);
+=======
+const unscored = cases.length - finiteDeltas.length;
+const cost = COST_PER_RUN_USD[model];
+
+console.log('\n  ── summary ──');
+console.log(`  archetype agreement : ${(agreement * 100).toFixed(0)}%  (gate ≥ ${(MIN_ARCHETYPE_AGREEMENT * 100).toFixed(0)}%)`);
+console.log(`  mean |Δscore|       : ${Number.isFinite(meanDelta) ? meanDelta.toFixed(2) : 'n/a'}  over ${finiteDeltas.length}/${cases.length} scored${unscored ? ` (${unscored} unscored)` : ''}  (tolerance ±${SCORE_TOLERANCE})`);
+if (mode === 'live') console.log(`  median latency      : ${median(latencies)}ms`);
+console.log(`  est. $/run          : ${cost != null ? `$${cost}` : 'n/a — TODO(#1354)'}`);
+
+const passed = agreement >= MIN_ARCHETYPE_AGREEMENT;
+console.log(`\n  ${passed ? '✅ PASS' : '❌ FAIL'} — archetype agreement ${passed ? 'meets' : 'below'} gate\n`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 process.exit(passed ? 0 : 1);

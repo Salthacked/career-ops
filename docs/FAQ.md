@@ -42,12 +42,17 @@ it means the job description text of two listings from **different companies** i
 2. Choose ONE channel to apply through. Applying direct is usually safer; applying via an agency can be useful if the agency has a relationship with the hiring manager.
 3. If the two listings turn out to be genuinely different roles that happen to share boilerplate text (e.g. a generic engineering role template), the warning is a false positive — you can ignore it and apply to both.
 
+<<<<<<< HEAD
 **Technical note:** the scanner computes a 64-bit SimHash fingerprint of each JD body and stores it in the 8th column of `data/scan-history.tsv` (`fingerprint`). Fingerprints are computed locally from text already returned by the ATS API — no extra network request is made. Postings without a usable description never receive a fingerprint and are never flagged. See [docs/SCRIPTS.md](SCRIPTS.md#cross-listing-detection) for the full column reference.
+=======
+**Technical note:** the scanner computes a 64-bit SimHash fingerprint of each JD body and stores it in the 8th column of `data/scan-history.tsv` (`jd_fingerprint`). Fingerprints are computed locally from text already returned by the ATS API — no extra network request is made. Postings without a usable description never receive a fingerprint and are never flagged. See [docs/SCRIPTS.md](SCRIPTS.md#cross-listing-detection) for the full column reference.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## 6. Can I use my own CV template?
 
 Yes. Set `cv.template` (and/or `cover_letter.template`) in `config/profile.yml` to the kebab-case name of a template file in `templates/` — a value of `modern` resolves to `templates/cv-template.modern.html` (cover letters use `templates/cover-letter-template.<name>.html`). Leave the field unset and career-ops falls back to the built-in default template (`templates/cv-template.html`). You can also pick a template per generation just by asking (e.g. "use the modern template"). See the commented `cv.template` / `cover_letter.template` fields in `config/profile.example.yml` for the full reference.
 
+<<<<<<< HEAD
 ## Can every CV be one page?
 
 Yes. Set `cv.max_pages: 1` in `config/profile.yml`, and add `cv.strict_pages: true` if a CV that runs over should fail instead of only warning. Every CV render then uses that budget: the `pdf` mode, auto-pipeline, batch workers and the web UI. Cover letters ignore the `cv.*` keys and keep their flag-or-default budget. Students, new graduates and early-career candidates usually want this. Without the setting a CV may run to 2 pages. A CV that runs over its budget is saved as a sibling `{name}.overflow.pdf` draft instead of the real PDF path, with a warning by default or as a failed render with `cv.strict_pages: true`. A `--max-pages` or `--strict-pages` flag on `generate-pdf.mjs` still wins for a single render. A typo in either value stops the CV render with a message naming the key, instead of quietly falling back to 2 pages, unless a flag passed for that render overrides the key. Onboarding offers this setting when your answers or your CV show under 2 years of experience, or when you target entry-level roles.
@@ -80,6 +85,11 @@ Copy `templates/blacklist.example.md` to `data/blacklist.md`, delete its example
 ```
 
 The scanner reads only table rows, so a plain list of names, one per line, filters nothing. `Scope` is `company` (match the company name, ignoring case and punctuation) or `domain` (put a hostname such as `ibm.com` in the Company column to match postings on `jobs.ibm.com`).
+=======
+## How do I stop a company from showing up in scans?
+
+Copy `templates/blacklist.example.md` to `data/blacklist.md`, then list one company per line.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 If a listed company is encountered, the scan reports that it was skipped (never silently). You can bypass the filter with `--include-blacklisted` if you want to audit matching postings.
 
@@ -91,16 +101,23 @@ From `templates/states.yml`: `Discarded` is "discarded by candidate or offer clo
 
 ## Is there only one CV template?
 
+<<<<<<< HEAD
 No. `templates/` has `cv-template.html` (the default) and `cv-template.{compact,executive,jake,leadership,modern,zh-minimal}.html`, which `cv.template` picks by name; `cv-template.tex` and `cv-template.cjk.tex` for the LaTeX/Overleaf path; `resume-template.html`; `cover-letter-template.html`; plus `templates/sections/`. See also "Can I use my own CV template?" above.
+=======
+No. `templates/` has `cv-template.html`, `cv-template.tex` (LaTeX/Overleaf), `cv-template.zh-minimal.html`, `resume-template.html`, `cover-letter-template.html`, plus `templates/sections/`. See also "Can I use my own CV template?" above.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Why does Chrome open during some scans but not others?
 
 Chromium only launches with `--verify`. A normal scan reads public ATS APIs and needs no browser; `--verify` checks a posting is genuinely still live, which needs a real page load. If it fails, the error asks you to run `npx playwright install chromium`.
 
+<<<<<<< HEAD
 ## Why does every company in a scan fail with `fetch failed`, or every posting come back `uncertain`?
 
 Usually a DNS filter. Sandboxed agent environments, and some corporate or home DNS filters, answer `0.0.0.0` or `::` for any host outside their allowlist (NordVPN's Threat Protection answers from `192.0.0.0/24` instead). career-ops refuses to connect to a non-public address, so a scan lists each filtered company under `Network errors` as `fetch failed`, and with `--verify` a posting whose own host is filtered reads `uncertain` (`dns_sinkhole`) and is kept (see [liveness](SCRIPTS.md#liveness)). To check, resolve a board host: if `node -e "require('dns').lookup('boards-api.greenhouse.io', console.log)"` prints `0.0.0.0` or `::`, the lookup is being filtered. Run the scan from a normal shell, or allow the board hosts in your sandbox or filter.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## Can I run career-ops in Docker / self-hosted?
 
 Yes: there's a `Dockerfile` and `docker-compose.yml` in the repo root. Note that career-ops is local-first and human-in-the-loop, so Docker packages the environment: it does not turn career-ops into a service that runs on its own or applies to jobs for you.
@@ -115,4 +132,8 @@ Comment on it and we'll assign it (this is in CONTRIBUTING.md). A PR with no pri
 
 ## Can I use career-ops without a terminal?
 
+<<<<<<< HEAD
 Yes: see [`docs/COWORK.md`](COWORK.md) which covers running it inside Claude Cowork, verified end to end. One step people trip on: Cowork's shell has no npm network access, so clone and `npm install` in a terminal *before* opening the folder.
+=======
+Yes: see [`docs/COWORK.md`](COWORK.md) which covers running it inside Claude Cowork, verified end to end. One step people trip on: Cowork's shell has no npm network access, so clone and `npm install` in a terminal *before* opening the folder.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

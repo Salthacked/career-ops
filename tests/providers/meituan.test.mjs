@@ -1,7 +1,11 @@
 // tests/providers/meituan.test.mjs — Meituan careers provider (zhaopin.meituan.com
 // public JSON API). Added with the provider in the same PR; follows the
 // discovered-test layout from #1440.
+<<<<<<< HEAD
 import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+=======
+import { pass, fail, ROOT } from '../helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -142,11 +146,14 @@ try {
     },
   }));
   const pagedJobs = await meituan.fetch({ name: '美团', careers_url: MEITUAN_URL, keywords: ['AI'] }, paged.ctx);
+<<<<<<< HEAD
   if (JSON.stringify(pagedJobs.queryScope) === JSON.stringify({ config: 'keywords', queries: ['AI'] })) {
     pass('meituan.fetch() reports a board read through keywords only (1 keyword) as keyword-scoped (#7315)');
   } else {
     fail(`meituan.fetch() keywords ['AI']: queryScope = ${JSON.stringify(pagedJobs.queryScope)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (pagedJobs.length === 150 && paged.calls.length === 2) {
     pass('meituan.fetch() paginates until totalCount is exhausted (150 posts → 2 requests)');
   } else {
@@ -180,11 +187,14 @@ try {
     data: { page: { totalCount: 1 }, list: [mkJob(42, '重复岗位')] },
   }));
   const overlapJobs = await meituan.fetch({ name: '美团', careers_url: MEITUAN_URL, keywords: ['AI', '大模型'] }, overlap.ctx);
+<<<<<<< HEAD
   if (JSON.stringify(overlapJobs.queryScope) === JSON.stringify({ config: 'keywords', queries: ['AI', '大模型'] })) {
     pass('meituan.fetch() reports a board read through keywords only (2 keywords) as keyword-scoped (#7315)');
   } else {
     fail(`meituan.fetch() keywords ['AI', '大模型']: queryScope = ${JSON.stringify(overlapJobs.queryScope)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (overlapJobs.length === 1 && overlap.calls.length === 2 && overlap.sleeps.length === 1) {
     pass('meituan.fetch() dedupes across keywords and paces the keyword switch');
   } else {
@@ -194,14 +204,19 @@ try {
   const capped = mkCtx(() => ({
     data: { page: { totalCount: 500 }, list: Array.from({ length: 100 }, (_, i) => mkJob(5000 + i, `岗位E${i}`)) },
   }));
+<<<<<<< HEAD
   const { result: cappedJobs, errors: cappedErrors } = await captureConsoleErrors(() =>
     meituan.fetch({ name: '美团', careers_url: MEITUAN_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx));
+=======
+  await meituan.fetch({ name: '美团', careers_url: MEITUAN_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (capped.calls.length === 1) {
     pass('meituan.fetch() honors entry.max_pages');
   } else {
     fail(`meituan.fetch() entry.max_pages=1 made ${capped.calls.length} requests`);
   }
 
+<<<<<<< HEAD
   if (cappedErrors.some((line) => String(line).includes('truncated at 100 of 500 postings'))) {
     pass('meituan.fetch() warns when max_pages truncates the board instead of stopping silently');
   } else {
@@ -224,18 +239,25 @@ try {
     fail(`meituan.fetch() short page at max_pages: truncated = ${JSON.stringify(shortJobs.truncated)}, warnings = ${JSON.stringify(shortErrors)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const probe = mkCtx(() => ({
     data: { page: { totalCount: 500 }, list: Array.from({ length: 100 }, (_, i) => mkJob(6000 + i, `岗位F${i}`)) },
   }));
   probe.ctx.maxPages = 1;
+<<<<<<< HEAD
   const { result: probeJobs, errors: probeErrors } = await captureConsoleErrors(() =>
     meituan.fetch({ name: '美团', careers_url: MEITUAN_URL }, probe.ctx));
+=======
+  const probeJobs = await meituan.fetch({ name: '美团', careers_url: MEITUAN_URL }, probe.ctx);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (probe.calls.length === 1 && probe.calls[0].keywords === '' && probeJobs.length === 100) {
     pass('meituan.fetch() honors the ctx.maxPages probe hint and defaults to a whole-board (empty keyword) query');
   } else {
     fail(`meituan.fetch() ctx.maxPages=1: ${probe.calls.length} requests, keywords=${JSON.stringify(probe.calls[0] && probe.calls[0].keywords)}`);
   }
 
+<<<<<<< HEAD
   if (probeErrors.length === 0) {
     pass('meituan.fetch() stays quiet when the ctx.maxPages probe, not max_pages, stops pagination');
   } else {
@@ -261,11 +283,14 @@ try {
     fail(`meituan.fetch() default cap: ${endless.calls.length} requests, ${endlessJobs.length} jobs, warnings ${JSON.stringify(endlessErrors)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const blip = mkCtx(({ keywords }) => {
     if (keywords === '大模型') throw new Error('HTTP 503');
     return { data: { page: { totalCount: 1 }, list: [mkJob(7, '幸存岗位')] } };
   });
   const blipJobs = await meituan.fetch({ name: '美团', careers_url: MEITUAN_URL, keywords: ['AI', '大模型'] }, blip.ctx);
+<<<<<<< HEAD
   // The scope names the keywords the run reached, not the ones a failure kept it from:
   // the blank (whole-board) query after the failure was never sent.
   const reached = mkCtx(({ keywords }) => {
@@ -280,12 +305,15 @@ try {
   } else {
     fail(`meituan.fetch() partial scope: truncated = ${JSON.stringify(reachedJobs.truncated)}, queryScope = ${JSON.stringify(reachedJobs.queryScope)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (blipJobs.length === 1 && blipJobs[0].title === '幸存岗位') {
     pass('meituan.fetch() keeps already-collected jobs when a later request fails');
   } else {
     fail(`meituan.fetch() partial results on failure: ${JSON.stringify(blipJobs.map(j => j.title))}`);
   }
 
+<<<<<<< HEAD
   // Read only in part, so the result says so: scan.mjs logs the board partial
   // instead of reachable (ADDING_A_PROVIDER.md, lib/board-truncation.mjs).
   if (blipJobs.truncated?.reason === 'fetch-error' && blipJobs.truncated.fetched === 1) {
@@ -315,6 +343,8 @@ try {
     fail(`meituan.fetch() empty page under a larger total: ${stuckJobs.length} jobs, truncated = ${JSON.stringify(stuckJobs.truncated)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const zeroThenBlip = mkCtx(({ keywords }) => {
     if (keywords === '大模型') throw new Error('HTTP 503');
     return { data: { page: { totalCount: 0 }, list: [] } };

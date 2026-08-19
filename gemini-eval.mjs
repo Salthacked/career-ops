@@ -31,12 +31,19 @@ if (process.platform === 'win32') {
  * Model deprecation reference (per Google AI for Developers, May 2026):
  *   - gemini-2.0-flash       deprecated 2026-03-31  (do not use — generateContent 404)
  *   - gemini-2.0-flash-lite  deprecated 2026-03-31
+<<<<<<< HEAD
  *   - gemini-2.5-flash       routed to gemini-3.5-flash-lite from 2026-12-01
  *   - gemini-2.5-pro         routed to gemini-3.8-flash from 2026-12-01
  *   - gemini-2.5-flash-lite  not deprecated, no shutdown date announced
  *   - gemini-3.5-flash       routed to gemini-3.6-flash
  *   - gemini-3.6-flash       current default (stable)
  *
+=======
+ *   - gemini-2.5-flash       deprecated 2026-06-17
+ *   - gemini-2.5-flash-lite  deprecated 2026-07-22
+ *   - gemini-3.5-flash       prior Flash generation (still available)
+ *   - gemini-3.6-flash       current default (stable)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Stable Gemini models follow a 12-month lifecycle from their release date.
  * Source: https://ai.google.dev/gemini-api/docs/models
  *
@@ -47,24 +54,35 @@ if (process.platform === 'win32') {
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { TokenAccumulator, formatBreakdown, normalizeGeminiUsage } from './utils/token-tracker.mjs';
 import { redactIfEnabled } from './utils/privacy-filter.mjs';
 import {
   isPostingUrl, normalizedTrackerScore, parseScoreSummary, slugifyCompany, tsvSafe,
 } from './lib/tracker-addition.mjs';
 import { NO_INVENTED_PAY_RULE, normalizeEvaluationText } from './lib/eval-evidence.mjs';
+=======
+import { TokenAccumulator, formatBreakdown } from './utils/token-tracker.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const tracker = new TokenAccumulator();
 tracker.recordZeroToken('scan');
 tracker.recordZeroToken('pdf payload');
 import { execFileSync } from 'child_process';
+<<<<<<< HEAD
 import { outputLanguageInstruction, parseModesDir, parseOutputLanguage } from './profile-language.mjs';
 import { assembleEvalModeText, describeEvalModeFiles, resolveEvalModeFiles } from './lib/eval-mode-files.mjs';
+=======
+import { outputLanguageInstruction, parseOutputLanguage } from './profile-language.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import {
   formatReportNumber, releaseReportNumbers, reserveReportNumbers,
 } from './reserve-report-num.mjs';
 import { buildBudgetedPrompt } from './lib/context-budget.mjs';
+<<<<<<< HEAD
 import { untrustedInput } from './lib/untrusted-input.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ---------------------------------------------------------------------------
 // Bootstrap: load .env before anything else
@@ -145,11 +163,16 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   OPTIONS
     --file <path>    Read JD from a file instead of inline text
     --model <name>   Gemini model to use (default: gemini-3.6-flash)
+<<<<<<< HEAD
     --posting-url <url>  Posting URL, recorded in the report header and
                      used as the tracker's dedup key
     --no-save        Do not save report to reports/ directory
     --no-compress    Skip token budget compression (full context injection)
     --context-only   Print the resolved context/token budget and exit — never calls Gemini. Deterministic; used by automated tests to verify modes_dir resolution without live API calls.
+=======
+    --no-save        Do not save report to reports/ directory
+    --no-compress    Skip token budget compression (full context injection)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     --help           Show this help
 
   SETUP
@@ -168,11 +191,17 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
 
 // Parse flags
 let jdText = '';
+<<<<<<< HEAD
 let postingUrl = '';
 let modelName = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 let saveReport = true;
 let noCompress = false;
 let contextOnly = false;
+=======
+let modelName = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
+let saveReport = true;
+let noCompress = false;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Value flags are read through lib/cli-flags.mjs, which sees both
 // `--flag value` and `--flag=value`. The loop that read them before matched each
@@ -217,7 +246,19 @@ for (let i = 0; i < args.length; i++) {
       console.error(`❌  File not found: ${value}`);
       process.exit(1);
     }
+<<<<<<< HEAD
     jdText = stripBom(readFileSync(value, 'utf-8')).trim();
+=======
+    jdText = readFileSync(filePath, 'utf-8').trim();
+  } else if (args[i] === '--model' && args[i + 1]) {
+    modelName = args[++i];
+  } else if (args[i] === '--no-save') {
+    saveReport = false;
+  } else if (args[i] === '--no-compress') {
+    noCompress = true;
+  } else if (!args[i].startsWith('--')) {
+    jdText += (jdText ? '\n' : '') + args[i];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }
 
@@ -261,7 +302,11 @@ function readFile(path, label) {
     console.warn(`⚠️   ${label} not found at: ${path}`);
     return `[${label} not found — skipping]`;
   }
+<<<<<<< HEAD
   return stripBom(readFileSync(path, 'utf-8')).trim();
+=======
+  return readFileSync(path, 'utf-8').trim();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 function validateEvaluationShape(text) {
@@ -315,6 +360,7 @@ function validateEvaluationShape(text) {
 // ---------------------------------------------------------------------------
 console.log('\n📂  Loading context files...');
 
+<<<<<<< HEAD
 const { sharedContent: sharedContext, evaluationContent: ofertaPrompt } = assembleEvalModeText(
   modeFiles,
   (rel) => readFile(join(CODE_ROOT, rel), rel),
@@ -328,6 +374,13 @@ const profileContent = redactIfEnabled(readFile(PATHS.profile, 'modes/_profile.m
 const profileYml     = redactIfEnabled(profileYmlRaw, profileYmlRaw);
 // _custom.md is optional: an absent file is a valid end state, so no warning.
 const customContent  = existsSync(PATHS.custom) ? stripBom(readFileSync(PATHS.custom, 'utf-8')).trim() : '';
+=======
+const sharedContext  = readFile(PATHS.shared,      'modes/_shared.md');
+const ofertaLogic    = readFile(PATHS.oferta,      'modes/oferta.md');
+const cvContent      = readFile(PATHS.cv,          'cv.md');
+const profileContent = readFile(PATHS.profile,     'modes/_profile.md');
+const profileYml     = readFile(PATHS.profileYml,  'config/profile.yml');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const languageInstruction = outputLanguageInstruction(parseOutputLanguage(profileYml));
 
 // ---------------------------------------------------------------------------
@@ -335,6 +388,7 @@ const languageInstruction = outputLanguageInstruction(parseOutputLanguage(profil
 // ---------------------------------------------------------------------------
 const { contextBody, budgetReport } = buildBudgetedPrompt({
   sharedContent: sharedContext,
+<<<<<<< HEAD
   ofertaContent: ofertaPrompt,
   cvContent,
   profileYml,
@@ -353,6 +407,17 @@ if (contextOnly) {
   console.log(`🧭  Evaluation mode: ${modeFiles.evalModeFile}`);
 }
 
+=======
+  ofertaContent: ofertaLogic,
+  cvContent,
+  profileYml,
+  profileContent,
+  jdText,
+  noCompress,
+  maxTokens: 1_048_576, // gemini-2.5-flash context window
+});
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Log token budget info
 if (budgetReport.compressed) {
   console.log(`📊  Token budget: ${budgetReport.beforeTokens} → ${budgetReport.afterTokens} tokens (saved ${budgetReport.beforeTokens - budgetReport.afterTokens})`);
@@ -441,6 +506,7 @@ const model = genAI.getGenerativeModel({
 
 let evaluationText;
 try {
+<<<<<<< HEAD
   // Privacy gate. `assertGoogleRequestAllowed` builds the request body from the
   // same systemInstruction and user turn the SDK receives, so the inspected
   // payload and the transmitted one are the same request. The SDK issues its own
@@ -454,6 +520,17 @@ try {
   const result = await model.generateContent(userTurn);
   evaluationText = result.response.text();
   tracker.record('evaluation', normalizeGeminiUsage(result.response.usageMetadata));
+=======
+  const result = await model.generateContent(`JOB DESCRIPTION TO EVALUATE:\n\n${jdText}`);
+  evaluationText = result.response.text();
+  const usage = {
+    prompt_tokens: result.response.usageMetadata?.promptTokenCount ?? 0,
+    completion_tokens: result.response.usageMetadata?.candidatesTokenCount ?? 0,
+    total_tokens: result.response.usageMetadata?.totalTokenCount ?? 0,
+    cached_tokens: result.response.usageMetadata?.cachedContentTokenCount ?? 0
+  };
+  tracker.record('evaluation', usage);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (err) {
   const sanitizedMsg = (err.message || '').split(apiKey).join('[REDACTED]');
   console.error('❌  Gemini API error:', sanitizedMsg);
@@ -506,6 +583,7 @@ if (saveReport) {
         mkdirSync(PATHS.reports, { recursive: true });
       }
 
+<<<<<<< HEAD
       reservedNumbers   = await reserveReportNumbers(1, { rootDir: DATA_ROOT, reportsDir: PATHS.reports });
       const num         = formatReportNumber(reservedNumbers[0]);
       // LOCAL calendar day (#3070). This one value becomes three things that have to
@@ -519,6 +597,11 @@ if (saveReport) {
       // stamp, says the 17th. The filename is the part that cannot be corrected
       // later: reports are addressed by it.
       const today       = localToday();
+=======
+      reservedNumbers   = await reserveReportNumbers(1, { rootDir: ROOT, reportsDir: PATHS.reports });
+      const num         = formatReportNumber(reservedNumbers[0]);
+      const today       = new Date().toISOString().split('T')[0];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const companySlug = slugifyCompany(company);
       const filename    = `${num}-${companySlug}-${today}.md`;
       const reportPath  = join(PATHS.reports, filename);
@@ -552,6 +635,7 @@ ${withJdArchiveSection(evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END
         `[${num}](reports/${filename})`,
         'Gemini evaluation',
       ];
+<<<<<<< HEAD
       // Optional `url` column, appended only when there is a real URL to put in
       // it. merge-tracker.mjs matches on the URL FIRST -- the one tier that can
       // prove two same-title rows are different openings -- so writing it here
@@ -565,6 +649,9 @@ ${withJdArchiveSection(evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END
       // Header row first: merge-tracker resolves the fields by name, so this
       // row cannot be ingested into the wrong columns (#3517).
       writeFileSync(trackerPath, `${trackerHeader}\n${trackerFields.join('\t')}\n`, 'utf-8');
+=======
+      writeFileSync(trackerPath, `${trackerFields.join('\t')}\n`, 'utf-8');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       console.log(`\n✅  Report saved: reports/${filename}`);
       console.log(`📊  Tracker addition saved: batch/tracker-additions/${num}-${companySlug}.tsv`);
       reportSaved = true;
@@ -575,11 +662,18 @@ ${withJdArchiveSection(evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END
 
     if (reportSaved) {
       try {
+<<<<<<< HEAD
         const mergeOutput = execFileSync(process.execPath, [join(CODE_ROOT, 'merge-tracker.mjs')], {
           cwd: CODE_ROOT,
           encoding: 'utf-8',
           stdio: ['ignore', 'pipe', 'pipe'],
           timeout: 30000,
+=======
+        const mergeOutput = execFileSync(process.execPath, [join(ROOT, 'merge-tracker.mjs')], {
+          cwd: ROOT,
+          encoding: 'utf-8',
+          stdio: ['ignore', 'pipe', 'pipe'],
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         });
         if (mergeOutput.trim()) console.log(mergeOutput.trim());
         console.log('📊  Tracker merged into data/applications.md.');
@@ -591,7 +685,11 @@ ${withJdArchiveSection(evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END
   } finally {
     if (reservedNumbers.length > 0) {
       try {
+<<<<<<< HEAD
         await releaseReportNumbers(reservedNumbers, { rootDir: DATA_ROOT, reportsDir: PATHS.reports });
+=======
+        await releaseReportNumbers(reservedNumbers, { rootDir: ROOT, reportsDir: PATHS.reports });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       } catch (err) {
         console.warn(`⚠️   Could not release report reservation: ${err.message}`);
       }
@@ -604,4 +702,7 @@ console.log(`  Score: ${score}/5  |  Archetype: ${archetype}  |  Legitimacy: ${l
 console.log('─'.repeat(66) + '\n');
 
 console.log(formatBreakdown(tracker, modelName, 'gemini'));
+<<<<<<< HEAD
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

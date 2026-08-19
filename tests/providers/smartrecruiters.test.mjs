@@ -84,6 +84,7 @@ try {
     fail(`row 1 location = ${JSON.stringify(jobs[1]?.location)}, expected "Paris, France, Remote"`);
   }
 
+<<<<<<< HEAD
   // Work model: live postings carry both location.remote and location.hybrid,
   // never both true (eight boards, 2026-11-27). A hybrid posting has
   // remote: false, so reading `remote` alone showed it as onsite and set no
@@ -132,6 +133,8 @@ try {
     fail(`workplace_filter kept ${JSON.stringify(kept)}, expected ["h1","r1"]`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // The public site is /<slug>/<id>-<title-slug> — NOT /<slug>/postings/<id>.
   // Carrying the API's /postings/ segment over produces a 404 that the liveness
   // checker misreports as an expired posting (#1612).
@@ -259,12 +262,21 @@ try {
     fail(`fallback URL not properly slugified: ${JSON.stringify(slugifiedCompany[0]?.url)}`);
   }
 
+<<<<<<< HEAD
   // A posting whose title has an empty ASCII slug must not leave a dangling
   // hyphen on either URL-building path (the id alone resolves fine).
   const noName = parseSmartRecruitersResponse(
     { content: [
       { id: 'N1', name: '研究', ref: 'https://api.smartrecruiters.com/v1/companies/sgs/postings/N1' },
       { id: 'N2', name: '研究' },
+=======
+  // A posting with no usable name must not leave a dangling hyphen on either
+  // URL-building path (the id alone resolves fine).
+  const noName = parseSmartRecruitersResponse(
+    { content: [
+      { id: 'N1', ref: 'https://api.smartrecruiters.com/v1/companies/sgs/postings/N1' },
+      { id: 'N2' },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     ] },
     'SGS',
   );

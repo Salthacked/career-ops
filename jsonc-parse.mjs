@@ -24,9 +24,12 @@
  * @returns {string} the same document as plain JSON
  */
 export function stripJsoncSyntax(source) {
+<<<<<<< HEAD
   // A UTF-8 byte order mark (Windows editors add one) is not valid JSON, so
   // JSON.parse would reject an otherwise fine file.
   if (source.charCodeAt(0) === 0xfeff) source = source.slice(1);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let out = '';
   let inString = false;
   let escaped = false;
@@ -47,9 +50,12 @@ export function stripJsoncSyntax(source) {
       continue;
     }
     if (comment === 'block') {
+<<<<<<< HEAD
       // Keep line breaks (\n and a lone \r alike) so JSON.parse errors
       // still name the right line.
       if (char === '\n' || char === '\r') out += char;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (char === '*' && next === '/') {
         comment = null;
         index++;
@@ -118,7 +124,11 @@ export function parseJsonc(source) {
  * @returns {any}
  */
 export function parseConfigByExtension(filePath, source) {
+<<<<<<< HEAD
   return filePath.toLowerCase().endsWith('.jsonc')
     ? parseJsonc(source)
     : JSON.parse(source.charCodeAt(0) === 0xfeff ? source.slice(1) : source);
+=======
+  return filePath.toLowerCase().endsWith('.jsonc') ? parseJsonc(source) : JSON.parse(source);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

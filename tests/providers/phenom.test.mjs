@@ -107,8 +107,11 @@ try {
   } else {
     fail(`phenom fetch-error stop should log a truncation warning: ${JSON.stringify(partialWarnings)}`);
   }
+<<<<<<< HEAD
   if (partialJobs.phenomTruncated === true) pass('phenom.fetch() tags a fetch-error-truncated board phenomTruncated');
   else fail(`phenom fetch-error board should carry phenomTruncated, got ${partialJobs.phenomTruncated}`);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // fetch — a page that fails once (transient) then succeeds is recovered by
   // fetchJsonWithRetry: no truncation, no warning, full board returned.
@@ -183,6 +186,7 @@ try {
     fail(`phenom fetch cap: expected a truncation warning, got ${JSON.stringify(hugeWarnings)}`);
   }
 
+<<<<<<< HEAD
   // max_pages: 1 on the entry: a probe's one page is also the entry's last. It
   // is still a probe, so nothing warns and the board is not tagged (#7180). A
   // real scan of the same entry is still cut by its own cap.
@@ -203,6 +207,8 @@ try {
     fail(`phenom scan at max_pages: 1: phenomTruncated=${scannedAtCap.phenomTruncated}, warnings ${JSON.stringify(scanAtCapWarnings)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // fetch() pagination cap — entry.max_pages raises the cap for a genuinely
   // large tenant.
   let overriddenCalls = 0;

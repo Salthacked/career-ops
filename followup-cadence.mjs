@@ -13,6 +13,7 @@
 
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname, relative, sep } from 'path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { loadCanonicalStates, foldStatusInput, stripStatusDecoration } from './tracker-utils.mjs';
@@ -22,6 +23,12 @@ import { localToday } from './lib/local-today.mjs';
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { parseStatusLog, foldObservations } from './funnel-velocity.mjs';
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+import { loadCanonicalStates, foldStatusInput } from './tracker-utils.mjs';
+import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // templates/states.yml is System Layer — resolved from the codebase, not from
 // the user's data root (#3500).
@@ -139,6 +146,29 @@ const CADENCE = resolveCadenceConfig();
 // correct. A long-running consumer must NOT copy this pattern — see #2590,
 // where caching states.yml for a server's lifetime pinned a stale roster.
 let aliasMapCache = null;
+<<<<<<< HEAD
+=======
+
+/** alias/id/label (lowercased) → canonical lowercase id, from states.yml. */
+function statusAliasMap() {
+  if (aliasMapCache) return aliasMapCache;
+  const map = new Map();
+  try {
+    for (const st of loadCanonicalStates(join(CAREER_OPS, 'templates', 'states.yml'))) {
+      const id = st.id.toLowerCase();
+      map.set(foldStatusInput(id), id);
+      if (st.label) map.set(foldStatusInput(st.label), id);
+      for (const a of st.aliases) map.set(foldStatusInput(a), id);
+    }
+  } catch {
+    // A missing/malformed states.yml is a broken install. Degrade to
+    // identity-normalization rather than resurrecting a hardcoded table: a
+    // fallback copy is the same copy in disguise and drifts the same way.
+    return (aliasMapCache = new Map());
+  }
+  return (aliasMapCache = map);
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /** alias/id/label (lowercased) → canonical lowercase id, from states.yml. */
 function statusAliasMap() {
@@ -169,9 +199,13 @@ export function normalizeStatus(raw) {
   // foldStatusInput, not a bare toLowerCase: JS lowercases the Turkish dotted
   // capital `İ` to `i` + U+0307 and the mark survives, so every all-caps
   // Turkish row missed every alias (#2704 review).
+<<<<<<< HEAD
   // stripStatusDecoration, not a local date regex: the one here only knew a
   // space before the date, so an `Applied (2026-01-02)` row matched no state.
   const clean = foldStatusInput(stripStatusDecoration(raw));
+=======
+  const clean = foldStatusInput(String(raw).replace(/\s+\d{4}-\d{2}-\d{2}.*$/, ''));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return statusAliasMap().get(clean) || clean;
 }
 
@@ -210,6 +244,7 @@ export function parseDate(dateStr) {
 // silently fell back to the evaluation date — the exact wrong-age failure this
 // lookup exists to prevent. The leading \b still refuses "reapplied".
 //
+<<<<<<< HEAD
 // A bounded gap between "applied" and the date covers the channel phrasing
 // career-ops' own apply modes write -- "Applied via Ashby 2026-08-31",
 // "Applied on 2026-08-25 via Ashby" -- which the original adjacent-only match
@@ -234,6 +269,8 @@ export function parseDate(dateStr) {
 const APPLIED_DATE_SOURCE = String.raw`\bapplied\b[^.;?!|\r\n\u2028\u2029]{0,39}?[^\S\r\n\u2028\u2029]~?(\d{4}-\d{2}-\d{2})(?![\w-])`;
 const APPLIED_DATE_RE = new RegExp(APPLIED_DATE_SOURCE, 'gi');
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // The trailing (?![\w-]) is the mirror of that leading \b: without it a
 // malformed value ("2026-06-091", "2026-06-09-2026-06-10") is truncated to a
 // plausible-looking date and then reported as a *measured* apply date. That is
@@ -257,12 +294,17 @@ const APPLIED_DATE_RE = new RegExp(APPLIED_DATE_SOURCE, 'gi');
 //     row must not fail a whole report.
 //
 // @param {string} notes
+<<<<<<< HEAD
 // @param {{requireValidCalendarDate?: boolean, requireExactDate?: boolean, requireUnambiguousDate?: boolean}} [options]
+=======
+// @param {{requireValidCalendarDate?: boolean}} [options]
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export function parseAppliedDate(notes, options = {}) {
   if (!notes) return null;
   const validateCalendar = options.requireValidCalendarDate === true;
   const text = String(notes);
 
+<<<<<<< HEAD
   // Every SYNTACTIC match, impossible days included. Attribution runs over all
   // of them and `validateCalendar` applies only to what may be returned, below.
   // Filtering here instead hid an impossible date from the clause model, which
@@ -274,12 +316,18 @@ export function parseAppliedDate(notes, options = {}) {
   const matches = [];
   for (const m of text.matchAll(APPLIED_DATE_RE)) {
     matches.push({ date: m[1], index: m.index, end: m.index + m[0].length, approximate: m[0].endsWith(`~${m[1]}`) });
+=======
+  const matches = [];
+  for (const m of text.matchAll(/\bapplied\s+~?(\d{4}-\d{2}-\d{2})(?![\w-])/gi)) {
+    if (!validateCalendar || isRealCalendarDate(m[1])) matches.push({ date: m[1], index: m.index });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   if (matches.length === 0) return null;
 
   // Drop dates that belong to a DIFFERENT row before choosing. Notes routinely
   // cite a sibling requisition's timeline for context — "#154 is already live
   // in the same ATS (applied 2026-08-04)" — and that citation reads exactly
+<<<<<<< HEAD
   // like this row's own apply date to a positional scan (#2607). The citation
   // is as often written in prose ("...(row 51, 4.6/5)"), and it can sit before,
   // inside or after the match it belongs to, so attribution is decided by the
@@ -287,13 +335,21 @@ export function parseAppliedDate(notes, options = {}) {
   const cited = citedDateOffsets(text, matches, options.requireUnambiguousDate === true);
   const own = matches.filter(m => !cited.has(m.index)
     && (!validateCalendar || isRealCalendarDate(m.date)));
+=======
+  // like this row's own apply date to a positional scan (#2607).
+  const own = matches.filter(m => !isCrossReferencedMention(text, m.index));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // First-wins is preserved among a row's OWN dates: a later status date must
   // not displace the submission date (see the fixture in test-all.mjs).
   // Cross-reference filtering is orthogonal to that ordering rule.
+<<<<<<< HEAD
   // Certainty belongs to the selected own mention, not another date in the
   // note. An estimated first date must not fall through to a later exact one.
   if (own.length > 0) return options.requireExactDate && own[0].approximate ? null : own[0].date;
+=======
+  if (own.length > 0) return own[0].date;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Every apply-date in the note belongs to another row, so this note does not
   // state when THIS row was submitted. Returning null is the honest answer —
@@ -310,6 +366,7 @@ export function parseAppliedDate(notes, options = {}) {
   return null;
 }
 
+<<<<<<< HEAD
 // --- Which apply-date belongs to THIS row ---------------------------------
 //
 // Notes routinely cite a SIBLING requisition's timeline for context, and that
@@ -362,11 +419,19 @@ export function parseAppliedDate(notes, options = {}) {
 // continuation, so "row 51-52" is still a pointer.
 const ROW_WORD_REF = String.raw`\b(?:rows?|entr(?:y|ies))[\s:]*#?\s*\d{1,4}\b(?!-\d{2}-\d{2})`;
 const CROSS_REF_TOKEN_RE = new RegExp(String.raw`(?<![\w-])#\d+\b|${ROW_WORD_REF}`, 'gi');
+=======
+// How far back to look for a row reference. Long enough to span a clause like
+// "#154 Sr PM M&A is already live in the same ATS (applied ...)", short enough
+// that an unrelated "#123" earlier in a long note does not reach forward and
+// disqualify a genuine date.
+const CROSS_REF_LOOKBACK = 120;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // A `#NNN` immediately preceded by a req/job/posting/reference label is an ATS
 // identifier for THIS row, not a pointer at another tracker row. Anchored at the
 // end so it only matches a label sitting directly before the `#`, and the
 // separator excludes `.!?` so a sentence boundary cannot be swallowed into it.
+<<<<<<< HEAD
 // Same vocabulary as tracker-parse.mjs's REQ_NUMBER_RE (used by merge-tracker.mjs), which reads the same
 // Notes column.
 const REQ_LABELLED_HASH_RE = /\b(?:(?:requisition|req|job|posting|ref(?:erence)?)(?:\s*(?:id|number|no\.?))?|jr|r_)[\s:_-]*$/i;
@@ -617,6 +682,104 @@ function citedDateOffsets(text, matches, requireUnambiguousDate = false) {
   }
 
   return cited;
+=======
+// Same vocabulary as merge-tracker.mjs's REQ_NUMBER_RE, which reads the same
+// Notes column.
+const REQ_LABELLED_HASH_RE = /\b(?:job\s*id|posting\s*id|requisition|req|jr|job|posting|ref(?:erence)?)[\s:_-]*$/i;
+
+/**
+ * Whether the apply-date at `index` is being cited ABOUT ANOTHER ROW.
+ *
+ * Heuristic, and deliberately a narrow one: a `#NNN` row reference shortly
+ * before the date, with no sentence boundary between them, means the date is
+ * inside that reference's clause. A sentence break ends the reference's scope,
+ * so "Sibling #140 was slow. Applied 2026-08-06." is correctly read as this
+ * row's own date.
+ *
+ * A SEMICOLON OR PIPE IS A BOUNDARY ONLY ONCE THE REFERENCE HAS ITS OWN DATE.
+ * These are the separators this Notes column actually uses, and they do two
+ * different jobs depending on what came before:
+ *
+ *   "#154 Sr PM (applied 2026-08-04); applied 2026-06-15"
+ *        the citation already carries its date, so the second one is a new
+ *        subject — this row's own. Reading the whole note as #154's discards a
+ *        real measured date, and this is the MORE common shape: two roles live
+ *        at one employer, and the note naming the sibling is usually the same
+ *        note that records this submission.
+ *
+ *   "#154 is already live; applied 2026-08-04"
+ *        the citation has no date yet, so the one after the separator is still
+ *        its own — a semicolon joins independent clauses within a sentence and
+ *        the subject carries across it. Treating it as a break here adopts a
+ *        foreign date and reports it as MEASURED.
+ *
+ * Where the reading is genuinely ambiguous the tie goes to "cross-referenced",
+ * because the two errors are not symmetric — a false positive degrades to a
+ * fallback that is LABELLED as not-measured, while a false negative reports
+ * another row's date as this row's measured one.
+ *
+ * Both failure directions are survivable, which is why a heuristic is
+ * acceptable here: a false positive degrades to the evaluation date, labelled
+ * as a fallback by both consumers (see the note in parseAppliedDate), and a
+ * false negative is just the pre-#2607 behaviour. Neither invents a date.
+ *
+ * @param {string} text
+ * @param {number} index - offset of the "applied" match within `text`
+ * @returns {boolean}
+ */
+function isCrossReferencedMention(text, index) {
+  const window = text.slice(Math.max(0, index - CROSS_REF_LOOKBACK), index);
+  let refEnd = -1;
+  for (const m of window.matchAll(/#\d+\b/g)) {
+    // A `#NNN` tagged as a req/job/posting/reference id is not a row reference:
+    // "Req #1311 - applied 2026-08-06" is this row's own posting id followed by
+    // this row's own date, and reading it as a cross-reference would discard a
+    // genuine date. The label vocabulary is the one merge-tracker.mjs already
+    // recognises in this same Notes column (REQ_NUMBER_RE), kept in sync by
+    // being written the same way rather than imported — merge-tracker's regex
+    // also captures the id itself, which is not wanted here.
+    if (REQ_LABELLED_HASH_RE.test(window.slice(0, m.index))) continue;
+    refEnd = m.index + m[0].length;
+  }
+  if (refEnd === -1) return false;
+
+  const sinceRef = window.slice(refEnd);
+  // A sentence break always ends the reference's scope.
+  if (/[.!?]\s/.test(sinceRef)) return false;
+
+  // A semicolon or pipe ends it too — but only once the reference has already
+  // been GIVEN a date. Those are the separators this Notes column actually uses,
+  // and they do two different jobs depending on what came before:
+  //
+  //   "#154 Sr PM (applied 2026-08-04); applied 2026-06-15"
+  //        the citation already has its date, so the second one is a new
+  //        subject: this row's own. Reading the whole note as #154's loses a
+  //        real measured date, and that is the more common shape — two roles
+  //        live at one employer, and the note naming the sibling is usually the
+  //        same note recording this submission.
+  //
+  //   "#154 is already live; applied 2026-08-04"
+  //        the citation has NO date yet, so the one after the semicolon is
+  //        still its own: a semicolon joins independent clauses within a
+  //        sentence and the subject carries across it. Treating it as a break
+  //        here adopts a foreign date and reports it as MEASURED, which is the
+  //        failure this whole function exists to prevent.
+  //
+  // "Has the reference already been satisfied?" is what separates them, and it
+  // is checked against the text before the LAST separator so a date belonging
+  // to the citation cannot be read as belonging to a later clause.
+  //
+  // No trailing-whitespace requirement, unlike the sentence rule above. A full
+  // stop needs one to avoid firing on "3.5" or "e.g.", but `;` and `|` do not
+  // appear inside numbers or abbreviations, and a hand-typed note writes
+  // ";applied 2026-06-15" as readily as "; applied 2026-06-15".
+  const lastSeparator = [...sinceRef.matchAll(/[;|]/g)].pop();
+  if (lastSeparator) {
+    const beforeSeparator = sinceRef.slice(0, lastSeparator.index);
+    if (/\bapplied\s+~?\d{4}-\d{2}-\d{2}/i.test(beforeSeparator)) return false;
+  }
+  return true;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // True only when YYYY-MM-DD names a day that exists. Round-tripping through a
@@ -635,6 +798,7 @@ export function isRealCalendarDate(iso) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
 }
 
+<<<<<<< HEAD
 // The day each row moved to Applied, read with funnel-velocity.mjs's ledger
 // rules so corrections and retractions resolve the same way in both reports.
 export function statusLogAppliedDates(statusLogContent) {
@@ -654,22 +818,34 @@ export function statusLogAppliedDates(statusLogContent) {
   return dates;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Which date the cadence is measured from, and where it came from. A caller
 // cannot otherwise tell a real application date from the evaluation-date proxy,
 // so an inferred age reads exactly like a measured one — and acting on that
 // silently-wrong number is what pushes a live application into "cold".
+<<<<<<< HEAD
 //
 // Notes rank above the ledger, as in followup-seed.mjs: a transition logged
 // without --on carries the day it was logged, not the day it was sent.
 export function resolveAppliedDate(app, statusLogDate = null) {
+=======
+export function resolveAppliedDate(app) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // requireValidCalendarDate: an impossible date in the notes must degrade to
   // the labelled fallback rather than be reported as a measured date. One bad
   // row must not fail the whole report, so this skips rather than throws —
   // unlike followup-seed.mjs, which refuses to pin a follow-up off a bad date.
   const fromNotes = parseAppliedDate(app?.notes, { requireValidCalendarDate: true });
+<<<<<<< HEAD
   if (fromNotes) return { appliedDate: fromNotes, appDateSource: 'notes' };
   if (statusLogDate) return { appliedDate: statusLogDate, appDateSource: 'status-log' };
   return { appliedDate: app?.date ?? null, appDateSource: 'evaluation-date-fallback' };
+=======
+  return fromNotes
+    ? { appliedDate: fromNotes, appDateSource: 'notes' }
+    : { appliedDate: app?.date ?? null, appDateSource: 'evaluation-date-fallback' };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 export function daysBetween(d1, d2) {
@@ -692,8 +868,12 @@ export function addDays(date, days) {
 // below is what the CLI path uses.
 function parseTrackerContent(content) {
   const lines = String(content ?? '').split('\n');
+<<<<<<< HEAD
   const parseOptions = { allowTabs: true, allowIndentation: true };
   const colmap = resolveColumns(lines, parseOptions);
+=======
+  const colmap = resolveColumns(lines);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const entries = [];
   for (const line of lines) {
     const row = parseTrackerRow(line, colmap, parseOptions);
@@ -837,6 +1017,7 @@ export function isRetired(cleared, lastFollowupDate) {
   if (!cleared) return false;
   if (lastFollowupDate && lastFollowupDate > cleared.setDate) return false;
   return true;
+<<<<<<< HEAD
 }
 
 // --- Redirect directives ---
@@ -872,6 +1053,8 @@ export function resolveRedirect(num, redirects, live) {
     current = next;
   }
   return current;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // --- Extract contacts from notes ---
@@ -885,6 +1068,7 @@ export function resolveRedirect(num, redirects, live) {
 // Emitted shape is `{ name, email, channel }`. `email` stays first-class (and
 // remains non-null for email contacts) so existing consumers keep working;
 // `channel` is additive.
+<<<<<<< HEAD
 // `+` must be in the local part. \w is [A-Za-z0-9_], so the previous class silently TRUNCATED a
 // plus-addressed address at the plus — `mayank+6a88…@reply.cutshort.io` was captured as
 // `6a88…@reply.cutshort.io`, a different mailbox that would bounce. Recruiting platforms route
@@ -892,6 +1076,9 @@ export function resolveRedirect(num, redirects, live) {
 // `name+token@reply.domain`), so the addresses most worth capturing were the ones being corrupted
 // — and corrupted into something that still looks like a valid address, so nothing notices.
 const EMAIL_RE = /[\w.+%-]+@[\w.-]+\.\w+/g;
+=======
+const EMAIL_RE = /[\w.-]+@[\w.-]+\.\w+/g;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Name-shaped contacts are gated on an explicit outreach verb or role word, so
 // a capitalized company name ("Acme Corp") can never be mistaken for a person.
@@ -912,6 +1099,7 @@ function splitStatements(notes) {
   return String(notes).split(/[;\n]+|\.\s+(?=[A-Z])/).filter(s => s.trim());
 }
 
+<<<<<<< HEAD
 /**
  * The candidate's own addresses, so a note that mentions them is not reported as somebody to chase.
  *
@@ -1039,6 +1227,98 @@ function detectChannel(span, hasEmail = false) {
 export function contactLabel(contact) {
   if (!contact) return '-';
   return contact.email || contact.name || '-';
+=======
+export function extractContacts(notes) {
+  if (!notes) return [];
+  const byEmail = new Map();  // normalized email -> contact
+  const byName = new Map();   // normalized name  -> contact
+  const contacts = [];
+
+  const add = ({ name, email, channel }) => {
+    const emailKey = email ? email.toLowerCase() : null;
+    const nameKey = name ? name.toLowerCase() : null;
+
+    // Same address recorded twice is one contact; fill in a name/channel the
+    // earlier mention lacked rather than emitting a duplicate.
+    const byEmailHit = emailKey ? byEmail.get(emailKey) : null;
+    const byNameHit = nameKey ? byName.get(nameKey) : null;
+
+    // A name-only and an email-only record can be created separately, then a
+    // later statement names BOTH and proves they are the same person. Fold the
+    // two records into one and drop the redundant entry, or the result reports
+    // two contacts where the note itself says there is one.
+    if (byEmailHit && byNameHit && byEmailHit !== byNameHit) {
+      byEmailHit.name = byEmailHit.name || byNameHit.name;
+      byEmailHit.email = byEmailHit.email || byNameHit.email;
+      byEmailHit.channel = byEmailHit.channel || byNameHit.channel;
+      const idx = contacts.indexOf(byNameHit);
+      if (idx !== -1) contacts.splice(idx, 1);
+      // Repoint every key that pointed at the discarded record.
+      for (const [k, v] of byEmail) if (v === byNameHit) byEmail.set(k, byEmailHit);
+      for (const [k, v] of byName) if (v === byNameHit) byName.set(k, byEmailHit);
+    }
+
+    const existing = byEmailHit || byNameHit || null;
+    if (existing) {
+      if (!existing.name && name) existing.name = name;
+      if (!existing.email && email) existing.email = email;
+      if (!existing.channel && channel) existing.channel = channel;
+      if (existing.email) byEmail.set(existing.email.toLowerCase(), existing);
+      if (existing.name) byName.set(existing.name.toLowerCase(), existing);
+      return;
+    }
+
+    const contact = { name: name ?? null, email: email ?? null, channel: channel ?? null };
+    contacts.push(contact);
+    if (emailKey) byEmail.set(emailKey, contact);
+    if (nameKey) byName.set(nameKey, contact);
+  };
+
+  for (const span of splitStatements(notes)) {
+    const emails = span.match(EMAIL_RE) || [];
+    const names = [...span.matchAll(OUTREACH_NAME_RE)].map(m => m[1].trim());
+    if (!emails.length && !names.length) continue;
+    const channel = detectChannel(span, emails.length > 0);
+
+    // One person and one address in the same statement is one contact, not an
+    // email-only entry plus a separate name-only duplicate.
+    if (names.length === 1 && emails.length === 1) {
+      add({ name: names[0], email: emails[0], channel });
+      continue;
+    }
+
+    for (const email of emails) {
+      // Fall back to the older "Emailed Name at <addr>" shape for a name that
+      // sits next to the address without a listed outreach verb.
+      let name = null;
+      const beforeEmail = span.substring(0, span.indexOf(email));
+      const nameMatch = beforeEmail.match(/(?:emailed|contact[:\s]+|to\s+)([A-Z][a-z]+ ?[A-Z]?[a-z]*)\s*(?:at|@|$)/i);
+      if (nameMatch) name = nameMatch[1].trim();
+      add({ name, email, channel });
+    }
+    for (const name of names) add({ name, email: null, channel });
+  }
+
+  return contacts;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+}
+
+// The channel a single statement names, when it names one. Null rather than a
+// guess: an unspecified channel is not evidence of any particular one. An
+// address in the statement implies email only when no channel word says otherwise.
+function detectChannel(span, hasEmail = false) {
+  if (/\blinkedin\b/i.test(span)) return 'linkedin';
+  if (/\bphone\b|\bcalled\b/i.test(span)) return 'phone';
+  if (/\bemail(ed)?\b/i.test(span) || hasEmail) return 'email';
+  return null;
+}
+
+// Display label for a contact: the email when there is one, otherwise the name.
+// The summary table reads this instead of `.email` directly, so a name-only
+// contact shows the person rather than a literal "null".
+export function contactLabel(contact) {
+  if (!contact) return '-';
+  return contact.email || contact.name || '-';
 }
 
 // --- Resolve report path ---
@@ -1065,6 +1345,7 @@ export function resolveReportPath(reportField, appsFile = APPS_FILE, repoRoot = 
 }
 
 // --- Compute urgency ---
+<<<<<<< HEAD
 // For responded/assessment/interview, logged follow-ups CLEAR the overdue state and the
 // clock restarts from the last touch (re-overdue every responded_subsequent
 // days) — matching the cadence table in modes/followup.md ("Responded: every
@@ -1081,26 +1362,46 @@ export function resolveReportPath(reportField, appsFile = APPS_FILE, repoRoot = 
 // no reply has arrived, so a contact address is not evidence of a conversation.
 export function computeUrgency(status, daysSinceApp, daysSinceLastFollowup, followupCount, hasRepliableContact = false) {
   const due = hasRepliableContact ? 'urgent' : 'overdue';
+=======
+// For responded/interview, logged follow-ups CLEAR the overdue state and the
+// clock restarts from the last touch (re-overdue every responded_subsequent
+// days) — matching the cadence table in modes/followup.md ("Responded: every
+// 3 days · Interview: thank-you, then every 3 days, no limit").
+export function computeUrgency(status, daysSinceApp, daysSinceLastFollowup, followupCount) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (status === 'applied') {
     if (followupCount >= CADENCE.applied_max_followups) return 'cold';
     if (followupCount === 0 && daysSinceApp >= CADENCE.applied_first) return 'overdue';
     if (followupCount > 0 && daysSinceLastFollowup !== null && daysSinceLastFollowup >= CADENCE.applied_subsequent) return 'overdue';
     return 'waiting';
   }
+<<<<<<< HEAD
   if (status === 'responded' || status === 'assessment') {
     if (daysSinceLastFollowup !== null) {
       return daysSinceLastFollowup >= CADENCE.responded_subsequent ? due : 'waiting';
+=======
+  if (status === 'responded') {
+    if (daysSinceLastFollowup !== null) {
+      return daysSinceLastFollowup >= CADENCE.responded_subsequent ? 'overdue' : 'waiting';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
     if (daysSinceApp < CADENCE.responded_initial) return 'urgent';
     if (daysSinceApp >= CADENCE.responded_subsequent) return due;
     return 'waiting';
   }
   if (status === 'interview') {
+<<<<<<< HEAD
     if (CADENCE.interview_followups === false) return 'waiting';
     if (daysSinceLastFollowup !== null) {
       return daysSinceLastFollowup >= CADENCE.responded_subsequent ? due : 'waiting';
     }
     return daysSinceApp >= CADENCE.interview_thankyou ? due : 'waiting';
+=======
+    if (daysSinceLastFollowup !== null) {
+      return daysSinceLastFollowup >= CADENCE.responded_subsequent ? 'overdue' : 'waiting';
+    }
+    return daysSinceApp >= CADENCE.interview_thankyou ? 'overdue' : 'waiting';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return 'waiting';
 }
@@ -1118,7 +1419,10 @@ export function computeNextFollowupDate(status, appDate, lastFollowupDate, follo
     return addDays(parseDate(appDate), CADENCE.responded_initial);
   }
   if (status === 'interview') {
+<<<<<<< HEAD
     if (CADENCE.interview_followups === false) return null;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // After the thank-you is logged, subsequent touches follow the responded
     // cadence (modes/followup.md: "Every 3 days · No limit").
     if (lastFollowupDate) return addDays(parseDate(lastFollowupDate), CADENCE.responded_subsequent);
@@ -1136,6 +1440,7 @@ export function computeNextFollowupDate(status, appDate, lastFollowupDate, follo
 // requires followupCount >= applied_max_followups) simply never triggers —
 // no error, no guessing, matching the same "absent optional file = pass
 // through" convention used elsewhere in this project.
+<<<<<<< HEAD
 export function analyzeFromContent(trackerContent, followupsContent = '', { enabled = true, statusLogContent = '' } = {}) {
   if (!enabled) {
     return {
@@ -1146,6 +1451,9 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
       cadenceDefaults: DEFAULT_CADENCE,
     };
   }
+=======
+export function analyzeFromContent(trackerContent, followupsContent = '') {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const apps = parseTrackerContent(trackerContent);
   if (apps.length === 0) {
     // cadenceDefaults rides along on the error. It is a constant, so it is just
@@ -1170,6 +1478,7 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
   }
 
   const followups = parseFollowups(followupsContent);
+<<<<<<< HEAD
   const overridesRaw = parseNextOverrides(String(followupsContent ?? ''));
   const clearedRaw = parseClearedDirectives(followupsContent);
   const appliedOn = statusLogAppliedDates(statusLogContent);
@@ -1191,6 +1500,10 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
   };
   const overrides = carry(overridesRaw);
   const cleared = carry(clearedRaw);
+=======
+  const overrides = parseNextOverrides(String(followupsContent ?? ''));
+  const cleared = parseClearedDirectives(followupsContent);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Group follow-ups by app number
   const followupsByApp = new Map();
@@ -1210,9 +1523,16 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
     // Exclude before pins so an old next-date cannot revive a disabled row.
     if (normalized === 'interview' && CADENCE.interview_followups === false) continue;
 
+<<<<<<< HEAD
     // appDateSource travels with the entry so a consumer can tell a measured
     // age from one inferred off the evaluation date.
     const { appliedDate, appDateSource } = resolveAppliedDate(app, appliedOn.get(app.num));
+=======
+    // Prefer the "Applied YYYY-MM-DD" date from notes; fall back to the column.
+    // appDateSource travels with the entry so a consumer can tell a measured
+    // age from one inferred off the evaluation date.
+    const { appliedDate, appDateSource } = resolveAppliedDate(app);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const appDate = parseDate(appliedDate);
     if (!appDate) continue;
 
@@ -1302,6 +1622,12 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
   const retiredCount = entries.filter(e => e.urgency === 'retired').length;
   const active = entries.filter(e => e.urgency !== 'retired');
 
+  // Retired applications are counted but not listed — surfacing them in the
+  // entries array would defeat the point of retiring them, and the count keeps
+  // the retirement visible enough to be reconsidered.
+  const retiredCount = entries.filter(e => e.urgency === 'retired').length;
+  const active = entries.filter(e => e.urgency !== 'retired');
+
   const filtered = overdueOnly
     ? active.filter(e => e.urgency === 'overdue' || e.urgency === 'urgent')
     : active;
@@ -1331,11 +1657,17 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
 
 // --- Main analysis (disk-backed CLI entry point) ---
 function analyze() {
+<<<<<<< HEAD
   if (!loadFollowupsEnabled()) return analyzeFromContent('', '', { enabled: false });
   const trackerContent = existsSync(APPS_FILE) ? readFileSync(APPS_FILE, 'utf-8') : '';
   const followupsContent = existsSync(FOLLOWUPS_FILE) ? readFileSync(FOLLOWUPS_FILE, 'utf-8') : '';
   const statusLogContent = existsSync(STATUS_LOG_FILE) ? readFileSync(STATUS_LOG_FILE, 'utf-8') : '';
   return analyzeFromContent(trackerContent, followupsContent, { enabled: loadFollowupsEnabled(), statusLogContent });
+=======
+  const trackerContent = existsSync(APPS_FILE) ? readFileSync(APPS_FILE, 'utf-8') : '';
+  const followupsContent = existsSync(FOLLOWUPS_FILE) ? readFileSync(FOLLOWUPS_FILE, 'utf-8') : '';
+  return analyzeFromContent(trackerContent, followupsContent);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // --- Summary mode ---
@@ -1391,6 +1723,7 @@ function printSummary(result) {
 
 // ── CLI flags + help ────────────────────────────────────────────────
 
+<<<<<<< HEAD
 // --json is the DEFAULT output form, not a mode switch: it names what the
 // script already does with no flag at all. It is listed here because callers
 // pass it explicitly — web/src/app/api/followups/route.ts and
@@ -1405,11 +1738,19 @@ const USAGE = `Usage:
   node followup-cadence.mjs                    # full JSON analysis to stdout
   node followup-cadence.mjs --json             # same as above, JSON is the default
   node followup-cadence.mjs --summary          # human-readable dashboard (wins over --json)
+=======
+const KNOWN_FLAGS = ['--summary', '--overdue-only', '--applied-days', '--help', '-h'];
+
+const USAGE = `Usage:
+  node followup-cadence.mjs                    # full JSON analysis to stdout
+  node followup-cadence.mjs --summary          # human-readable dashboard
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   node followup-cadence.mjs --overdue-only     # only show overdue/urgent entries
   node followup-cadence.mjs --applied-days 10  # override applied_first cadence (days)
   node followup-cadence.mjs --help|-h          # print this usage block and exit`;
 
 // --- Run (CLI only; guarded so the module is safely importable for tests) ---
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
   // Must run inside this guard, not at module top level: CADENCE (above) is a
   // module-level singleton built at import time, and test-all.mjs section 12
@@ -1433,12 +1774,27 @@ if (isMainModule(import.meta.url)) {
   // other than the default, so it is the one carrying an intention.
   if (summaryMode) {
     printSummary(result);
+=======
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
-    console.log(JSON.stringify(result, null, 2));
-  }
+    const result = analyze();
 
+<<<<<<< HEAD
   // An empty tracker is a new user, not a failure. analyze-patterns.mjs and the
   // other tracker readers exit 0 here too; exiting 1 made the web dashboard read
   // a first run as "cadence unavailable".
   if (result.error && !result.noData) process.exit(1);
+=======
+    if (summaryMode) {
+      printSummary(result);
+    } else {
+      console.log(JSON.stringify(result, null, 2));
+    }
+
+    if (result.error) process.exit(1);
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

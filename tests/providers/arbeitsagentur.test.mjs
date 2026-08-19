@@ -1,5 +1,9 @@
 // tests/providers/arbeitsagentur.test.mjs — moved verbatim from test-all.mjs (#1440).
+<<<<<<< HEAD
 // Fixtures follow the search response shape: the response list is
+=======
+// Fixtures follow the v6 search shape (#2494): the response list is
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // `ergebnisliste`, and a posting carries `referenznummer` /
 // `stellenangebotsTitel` / `firma` / `stellenlokationen[]`.
 import { pass, fail, ROOT } from '../helpers.mjs';
@@ -8,7 +12,11 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — arbeitsagentur');
 
+<<<<<<< HEAD
 /** One posting in the search response shape. */
+=======
+/** One posting in the v6 search shape. */
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const v6 = (referenznummer, stellenangebotsTitel, ort, extra = {}) => ({
   referenznummer,
   stellenangebotsTitel,
@@ -17,7 +25,11 @@ const v6 = (referenznummer, stellenangebotsTitel, ort, extra = {}) => ({
   ...extra,
 });
 
+<<<<<<< HEAD
 /** A search response. */
+=======
+/** A v6 search response. */
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const page = (...jobs) => ({ ergebnisliste: jobs });
 
 try {
@@ -51,9 +63,15 @@ try {
     fail(`parseArbeitsagenturConfig sanitized = ${JSON.stringify(cfg)}`);
   }
 
+<<<<<<< HEAD
   // buildLocation — reads the `stellenlokationen` array. The address `region`
   // is an uppercase federal-state enum (BADEN_WUERTTEMBERG), not a display name,
   // so it is deliberately dropped rather than joined onto the city.
+=======
+  // buildLocation — reads the first entry of the v6 `stellenlokationen` array.
+  // v6's `region` is an uppercase federal-state enum (BADEN_WUERTTEMBERG), not a
+  // display name, so it is deliberately dropped rather than joined onto the city.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (buildLocation([{ adresse: { ort: 'Berlin', region: 'BERLIN', land: 'DEUTSCHLAND' } }]) === 'Berlin') {
     pass('buildLocation takes the city and omits Germany and the region enum');
   } else {
@@ -64,6 +82,7 @@ try {
   } else {
     fail(`buildLocation non-DE = ${JSON.stringify(buildLocation([{ adresse: { ort: 'Wien', land: 'OESTERREICH' } }]))}`);
   }
+<<<<<<< HEAD
   // A posting can list several addresses: every place is kept in API order,
   // deduped, " · "-joined, with a non-German country on its own place only, and
   // an address without a usable place is skipped.
@@ -79,6 +98,14 @@ try {
     pass('buildLocation joins every distinct place with " · "');
   } else {
     fail(`buildLocation multi = ${JSON.stringify(multi)}`);
+=======
+  // 11% of a sampled page carried more than one location; the downstream shape is
+  // a single string, so the first is used — matching v4's single `arbeitsort`.
+  if (buildLocation([{ adresse: { ort: 'Hamburg', land: 'DEUTSCHLAND' } }, { adresse: { ort: 'Bremen' } }]) === 'Hamburg') {
+    pass('buildLocation uses the first of several locations');
+  } else {
+    fail(`buildLocation multi = ${JSON.stringify(buildLocation([{ adresse: { ort: 'Hamburg' } }, { adresse: { ort: 'Bremen' } }]))}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   if (buildLocation(null) === '' && buildLocation('x') === '' && buildLocation([]) === '' && buildLocation([{}]) === '') {
     pass('buildLocation returns "" for missing/garbage input');
@@ -91,6 +118,7 @@ try {
   if (norm && norm.title === 'ML Engineer' && norm.company === 'ACME'
       && norm.url === 'https://www.arbeitsagentur.de/jobsuche/jobdetail/10000-123%252F4%20X'
       && norm.refnr === '10000-123/4 X') {
+<<<<<<< HEAD
     pass('normalizeJob trims fields and URL-encodes the reference number, with the slash encoded twice (/ → %2F → %252F)');
   } else {
     fail(`normalizeJob = ${JSON.stringify(norm)}`);
@@ -104,6 +132,15 @@ try {
   if (normalizeJob({ stellenangebotsTitel: 'No refnr' }) === null && normalizeJob({ referenznummer: 'x', stellenangebotsTitel: '' }) === null) {
     pass('normalizeJob returns null without a reference number or title');
   } else {
+=======
+    pass('normalizeJob trims fields and URL-encodes the reference number');
+  } else {
+    fail(`normalizeJob = ${JSON.stringify(norm)}`);
+  }
+  if (normalizeJob({ stellenangebotsTitel: 'No refnr' }) === null && normalizeJob({ referenznummer: 'x', stellenangebotsTitel: '' }) === null) {
+    pass('normalizeJob returns null without a reference number or title');
+  } else {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     fail('normalizeJob should return null when the reference number or title is missing');
   }
 
@@ -132,6 +169,11 @@ try {
   else fail(`aa.fetch() returned ${JSON.stringify(fetched)}`);
   if (sentApiKey === 'jobboerse-jobsuche') pass('aa.fetch() sends the X-API-Key header');
   else fail(`aa.fetch() X-API-Key = ${JSON.stringify(sentApiKey)}`);
+<<<<<<< HEAD
+=======
+  // The v4 path is gone (404 as of 2026-08-04, #2494); pin the version so a
+  // silent revert can't reintroduce a dead endpoint.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (sentUrl && sentUrl.includes('/pc/v6/jobs')) pass('aa.fetch() queries the v6 jobs endpoint');
   else fail(`aa.fetch() endpoint = ${JSON.stringify(sentUrl)}`);
 
@@ -170,12 +212,21 @@ try {
     fail(`parseArbeitsagenturConfig remote defaults = ${JSON.stringify({ m: rdef.remoteMatch, p: rdef.remoteMaxPages })}`);
   }
 
+<<<<<<< HEAD
   // fetch() — remoteMatch:'filter' narrows server-side with homeoffice=prozentual_0;nv_true and
   // paginates, but still requires proof (here: the posting's own title) before
   // tagging it. The boolean `homeofficemoeglich` is true for every hit of that
   // query, so it cannot separate a fully-remote role from an office-anchored
   // hybrid. Tagging on it would smuggle hybrids past the commute filter, so
   // unproven candidates keep their real city.
+=======
+  // fetch() — remoteMatch:'filter' narrows server-side with homeoffice=nv_true and
+  // paginates, but still requires the posting's own title to claim remote before
+  // tagging it. v6 exposes only a boolean `homeofficemoeglich`, which is exactly
+  // what nv_true already filtered on, so it cannot separate a fully-remote role
+  // from an office-anchored hybrid (#2494). Tagging on nv_true alone would smuggle
+  // hybrids past the commute filter, so unproven candidates keep their real city.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let usedHomeoffice = false;
   const pagesSeen = new Set();
   const filterFetched = await aa.fetch(
@@ -184,7 +235,11 @@ try {
       fetchJson: async (url) => {
         const sp = new URL(url).searchParams;
         if (sp.has('wo')) return page(v6('L', 'ML Engineer', 'Berlin'));
+<<<<<<< HEAD
         usedHomeoffice = usedHomeoffice || sp.get('homeoffice') === 'prozentual_0;nv_true';
+=======
+        usedHomeoffice = usedHomeoffice || sp.get('homeoffice') === 'nv_true';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         pagesSeen.add(sp.get('page'));
         return Number(sp.get('page')) === 1
           ? page( // full page (== size) → pagination continues
@@ -200,14 +255,24 @@ try {
   const koeln = filterFetched.find(j => j.url.endsWith('R3'));
   const TAG = /Deutschlandweit \(Homeoffice\)/;
   if (usedHomeoffice && pagesSeen.has('1') && pagesSeen.has('2') && munich && TAG.test(munich.location)) {
+<<<<<<< HEAD
     pass('aa.fetch() remoteMatch:filter sends homeoffice=prozentual_0;nv_true, paginates, and tags titles that claim remote');
+=======
+    pass('aa.fetch() remoteMatch:filter sends homeoffice=nv_true, paginates, and tags titles that claim remote');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`aa.fetch() filter mode = ${JSON.stringify({ usedHomeoffice, pages: [...pagesSeen], munichLoc: munich?.location })}`);
   }
   if (stuttgart && !TAG.test(stuttgart.location) && stuttgart.location === 'Stuttgart') {
+<<<<<<< HEAD
     pass('aa.fetch() leaves a home-office hit untagged when nothing proves remote (hybrid stays commute-filtered)');
   } else {
     fail(`aa.fetch() unproven home-office hit = ${JSON.stringify({ loc: stuttgart?.location })}`);
+=======
+    pass('aa.fetch() leaves a nv_true hit untagged when its title does not claim remote (hybrid stays commute-filtered)');
+  } else {
+    fail(`aa.fetch() unproven nv_true hit = ${JSON.stringify({ loc: stuttgart?.location })}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   if (koeln && TAG.test(koeln.location)) {
     pass('aa.fetch() tags remote-titled hits found on later pages');
@@ -222,6 +287,7 @@ try {
     fail(`aa.fetch() tagged on the boolean alone: ${JSON.stringify({ loc: stuttgart?.location })}`);
   }
 
+<<<<<<< HEAD
   // fetch() — a stated 100 % home-office share is remote evidence on its own,
   // in both modes, and is applied once; a lower share is not evidence.
   const pctJobs = (sp) => sp.has('wo')
@@ -301,6 +367,8 @@ try {
     fail(`aa.fetch() primary-pass remote = ${JSON.stringify(primaryRemote)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // fetch() — a duplicate reference number across pagination pages is kept once.
   const wideRefs = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7'];
   const batchFetched = await aa.fetch(

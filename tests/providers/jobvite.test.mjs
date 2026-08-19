@@ -192,6 +192,7 @@ try {
   eq('parseJobviteXml returns [] for an empty feed', parseJobviteXml('<result></result>', 'X').length, 0);
   eq('parseJobviteXml returns [] for non-string input', parseJobviteXml(null, 'X').length, 0);
 
+<<<<<<< HEAD
   // One posting is fanned out as several <job> rows that share a detail URL
   // and differ only in <location>. A repeated city must collapse, feed order
   // must survive, and a different URL must stay its own row.
@@ -217,6 +218,8 @@ try {
       folded[0].company, 'Pinetar Logistics');
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // ── host pinning ───────────────────────────────────────────────
   // A tenant whose configured api: host is foreign must not be fetched. The
   // eId resolver rejects it, so fetch falls through to slug discovery and — with

@@ -670,6 +670,70 @@ try {
     fail(`workday cap warning (suspect total): expected the capped-total tag, got ${JSON.stringify(suspectWarnings)}`);
   }
 
+  // Which cap warning fires is keyed on ENTRY PROVENANCE, not on the date
+  // bound (#2495). "raise max_pages on this entry for more" is only actionable
+  // when the caller has a real portals.yml tracked_companies entry to edit;
+  // scan-ats-full.mjs synthesizes its entries from an external dataset and has
+  // nothing to point at, so it gets the terser line.
+  //
+  // `sinceMs === null` used to stand in for that distinction because
+  // scan-ats-full.mjs was the only caller setting it. Since #2418 `scan.mjs
+  // --since` sets ctx.sinceMs too, so the proxy silently mislabels a tracked
+  // entry as synthesized. These three cases pin the two messages to provenance
+  // so the next caller to start setting sinceMs cannot re-couple them.
+  const capEntry = { name: 'CappedCo', careers_url: 'https://cappedco.wd5.myworkdayjobs.com/careers', max_pages: 3 };
+  // total=200 → 10 pages available, capped at 3. Every posting is "Posted
+  // Today" so the --since early-stop never pre-empts the cap.
+  const capPage = () => ({
+    total: 200,
+    jobPostings: Array.from({ length: 20 }, (_, i) => ({ title: `Job ${i}`, externalPath: `/job/board/${i}`, postedOn: 'Posted Today' })),
+  });
+  const runCapCase = async (ctxExtra) => {
+    const { errors } = await captureConsoleErrors(() =>
+      workday.fetch(capEntry, mkWorkdayCtx(async () => capPage(), ctxExtra)));
+    return errors.map(String);
+  };
+  const ADVICE = /raise max_pages on this entry for more/;
+  const sevenDaysAgo = Date.now() - 7 * 86_400_000;
+
+  // scan.mjs without --since — the case that always worked.
+  const capFullRun = await runCapCase({});
+  if (capFullRun.some(w => ADVICE.test(w))) {
+    pass('workday.fetch() cap warning: a full scan.mjs run gets the "raise max_pages" advice');
+  } else {
+    fail(`workday cap warning (full run): expected the raise-max_pages advice, got ${JSON.stringify(capFullRun)}`);
+  }
+
+  // scan.mjs --since — same tracked entry, same cap; only the date bound differs.
+  const capSinceRun = await runCapCase({ sinceMs: sevenDaysAgo, includeUndated: true });
+  if (capSinceRun.some(w => ADVICE.test(w))) {
+    pass('workday.fetch() cap warning: a scan.mjs --since run keeps the "raise max_pages" advice');
+  } else {
+    fail(`workday cap warning (--since run): expected the raise-max_pages advice, got ${JSON.stringify(capSinceRun)}`);
+  }
+
+  // scan-ats-full.mjs — synthesized entries, nothing for the user to edit.
+  const capReverseScan = await runCapCase({ sinceMs: sevenDaysAgo, syntheticEntries: true });
+  if (capReverseScan.some(w => /truncated at 3 pages/.test(w)) && !capReverseScan.some(w => ADVICE.test(w))) {
+    pass('workday.fetch() cap warning: a reverse scan (synthesized entries) stays terse, no advice');
+  } else {
+    fail(`workday cap warning (reverse scan): expected the terse line without advice, got ${JSON.stringify(capReverseScan)}`);
+  }
+
+  // The "total may be Workday-capped" tag rides on the terse line and is about
+  // the tenant's total, not about provenance — it must survive the rekey.
+  const suspectEntry = { name: 'SuspectCo', careers_url: 'https://suspectco.wd5.myworkdayjobs.com/careers', max_pages: 3 };
+  const { errors: suspectWarnings } = await captureConsoleErrors(() =>
+    workday.fetch(suspectEntry, mkWorkdayCtx(async () => ({
+      total: 60, // exactly max_pages * PAGE_SIZE → the suspicious shape
+      jobPostings: Array.from({ length: 20 }, (_, i) => ({ title: `Job ${i}`, externalPath: `/job/board/${i}`, postedOn: 'Posted Today' })),
+    }), { sinceMs: sevenDaysAgo, syntheticEntries: true })));
+  if (suspectWarnings.some(w => /total may be Workday-capped, not real/.test(String(w)))) {
+    pass('workday.fetch() cap warning: the Workday-capped-total tag survives on the reverse-scan line');
+  } else {
+    fail(`workday cap warning (suspect total): expected the capped-total tag, got ${JSON.stringify(suspectWarnings)}`);
+  }
+
   // fetch() pagination cap — entry.max_pages raises the cap for a genuinely
   // large tenant (e.g. Deutsche Bank-scale postings)
   let overriddenWorkdayRequests = 0;
@@ -776,10 +840,17 @@ try {
       throw new Error('fetch failed'); // every page-2 attempt dies
     });
     const { result: jobs } = await captureConsoleErrors(() => workday.fetch(entry, ctx));
+<<<<<<< HEAD
     if (jobs.workdayTruncated === TRANSIENT && jobs.length === 20) {
       pass(`fetch-error truncation tags jobs.workdayTruncated='${TRANSIENT}'`);
     } else {
       fail(`expected workdayTruncated='${TRANSIENT}' tag on 20 partial jobs, got tag=${jobs.workdayTruncated} len=${jobs.length}`);
+=======
+    if (jobs.workdayTruncated === true && jobs.length === 20) {
+      pass('fetch-error truncation tags jobs.workdayTruncated');
+    } else {
+      fail(`expected workdayTruncated tag on 20 partial jobs, got tag=${jobs.workdayTruncated} len=${jobs.length}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   }
 
@@ -903,6 +974,7 @@ try {
   } else {
     fail(`workday non-retryable 4xx warning: expected "after 1 attempts", got ${JSON.stringify(non429Warnings)}`);
   }
+<<<<<<< HEAD
 
   // fetch() dead-tenant detection — a page-0 422 followed by a careers page
   // carrying Workday's maintenance marker is relabeled as a synthetic 404, so
@@ -998,6 +1070,8 @@ try {
     if (err.status === 422) pass('workday.fetch() leaves a 422 with a clean careers page unrelabeled');
     else fail(`workday flaky-422: expected status 422, got ${JSON.stringify(err.status)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // fetch() early-stop — once a page's postings are all clearly past
   // ctx.sinceMs, pagination stops without hitting max_pages, and the

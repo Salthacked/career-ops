@@ -137,12 +137,21 @@ function main() {
     }
   }
 
+<<<<<<< HEAD
   // 3. Check for hardcoded metrics in prompt files
   const filesToCheck = [
     { path: join(CODE_ROOT, 'modes', '_shared.md'), name: '_shared.md' },
     { path: join(CODE_ROOT, 'modes', '_writing.md'), name: '_writing.md' },
     { path: join(CODE_ROOT, 'batch', 'batch-prompt.md'), name: 'batch-prompt.md' },
   ];
+=======
+// 3. Check for hardcoded metrics in prompt files
+const filesToCheck = [
+  { path: join(projectRoot, 'modes', '_shared.md'), name: '_shared.md' },
+  { path: join(projectRoot, 'modes', '_writing.md'), name: '_writing.md' },
+  { path: join(projectRoot, 'batch', 'batch-prompt.md'), name: 'batch-prompt.md' },
+];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   for (const { path, name } of filesToCheck) {
     if (!existsSync(path)) continue;

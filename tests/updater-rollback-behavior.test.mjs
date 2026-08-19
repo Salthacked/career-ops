@@ -12,13 +12,19 @@
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+<<<<<<< HEAD
 import { pass, fail, hermeticGitRunner } from './helpers.mjs';
 import { removeAdditionsNotInHead, staleSystemFiles } from '../update-system.mjs';
+=======
+import { pass, fail } from './helpers.mjs';
+import { gitIn, removeAdditionsNotInHead } from '../update-system.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // A throwaway git repo plus a ctx that binds the rollback helper's git runner
 // and filesystem root to it, so nothing touches the real working tree.
 function makeRepo() {
   const dir = mkdtempSync(join(tmpdir(), 'co-rollback-'));
+<<<<<<< HEAD
   // Not the updater's own `gitIn`: that one inherits the environment, and an
   // ambient GIT_CONFIG_COUNT pair is applied after every config file, the two
   // pins below included (#3801).
@@ -30,6 +36,15 @@ function makeRepo() {
   // half. Run through `gitIn`, the contributor's GLOBAL git config applied
   // inside this throwaway repo. With `commit.gpgsign = true` set globally
   // (1Password's ssh signer, gpg-agent, a hardware key) every commit
+=======
+  const g = (...args) => gitIn(dir, ...args);
+  g('init', '-q', '-b', 'main', '.');
+  g('config', 'user.email', 'test@example.com');
+  g('config', 'user.name', 'Test');
+  // `gitIn` inherits the environment, so the contributor's GLOBAL git config
+  // applies inside this throwaway repo. With `commit.gpgsign = true` set
+  // globally (1Password's ssh signer, gpg-agent, a hardware key) every commit
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // below fails, and because these are execFileSync calls the failure is not a
   // red assertion: the process DIES here and every later section of the suite
   // silently never runs, so `Results:` never prints (#2754). A global
@@ -52,6 +67,7 @@ function stagedPaths(g) {
 
 console.log('\n🧪 Testing updater rollback behavior (#2015)...');
 
+<<<<<<< HEAD
 // ── 0. system-file pruning is complete but user-safe (#2532) ──
 {
   const local = ['plugins-registry.json', 'tests/old.test.mjs', 'data/applications.md', 'scratch.txt'];
@@ -83,6 +99,8 @@ console.log('\n🧪 Testing updater rollback behavior (#2015)...');
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── 1. protectedPaths: a user's pre-staged work survives a rollback ──
 {
   const { dir, g, ctx } = makeRepo();

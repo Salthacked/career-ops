@@ -3,8 +3,11 @@
 
 import { resolveProfileKeywords } from './_profile-keywords.mjs';
 import { intInRange } from './_config-utils.mjs';
+<<<<<<< HEAD
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // VDAB (Flanders' public employment service) provider — hits the public
 // vindeenjob search API directly (the same endpoint vdab.be's own frontend
@@ -45,9 +48,14 @@ const DETAIL_API = 'https://www.vdab.be/rest/vindeenjob/v4/vacatures/';
 // Public, build-time constant baked into VDAB's own frontend JS bundle (an
 // Angular HTTP interceptor stamps this on every request) — not a per-visitor
 // session token. Verified live: works from a cold request with no cookies.
+<<<<<<< HEAD
 // Same trust tier as arbeitsagentur.mjs's public API_KEY below. Exported for
 // liveness-api.mjs, whose VDAB rung reads the same detail endpoint.
 export const VEJ_KEY_MONITOR = 'b277002f-e1fa-4fc5-868a-fdab633c3851';
+=======
+// Same trust tier as arbeitsagentur.mjs's public API_KEY below.
+const VEJ_KEY_MONITOR = 'b277002f-e1fa-4fc5-868a-fdab633c3851';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Plural + no slug is the correct canonical form and resolves without a
 // redirect (verified live). The singular form ("/vacature/{id}", no 's')
 // looks plausible but silently redirects to the generic listing page —
@@ -126,6 +134,7 @@ export function extractDescription(detail) {
  * @returns {({title: string, url: string, company: string, location: string, postedAt?: number, id: string}) | null}
  */
 export function normalizeJob(job) {
+<<<<<<< HEAD
   const str = (v) => (typeof v === 'string' ? v.trim() : '');
   const rawId = job?.id?.id; // not `job.id && job.id.id`: a numeric job.id of 0 would stand in for the nested id
   const id = typeof rawId === 'string' ? rawId.trim()
@@ -143,6 +152,17 @@ export function normalizeJob(job) {
     company: str(job?.vacatureBedrijfsnaam),
     location: str(job?.tewerkstellingsLocatieRegioOfAdres),
     id,
+=======
+  const id = job && job.id && job.id.id;
+  const title = String((job && job.vacaturefunctie && job.vacaturefunctie.naam) || '').trim();
+  if (!id || !title) return null;
+  const result = {
+    title,
+    url: DETAIL_BASE + encodeURIComponent(String(id)),
+    company: String((job && job.vacatureBedrijfsnaam) || '').trim(),
+    location: String((job && job.tewerkstellingsLocatieRegioOfAdres) || '').trim(),
+    id: String(id),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   };
   const posted = job && job.eerstePublicatieDatum && Date.parse(job.eerstePublicatieDatum);
   if (Number.isFinite(posted)) result.postedAt = posted;
@@ -322,11 +342,15 @@ export default {
       throw new Error(`vdab: all ${keywords.length} keyword request(s) failed — ${errors[0]}`);
     }
 
+<<<<<<< HEAD
     const jobs = [...byId.values()].map(({ id, ...job }) => job);
     // A keyword that failed was never read, so the board is only partly read.
     // scan.mjs takes a board's health from the returned array: unmarked, it
     // logs the board reachable as if every keyword had answered.
     if (errors.length) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
     return jobs;
+=======
+    return [...byId.values()].map(({ id, ...job }) => job);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

@@ -4,7 +4,11 @@
 // (top-level lock + merge), so this exercises the real merge path as a CLI
 // integration test via the CAREER_OPS_TRACKER / CAREER_OPS_ADDITIONS env
 // overrides the script already supports for test isolation.
+<<<<<<< HEAD
 import { pass, fail, NODE, ROOT, isolatedBatchStatePath } from './helpers.mjs';
+=======
+import { pass, fail, NODE, ROOT } from './helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { execFileSync } from 'child_process';
@@ -58,14 +62,22 @@ function runMergeDetailed(additions, opts = {}) {
     let exitCode = 0;
     let killedBy = null;
     try {
+<<<<<<< HEAD
       output = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless'], {
+=======
+      output = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs')], {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         encoding: 'utf-8',
         timeout: 30000,
         // Capture stderr instead of letting execFileSync echo it: the
         // separator-row fixture below deliberately triggers a loud failure,
         // and its error text would otherwise land in the suite's own log.
         stdio: ['ignore', 'pipe', 'pipe'],
+<<<<<<< HEAD
         env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(addsDir) },
+=======
+        env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       });
     } catch (e) {
       output = String(e.stdout ?? '') + String(e.stderr ?? '');
@@ -211,6 +223,7 @@ try {
   } else {
     fail(`equal-score re-eval mishandled: ${sameRow.trim()} | ${same.output.trim()}`);
   }
+<<<<<<< HEAD
 
   // --- Unscoreable re-evals must NOT overwrite a real score (#2803) -----------
   // parseScore() maps every documented no-score sentinel (N/A / — / -, AGENTS.md
@@ -259,6 +272,8 @@ try {
   } else {
     fail(`sentinel re-eval of an unscored row was mishandled: ${naOntoNaRow.trim()} | ${naOntoNa.output.trim()}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`merge-tracker.mjs tests crashed: ${e.message}`);
 }
@@ -443,6 +458,7 @@ try {
   fail(`merge-tracker placeholder-notes tests crashed: ${e.message}`);
 }
 
+<<<<<<< HEAD
 // ── #4275: a one-sided req number must not be treated as proof of a duplicate ─
 // The #1524 guard only refused to merge when BOTH sides had an extractable
 // req number and they disagreed. An existing row written before req numbers
@@ -575,6 +591,8 @@ try {
   fail(`merge-tracker #4538 tests crashed: ${e.message}`);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── #2394: a tracker with no separator row dropped everything, silently ─────
 // The insert point comes from SEPARATOR_ROW_RE. With no match, insertIdx
 // stayed -1, the splice was skipped with no else, and the run went on to write
@@ -755,6 +773,7 @@ try {
 } catch (e) {
   fail(`merge-tracker same-run num collision tests crashed: ${e.message}`);
 }
+<<<<<<< HEAD
 
 // ── PDF-flag synchronization integration ────────────────────────────────────
 console.log('\nmerge-tracker.mjs — PDF-flag synchronization');
@@ -963,3 +982,5 @@ try {
 } catch (e) {
   fail(`merge-tracker #4058 tests crashed: ${e.message}`);
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

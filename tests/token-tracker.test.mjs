@@ -1,9 +1,14 @@
 // tests/token-tracker.test.mjs — token tracking & cost estimation unit tests
+<<<<<<< HEAD
 import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { pass, fail } from './helpers.mjs';
 import { estimateCost, normalizeOpenAIUsage, TokenAccumulator, formatBreakdown, formatK, RATES } from '../utils/token-tracker.mjs';
+=======
+import { pass, fail } from './helpers.mjs';
+import { estimateCost, TokenAccumulator, formatBreakdown } from '../utils/token-tracker.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { parseTokenVal } from '../batch/aggregate-tokens.mjs';
 
 console.log('\ntoken-tracker.mjs & aggregate-tokens.mjs unit tests');
@@ -62,6 +67,7 @@ try {
     fail(`Unknown model fallback failed: expected null, got ${unknownCost}`);
   }
 
+<<<<<<< HEAD
   // 5b. An OpenAI-compatible run with a model that has no rate is not priced
   // as gpt-4o-mini: a local server's model would otherwise show a cost.
   const localCost = estimateCost('local-model-example', usage, 'openai');
@@ -74,6 +80,8 @@ try {
     fail(`openai unknown model should be n/a, got ${localCost}:\n${localBreakdown}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // 6. formatBreakdown renders "est. cost n/a" (not $0.0000) when cost is null
   const accNull = new TokenAccumulator();
   accNull.record('evaluation', { prompt_tokens: 1000, completion_tokens: 500, total_tokens: 1500 });
@@ -94,6 +102,7 @@ try {
   } else {
     fail(`formatBreakdown zero-token step rendering failed:\n${breakdownZero}`);
   }
+<<<<<<< HEAD
 
   // 8. MiniMax model rates include uncached input, cached input, and output
   const minimaxUsage = { prompt_tokens: 1000000, completion_tokens: 1000000, cached_tokens: 500000 };
@@ -178,6 +187,8 @@ try {
   } else {
     fail(`spend_tier models without their own rate row: ${unpriced.join(', ') || `(found only ${tierModels.length} tier models)`}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`token-tracker tests crashed: ${e.message}`);
 }

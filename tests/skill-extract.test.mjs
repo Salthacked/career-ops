@@ -35,6 +35,7 @@ try {
     fail(`extractSkills Go handling => list=${s1d.has('Go')} prose=${s1e.has('Go')} hyphen=${s1f.has('Go')} punct=${s1g.has('Go')}`);
   }
 
+<<<<<<< HEAD
   // A sentence or list item that opens with the verb capitalizes it too ("Go
   // above and beyond", "Go to market"), and so does a line that starts a new
   // block. Followed by any other word, or inside a sentence, the capitalized
@@ -56,6 +57,8 @@ try {
     fail(`Go verb openers => missed=${goMissed.join(' | ')} leaked=${goLeaks.join(' | ')}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // lowercase mentions of mixed-case skills resolve to canonical casing
   const s1c = extractSkills('familiar with graphql, pytorch and postgresql');
   if (['GraphQL', 'PyTorch', 'PostgreSQL'].every(x => s1c.has(x))) pass('extractSkills lowercase mentions resolve to canonical casing');
@@ -195,6 +198,7 @@ try {
     fail(`extractSkills standalone CSM => ${[...csmAlone].join(',')}`);
   }
 
+<<<<<<< HEAD
   // ── Marketing / GTM vocabulary ────────────────────────────────────────────
   // Same structural blindness the certification block was added for, one
   // discipline over. Every token above the marketing block is an engineering
@@ -563,6 +567,8 @@ try {
     fail(`jd-skill-gap Excel on a CV => verb ${JSON.stringify(verbCv)} list ${JSON.stringify(listCv)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // empty / falsy input
   if (extractSkills('').size === 0 && extractSkills(null).size === 0) pass('extractSkills returns an empty set for empty/null input');
   else fail('extractSkills should return {} for empty/null');

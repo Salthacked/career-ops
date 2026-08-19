@@ -19,12 +19,15 @@
 // PIN the host before every fetch, so it enumerates a finite apex family and
 // never degrades into `oraclecloud<anything>.com`.
 //
+<<<<<<< HEAD
 // Branded hosts: an employer that serves ORC only on its own domain (Dell:
 // enterpriseplatform.dell.com, behind a CDN, with no *.oraclecloud.com pod host
 // discoverable) is reached by naming that ONE host in `oracle_host:` on the
 // entry. It is compared exactly, never as a pattern, like eightfold_host in
 // providers/eightfold.mjs.
 //
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Career page URL:
 //   https://<host>/hcmUI/CandidateExperience/<lang>/sites/<siteNumber>/jobs
 //   siteNumber is the segment after `sites/` (usually CX_1, CX_1002, …; default CX_1).
@@ -40,10 +43,14 @@
 //   empty/absent requisitionList (verified live against JPMC).
 //   Response: items[0].requisitionList[] (jobs), items[0].TotalJobsCount (total),
 //   top-level hasMore. Per item: Id, Title, PostedDate, PrimaryLocation,
+<<<<<<< HEAD
 //   WorkplaceTypeCode, ShortDescriptionStr, and (sometimes) ExternalURL. The
 //   expand adds workLocation[] (the primary place's address parts) and
 //   secondaryLocations[] (one { Name, CountryCode, ... } for each place the
 //   requisition is open in besides PrimaryLocation).
+=======
+//   WorkplaceTypeCode, ShortDescriptionStr, and (sometimes) ExternalURL.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //
 // Known limitation: some tenants front the API with a WAF (e.g. Imperva) that
 // 403s datacenter/cloud egress IPs. That's an environment/IP issue, not a
@@ -51,9 +58,13 @@
 // User-Agent is sent to reduce (not eliminate) WAF friction.
 
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry, sleep } from './_http.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { isWorkModelOnly } from './greenhouse.mjs';
+=======
+import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry } from './_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // `oraclecloud(?:[1-9][0-9]?)?` = oraclecloud.com plus oraclecloud1.com …
 // oraclecloud99.com. No leading zero, at most two digits — a bounded family,
@@ -61,6 +72,7 @@ import { isWorkModelOnly } from './greenhouse.mjs';
 const ORACLE_HOST_RE = /^[a-z0-9-]+\.fa\.(?:[a-z0-9-]+\.)?(?:ocs\.)?oraclecloud(?:[1-9][0-9]?)?\.com$/i;
 
 const PAGE_SIZE = 200;
+<<<<<<< HEAD
 const MAX_PAGES = 25;             // default cap (~5000 jobs) when the entry sets no max_pages and the tenant reports no total
 // Upper bound an entry may opt in to with `max_pages` (~20000 jobs, 100 requests
 // of 200 rows at 250ms spacing). JPMorgan Chase alone has 7000+ postings, which
@@ -69,10 +81,16 @@ const MAX_PAGES = 25;             // default cap (~5000 jobs) when the entry set
 export const HARD_MAX_PAGES = 100;
 const RETRY_POLICY = { retries: 3 };
 const INTER_PAGE_DELAY_MS = 250;  // WAF-aware spacing between same-host pages
+=======
+const MAX_PAGES = 25;             // safety cap (~5000 jobs); hard ceiling like workday
+const RETRY_POLICY = { retries: 3 };
+const INTER_PAGE_DELAY_MS = 150;  // WAF-aware spacing between same-host pages
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // facetsList is a fixed constant on the finder; %3B is the encoded ';' separator.
 const FACETS_LIST = 'LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS';
 
+<<<<<<< HEAD
 // A bare DNS name, same shape as providers/eightfold.mjs's BRANDED_HOST_RE.
 const BRANDED_HOST_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
@@ -103,6 +121,10 @@ function isTrustedOracleHost(hostname, branded) {
 
 /** @param {string} url @param {string|null} [branded] */
 function assertOracleUrl(url, branded = null) {
+=======
+/** @param {string} url */
+function assertOracleUrl(url) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let parsed;
   try {
     parsed = new URL(url);
@@ -110,11 +132,16 @@ function assertOracleUrl(url, branded = null) {
     throw new Error(`oraclecloud: invalid URL: ${url}`);
   }
   if (parsed.protocol !== 'https:') throw new Error(`oraclecloud: URL must use HTTPS: ${url}`);
+<<<<<<< HEAD
   if (parsed.username || parsed.password || parsed.port) {
     throw new Error(`oraclecloud: URL must not specify credentials or a custom port: ${url}`);
   }
   if (!isTrustedOracleHost(parsed.hostname, branded)) {
     throw new Error(`oraclecloud: untrusted hostname "${parsed.hostname}" — must match *.fa[.<region>][.ocs].oraclecloud[1-99].com or the entry's oracle_host`);
+=======
+  if (!ORACLE_HOST_RE.test(parsed.hostname)) {
+    throw new Error(`oraclecloud: untrusted hostname "${parsed.hostname}" — must match *.fa[.<region>][.ocs].oraclecloud[1-99].com`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return url;
 }
@@ -127,6 +154,14 @@ function toEpochMs(value) {
   return Number.isNaN(parsed) ? undefined : parsed;
 }
 
+<<<<<<< HEAD
+=======
+function sleep(ms, ctx) {
+  if (typeof ctx?.sleep === 'function') return ctx.sleep(ms);
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Resolve ORC coordinates from a portal entry. `entry.api` takes precedence
  * over `entry.careers_url` (mirrors greenhouse/ashby/smartrecruiters) so a
@@ -137,6 +172,7 @@ function toEpochMs(value) {
  * @returns {{host:string, lang:string, siteNumber:string, locationId:(string|null)}|null}
  */
 export function resolveSite(entry) {
+<<<<<<< HEAD
   if (!entry || typeof entry !== 'object') return null;
   const branded = brandedOracleHost(entry);
   for (const raw of [entry.api, entry.careers_url]) {
@@ -144,12 +180,23 @@ export function resolveSite(entry) {
     let parsed;
     try {
       parsed = new URL(raw.trim());
+=======
+  for (const raw of [entry.api, entry.careers_url]) {
+    if (typeof raw !== 'string' || !raw) continue;
+    let parsed;
+    try {
+      parsed = new URL(raw);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } catch {
       continue;
     }
     if (parsed.protocol !== 'https:') continue;
+<<<<<<< HEAD
     if (parsed.username || parsed.password || parsed.port) continue;
     if (!isTrustedOracleHost(parsed.hostname, branded)) continue;
+=======
+    if (!ORACLE_HOST_RE.test(parsed.hostname)) continue;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     const segs = parsed.pathname.split('/').filter(Boolean);
     // Path shape: /hcmUI/CandidateExperience/<lang>/sites/<siteNumber>/...
@@ -158,6 +205,7 @@ export function resolveSite(entry) {
     const sitesIdx = segs.indexOf('sites');
     const siteFromUrl = sitesIdx !== -1 && segs[sitesIdx + 1] ? segs[sitesIdx + 1] : null;
 
+<<<<<<< HEAD
     const cleanFinderVal = (v) => (typeof v === 'string' && v.trim() && !/[,;?#\s]/.test(v.trim()) ? v.trim() : null);
     const overrideSite = cleanFinderVal(entry.siteNumber);
     const siteNumber = overrideSite || siteFromUrl || 'CX_1';
@@ -165,6 +213,15 @@ export function resolveSite(entry) {
     const locationId = rawLocId && !/[,;?#\s]/.test(rawLocId) ? rawLocId : null;
 
     return { host: parsed.hostname.toLowerCase(), lang, siteNumber, locationId };
+=======
+    const overrideSite = typeof entry.siteNumber === 'string' && entry.siteNumber ? entry.siteNumber : null;
+    const siteNumber = overrideSite || siteFromUrl || 'CX_1';
+    const locationId = entry.locationId != null && `${entry.locationId}` !== ''
+      ? `${entry.locationId}`
+      : null;
+
+    return { host: parsed.hostname, lang, siteNumber, locationId };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return null;
 }
@@ -203,6 +260,7 @@ export function buildApiUrl(site, offset = 0, limit = PAGE_SIZE) {
  * @param {string} id
  */
 export function buildJobUrl(site, id) {
+<<<<<<< HEAD
   const seg = safeEncodeURIComponent(id);
   if (seg === null) return '';
   return `https://${site.host}/hcmUI/CandidateExperience/${site.lang}/sites/${site.siteNumber}/job/${seg}`;
@@ -245,6 +303,26 @@ function assembleLocation(req, places) {
   const wt = req.WorkplaceTypeCode;
   const remoteHint = wt === 'ORA_REMOTE' ? 'Remote' : wt === 'ORA_HYBRID' ? 'Hybrid' : '';
   return [...places, remoteHint].filter(Boolean).join(' · ');
+=======
+  return `https://${site.host}/hcmUI/CandidateExperience/${site.lang}/sites/${site.siteNumber}/job/${id}`;
+}
+
+/**
+ * Assemble a location string for a requisition. Prefers PrimaryLocation; else
+ * builds from the expanded workLocation object; appends a remote/hybrid hint
+ * from WorkplaceTypeCode. Returns "" when nothing is available.
+ * @param {any} req
+ */
+function assembleLocation(req) {
+  let base = typeof req.PrimaryLocation === 'string' ? req.PrimaryLocation.trim() : '';
+  if (!base && Array.isArray(req.workLocation) && req.workLocation.length) {
+    const wl = req.workLocation[0] || {};
+    base = [wl.TownOrCity, wl.Region, wl.Country].filter((v) => typeof v === 'string' && v.trim()).join(', ');
+  }
+  const wt = req.WorkplaceTypeCode;
+  const remoteHint = wt === 'ORA_REMOTE' ? 'Remote' : wt === 'ORA_HYBRID' ? 'Hybrid' : '';
+  return [base, remoteHint].filter(Boolean).join(' · ');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -255,7 +333,11 @@ function assembleLocation(req, places) {
  * @param {any} json
  * @param {{host:string, lang:string, siteNumber:string}} site
  * @param {string} companyName
+<<<<<<< HEAD
  * @returns {Array<{title:string, url:string, company:string, location:string, locations?:string[], description?:string, postedAt?:number}>}
+=======
+ * @returns {Array<{title:string, url:string, company:string, location:string, description?:string, postedAt?:number}>}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 export function parseOracleResponse(json, site, companyName) {
   const item = Array.isArray(json?.items) ? json.items[0] : null;
@@ -264,6 +346,7 @@ export function parseOracleResponse(json, site, companyName) {
   const out = [];
   for (const req of list) {
     if (!req || typeof req !== 'object') continue;
+<<<<<<< HEAD
     const rawId = req.Id != null && String(req.Id).trim()
       ? String(req.Id).trim()
       : (req.RequisitionNumber != null && String(req.RequisitionNumber).trim() ? String(req.RequisitionNumber).trim() : '');
@@ -284,12 +367,22 @@ export function parseOracleResponse(json, site, companyName) {
     // Job.locations holds places only, so a work-model name ("Remote") stays
     // in the location string but not in the list, as ashby/lever do.
     const locations = places.filter((p) => !isWorkModelOnly(p));
+=======
+    const id = req.Id != null ? String(req.Id) : (req.RequisitionNumber != null ? String(req.RequisitionNumber) : '');
+    const externalUrl = typeof req.ExternalURL === 'string' && req.ExternalURL.trim() ? req.ExternalURL.trim() : '';
+    const url = externalUrl || (id ? buildJobUrl(site, id) : '');
+    if (!url) continue; // dedup key — drop rows we can't link to
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const job = {
       title: typeof req.Title === 'string' ? req.Title : '',
       url,
       company: companyName,
+<<<<<<< HEAD
       location: assembleLocation(req, places),
       ...(locations.length > 0 ? { locations } : {}),
+=======
+      location: assembleLocation(req),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     };
     if (typeof req.ShortDescriptionStr === 'string' && req.ShortDescriptionStr.trim()) {
       job.description = decodeEntities(req.ShortDescriptionStr);
@@ -301,6 +394,7 @@ export function parseOracleResponse(json, site, companyName) {
   return out;
 }
 
+<<<<<<< HEAD
 /**
  * Page cap for an entry: a positive integer `max_pages` up to HARD_MAX_PAGES,
  * else the default. Exported for unit tests.
@@ -313,6 +407,8 @@ export function resolveMaxPages(entry) {
     : MAX_PAGES;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** @type {Provider} */
 export default {
   id: 'oraclecloud',
@@ -328,6 +424,7 @@ export default {
 
   async fetch(entry, ctx) {
     const site = resolveSite(entry);
+<<<<<<< HEAD
     if (!site) throw new Error(`oraclecloud: cannot derive API URL for ${entry?.name}`);
 
     let entryMaxPages = resolveMaxPages(entry);
@@ -349,6 +446,20 @@ export default {
       const offset = page * PAGE_SIZE;
       const apiUrl = buildApiUrl(site, offset, PAGE_SIZE);
       assertOracleUrl(apiUrl, brandedOracleHost(entry)); // SSRF guard before every fetch
+=======
+    if (!site) throw new Error(`oraclecloud: cannot derive API URL for ${entry.name}`);
+
+    const maxPages = Number.isInteger(entry.max_pages) && entry.max_pages > 0
+      ? Math.min(entry.max_pages, MAX_PAGES)
+      : MAX_PAGES;
+
+    const all = [];
+    let total = null;
+    for (let page = 0; page < maxPages; page++) {
+      const offset = page * PAGE_SIZE;
+      const apiUrl = buildApiUrl(site, offset, PAGE_SIZE);
+      assertOracleUrl(apiUrl); // SSRF guard before every fetch
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (page > 0) await sleep(INTER_PAGE_DELAY_MS, ctx);
 
       const json = await fetchJsonWithRetry(ctx, apiUrl, {
@@ -356,6 +467,7 @@ export default {
         headers: { 'User-Agent': BROWSER_LIKE_USER_AGENT, Accept: 'application/json' },
       }, RETRY_POLICY);
 
+<<<<<<< HEAD
       const parsed = parseOracleResponse(json, site, entry?.name);
       all.push(...parsed);
 
@@ -367,10 +479,18 @@ export default {
           maxPages = Math.min(entryMaxPages, ctxCap);
         }
       }
+=======
+      const parsed = parseOracleResponse(json, site, entry.name);
+      all.push(...parsed);
+
+      const item = Array.isArray(json?.items) ? json.items[0] : null;
+      if (total === null && item && typeof item.TotalJobsCount === 'number') total = item.TotalJobsCount;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const listLen = item && Array.isArray(item.requisitionList) ? item.requisitionList.length : 0;
 
       // Stop conditions. NOTE: `hasMore` is unreliable on some tenants (e.g.
       // JPMC returns hasMore:false on EVERY page even with 7000+ jobs), so it's
+<<<<<<< HEAD
       // NOT used to stop — trusting it caps the scan at one page.
       //
       // An empty page is always the end. A SHORT page is not: ORC serves fewer
@@ -401,6 +521,14 @@ export default {
       /** @type {any} */ (all).oraclecloudTruncated = true;
       // Canonical shape read by lib/board-truncation.mjs (scan.mjs).
       /** @type {any} */ (all).truncated = { reason: 'page-cap', fetched: all.length, ...(total === null ? {} : { total }) };
+=======
+      // NOT used to stop — trusting it caps the scan at one page. The
+      // authoritative signals are the returned list length and TotalJobsCount:
+      //   - an empty or short page means we've reached the end;
+      //   - once we've paged past TotalJobsCount there's nothing left to fetch.
+      if (listLen === 0 || listLen < PAGE_SIZE) break;
+      if (total !== null && offset + PAGE_SIZE >= total) break;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
     return all;
   },

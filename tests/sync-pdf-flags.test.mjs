@@ -1,9 +1,16 @@
 // tests/sync-pdf-flags.test.mjs — regression coverage for syncing tracker PDF flags.
 
+<<<<<<< HEAD
 import { pass, fail, warn, NODE, ROOT } from './helpers.mjs';
 import { join } from 'path';
 import { execFileSync, spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from 'fs';
+=======
+import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { join } from 'path';
+import { execFileSync, spawnSync } from 'child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'fs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { tmpdir } from 'os';
 
 console.log('\nsync-pdf-flags.mjs — PDF flag reconciliation');
@@ -25,7 +32,10 @@ const PDF_MANIFEST = [
   '1\toutput/1-acme-cv.pdf\toutput/1-acme.html\ta4\t2026-01-01',
   '002\toutput/2-globex-cv.pdf\toutput/2-globex.html\ta4\t2026-01-02',
   '3\toutput/3-initech-cv.pdf\toutput/3-initech.html\ta4\t2026-01-03',
+<<<<<<< HEAD
   '4-draft\toutput/4-massive-cv.pdf\toutput/4-massive.html\ta4\t2026-01-04',
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   '',
 ].join('\n');
 
@@ -36,6 +46,7 @@ function runSync() {
     const pdfIndex = join(work, 'pdf-index.tsv');
     writeFileSync(tracker, TRACKER_HEADER);
     writeFileSync(pdfIndex, PDF_MANIFEST);
+<<<<<<< HEAD
 
     // Every pdf the manifest names must exist, 4-massive included. A row is only
     // PDF-ready when its file is on disk, so leaving that one out would let the
@@ -44,12 +55,18 @@ function runSync() {
     for (const pdf of ['1-acme-cv.pdf', '2-globex-cv.pdf', '3-initech-cv.pdf', '4-massive-cv.pdf']) {
       writeFileSync(join(work, 'output', pdf), '%PDF-1.4\n');
     }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     
     execFileSync(NODE, [join(ROOT, 'sync-pdf-flags.mjs')], {
       encoding: 'utf-8',
       timeout: 30000,
+<<<<<<< HEAD
       cwd: work,
       env: { ...process.env, CAREER_OPS_ROOT: work, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
+=======
+      env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     });
     
     return readFileSync(tracker, 'utf-8');
@@ -89,10 +106,13 @@ try {
   } else {
     fail(`sync-pdf-flags wrongly flipped Massive: ${massive.trim()}`);
   }
+<<<<<<< HEAD
   
   if (/4-draft/.test(PDF_MANIFEST)) {
     pass('sync-pdf-flags correctly ignores partially numeric report IDs (4-draft)');
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`sync-pdf-flags.mjs tests crashed: ${e.message}`);
 }
@@ -121,6 +141,7 @@ try {
     rmSync(work, { recursive: true, force: true });
   }
 }
+<<<<<<< HEAD
 
 {
   const work = mkdtempSync(join(tmpdir(), 'cops-sync-unreadable-manifest-'));
@@ -822,3 +843,5 @@ if (process.platform === 'win32') {
     }
   }
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

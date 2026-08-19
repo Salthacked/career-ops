@@ -179,6 +179,7 @@ try {
         fetchText: async (url, opts) => { textCalls.push({ url, opts }); return env; },
         fetchJson: async (url, opts) => {
           const params = new URLSearchParams(JSON.parse(opts.body).params);
+<<<<<<< HEAD
           const call = {
             url,
             opts,
@@ -187,6 +188,9 @@ try {
             filters: params.get('filters'),
             attributes: params.get('attributesToRetrieve'),
           };
+=======
+          const call = { url, opts, query: params.get('query'), hitsPerPage: params.get('hitsPerPage') };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           jsonCalls.push(call);
           return hitsFor(call);
         },
@@ -243,6 +247,7 @@ try {
     fail(`wttj.fetch() hitsPerPage=${q1.hitsPerPage}, queries=${happy.jsonCalls.map((c) => c.query).join(',')}`);
   }
 
+<<<<<<< HEAD
   // Algolia returns only the attributes asked for: without contract_type every hit loses its employment type
   if ((q1.attributes ?? '').split(',').includes('contract_type')) {
     pass('wttj.fetch() retrieves contract_type, so each hit keeps its employment type');
@@ -250,6 +255,8 @@ try {
     fail(`wttj.fetch() attributesToRetrieve = ${q1.attributes}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const capped = mkCtx(ENV_OK, () => ({ hits: [] }));
   await wttj.fetch({ name: 'WTTJ', provider: 'wttj', wttj: { queries: ['x'], max_hits: 500 } }, capped.ctx);
   if (capped.jsonCalls[0].hitsPerPage === '200') {
@@ -264,11 +271,16 @@ try {
   } catch (err) { noQueriesErr = err.message; }
   // Assert the message, not just that something threw — an unrelated crash must not pass.
   if (noQueriesErr.includes('wttj: the WTTJ board is global')) {
+<<<<<<< HEAD
     pass('wttj.fetch() throws with neither wttj.queries nor wttj.filters (never scans the whole board)');
+=======
+    pass('wttj.fetch() throws without an explicit wttj.queries config (never scans the whole board)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`wttj.fetch() missing-queries error = ${JSON.stringify(noQueriesErr) || 'did not throw'}`);
   }
 
+<<<<<<< HEAD
   // --- Server-side filters (#wttj-filters) -------------------------------
   // A keyword query keeps only jobs that contain every query word, so it drops
   // a matching role worded another way, and the scanner's own title/location
@@ -354,6 +366,8 @@ try {
     fail(`wttj.fetch() long-filters error = ${JSON.stringify(longFilterErr) || 'did not throw'}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let badShapeErr = '';
   try {
     await wttj.fetch(

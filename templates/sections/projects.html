@@ -2,6 +2,7 @@
   projects.html — section partial for Projects (#2183).
 
   Field placeholders filled per entry:
+<<<<<<< HEAD
     NAME         — project name, already rendered as HTML: an <a href> link when
                    the entry has a url (a javascript: or other unsafe scheme is
                    dropped), plain escaped text otherwise. Don't wrap NAME in
@@ -12,6 +13,11 @@
                    and 2+ bullets, the block repeats once per bullet, the way
                    experience renders one <li> per bullet; a single bullet fills
                    one block. Bullets are ignored when description is present.
+=======
+    NAME         — project name
+    BADGE_BLOCK  — conditional: badge span when badge is present; omitted otherwise
+    DESC_BLOCK   — conditional: description div when description is present; omitted otherwise
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     TECH_BLOCK   — conditional: tech div when tech is present; omitted otherwise
 
   Template packs: edit tag names, class names, and field order freely inside the ENTRY zone.

@@ -5,9 +5,12 @@
   "allow_facts": [
     "verified title or employer phrase"
   ],
+<<<<<<< HEAD
   "allow_swaps": [
     "evaluated -> conducted"
   ],
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   "forbidden_phrases": [
     "Fortune 500",
     "patented"

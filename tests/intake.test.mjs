@@ -5,7 +5,11 @@
 // scan/--commit round-trip on an isolated temp documents/ dir, and the
 // three-place registration contract (DATA_CONTRACT / .gitignore /
 // update-system manifest — same cross-check pattern as offer-prep).
+<<<<<<< HEAD
 import { chmodSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'fs';
+=======
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'fs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -62,6 +66,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
   else fail(`expected changed, got ${changed[0].status}`);
 }
 
+<<<<<<< HEAD
 // ── An AI assistant's export (docs/INTAKE_AI_EXPORT.md) is an intake source ──
 {
   const tmp = mkdtempSync(join(tmpdir(), 'intake-ai-export-'));
@@ -100,6 +105,8 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── CLI round-trip on an isolated temp documents/ ────────────────────────
 {
   const tmp = mkdtempSync(join(tmpdir(), 'intake-test-'));
@@ -202,6 +209,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
   }
 }
 
+<<<<<<< HEAD
 // ── snapshots + --diff (#5779) ───────────────────────────────────────────
 // --commit keeps each recorded source's extracted text beside the ledger, and
 // --diff shows a changed source as the lines that moved. Every fixture here is
@@ -320,6 +328,8 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── symlink handling ─────────────────────────────────────────────────────
 // Symlinks are followed on purpose (a symlinked master CV is a natural
 // setup), which makes two behaviours worth pinning: a link cycle must not
@@ -470,20 +480,31 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
   const dataContractDoc = readFileSync(join(ROOT, 'DATA_CONTRACT.md'), 'utf-8');
   const gitignoreDoc = readFileSync(join(ROOT, '.gitignore'), 'utf-8');
   const updaterSrc = readFileSync(join(ROOT, 'update-system.mjs'), 'utf-8');
+<<<<<<< HEAD
   const manifestSrc = readFileSync(join(ROOT, 'lib', 'update-manifest.mjs'), 'utf-8');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const agentsDoc = readFileSync(join(ROOT, 'AGENTS.md'), 'utf-8');
   if (
     dataContractDoc.includes('documents/*')
     && dataContractDoc.includes('data/intake-state.json')
+<<<<<<< HEAD
     && dataContractDoc.includes('data/intake-snapshots/')
     && gitignoreDoc.includes('data/intake-snapshots/')
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     && gitignoreDoc.includes('documents/*')
     && gitignoreDoc.includes('!documents/.gitkeep')
     && gitignoreDoc.includes('!documents/README.md')
     && gitignoreDoc.includes('data/intake-state.json')
     && updaterSrc.includes("'documents/'")
+<<<<<<< HEAD
     && manifestSrc.includes("'modes/intake.md'")
     && manifestSrc.includes("'intake.mjs'")
+=======
+    && updaterSrc.includes("'modes/intake.md'")
+    && updaterSrc.includes("'intake.mjs'")
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     && agentsDoc.includes('`intake`')
   ) {
     pass('intake registered in data contract, gitignore, updater manifest, and AGENTS.md routing');

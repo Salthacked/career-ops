@@ -4,9 +4,13 @@
  *
  * Three payloads, decreasing availability:
  *   1. calibration — own funnel rates (canonical ever* definition imported from
+<<<<<<< HEAD
  *      stats.mjs) vs candidate-side market benchmark ranges. Works day one;
  *      folds status-log history when the ledger is present so a row rejected
  *      after an interview still counts as having reached Interview (#3493).
+=======
+ *      stats.mjs) vs candidate-side market benchmark ranges. Works day one.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *   2. waiting — in-flight Applied rows and elapsed days vs the typical
  *      first-response window. Per-row factual reporting, not an aggregate claim.
  *   3. velocity — median/p75 days per stage hop, folded from the append-only
@@ -38,6 +42,7 @@
 
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { computeFunnel, computeFunnelWithHistory, parseStatusLogStages, trackerStatusByNum, computeTrackerStats } from './stats.mjs';
@@ -72,11 +77,27 @@ const USAGE = `Usage:
   node funnel-velocity.mjs --benchmarks <path>   # override the benchmark YAML file
   node funnel-velocity.mjs --self-test           # run the built-in fixtures
   node funnel-velocity.mjs --help|-h              # show this message`;
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+import { computeFunnel, computeTrackerStats } from './stats.mjs';
+import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+import { resolveTrackerPath, loadCanonicalStates, resolveCanonicalState } from './tracker-utils.mjs';
+import { parseAppliedDate, normalizeStatus } from './followup-cadence.mjs';
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+const STATES_FILE = join(CAREER_OPS, 'templates/states.yml');
+
+const args = process.argv.slice(2);
+const summaryMode = args.includes('--summary');
+const selfTestMode = args.includes('--self-test');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 // `web` sits alongside `set-status` because it is the same class of event: a
 // status change made in the web app is recorded as the user makes it, not
 // reconstructed afterwards. Only the door differs.
+<<<<<<< HEAD
 // `reply-watch` is the same class: the user confirms the update interactively;
 // the transition is observed at that moment, not reconstructed later.
 // `dedup-tracker` is the opposite class: the kept row of a duplicate pair takes
@@ -90,17 +111,27 @@ const VALID_SOURCES = new Set(['set-status', 'web', 'correction', 'backfill', 'm
 // are parsed and counted but excluded: they are reconstructed after the fact,
 // not observed.
 const DAY_MATH_SOURCES = new Set(['set-status', 'web', 'correction', 'reply-watch']);
+=======
+const VALID_SOURCES = new Set(['set-status', 'web', 'correction', 'backfill', 'manual']);
+// Sources whose dates are trusted for day-math. backfill/manual are parsed and
+// counted but excluded: they are reconstructed after the fact, not observed.
+const DAY_MATH_SOURCES = new Set(['set-status', 'web', 'correction']);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // The hops a candidate can measure from their own tracker. Applied→Rejected is
 // tracked separately from the forward hops — a "days to terminal" number that
 // mixes offers and rejections reads grim and means nothing.
 const HOPS = [
   { key: 'appliedToResponded', from: 'Applied', to: 'Responded' },
+<<<<<<< HEAD
   { key: 'respondedToAssessment', from: 'Responded', to: 'Assessment' },
   { key: 'assessmentToInterview', from: 'Assessment', to: 'Interview' },
   // Keep the direct hop for legacy rows that moved from Responded straight to
   // Interview before Assessment became a first-class lifecycle stage.
   { key: 'respondedToInterview', from: 'Responded', to: 'Interview', excludeIntermediate: 'Assessment' },
+=======
+  { key: 'respondedToInterview', from: 'Responded', to: 'Interview' },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   { key: 'interviewToOffer', from: 'Interview', to: 'Offer' },
   { key: 'appliedToRejected', from: 'Applied', to: 'Rejected' },
 ];
@@ -108,7 +139,10 @@ const HOPS = [
 // Verbatim strings the tone contract pins (also asserted by mode-doc checks).
 const SELECTION_BIAS_NOTE = 'targeted applications are expected to beat mass-platform averages — this confirms your filtering works';
 const BELOW_RANGE_ACTION = '→ check follow-up compliance (followup mode) or review your score threshold (patterns mode)';
+<<<<<<< HEAD
 const BELOW_RANGE_ACTION_NO_FOLLOWUPS = '→ review your score threshold (patterns mode)';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const CLAIM_MIN_N = 20;
 const HOP_MIN_N = 3;
 
@@ -157,12 +191,19 @@ export function parseStatusLog(content, states) {
 }
 
 /**
+<<<<<<< HEAD
  * Replay observations in file order, one timeline per tracker#, applying the
  * ledger's edit rules:
+=======
+ * Fold observations into one ordered timeline per tracker#.
+ *
+ * Rules (append-only log semantics):
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *   - later `correction` with same (num, to) replaces the earlier observation's
  *     date (the fix for "agent logged the wrong day")
  *   - `to: "-"` retracts the row's latest surviving observation (the fix for
  *     "that transition never happened")
+<<<<<<< HEAD
  *   - otherwise observations accumulate in file order
  *
  * File order is what a retraction pops, so the last entry is the change a new
@@ -171,6 +212,14 @@ export function parseStatusLog(content, states) {
  * @returns Map num -> [{from, to, date, source, dayMath}]
  */
 export function replayObservations(observations) {
+=======
+ *   - otherwise observations accumulate in file order (the log IS the order;
+ *     dates may legitimately be non-monotonic via --on backdating)
+ *
+ * @returns Map num -> [{to, date, source, dayMath}]
+ */
+export function foldObservations(observations) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const byNum = new Map();
   for (const obs of observations) {
     if (!byNum.has(obs.num)) byNum.set(obs.num, []);
@@ -178,6 +227,7 @@ export function replayObservations(observations) {
     if (obs.to === '-') { timeline.pop(); continue; }
     if (obs.source === 'correction') {
       const idx = timeline.map(o => o.to).lastIndexOf(obs.to);
+<<<<<<< HEAD
       if (idx !== -1) { timeline[idx] = { from: timeline[idx].from, to: obs.to, date: obs.date, source: obs.source, dayMath: obs.dayMath }; continue; }
     }
     timeline.push({ from: obs.from, to: obs.to, date: obs.date, source: obs.source, dayMath: obs.dayMath });
@@ -195,6 +245,15 @@ export function replayObservations(observations) {
  */
 export function foldObservations(observations) {
   const byNum = replayObservations(observations);
+=======
+      if (idx !== -1) { timeline[idx] = { to: obs.to, date: obs.date, source: obs.source, dayMath: obs.dayMath }; continue; }
+    }
+    timeline.push({ to: obs.to, date: obs.date, source: obs.source, dayMath: obs.dayMath });
+  }
+  // Sort each timeline by date so hop math sees event order, not entry order
+  // (--on backdating makes file order unreliable). Stable sort keeps same-day
+  // catch-up entries in entry order.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   for (const timeline of byNum.values()) {
     timeline.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   }
@@ -239,6 +298,7 @@ export function computeVelocity(timelines, todayStr) {
     let sameDayExcluded = 0;
     let censored = 0;
     for (const timeline of timelines.values()) {
+<<<<<<< HEAD
       // A row can re-enter the from-state (re-applied after a rejection), so
       // each entry starts its own measurement instead of the row's first one.
       let start = null;
@@ -265,6 +325,22 @@ export function computeVelocity(timelines, todayStr) {
       // Only forward hops censor; Applied→Rejected shares Applied rows with
       // Applied→Responded, so count censoring once (on the forward hop).
       if (start && timeline.at(-1).to === hop.from && hop.to !== 'Rejected') censored++;
+=======
+      const fromIdx = timeline.findIndex(o => o.to === hop.from && o.dayMath);
+      if (fromIdx === -1) continue;
+      const next = timeline.slice(fromIdx + 1).find(o => o.to === hop.to && o.dayMath);
+      if (next) {
+        const d = daysBetween(timeline[fromIdx].date, next.date);
+        if (d === null || d < 0) continue;
+        if (d === 0) { sameDayExcluded++; continue; }
+        days.push(d);
+      } else if (fromIdx === timeline.length - 1) {
+        // Row's latest state is the hop's from-state: still waiting = censored.
+        // Only forward hops censor; Applied→Rejected shares Applied rows with
+        // Applied→Responded, so count censoring once (on the forward hop).
+        if (hop.to !== 'Rejected') censored++;
+      }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
     result[hop.key] = {
       from: hop.from,
@@ -283,10 +359,17 @@ export function computeVelocity(timelines, todayStr) {
 // --- Benchmarks ---
 export function loadBenchmarks(explicitPath) {
   const path = explicitPath
+<<<<<<< HEAD
     || (existsSync(join(DATA_ROOT, 'config/benchmarks.yml')) ? join(DATA_ROOT, 'config/benchmarks.yml') : join(CODE_ROOT, 'templates/benchmarks.yml'));
   let doc;
   try {
     doc = loadYaml(readFileSync(path, 'utf-8'));
+=======
+    || (existsSync(join(CAREER_OPS, 'config/benchmarks.yml')) ? join(CAREER_OPS, 'config/benchmarks.yml') : join(CAREER_OPS, 'templates/benchmarks.yml'));
+  let doc;
+  try {
+    doc = yaml.load(readFileSync(path, 'utf-8'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (err) {
     throw new Error(`Cannot read benchmarks at ${path}: ${err.message}`);
   }
@@ -321,9 +404,12 @@ export function computeCalibration(funnel, benchmarks) {
     everApplied: funnel.everApplied,
     smallSample,
     claimMinN: CLAIM_MIN_N,
+<<<<<<< HEAD
     // 'ledger' when the ever* counts fold status-log history (rejected-after-
     // interview rows counted at the stage they reached), 'snapshot' otherwise.
     basis: funnel.basis === 'ledger' ? 'ledger' : 'snapshot',
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     responseRate: classify(funnel.everApplied > 0 ? funnel.responseRate : null, benchmarks.response_rate),
     interviewRate: classify(funnel.everApplied > 0 ? funnel.interviewRate : null, benchmarks.application_to_interview),
   };
@@ -387,6 +473,7 @@ export function parseTrackerRows(content) {
 export function analyze({ trackerContent, logContent, benchmarks, states, todayStr }) {
   const rows = parseTrackerRows(trackerContent);
   const stats = computeTrackerStats(trackerContent);
+<<<<<<< HEAD
   // Ledger-aware funnel when the transition log carries usable history: a row now
   // sitting in a terminal snapshot (Rejected/Discarded) still counts for the
   // middle stages it passed through, so interviewRate/responseRate stop
@@ -399,6 +486,9 @@ export function analyze({ trackerContent, logContent, benchmarks, states, todayS
   const funnel = ledgerStages.length > 0
     ? computeFunnelWithHistory(trackerStatusByNum(trackerContent), ledgerStages)
     : computeFunnel(stats.byStatus);
+=======
+  const funnel = computeFunnel(stats.byStatus);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const { observations, unparseable, unknownSources } = parseStatusLog(logContent, states);
   const timelines = foldObservations(observations);
 
@@ -439,7 +529,11 @@ export function analyze({ trackerContent, logContent, benchmarks, states, todayS
 }
 
 // --- Summary rendering (tone contract lives here — see header) ---
+<<<<<<< HEAD
 function fmtCalibrationLine(label, c, smallSample, n, belowRangeAction) {
+=======
+function fmtCalibrationLine(label, c, smallSample, n) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!c || c.ownPct === null) return `  ${label}: no data yet`;
   const range = `${c.rangePct[0]}–${c.rangePct[1]}% typical band (${c.year ?? 'n/a'}, directional)`;
   let line = `  ${label}: ${c.ownPct}% vs ${range}`;
@@ -450,16 +544,25 @@ function fmtCalibrationLine(label, c, smallSample, n, belowRangeAction) {
   if (c.band === 'above-range') {
     line += ` — above the typical band${c.vsTypical ? `, ${c.vsTypical}× typical` : ''} (${SELECTION_BIAS_NOTE})`;
   } else if (c.band === 'below-range') {
+<<<<<<< HEAD
     line += ` — below the typical band ${belowRangeAction}`;
+=======
+    line += ` — below the typical band ${BELOW_RANGE_ACTION}`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     line += ' — within the typical band';
   }
   return line;
 }
 
+<<<<<<< HEAD
 export function renderSummary(result, todayStr, { followupsEnabled = true } = {}) {
   const out = [];
   const belowRangeAction = followupsEnabled ? BELOW_RANGE_ACTION : BELOW_RANGE_ACTION_NO_FOLLOWUPS;
+=======
+export function renderSummary(result, todayStr) {
+  const out = [];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const { calibration: cal, waiting, velocity, dataQuality: dq } = result;
   out.push('━'.repeat(46));
   out.push(`Funnel Calibration — ${todayStr}`);
@@ -469,9 +572,14 @@ export function renderSummary(result, todayStr, { followupsEnabled = true } = {}
   if (cal.everApplied === 0) {
     out.push('  no applications sent yet — calibration starts at your first Applied row');
   } else {
+<<<<<<< HEAD
     out.push(fmtCalibrationLine('Response rate', cal.responseRate, cal.smallSample, cal.everApplied, belowRangeAction));
     out.push(fmtCalibrationLine('Interview rate', cal.interviewRate, cal.smallSample, cal.everApplied, belowRangeAction));
     if (cal.basis === 'ledger') out.push('  (rates fold status-log history — a row rejected after an interview still counts as reaching Interview)');
+=======
+    out.push(fmtCalibrationLine('Response rate', cal.responseRate, cal.smallSample, cal.everApplied));
+    out.push(fmtCalibrationLine('Interview rate', cal.interviewRate, cal.smallSample, cal.everApplied));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (cal.smallSample) out.push(`  (comparative claims need n≥${cal.claimMinN} applied; you have ${cal.everApplied})`);
   }
 
@@ -482,7 +590,11 @@ export function renderSummary(result, todayStr, { followupsEnabled = true } = {}
     out.push(`  ${waiting.inFlight} in flight. Typical first-response window: ${waiting.windowDays[0]}–${waiting.windowDays[1]} days (${waiting.windowSource?.year ?? 'n/a'}, directional; many applications never get a response — silence is common, not a verdict).`);
     for (const item of waiting.items) {
       if (item.appliedDate === null) { out.push(`  #${item.num} ${item.company} — applied date unknown (no dated Applied observation; add "Applied YYYY-MM-DD" to its notes or use set-status)`); continue; }
+<<<<<<< HEAD
       const flag = item.beyondTypicalWindow ? `, beyond typical ${waiting.windowDays[0]}–${waiting.windowDays[1]}d window${followupsEnabled ? ' → consider followup mode' : ''}` : '';
+=======
+      const flag = item.beyondTypicalWindow ? `, beyond typical ${waiting.windowDays[0]}–${waiting.windowDays[1]}d window → consider followup mode` : '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       out.push(`  #${item.num} ${item.company} — applied ${item.appliedDate} (${item.elapsedDays}d${flag})`);
     }
   }
@@ -588,6 +700,7 @@ function selfTest() {
   check(webVelocity.appliedToResponded.n === 1,
     `velocity: a web transition reaches the hop figures (expected n=1, got ${webVelocity.appliedToResponded.n})`);
 
+<<<<<<< HEAD
   // reply-watch is the same event class as set-status/web: the user confirms the
   // update interactively and it is recorded at that moment (not reconstructed
   // after the fact the way backfill/manual are). A reply-watch transition that is
@@ -606,6 +719,8 @@ function selfTest() {
   check(rwVelocity.appliedToResponded.n === 1,
     `velocity: a reply-watch transition reaches the hop figures (expected n=1, got ${rwVelocity.appliedToResponded.n})`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // -- fold --
   const timelines = foldObservations(observations);
   const t2 = timelines.get(2);
@@ -631,6 +746,7 @@ function selfTest() {
   check(velocity.appliedToRejected.censored === 0, 'velocity: rejection hop does not double-count censoring');
   check(velocity.interviewToOffer.n === 1 && velocity.interviewToOffer.insufficientData, 'velocity: I→O n=1 insufficient');
 
+<<<<<<< HEAD
   const ASSESSMENT_FIXTURE = [
     '10\t2026-06-01\tApplied\tResponded\tset-status\t',
     '10\t2026-06-04\tResponded\tAssessment\tset-status\t',
@@ -647,6 +763,8 @@ function selfTest() {
   check(assessmentVelocity.respondedToInterview.n === 0,
     `velocity: Assessment path must not count as legacy Responded→Interview, got n=${assessmentVelocity.respondedToInterview.n}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // three completed A→R measurements → median renders
   const logWithThird = LOG_FIXTURE + '\n4\t2026-06-27\tApplied\tResponded\tset-status\t';
   const v3 = computeVelocity(foldObservations(parseStatusLog(logWithThird, states).observations), TODAY);
@@ -654,7 +772,11 @@ function selfTest() {
   check(v3.appliedToResponded.censored === 2, 'velocity: censored drops to 2 after row 4 completes');
 
   // -- benchmarks + classification --
+<<<<<<< HEAD
   const bm = loadBenchmarks(join(CODE_ROOT, 'templates/benchmarks.yml')).benchmarks;
+=======
+  const bm = loadBenchmarks(join(CAREER_OPS, 'templates/benchmarks.yml')).benchmarks;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   check(bm.response_rate && Array.isArray(bm.response_rate.range_pct), 'benchmarks: shipped file loads');
   check(bm.days_first_response.range_days[1] === 14, 'benchmarks: first-response window upper bound');
   check(!('time_to_fill' in bm), 'benchmarks: employer-side time_to_fill must not exist');
@@ -693,6 +815,7 @@ function selfTest() {
   check(below.includes(BELOW_RANGE_ACTION), 'tone: below-range carries the single action pointer');
   check(below.includes('(2025, directional)'), 'tone: benchmark year + directional attached');
 
+<<<<<<< HEAD
   // -- ledger-aware calibration (#3493): a terminal Rejected snapshot must not
   // erase the middle stages the row actually reached. Same shape stats.mjs uses. --
   const ledgerHeader = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|------|---------|------|-------|--------|-----|--------|-------|';
@@ -767,6 +890,8 @@ function selfTest() {
   check(discardSnap.calibration.everApplied === 10, `ledger-funnel: snapshot leaves a no-history Discarded row out of everApplied, got ${discardSnap.calibration.everApplied}`);
   check(discardLed.calibration.everApplied === discardSnap.calibration.everApplied, `ledger-funnel: ledger path agrees with snapshot on a no-history Discarded row, got ${discardLed.calibration.everApplied} vs ${discardSnap.calibration.everApplied}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // -- waiting --
   const waitTracker = [
     '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |',
@@ -857,6 +982,7 @@ function selfTest() {
 }
 
 // --- Main ---
+<<<<<<< HEAD
 function main() {
   const args = process.argv.slice(2);
   // requireOperand refuses `--benchmarks=` and a swallowed flag, but not an
@@ -873,16 +999,29 @@ function main() {
 
   const summaryMode = args.includes('--summary');
   const selfTestMode = args.includes('--self-test');
+=======
+function flagValue(name) {
+  const i = args.indexOf(name);
+  return i !== -1 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : null;
+}
+
+function main() {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (selfTestMode) { selfTest(); return; }
 
   let benchmarks;
   try {
+<<<<<<< HEAD
     benchmarks = loadBenchmarks(flagValue(args, '--benchmarks')).benchmarks;
+=======
+    benchmarks = loadBenchmarks(flagValue('--benchmarks')).benchmarks;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (err) {
     console.error(`Error: ${err.message}`);
     process.exit(1);
   }
   const states = loadCanonicalStates(STATES_FILE);
+<<<<<<< HEAD
   const trackerPath = resolveTrackerPath(DATA_ROOT);
   const logPath = join(dirname(trackerPath), 'status-log.tsv');
   const trackerContent = existsSync(trackerPath) ? readFileSync(trackerPath, 'utf-8') : '';
@@ -890,6 +1029,13 @@ function main() {
   // LOCAL day: the UTC day is tomorrow for a west-of-Greenwich evening run, so
   // every "waiting" figure read one day high (#3070).
   const todayStr = localToday();
+=======
+  const trackerPath = resolveTrackerPath(CAREER_OPS);
+  const logPath = join(dirname(trackerPath), 'status-log.tsv');
+  const trackerContent = existsSync(trackerPath) ? readFileSync(trackerPath, 'utf-8') : '';
+  const logContent = existsSync(logPath) ? readFileSync(logPath, 'utf-8') : '';
+  const todayStr = new Date().toISOString().slice(0, 10);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (!trackerContent) {
     if (summaryMode) console.log(`No tracker found at ${trackerPath} — nothing to calibrate yet.`);
@@ -898,10 +1044,18 @@ function main() {
   }
 
   const result = analyze({ trackerContent, logContent, benchmarks, states, todayStr });
+<<<<<<< HEAD
   if (summaryMode) console.log(renderSummary(result, todayStr, { followupsEnabled: loadFollowupsEnabled() }));
   else console.log(JSON.stringify({ ...result, generatedAt: todayStr }, null, 2));
 }
 
 if (isMainModule(import.meta.url)) {
+=======
+  if (summaryMode) console.log(renderSummary(result, todayStr));
+  else console.log(JSON.stringify({ ...result, generatedAt: todayStr }, null, 2));
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   main();
 }

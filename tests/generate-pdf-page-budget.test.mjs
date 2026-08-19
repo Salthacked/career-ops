@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+<<<<<<< HEAD
   realpathSync,
   readFileSync,
   readdirSync,
@@ -29,6 +30,18 @@ mkdirSync(outputRoot, { recursive: true });
 const sandbox = realpathSync(mkdtempSync(join(outputRoot, 'page-budget-test-')));
 const externalOutput = realpathSync(mkdtempSync(join(outputRoot, 'page-budget-external-')));
 const externalInputRoot = mkdtempSync(join(tmpdir(), 'career-ops-pdf-external-input-'));
+=======
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
+import { join, relative } from 'path';
+import { pass, fail, ROOT, NODE } from './helpers.mjs';
+
+const outputRoot = join(ROOT, 'output');
+mkdirSync(outputRoot, { recursive: true });
+const sandbox = mkdtempSync(join(outputRoot, 'page-budget-test-'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const script = join(sandbox, 'generate-pdf.mjs');
 const input = join(sandbox, 'two-pages.html');
 const defaultOverflowInput = join(sandbox, 'three-pages.html');
@@ -42,6 +55,7 @@ copyFileSync(join(ROOT, 'generate-pdf.mjs'), script);
 // theming, #1837); copy it into the sandbox too or the isolated script fails
 // to load with ERR_MODULE_NOT_FOUND before it can parse any --max-pages arg.
 copyFileSync(join(ROOT, 'theme-style.mjs'), join(sandbox, 'theme-style.mjs'));
+<<<<<<< HEAD
 // Same reason for ./cv-experience-order.mjs (reverse-chronological guard): it is a
 // local sibling import of generate-pdf.mjs, so the sandbox needs its own copy.
 copyFileSync(join(ROOT, 'cv-experience-order.mjs'), join(sandbox, 'cv-experience-order.mjs'));
@@ -86,6 +100,8 @@ copyFileSync(join(ROOT, 'lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-t
 // and every spawned generate-pdf dies before parsing argv (#3165). Link the
 // package in beside the playwright stub so the sandbox stands on its own.
 linkRepoPackage(sandbox, 'js-yaml');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 mkdirSync(playwrightStub, { recursive: true });
 writeFileSync(join(playwrightStub, 'package.json'), JSON.stringify({
   name: 'playwright',
@@ -93,7 +109,11 @@ writeFileSync(join(playwrightStub, 'package.json'), JSON.stringify({
   exports: './index.js',
 }), 'utf-8');
 writeFileSync(join(playwrightStub, 'index.js'), `
+<<<<<<< HEAD
 import { readFile, writeFile } from 'fs/promises';
+=======
+import { readFile } from 'fs/promises';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const twoPagePdf = Buffer.from(\`%PDF-1.7
 1 0 obj
@@ -142,10 +162,13 @@ export const chromium = {
         return {
           async goto(url) {
             const html = await readFile(new URL(url), 'utf-8');
+<<<<<<< HEAD
             // Keep the document that actually reached the renderer, after every
             // transform generate-pdf.mjs applies to it. Written to the sandbox
             // (the spawned script's cwd) so a case can assert on it.
             await writeFile('.rendered.html', html, 'utf-8');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
             renderedPdf = html.includes('THREE_PAGE_FIXTURE') ? threePagePdf : twoPagePdf;
           },
           async evaluate() {},
@@ -174,6 +197,7 @@ writeFileSync(defaultOverflowInput, `<!doctype html>
   </body>
 </html>
 `, 'utf-8');
+<<<<<<< HEAD
 const externalInput = join(externalInputRoot, 'external-source.html');
 copyFileSync(input, externalInput);
 
@@ -181,6 +205,12 @@ function runPdf(args, env = {}) {
   const result = spawnSync(NODE, [script, ...args], {
     cwd: sandbox,
     env: ownRootEnv(env),
+=======
+
+function runPdf(args) {
+  const result = spawnSync(NODE, [script, ...args], {
+    cwd: sandbox,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     encoding: 'utf-8',
     timeout: 30_000,
   });
@@ -227,6 +257,7 @@ try {
   }
 
   const withinBudgetPdf = join(sandbox, 'within-budget.pdf');
+<<<<<<< HEAD
   // The common installation layout has the tracker workspace at the same
   // directory as the installed script. Keep that path explicitly covered so
   // workspace scoping remains a no-op for the default case.
@@ -235,13 +266,20 @@ try {
   const withinBudget = runPdf([input, withinBudgetPdf, '--max-pages=2'], {
     CAREER_OPS_TRACKER: defaultTracker,
   });
+=======
+  const withinBudget = runPdf([input, withinBudgetPdf, '--max-pages=2']);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (
     withinBudget.status === 0 &&
     existsSync(withinBudgetPdf) &&
     countPages(withinBudgetPdf) === 2 &&
     manifestHasPdf(withinBudgetPdf)
   ) {
+<<<<<<< HEAD
     pass('generate-pdf keeps default output working when tracker workspace equals install directory');
+=======
+    pass('generate-pdf ignores page-like content and accepts the structural rendered page count');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`generate-pdf rejected a PDF inside its page budget: ${withinBudget.output.trim()}`);
   }
@@ -259,6 +297,7 @@ try {
     fail('an accepted page budget changed the rendered PDF instead of acting only as a post-render decision');
   }
 
+<<<<<<< HEAD
   // #6377: a warn-only overflow still exits 0, but the output path only ever
   // holds a PDF inside the budget. The render goes to a sibling draft, is not
   // logged as generated and is not indexed, so the dashboard never opens it.
@@ -271,11 +310,20 @@ try {
     !existsSync(defaultOverflowPdf) &&
     existsSync(defaultOverflowDraft) &&
     countPages(defaultOverflowDraft) === 3 &&
+=======
+  const defaultOverflowPdf = join(sandbox, 'default-overflow.pdf');
+  const defaultOverflow = runPdf([defaultOverflowInput, defaultOverflowPdf]);
+  if (
+    defaultOverflow.status === 0 &&
+    existsSync(defaultOverflowPdf) &&
+    countPages(defaultOverflowPdf) === 3 &&
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     defaultOverflow.output.includes('📐 Page budget: 2 (warning only)') &&
     defaultOverflow.output.includes('⚠️') &&
     defaultOverflow.output.includes('CV is 3 pages') &&
     defaultOverflow.output.includes('allowed maximum is 2 pages') &&
     defaultOverflow.output.includes('--strict-pages') &&
+<<<<<<< HEAD
     defaultOverflow.output.includes(`⚠️  Overflow draft: ${defaultOverflowDraft} (nothing was written to the output path)`) &&
     !defaultOverflow.output.includes('✅ PDF generated') &&
     !defaultOverflow.output.includes('Manifest:') &&
@@ -284,10 +332,18 @@ try {
     readFileSync(manifest, 'utf-8') === manifestBeforeDefaultOverflow
   ) {
     pass('generate-pdf warns on a default overflow, keeps it as a draft and never writes or indexes the output path');
+=======
+    defaultOverflow.output.includes('✅ PDF generated') &&
+    defaultOverflow.output.includes('Manifest:') &&
+    manifestHasPdf(defaultOverflowPdf)
+  ) {
+    pass('generate-pdf warns loudly and publishes overflow by default');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`generate-pdf default page budget regressed: ${defaultOverflow.output.trim()}`);
   }
 
+<<<<<<< HEAD
   // The same over an existing PDF: a warn-only re-render that runs over keeps
   // the previous good PDF byte for byte, and says so.
   const keptWarnPdf = join(sandbox, 'kept-previous-warn.pdf');
@@ -310,16 +366,24 @@ try {
 
   const strictOverflowPdf = join(sandbox, 'strict-overflow.pdf');
   const strictOverflowDraft = join(sandbox, 'strict-overflow.overflow.pdf');
+=======
+  const strictOverflowPdf = join(sandbox, 'strict-overflow.pdf');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const manifestBeforeStrictOverflow = readFileSync(manifest, 'utf-8');
   const strictOverflow = runPdf([input, strictOverflowPdf, '--max-pages=1', '--strict-pages']);
   if (
     strictOverflow.status !== 0 &&
+<<<<<<< HEAD
     // #6325: the rejected render is kept as a sibling draft, never at the
     // output path, so a previous good PDF there would survive.
     !existsSync(strictOverflowPdf) &&
     existsSync(strictOverflowDraft) &&
     countPages(strictOverflowDraft) === 2 &&
     strictOverflow.output.includes(`Rejected draft: ${strictOverflowDraft} (nothing was written to the output path)`) &&
+=======
+    existsSync(strictOverflowPdf) &&
+    countPages(strictOverflowPdf) === 2 &&
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     strictOverflow.output.includes('📐 Page budget: 1 (strict)') &&
     strictOverflow.output.includes('CV is 2 pages') &&
     strictOverflow.output.includes('allowed maximum is 1 page') &&
@@ -333,6 +397,7 @@ try {
   } else {
     fail(`generate-pdf strict page budget regressed: ${strictOverflow.output.trim()}`);
   }
+<<<<<<< HEAD
 
   // A strict overflow re-rendering over an existing PDF keeps that PDF byte for
   // byte. CV Studio restores only its HTML on a failed render, so a replaced
@@ -794,4 +859,8 @@ try {
   rmSync(sandbox, { recursive: true, force: true });
   rmSync(externalOutput, { recursive: true, force: true });
   rmSync(externalInputRoot, { recursive: true, force: true });
+=======
+} finally {
+  rmSync(sandbox, { recursive: true, force: true });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

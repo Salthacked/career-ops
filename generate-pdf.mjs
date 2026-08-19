@@ -4,13 +4,19 @@
  * generate-pdf.mjs — HTML → PDF via Playwright
  *
  * Usage:
+<<<<<<< HEAD
  *   node career-ops/generate-pdf.mjs <input.html> <output.pdf> [--format=letter|a4] [--country=XX] [--report=NNN] [--kind=cv|cover] [--allow-reorder] [--allow-nonchronological] [--max-pages=N] [--strict-pages] [--strict-fact-check] [--skip-fact-check] [--allow-ask=<id>] [--upload-copy] [--upload-role="Role"]
  *   node career-ops/generate-pdf.mjs --batch=<manifest.json> [--format=letter|a4] [--country=XX] [--allow-reorder] [--allow-nonchronological] [--max-pages=N] [--strict-pages] [--strict-fact-check] [--skip-fact-check] [--allow-ask=<id>]
+=======
+ *   node career-ops/generate-pdf.mjs <input.html> <output.pdf> [--format=letter|a4] [--report=NNN] [--allow-reorder] [--max-pages=N] [--strict-pages]
+ *   node career-ops/generate-pdf.mjs --batch=<manifest.json> [--format=letter|a4] [--allow-reorder] [--max-pages=N] [--strict-pages]
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * --batch renders every document in a JSON manifest (an array of
  * {input, output, format?, reportNum?}) through ONE shared Chromium instead of
  * relaunching per document. One failing document is isolated and recorded; the
  * rest still render. Results are written to <manifest>.results.json and the
+<<<<<<< HEAD
  * process exits non-zero if any document failed (#2384). Relative input and
  * output paths in the manifest resolve against the manifest's folder, not
  * process.cwd().
@@ -20,6 +26,9 @@
  * otherwise from the workspace root. `output/cv.html` then finds the file
  * whether you launch from the repo or from a checkout whose data root lives
  * elsewhere. Absolute paths stay absolute.
+=======
+ * process exits non-zero if any document failed (#2384).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * --report links the generated PDF to its tracker/report number and records
  * the linkage in data/pdf-index.tsv so downstream tools (e.g. the TUI
@@ -32,6 +41,7 @@
  * role) rather than accidentally scrambled by an agent. Without this flag,
  * any divergence from cv.md's section order still fails generation.
  *
+<<<<<<< HEAD
  * --allow-nonchronological downgrades the work-experience ordering guard from
  * a thrown error to a console warning. By default a CV whose experience entries
  * are not newest-first fails generation: promoting "the most relevant role" to
@@ -72,11 +82,18 @@
  * folder per output file means two applications for the same role never
  * collide, and a re-render refreshes its own copy. `cv.upload_copy: true` in
  * config/profile.yml turns it on for every single-file CV render.
+=======
+ * --max-pages=N sets the preferred rendered CV length (default: 2 pages).
+ * The actual page count is checked after Chromium writes the PDF; overflow
+ * warns with trimming guidance by default. --strict-pages turns that warning
+ * into a hard rejection without publishing the render as successful.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Requires: @playwright/test (or playwright) installed.
  * Uses Chromium headless to render the HTML and produce a clean, ATS-parseable PDF.
  */
 
+<<<<<<< HEAD
 import { resolve, dirname, relative, sep, isAbsolute, basename, join } from 'path';
 import { readFile } from 'fs/promises';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'fs';
@@ -99,6 +116,15 @@ import { browserLaunchOptions } from './lib/browser-launch.mjs';
 // tests and callers that import them from here.
 import { foldDiacritics, SECTION_ALIAS_ENTRIES, SECTION_ALIASES } from './lib/cv-section-aliases.mjs';
 export { foldDiacritics, SECTION_ALIAS_ENTRIES };
+=======
+import { chromium } from 'playwright';
+import { resolve, dirname, relative, sep, isAbsolute, basename } from 'path';
+import { readFile } from 'fs/promises';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, realpathSync } from 'fs';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { randomUUID } from 'node:crypto';
+import { readStyleTokens, injectThemeStyle } from './theme-style.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const trackerPath = resolveTrackerPath(getCareerOpsRoot());
@@ -110,6 +136,7 @@ const trackerPath = resolveTrackerPath(getCareerOpsRoot());
 const workspaceRoot = resolveWorkspaceRootFor(getCareerOpsRoot());
 const PDF_PAGE_MARGIN = '0.6in';
 
+<<<<<<< HEAD
 /**
  * The profile a render reads. An explicit root is the workspace the caller
  * named, so the environment does not redirect it. Otherwise CAREER_OPS_PROFILE
@@ -174,18 +201,40 @@ function canonicalWorkspaceRoot() { return refreshRootCache().canonical; }
  * resolving symlinks first.
  *
  * A lexical relative(workspaceRoot, p) check accepts a path that stays lexically
+=======
+// Canonical project root: realpath so a symlinked repo ancestor (e.g. macOS
+// /var -> /private/var, or a symlinked checkout) is compared like-for-like by
+// assertInsideProject below.
+const __projectRoot = realpathSync(__dirname);
+
+/**
+ * Assert that an already-resolved absolute path stays inside the project,
+ * resolving symlinks first.
+ *
+ * A lexical relative(__dirname, p) check accepts a path that stays lexically
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * inside the repo but whose ancestor is a symlink escaping it. This canonicalizes
  * p through realpath — the path itself when it exists, otherwise its nearest
  * existing ancestor with the not-yet-created tail re-appended (the output PDF and
  * its directory may not exist yet) — then checks containment against the
+<<<<<<< HEAD
  * realpathed workspace root (mirrors canonicalizeTrackerPath in tracker-utils.mjs).
+=======
+ * realpathed project root (mirrors canonicalizeTrackerPath in tracker-utils.mjs).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * @param {string} absPath - Already-resolved absolute candidate path.
  * @param {string} label - 'input' | 'output', used in the thrown message.
  * @returns {string} absPath unchanged when contained.
+<<<<<<< HEAD
  * @throws {Error} when the canonical path escapes the tracker workspace.
  */
 function assertInsideWorkspace(absPath, label) {
+=======
+ * @throws {Error} when the canonical path escapes the project directory.
+ */
+function assertInsideProject(absPath, label) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let probe = absPath;
   const tail = [];
   while (!existsSync(probe)) {
@@ -197,6 +246,7 @@ function assertInsideWorkspace(absPath, label) {
   let canonical;
   try {
     canonical = existsSync(probe) ? resolve(realpathSync(probe), ...tail) : absPath;
+<<<<<<< HEAD
   } catch (err) {
     // Canonicalization failed (realpath raced away, permission error): containment
     // is unprovable, so fail closed rather than fall back to a lexical form that a
@@ -220,10 +270,22 @@ function assertInsideWorkspace(absPath, label) {
       `${label} escapes the tracker workspace: ${absPath}`
       + ` (workspaceRoot=${workspace} canonical=${canonical} rel=${rel})`,
     );
+=======
+  } catch {
+    // Canonicalization failed (realpath raced away, permission error): containment
+    // is unprovable, so fail closed rather than fall back to a lexical form that a
+    // symlinked ancestor could slip past.
+    throw new Error(`${label} escapes the project directory: ${absPath}`);
+  }
+  const rel = relative(__projectRoot, canonical);
+  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) {
+    throw new Error(`${label} escapes the project directory: ${absPath}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return absPath;
 }
 
+<<<<<<< HEAD
 /**
  * Resolve one single-file input or output argument.
  *
@@ -249,6 +311,8 @@ function resolvePdfCliPath(p) {
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Ensure output directory exists (fresh setup)
 mkdirSync(resolve(workspaceRoot, 'output'), { recursive: true });
 
@@ -415,6 +479,87 @@ function normalizeTextForATS(html) {
   }
 }
 
+<<<<<<< HEAD
+=======
+/**
+ * Strip diacritics so a heading is recognized regardless of how it was typed.
+ *
+ * Rendered Polish headings are not always spelled with their diacritics —
+ * "Wykształcenie" and "Wyksztalcenie" both occur in already-generated CVs.
+ * NFD splits most Polish letters into a base plus a combining mark we drop;
+ * ł (U+0142) has no canonical decomposition, so it needs its own pass.
+ *
+ * Only used for alias lookup — display titles keep their diacritics.
+ */
+function foldDiacritics(text) {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ł/g, 'l');
+}
+
+/**
+ * Heading spelling -> canonical section key.
+ *
+ * Polish (modes/pl) is here because without these aliases the rendered Polish
+ * titles match nothing derived from the English cv.md: validateCvSectionOrder()
+ * finds fewer than two comparable sections and silently returns, leaving the
+ * section-order guard disabled on every CV rendered in that mode.
+ *
+ * Keys are folded on construction so authored diacritics match stripped input.
+ */
+const SECTION_ALIASES = new Map([
+  // English — cv.md is the source of truth and is written in English.
+  ['summary', 'summary'],
+  ['professional summary', 'summary'],
+  ['competencies', 'competencies'],
+  ['core competencies', 'competencies'],
+  ['experience', 'experience'],
+  ['work experience', 'experience'],
+  ['professional experience', 'experience'],
+  ['projects', 'projects'],
+  ['selected projects', 'projects'],
+  ['personal projects', 'projects'],
+  ['education', 'education'],
+  ['education & certifications', 'education'],
+  ['certifications', 'certifications'],
+  ['awards', 'awards'],
+  ['honors', 'awards'],
+  ['honours', 'awards'],
+  ['awards & honors', 'awards'],
+  ['awards and honors', 'awards'],
+  ['honors & awards', 'awards'],
+  ['awards & honours', 'awards'],
+  ['skills', 'skills'],
+  ['technical skills', 'skills'],
+  // Polish — the vocabulary documented in modes/pl/README.md, plus the word-order
+  // variants that turn up in practice (both "Kompetencje kluczowe" and
+  // "Kluczowe kompetencje" are used for the same section).
+  ['podsumowanie', 'summary'],
+  ['podsumowanie zawodowe', 'summary'],
+  ['profil zawodowy', 'summary'],
+  ['kompetencje', 'competencies'],
+  ['kompetencje kluczowe', 'competencies'],
+  ['kluczowe kompetencje', 'competencies'],
+  ['doświadczenie', 'experience'],
+  ['doświadczenie zawodowe', 'experience'],
+  ['przebieg kariery', 'experience'],
+  ['projekty', 'projects'],
+  ['kluczowe projekty', 'projects'],
+  ['wybrane projekty', 'projects'],
+  ['wykształcenie', 'education'],
+  ['edukacja', 'education'],
+  ['wykształcenie i certyfikaty', 'education'],
+  ['certyfikaty', 'certifications'],
+  ['certyfikaty i szkolenia', 'certifications'],
+  ['szkolenia i certyfikaty', 'certifications'],
+  ['nagrody', 'awards'],
+  ['wyróżnienia', 'awards'],
+  ['nagrody i wyróżnienia', 'awards'],
+  ['umiejętności', 'skills'],
+  ['umiejętności techniczne', 'skills'],
+].map(([alias, key]) => [foldDiacritics(alias), key]));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 function normalizeSectionTitle(text) {
   return text
@@ -647,6 +792,7 @@ export function validateLockedSections(html, cvMarkdown, lockedKeys) {
 }
 
 /**
+<<<<<<< HEAD
  * Every canonical section key the alias table can produce, in template order.
  * Derived from the table rather than restated so the two cannot drift.
  */
@@ -1340,6 +1486,8 @@ export function reorderCvSections(html, order) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Decide whether a rendered CV fits its configured page budget.
  *
  * This is deliberately separate from rendering: page count comes from the
@@ -1347,6 +1495,7 @@ export function reorderCvSections(html, order) {
  * force content under the limit.
  *
  * @param {number} pageCount - Actual pages in the rendered PDF.
+<<<<<<< HEAD
  * @param {{ maxPages?: number, strictPages?: boolean, kind?: string }} [options]
  * @returns {void}
  */
@@ -1355,10 +1504,23 @@ export function enforcePageBudget(pageCount, { maxPages = 2, strictPages = false
     throw new Error(`Could not determine the rendered PDF page count (received ${pageCount}).`);
   }
   assertValidMaxPages(maxPages);
+=======
+ * @param {{ maxPages?: number, strictPages?: boolean }} [options]
+ * @returns {void}
+ */
+export function enforcePageBudget(pageCount, { maxPages = 2, strictPages = false } = {}) {
+  if (!Number.isInteger(pageCount) || pageCount < 1) {
+    throw new Error(`Could not determine the rendered PDF page count (received ${pageCount}).`);
+  }
+  if (!Number.isInteger(maxPages) || maxPages < 1) {
+    throw new Error(`Invalid page budget "${maxPages}". Use a positive integer.`);
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (pageCount <= maxPages) return;
 
   const actualLabel = 'pages';
   const allowedLabel = maxPages === 1 ? 'page' : 'pages';
+<<<<<<< HEAD
   const isCover = kind === 'cover';
   const message =
     `${isCover ? 'Cover letter' : 'CV'} is ${pageCount} ${actualLabel}; the allowed maximum is ${maxPages} ${allowedLabel}. ` +
@@ -1505,6 +1667,17 @@ export async function measurePageFill(page, format) {
 export function pageFillWarning(fill, { pageCount, kind = 'cv' }) {
   if (kind !== 'cv' || pageCount !== 1 || typeof fill !== 'number' || fill >= MIN_PAGE_FILL) return '';
   return `⚠️  Page fill: ${Math.round(fill * 100)}% of the page is used (aim for ${Math.round(MIN_PAGE_FILL * 100)}%+). Add one more relevant item from cv.md, never invented, or leave it and say why.`;
+=======
+  const message =
+    `CV is ${pageCount} ${actualLabel}; the allowed maximum is ${maxPages} ${allowedLabel}. ` +
+    'Trim lower-priority bullets, older roles, secondary projects, or the competencies strip, then regenerate.';
+
+  if (strictPages) {
+    throw new Error(`${message} (--strict-pages requested)`);
+  }
+
+  console.warn(`⚠️  ${message} Continuing because overflow is warning-only by default; use --strict-pages to reject it.`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -1542,8 +1715,13 @@ function countRenderedPdfPages(pdfBuffer) {
 }
 
 /**
+<<<<<<< HEAD
  * Convert a path to a workspace-relative manifest entry, or blank if it is
  * unknown or outside the tracker-owned workspace.
+=======
+ * Convert a path to a repo-relative manifest entry, or blank if it is unknown
+ * or outside the career-ops repository.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * @param {string} pathValue - Absolute or cwd-relative filesystem path.
  * @param {string} [rootDir] - Workspace root used as the manifest base.
@@ -1556,6 +1734,7 @@ export function workspaceRelativeManifestPath(pathValue, rootDir = currentWorksp
   return rel.split(sep).join('/');
 }
 
+<<<<<<< HEAD
 /** @deprecated Use workspaceRelativeManifestPath. */
 export function repoRelativeManifestPath(pathValue, rootDir = currentWorkspaceRoot()) {
   return workspaceRelativeManifestPath(pathValue, rootDir);
@@ -1608,6 +1787,11 @@ export function injectPrintPageCss(html, format, country) {
     profilePath: workspaceProfilePath(),
     country,
   })];
+=======
+export function injectPrintPageCss(html, format = 'a4') {
+  const normalizedFormat = String(format || 'a4').toLowerCase();
+  const pageSize = normalizedFormat === 'letter' ? 'Letter' : 'A4';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Read --page-margin (set by the template's own :root default, and overridden
   // by injectThemeStyle's block when style.margin is configured) instead of
   // hardcoding PDF_PAGE_MARGIN outright — this @page rule is injected last, so a
@@ -1924,6 +2108,7 @@ async function generatePDF() {
   let uploadCopyFlag = false, uploadRole = '';
 
   // Parse arguments
+<<<<<<< HEAD
   // Empty, not 'cv': an omitted --kind must fall through to inference from the
   // output filename rather than pinning every render to a CV.
   // Supplied and value are separate questions: `--kind=` yields '', which is
@@ -1933,6 +2118,10 @@ async function generatePDF() {
   // lib/page-format.mjs, which ranks it below the user's config/profile.yml.
   let inputPath, outputPath, format = null, country = null, reportNum = '', allowReorder = false, allowNonChronological = false;
   let maxPages = 2, maxPagesInput = '2', maxPagesSupplied = false, strictPages = false, batchManifestPath = null, batchSupplied = false;
+=======
+  let inputPath, outputPath, format = 'a4', reportNum = '', allowReorder = false;
+  let maxPages = 2, maxPagesInput = '2', strictPages = false, batchManifestPath = null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   for (const arg of args) {
     if (arg.startsWith('--format=')) {
@@ -1952,6 +2141,7 @@ async function generatePDF() {
     } else if (arg.startsWith('--report=')) {
       reportSupplied = true;
       reportNum = arg.split('=')[1].trim();
+<<<<<<< HEAD
     } else if (arg === '--report') {
       // Same missing-operand case as --kind below. Swallowed, the render writes
       // no manifest row for the report the caller named. The value is CLEARED as
@@ -1989,10 +2179,16 @@ async function generatePDF() {
       maxPages = NaN;
     } else if (arg.startsWith('--max-pages=')) {
       maxPagesSupplied = true;
+=======
+    } else if (arg.startsWith('--batch=')) {
+      batchManifestPath = arg.slice('--batch='.length);
+    } else if (arg.startsWith('--max-pages=')) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       maxPagesInput = arg.slice('--max-pages='.length);
       maxPages = Number(maxPagesInput);
     } else if (arg === '--allow-reorder') {
       allowReorder = true;
+<<<<<<< HEAD
     } else if (arg === '--allow-nonchronological') {
       allowNonChronological = true;
     } else if (arg === '--strict-pages') {
@@ -2020,6 +2216,10 @@ async function generatePDF() {
     } else if (arg.startsWith('--upload-role=')) {
       uploadCopyFlag = true;
       uploadRole = arg.slice('--upload-role='.length).trim();
+=======
+    } else if (arg === '--strict-pages') {
+      strictPages = true;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } else if (!inputPath) {
       inputPath = arg;
     } else if (!outputPath) {
@@ -2027,6 +2227,7 @@ async function generatePDF() {
     }
   }
 
+<<<<<<< HEAD
   // A --kind that was passed and is unusable is a hard error: silently filing a
   // cover letter as a CV is the failure the flag exists to prevent. Checked
   // before any rendering work starts.
@@ -2050,11 +2251,14 @@ async function generatePDF() {
     process.exit(1);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!Number.isInteger(maxPages) || maxPages < 1) {
     console.error(`Invalid --max-pages "${maxPagesInput}". Use a positive integer, e.g. --max-pages=1 or --max-pages=2.`);
     process.exit(1);
   }
 
+<<<<<<< HEAD
   // Contradictory pair, rejected for the same reason --kind is rejected with
   // --batch: one flag asks for the gate to run and be fatal, the other asks for
   // it not to run at all. Letting either win silently turns a CI gate into a
@@ -2103,6 +2307,12 @@ async function generatePDF() {
   // takes the profile's cv.max_pages/cv.strict_pages, #6325); each entry supplies its own
   // input/output and may override format/reportNum. Takes no positional
   // input/output.
+=======
+  // Batch mode (#2384): render every document in the manifest through one
+  // Chromium. Applies the global --max-pages/--strict-pages/--allow-reorder to
+  // all entries; each entry supplies its own input/output and may override
+  // format/reportNum. Takes no positional input/output.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (batchManifestPath) {
     // --report keys a single PDF to one tracker row; a batch renders N distinct
     // CVs, so one global --report would mislabel them all. Per-entry "reportNum"
@@ -2112,6 +2322,7 @@ async function generatePDF() {
       console.error('--report is not valid with --batch. Set "reportNum" per entry in the manifest instead.');
       process.exit(1);
     }
+<<<<<<< HEAD
     // Same reasoning for --kind, and the same consequence if it is ignored
     // instead. runBatchFromManifest is not given the flag, so a global
     // --kind=cover leaves every entry on filename inference; one whose name is
@@ -2139,6 +2350,18 @@ async function generatePDF() {
     console.error('<manifest>.results.json; it exits non-zero if any document fails.');
     console.error('Relative input and output paths in the manifest resolve against the');
     console.error("manifest's own folder, not the current directory.");
+=======
+    return runBatchFromManifest(batchManifestPath, { format, maxPages, strictPages, allowReorder });
+  }
+
+  if (!inputPath || !outputPath) {
+    console.error('Usage: node generate-pdf.mjs <input.html> <output.pdf> [--format=letter|a4] [--report=NNN] [--allow-reorder] [--max-pages=N] [--strict-pages]');
+    console.error('   or: node generate-pdf.mjs --batch=<manifest.json> [--format=letter|a4] [--allow-reorder] [--max-pages=N] [--strict-pages]');
+    console.error('');
+    console.error('Batch mode renders every document in the JSON manifest (an array of');
+    console.error('{input, output, format?, reportNum?}) through one shared Chromium and writes');
+    console.error('<manifest>.results.json; it exits non-zero if any document fails.');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     console.error('');
     console.error('This script only converts an already-built HTML file to PDF.');
     console.error('The input HTML is produced by the pdf mode: the agent fills cv-template.html');
@@ -2168,6 +2391,7 @@ async function generatePDF() {
   inputPath = resolvePdfCliPath(inputPath);
   outputPath = resolvePdfCliPath(outputPath);
 
+<<<<<<< HEAD
   // Path-traversal guard: keep the PDF write inside the tracker-owned workspace
   // so a crafted output argument cannot escape into another user's directory.
   // Anchored to the workspace root, not process.cwd(): running the script
@@ -2177,6 +2401,17 @@ async function generatePDF() {
     assertInsideWorkspace(inputPath, 'input');
   } catch (err) {
     console.error(`Refusing to write the PDF outside the tracker workspace: ${err.message}`);
+=======
+  // Path-containment guard (realpath-based): keep both the HTML read and the PDF
+  // write inside the project even when an ancestor is a symlink — a lexical
+  // relative() check alone would accept a symlinked ancestor that escapes the
+  // repo. Anchored to the realpathed repo root (__projectRoot), not process.cwd().
+  try {
+    assertInsideProject(inputPath, 'input');
+    assertInsideProject(outputPath, 'output');
+  } catch (err) {
+    console.error(`Refusing to render outside the project directory: ${err.message}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     process.exit(1);
   }
   if (!isWorkspaceOutputPath(outputPath, workspaceRoot)) {
@@ -2187,6 +2422,7 @@ async function generatePDF() {
   console.log(`📄 Input:  ${inputPath}`);
   console.log(`📁 Output: ${outputPath}`);
   console.log(`📏 Format: ${format.toUpperCase()}`);
+<<<<<<< HEAD
   let budget;
   try {
     budget = pageBudgetFor(resolveArtifactKind(kindFlag, outputPath).kind, flagBudget, profileBudget);
@@ -2196,6 +2432,9 @@ async function generatePDF() {
   }
   const budgetSource = budget.fromProfile.length > 0 ? ` — ${budget.fromProfile.join(' and ')} from config/profile.yml` : '';
   console.log(`📐 Page budget: ${budget.maxPages}${budget.strictPages ? ' (strict)' : ' (warning only)'}${budgetSource}`);
+=======
+  console.log(`📐 Page budget: ${maxPages}${strictPages ? ' (strict)' : ' (warning only)'}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   let html = await readFile(inputPath, 'utf-8');
   let cvMarkdown = '';
@@ -2240,6 +2479,7 @@ async function generatePDF() {
     else warnFactGateNotRun();
   }
 
+<<<<<<< HEAD
   const result = await renderHtmlToPdf(html, outputPath, {
     format,
     baseDir: dirname(inputPath),
@@ -2304,6 +2544,16 @@ export function pageBudgetFor(kind, flags, profile = {}) {
     budget.fromProfile.push('cv.strict_pages');
   }
   return budget;
+=======
+  return renderHtmlToPdf(html, outputPath, {
+    format,
+    baseDir: dirname(inputPath),
+    reportNum,
+    inputPath,
+    maxPages,
+    strictPages,
+  });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -2312,8 +2562,12 @@ export function pageBudgetFor(kind, flags, profile = {}) {
  * The manifest is a JSON array of {input, output, format?, reportNum?}. Each
  * entry is validated and its HTML read + ATS-normalized independently: a bad
  * entry (missing file, bad format, escaping output path, scrambled section
+<<<<<<< HEAD
  * order, a metric or fact the sources do not back) is recorded as a failure and
  * skipped so it can never sink the rest of
+=======
+ * order) is recorded as a failure and skipped so it can never sink the rest of
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * the batch. Surviving entries render through one shared Chromium (renderBatch).
  *
  * A results manifest is always written next to the input manifest as
@@ -2323,7 +2577,11 @@ export function pageBudgetFor(kind, flags, profile = {}) {
  * for success; it exits zero only when every document rendered.
  *
  * @param {string} manifestPath - Path to the JSON manifest.
+<<<<<<< HEAD
  * @param {{format: string, flagFormat?: string|null, country?: string|null, flagBudget: {maxPages: number, maxPagesSupplied: boolean, strictPages: boolean}, profileBudget: {maxPages?: number, strictPages?: boolean}, allowReorder: boolean, allowNonChronological: boolean, skipFactCheck: boolean, strictFactCheck?: boolean}} globals
+=======
+ * @param {{format: string, maxPages: number, strictPages: boolean, allowReorder: boolean}} globals
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * @returns {Promise<{ok: number, failed: number, results: Array}>}
  */
 async function runBatchFromManifest(manifestPath, globals) {
@@ -2331,11 +2589,19 @@ async function runBatchFromManifest(manifestPath, globals) {
   const manifestDir = dirname(resolvedManifest);
 
   // Contain the manifest itself before any filesystem access: batch manifests are
+<<<<<<< HEAD
   // machine-generated workspace-internal artifacts, so a --batch path pointing outside
   // the project marks a malformed/tampered invocation. Reject before reading the
   // manifest or writing its <manifest>.results.json sibling below.
   try {
     assertInsideWorkspace(resolvedManifest, 'batch manifest');
+=======
+  // machine-generated repo-internal artifacts, so a --batch path pointing outside
+  // the project marks a malformed/tampered invocation. Reject before reading the
+  // manifest or writing its <manifest>.results.json sibling below.
+  try {
+    assertInsideProject(resolvedManifest, 'batch manifest');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (err) {
     console.error(`❌ ${err.message}`);
     process.exit(1);
@@ -2362,6 +2628,10 @@ async function runBatchFromManifest(manifestPath, globals) {
     process.exit(1);
   }
 
+<<<<<<< HEAD
+=======
+  const validFormats = ['a4', 'letter'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const results = new Array(manifest.length).fill(null);
   const entries = [];
 
@@ -2369,6 +2639,7 @@ async function runBatchFromManifest(manifestPath, globals) {
   // manifest index through renderBatch; prep failures land at their own index.
   let cvMarkdown = '';
   try {
+<<<<<<< HEAD
     cvMarkdown = await readFile(resolve(workspaceRoot, 'cv.md'), 'utf-8');
   } catch (err) {
     if (err?.code !== 'ENOENT') throw err;
@@ -2381,6 +2652,12 @@ async function runBatchFromManifest(manifestPath, globals) {
   const cvSectionOrder = readCvSectionOrder(profilePath);
   const styleTokens = readStyleTokens(profilePath);
   const lockedKeys = readLockedSections(profilePath, sectionKey);
+=======
+    cvMarkdown = await readFile(resolve(__dirname, 'cv.md'), 'utf-8');
+  } catch (err) {
+    if (err?.code !== 'ENOENT') throw err;
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   for (let i = 0; i < manifest.length; i++) {
     const spec = manifest[i];
@@ -2389,6 +2666,7 @@ async function runBatchFromManifest(manifestPath, globals) {
         throw new Error('each entry needs a string "input" and "output"');
       }
 
+<<<<<<< HEAD
       if (spec.format && !normalizePageFormat(spec.format)) {
         throw new Error(`invalid format "${spec.format}" (use: ${[...PAGE_FORMATS].join(', ')})`);
       }
@@ -2416,6 +2694,15 @@ async function runBatchFromManifest(manifestPath, globals) {
       const entryReportSupplied = Object.prototype.hasOwnProperty.call(spec, 'reportNum');
       const entryReport = (spec.reportNum ?? '').toString().trim();
       if (entryReportSupplied && (!entryReport || !/^\d+$/.test(entryReport))) {
+=======
+      const entryFormat = (spec.format || globals.format).toLowerCase();
+      if (!validFormats.includes(entryFormat)) {
+        throw new Error(`invalid format "${entryFormat}" (use: ${validFormats.join(', ')})`);
+      }
+
+      const entryReport = (spec.reportNum ?? '').toString().trim();
+      if (entryReport && !/^\d+$/.test(entryReport)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         throw new Error(`invalid reportNum "${entryReport}" (use the numeric report number)`);
       }
 
@@ -2426,6 +2713,7 @@ async function runBatchFromManifest(manifestPath, globals) {
       const entryInput = resolve(manifestDir, spec.input);
       const entryOutput = resolve(manifestDir, spec.output);
 
+<<<<<<< HEAD
       // Path-containment guards (realpath-based): keep the read and write inside
       // the tracker workspace even through a symlinked ancestor. A batch
       // manifest that escapes the workspace is malformed/tampered and is
@@ -2453,6 +2741,21 @@ async function runBatchFromManifest(manifestPath, globals) {
       // reaches Chromium, and the rest of the batch still renders.
       if (!globals.skipFactCheck && cvMarkdown) await runFactGate(html, basename(entryInput), rawHtml, { strictFactCheck: globals.strictFactCheck === true, allowAsk: globals.allowAsk ?? [] });
       const entryBudget = pageBudgetFor(resolveArtifactKind(entryKind, entryOutput).kind, globals.flagBudget, globals.profileBudget);
+=======
+      // Path-containment guards (realpath-based): keep both the read and the
+      // write inside the repo even through a symlinked ancestor. The output guard
+      // blocks a crafted path from writing outside the project. The input guard
+      // mirrors it: batch manifests are machine-generated by the pdf/batch flow
+      // and only ever reference repo-internal HTML, so an input that escapes the
+      // project marks a malformed/tampered manifest — rejected per-entry (recorded
+      // as a failure) rather than read.
+      assertInsideProject(entryInput, 'input');
+      assertInsideProject(entryOutput, 'output');
+
+      let html = await readFile(entryInput, 'utf-8');
+      validateCvSectionOrder(html, cvMarkdown, { allowReorder: globals.allowReorder });
+      html = normalizeTextForATS(html).html;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
       entries.push({
         _idx: i,
@@ -2461,11 +2764,17 @@ async function runBatchFromManifest(manifestPath, globals) {
         format: entryFormat,
         baseDir: dirname(entryInput),
         reportNum: entryReport,
+<<<<<<< HEAD
         kind: entryKind,
         inputPath: entryInput,
         maxPages: entryBudget.maxPages,
         strictPages: entryBudget.strictPages,
         styleTokens,
+=======
+        inputPath: entryInput,
+        maxPages: globals.maxPages,
+        strictPages: globals.strictPages,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       });
     } catch (err) {
       console.error(`❌ Skipping batch entry ${i} (${spec?.output ?? '?'}): ${err.message}`);
@@ -2489,8 +2798,13 @@ async function runBatchFromManifest(manifestPath, globals) {
   const resultsPath = `${resolvedManifest}.results.json`;
   try {
     // resolvedManifest is already contained, so this sibling is too; assert
+<<<<<<< HEAD
     // explicitly so the write can never land outside the workspace.
     assertInsideWorkspace(resultsPath, 'batch results');
+=======
+    // explicitly so the write can never land outside the project.
+    assertInsideProject(resultsPath, 'batch results');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     writeFileSync(resultsPath, JSON.stringify(results, null, 2) + '\n');
     console.log(`🔗 Batch results: ${resultsPath}`);
   } catch (err) {
@@ -2599,11 +2913,15 @@ export async function launchChromium(options = {}) {
  *   baseDir?: string,
  *   reportNum?: string,
  *   inputPath?: string,
+<<<<<<< HEAD
  *   workspaceRoot?: string,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *   maxPages?: number,
  *   strictPages?: boolean,
  *   launchBrowser?: (options: {headless: boolean}) => Promise<import('playwright').Browser>
  * }} [opts]
+<<<<<<< HEAD
  * @returns {Promise<{outputPath: string, pageCount: number, size: number, draftPath?: string}>}
  *   `draftPath` is set when the render ran over a warn-only page budget: the
  *   PDF is at that sibling draft and nothing was written to outputPath.
@@ -2655,6 +2973,12 @@ export async function renderHtmlToPdf(html, outputPath, opts = {}) {
     ...options,
     projectRoot: opts.workspaceRoot || getCareerOpsRoot(),
   }));
+=======
+ * @returns {Promise<{outputPath: string, pageCount: number, size: number}>}
+ */
+export async function renderHtmlToPdf(html, outputPath, opts = {}) {
+  const launchBrowser = opts.launchBrowser || ((options) => chromium.launch(options));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let browser = null;
   try {
     browser = await launchBrowser({ headless: true });
@@ -2668,6 +2992,7 @@ export async function renderHtmlToPdf(html, outputPath, opts = {}) {
   }
 }
 
+<<<<<<< HEAD
 // What the CV page may load while it renders (GHSA-m426).
 //
 // The page is written to a temporary file and loaded from file://, so that a
@@ -2762,6 +3087,8 @@ function configuredPhotoPath(profilePath) {
   return null;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Render one already-normalized HTML document to a PDF on an already-launched
  * browser. This is the page-level half of the render — it owns the per-document
@@ -2786,6 +3113,7 @@ function configuredPhotoPath(profilePath) {
  *   strictPages?: boolean,
  *   styleTokens?: object
  * }} [opts]
+<<<<<<< HEAD
  * @returns {Promise<{outputPath: string, pageCount: number, size: number, pageFill?: number|null}>}
  */
 async function renderInPage(browser, html, outputPath, opts = {}) {
@@ -2801,6 +3129,13 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
     resolve(requestedBaseDir, '.career-ops-render-anchor'),
     outputRoot,
   ) ? requestedBaseDir : resolve(outputRoot);
+=======
+ * @returns {Promise<{outputPath: string, pageCount: number, size: number}>}
+ */
+async function renderInPage(browser, html, outputPath, opts = {}) {
+  const format = opts.format || 'a4';
+  const baseDir = opts.baseDir || process.cwd();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const reportNum = opts.reportNum || '';
   const inputPath = opts.inputPath || '';
   // Every render path converges here, so the manifest's kind is decided here
@@ -2834,10 +3169,17 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
   // properties so the templates' var(--x, <default>) reads pick them up (#1837).
   // No `style:` block → no tokens → byte-identical output. Both the CV path and
   // the cover-letter path flow through here, so both are themed from one place.
+<<<<<<< HEAD
   const styleTokens = opts.styleTokens ?? readStyleTokens(workspaceProfilePath(opts.workspaceRoot));
   html = injectThemeStyle(html, styleTokens);
 
   html = injectPrintPageCss(html, format, opts.country);
+=======
+  const styleTokens = opts.styleTokens ?? readStyleTokens();
+  html = injectThemeStyle(html, styleTokens);
+
+  html = injectPrintPageCss(html, format);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   html = await inlineLocalFonts(html);
   html = injectRenderCsp(html);
 
@@ -2855,7 +3197,11 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
     // cv.md, the job posting and the evaluation report, and postings are untrusted
     // input (AGENTS.md). With JS off an injected <script> cannot run; with
     // non-local requests aborted an injected <img src="https://…"> cannot beacon
+<<<<<<< HEAD
     // out. Local requests are narrowed by pdfRequestAllowed (GHSA-m426).
+=======
+    // out. file:/data: subresources still load, which is all a template needs.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     //
     // newContext(), not newPage(): javaScriptEnabled is a Playwright context
     // option with no per-page equivalent, and a fresh context per document also
@@ -2866,6 +3212,7 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
       ? await browser.newContext({ javaScriptEnabled: false })
       : null;
     page = context ? await context.newPage() : await browser.newPage();
+<<<<<<< HEAD
     const mainDocUrl = pathToFileURL(tmpHtmlPath).href;
     if (page.route) {
       const scope = {
@@ -2883,6 +3230,12 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
           : true;
         const resourceType = typeof request.resourceType === 'function' ? request.resourceType() : '';
         return pdfRequestAllowed({ url: request.url(), resourceType, isMainDocument }, scope)
+=======
+    if (page.route) {
+      await page.route('**/*', (route) => {
+        const url = route.request().url();
+        return url.startsWith('file:') || url.startsWith('data:')
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           ? route.continue()
           : route.abort();
       });
@@ -2914,6 +3267,7 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
     // a longer CV the blank end of the last page says nothing.
     const pageFill = pageCount === 1 && artifactKind === 'cv' ? await measurePageFill(page, format) : null;
 
+<<<<<<< HEAD
     // An overflow never reaches outputPath, strict or not. A caller that
     // restores its own inputs on failure (CV Studio restores the edited HTML)
     // would otherwise hold an HTML and a PDF from two revisions, and
@@ -2946,6 +3300,17 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
     // if an injected browser fails before producing a buffer. The atomic write
     // keeps the previous PDF intact if this write fails partway.
     writeFileAtomic(outputPath, pdfBuffer);
+=======
+    // Read the root page-tree count so page-like text in streams is ignored.
+    const pageCount = countRenderedPdfPages(pdfBuffer);
+
+    // Strict overflow leaves the draft on disk but stops before success logs
+    // and manifest publication. Default overflow warns and continues.
+    enforcePageBudget(pageCount, {
+      maxPages: opts.maxPages ?? 2,
+      strictPages: opts.strictPages ?? false,
+    });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     console.log(`✅ PDF generated: ${outputPath}`);
     console.log(`📊 Pages: ${pageCount}`);
@@ -2985,6 +3350,68 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
         console.warn(`⚠️  Temporary HTML cleanup failed: ${err.message}`);
       }
     });
+<<<<<<< HEAD
+=======
+  }
+}
+
+/**
+ * Render many already-normalized HTML documents through ONE shared Chromium.
+ *
+ * Maintainer conditions (#2384): the browser is launched once via the same
+ * opts.launchBrowser seam the single path uses, and closed in a finally at the
+ * batch boundary — it never outlives the batch and is torn down even if a
+ * document throws. Each entry renders on its own page (renderInPage), and a
+ * failing entry is captured as `{ok:false, error}` without stopping the rest.
+ *
+ * The browser is owned here: renderBatch closes whatever launchBrowser returns.
+ * launchBrowser is a launch *factory*, not a caller-owned handle, so this does
+ * not break test injection — the stub returns a fresh browser to be closed.
+ *
+ * Rendering is intentionally serial: a shared module-level font cache and one
+ * long-lived browser make parallel rendering a determinism/memory hazard that
+ * this change does not take on.
+ *
+ * @param {Array<{html: string, outputPath: string, format?: string, baseDir?: string,
+ *   reportNum?: string, inputPath?: string, maxPages?: number, strictPages?: boolean}>} entries
+ * @param {{launchBrowser?: (options: {headless: boolean}) => Promise<import('playwright').Browser>}} [opts]
+ * @returns {Promise<Array<{outputPath: string, ok: boolean, pageCount?: number, size?: number, error?: string}>>}
+ */
+export async function renderBatch(entries, opts = {}) {
+  const launchBrowser = opts.launchBrowser || ((options) => chromium.launch(options));
+  const results = [];
+  let browser = null;
+  try {
+    try {
+      browser = await launchBrowser({ headless: true });
+    } catch (err) {
+      // A shared-browser launch failure is fatal to every document, but it must
+      // NOT escape as an uncaught throw: record a failed result for each entry so
+      // runBatchFromManifest still writes a complete results manifest and takes
+      // the existing non-zero exit path, instead of crashing before either (#2384).
+      console.error(`❌ Batch browser launch failed: ${err.message}`);
+      for (const entry of entries) {
+        results.push({ outputPath: entry.outputPath, ok: false, error: `browser launch failed: ${err.message}` });
+      }
+      return results;
+    }
+    for (const entry of entries) {
+      try {
+        const r = await renderInPage(browser, entry.html, entry.outputPath, entry);
+        results.push({ outputPath: entry.outputPath, ok: true, pageCount: r.pageCount, size: r.size });
+      } catch (err) {
+        console.error(`❌ Batch entry failed (${entry.outputPath}): ${err.message}`);
+        results.push({ outputPath: entry.outputPath, ok: false, error: err.message });
+      }
+    }
+    return results;
+  } finally {
+    if (browser) {
+      await browser.close().catch((err) => {
+        console.warn(`⚠️  Browser cleanup failed: ${err.message}`);
+      });
+    }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }
 
@@ -3086,4 +3513,8 @@ if (isMain && process.argv[2] === '--pdf-server') {
   });
 }
 
+<<<<<<< HEAD
 export { normalizeTextForATS, reportAtsReplacements, sectionKey };
+=======
+export { normalizeTextForATS, sectionKey };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

@@ -14,26 +14,43 @@ import { createHash } from 'crypto';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, existsSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname, relative, sep } from 'path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { walkTree, isNestedCheckout } from './lib/walk-tree.mjs';
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(ROOT, 'test-fixtures', 'upgrade');
 export const DEFAULT_STATE = 'state-v1.18';
 
+<<<<<<< HEAD
 function walk(dir, base = dir) {
   // walkTree sorts every level, so files[] and the manifest key order are
   // deterministic across platforms (readdir returns filesystem order, which
   // varies). `links: 'follow'` keeps the statSync semantics this had.
   return walkTree(dir, { links: 'follow' })
     .map((p) => relative(base, p).split(sep).join('/'));
+=======
+function walk(dir, base = dir, out = []) {
+  // Sort so files[] and the manifest key order are deterministic across
+  // platforms (readdirSync returns filesystem order, which varies).
+  for (const name of readdirSync(dir).sort()) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, base, out);
+    else out.push(relative(base, p).split(sep).join('/'));
+  }
+  return out;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 export function listStates() {
   if (!existsSync(FIXTURES)) return [];
   // Sort for deterministic state ordering across platforms (readdirSync
   // returns filesystem order, which varies).
+<<<<<<< HEAD
   //
   // A nested checkout is filtered here rather than by walkTree, because these
   // entries are not walked — each becomes a walk ROOT, which walkTree
@@ -43,6 +60,9 @@ export function listStates() {
   // repository (#3762).
   return readdirSync(FIXTURES).sort()
     .filter((n) => statSync(join(FIXTURES, n)).isDirectory() && !isNestedCheckout(join(FIXTURES, n)));
+=======
+  return readdirSync(FIXTURES).sort().filter((n) => statSync(join(FIXTURES, n)).isDirectory());
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Strict allowlist: a state must be one of the real fixture subdirectories.
@@ -108,6 +128,7 @@ function selfTest() {
   process.exit(failed ? 1 : 0);
 }
 
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.includes('--help') || args.includes('-h')) {
@@ -122,6 +143,10 @@ Options:
   --help, -h      Print this usage block and exit`);
     process.exit(0);
   }
+=======
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (args[0] === '--self-test') selfTest();
   else if (args[0] && !args[0].startsWith('--')) {
     const stateIdx = args.indexOf('--state');

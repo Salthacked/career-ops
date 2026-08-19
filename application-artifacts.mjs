@@ -11,11 +11,17 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { parseArgs } from 'util';
+<<<<<<< HEAD
 import { validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 
 const DEFAULT_OUTPUT_ROOT = join(getCareerOpsRoot(), 'output');
+=======
+import { fileURLToPath } from 'url';
+
+const DEFAULT_OUTPUT_ROOT = resolve('output');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const DECISIONS = new Set(['reuse', 'reuse-with-edits', 'regenerate']);
 
 /** Convert a user-facing label into a safe, readable path segment. */
@@ -103,6 +109,7 @@ export function writeReuseDecision(paths, {
   return record;
 }
 
+<<<<<<< HEAD
 // --help was swallowed by parseArgs's strict mode and reported as an unknown
 // option (#2774), so the built-in help flag looked like a typo. Handled via
 // lib/cli-flags.mjs's validateFlags() (#2775), which rejects unrecognized
@@ -134,6 +141,13 @@ CV, PDF and reuse decision stay together.
 
 async function main() {
   validateFlags(process.argv.slice(2), KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+=======
+function usage() {
+  return 'Usage: node application-artifacts.mjs --report N --company NAME --role ROLE [--version N] [--root output] [--init]';
+}
+
+async function main() {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const { values } = parseArgs({
     options: {
       report: { type: 'string' },
@@ -146,7 +160,11 @@ async function main() {
     strict: true,
   });
   if (!values.report || !values.company || !values.role) {
+<<<<<<< HEAD
     console.error(USAGE);
+=======
+    console.error(usage());
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     process.exitCode = 1;
     return;
   }
@@ -155,7 +173,11 @@ async function main() {
   console.log(JSON.stringify(paths, null, 2));
 }
 
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
+=======
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   main().catch((error) => {
     console.error(`application-artifacts: ${error.message}`);
     process.exitCode = 1;

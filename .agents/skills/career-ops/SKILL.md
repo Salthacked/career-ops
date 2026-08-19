@@ -1,9 +1,21 @@
 ---
 name: career-ops
+<<<<<<< HEAD
 description: "Open-source AI job search agent -- evaluate offers, generate CVs, scan portals, track applications. Use when the user pastes a job URL or JD, asks to scan portals, generate a CV/PDF, track applications, prepare for interviews, draft outreach/emails, or run any career-ops mode."
+=======
+description: >-
+  AI job search command center -- evaluate offers, generate CVs, scan portals,
+  track applications. Use when the user pastes a job URL or JD, asks to scan
+  portals, generate a CV/PDF, track applications, prepare for interviews, draft
+  outreach/emails, or run any career-ops mode.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 arguments: mode
 user-invocable: true
+<<<<<<< HEAD
 argument-hint: "[scan | discover | deep | pdf | ats | text | latex | latex-tex | cover | email | proposal | add | expand | eu-swe | oferta | ofertas | apply | capture | triage | batch | tracker | agent-inbox | pipeline | contacto | gambit | training | project | ideas | interview-prep | interview | master-profile | intake | retro | interview/plan | interview/practice | interview/debrief | interview-redflag | patterns | calibrate | offer-prep | titles | upskill | followup | reply-watch | outcome | update]"
+=======
+argument-hint: "[scan | discover | deep | pdf | latex | latex-tex | cover | email | add | expand | eu-swe | oferta | ofertas | apply | batch | tracker | agent-inbox | pipeline | contacto | training | project | interview-prep | interview | interview/plan | interview/practice | interview/debrief | interview-redflag | patterns | offer-prep | titles | upskill | followup | reply-watch | outcome | update]"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 license: MIT
 ---
 
@@ -33,9 +45,13 @@ When `PROJECT_ROOT` is a plugin install copy, the session's working folder is no
 ## Invocation Notes
 
 - CLIs with slash-command registration can expose this router as `/career-ops`.
+<<<<<<< HEAD
 - In Cursor, this skill lives at `.agents/skills/career-ops/` and is auto-discovered; ask for a mode by name, or paste a JD/URL to trigger auto-pipeline.
 - In Pi, this skill is auto-discovered from `.agents/skills/career-ops/` and exposed as `/skill:career-ops`; `AGENTS.md` loads from the repo root as project context, so there is no wrapper file. Headless Pi workers use `pi -p --no-approve --no-skills --skill .agents/skills/career-ops "/skill:career-ops <request>"` on Pi 0.79.1 or later: `--skill` registers this router, the `/skill:career-ops` prefix puts all of it in the prompt, `--no-approve` keeps the checkout's project extensions out of the run, and a worker never gets `-a`. Pi never asks before a tool call, so never run an evaluation (`oferta`, `auto-pipeline`, batch), research, a cover letter or a CV PDF headless under Pi: the web runs those workers without the write tools and Bash that Pi would give them. Project skill discovery follows Pi's per-folder trust decision: `/trust` applies to future Pi processes, so restart `pi` before invoking `/skill:career-ops`.
 - In Oh My Pi (omp), this skill is auto-discovered from `.agents/skills/career-ops/` and exposed as `/skill:career-ops`; `.omp/AGENTS.md` imports `AGENTS.md` so the root contract loads. Headless OMP workers use `omp -p "prompt"`.
+=======
+- In Cursor, this skill lives at `.cursor/skills/career-ops/` and is auto-discovered; ask for a mode by name, or paste a JD/URL to trigger auto-pipeline.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - Interactive Codex sessions use `codex` in the repo root. Slash commands are not guaranteed in Codex, so ask Codex to run the same mode by name if `/career-ops` is unavailable.
 - Headless Codex workers use `codex exec "prompt"`.
 - The routing semantics below stay the same regardless of whether the entrypoint is a slash command or a natural-language prompt.
@@ -69,6 +85,7 @@ Determine the mode from `$mode`:
 | `intake` | `intake` |
 | `retro` | `retro` |
 | `eu-swe` | `regional/eu-swe` |
+| `eu-fintech` | `regional/eu-fintech` |
 | `interview/plan` | `interview/plan` |
 | `interview/practice` | `interview/practice` |
 | `interview/debrief` | `interview/debrief` |
@@ -78,7 +95,10 @@ Determine the mode from `$mode`:
 | `latex` | `latex` |
 | `latex-tex` | `latex-tex` |
 | `email` | `email` |
+<<<<<<< HEAD
 | `proposal` | `proposal` |
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 | `add` | `add` |
 | `expand` | `expand` |
 | `training` | `training` |
@@ -92,7 +112,10 @@ Determine the mode from `$mode`:
 | `apply` | `apply` |
 | `scan` | `scan` |
 | `discover` | `discover` |
+<<<<<<< HEAD
 | `triage` | `triage` |
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 | `batch` | `batch` |
 | `patterns` | `patterns` |
 | `calibrate` | `calibrate` |
@@ -183,6 +206,7 @@ Available commands:
   /career-ops intake    → Build or enrich your profile from documents/ (master CV, LinkedIn export; nothing written without confirm)
   /career-ops retro     → Save the proposals, then apply only accepted ids to the rule files
   /career-ops eu-swe    → Calibrate a European SWE application before CV/apply/interview
+  /career-ops eu-fintech → Scan 21 EU fintech portals for Product Manager roles (zero-token)
   /career-ops interview/plan → Time-blocked prep plan for an upcoming interview
   /career-ops interview/practice → Practice interview, one question at a time with feedback
   /career-ops interview/debrief → Post-interview debrief: close gaps, predict next round
@@ -205,8 +229,11 @@ Available commands:
   /career-ops apply     → Live application assistant (Playwright from this checkout, does not submit)
   /career-ops scan      → Scan portals and discover new offers
   /career-ops discover  → Resolve a company list to scannable ATS boards + append to portals.yml (zero-token)
+<<<<<<< HEAD
   /career-ops capture   → Record a posting in the inbox, no evaluation (URL + optional JD text)
   /career-ops triage    → Fast first-pass go/no-go score from modes/_brief.md (writes no files)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /career-ops batch     → Batch processing with parallel workers
   /career-ops patterns  → Analyze rejection patterns and improve targeting
   /career-ops calibrate → Check whether evaluation scores predict your real outcomes (advisory only)
@@ -214,7 +241,10 @@ Available commands:
   /career-ops titles    → Suggest adjacent job titles from your CV to broaden the search
   /career-ops upskill   → Aggregate skill-gap analysis from your evaluated reports
   /career-ops followup  → Follow-up cadence tracker: flag overdue, generate drafts
+<<<<<<< HEAD
   /career-ops reply-watch → Classify employer replies and suggest tracker updates
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   /career-ops outcome   → Record application outcome & archive artifacts
   /career-ops update    → Update career-ops system files with diff preview + compat check
 
@@ -228,10 +258,19 @@ Or paste a JD directly to run the full pipeline.
 
 After determining the mode, load the necessary files before executing:
 
+<<<<<<< HEAD
 **First run.** Before a mode that needs the user's profile (an evaluation, a scan, an application draft, a tracker write), if `node doctor.mjs --json` reports `dataRootError`, stop: onboarding writes nothing to that root, as AGENTS.md → "First Run — Onboarding" sets out. Otherwise, if it reports `onboardingNeeded`, read `modes/_onboarding.md` and complete onboarding first.
+=======
+If `modes/_custom.md` exists, read it after `modes/_profile.md` and before the selected mode file. It contains user house rules and procedural preferences. It may override workflow/style defaults, but it never adds factual claims about the candidate.
+
+### Modes that require `_shared.md` + their mode file
+
+Read `modes/_shared.md` + `modes/_profile.md` (if exists) + `modes/_custom.md` (if exists) + `modes/{mode}.md`
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 If `modes/_custom.md` exists, read it after `modes/_profile.md` and before the selected mode file. It contains user house rules and procedural preferences. It may override workflow/style defaults, but it never adds factual claims about the candidate.
 
+<<<<<<< HEAD
 Resolve `language.modes_dir` before applying the path shorthand below. With no setting, use `modes`. With a scalar directory, the English files are the canon and the market files layer on top instead of swapping them in: for every file the mode's section below loads, always read the English version first (the English `modes/_shared.md` and the English `modes/{mode}.md`, when the mode loads them), then read that directory's version of the same file when it provides one. The localized files refine wording, examples and market-specific rules; every English rule the market set does not restate still applies, and when a localized file contradicts an English workflow rule (for example the inbox selection in `modes/pipeline.md`), the English rule wins. This never adds a file the mode's section does not load: `triage` still loads only its mode file. Never run a mode from the localized `_shared.md` alone or improvise its steps. With a list, use only the FIRST entry's evaluation-mode file for Blocks A-F; later entries contribute context, never a competing evaluation file. For every other file the mode's section below loads, read the English version first, then each declared directory's version, every distinct directory exactly once: a declared entry that resolves to the English `modes` directory is already covered by the English read, so never read it twice. A mode whose section loads no `_shared.md` (such as `triage`) still loads only its mode file. User-layer `_profile.md` and `_custom.md` remain under `modes/` in `DATA_ROOT`.
 
 ### Modes that require `_shared.md` + their mode file
@@ -261,11 +300,26 @@ the whole capture and buy nothing.
 ### Modes delegated to subagent
 
 For `scan`, `apply` (with Playwright), and `pipeline` (3+ URLs): launch as a worker/subagent with the resolved shared context + `_profile.md` (if exists) + `_custom.md` (if exists) + the resolved selected mode file injected into the worker prompt. If your CLI exposes an `Agent(...)` primitive, the call looks like this:
+=======
+### Standalone modes with profile and custom context
+
+Read `modes/_profile.md` (if exists) + `modes/_custom.md` (if exists) + `modes/{mode}.md`
+
+Applies to: `tracker`, `agent-inbox`, `deep`, `interview-prep`, `interview`, `regional/eu-swe`, `interview/plan`, `interview/practice`, `interview/debrief`, `latex`, `latex-tex`, `training`, `project`, `patterns`, `titles`, `upskill`, `followup`, `reply-watch`, `outcome`, `cover`, `email`, `add`, `offer-prep`, `discover`
+
+### Modes delegated to subagent
+
+For `scan`, `apply` (with Playwright), and `pipeline` (3+ URLs): launch as a worker/subagent with the content of `_shared.md` + `_profile.md` (if exists) + `_custom.md` (if exists) + `modes/{mode}.md` injected into the worker prompt. If your CLI exposes an `Agent(...)` primitive, the call looks like this:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ```python
 Agent(
   subagent_type="general-purpose",
+<<<<<<< HEAD
   prompt="[output language directive]\n\nPROJECT_ROOT: [resolved absolute PROJECT_ROOT]\nDATA_ROOT: [resolved absolute DATA_ROOT]\nRun every script from PROJECT_ROOT. Resolve User Layer paths against DATA_ROOT and every other path against PROJECT_ROOT.\n\n[content of modes/_shared.md (English first), then the resolved localized _shared.md when modes_dir provides one; for a modes_dir list, every distinct declared _shared.md once, skipping a declared entry that resolves to the English modes directory already read]\n\n[content of modes/_profile.md if exists]\n\n[content of modes/_custom.md if exists]\n\n[content of modes/{mode}.md (English first), then each declared modes_dir directory's version of that mode file, skipping a declared entry that resolves to the English modes directory already read; for an A-F evaluation, only the FIRST entry's evaluation-mode file, later entries contribute context]\n\nThese files layer: when a localized file contradicts an English workflow rule, follow the English rule.\n\n[invocation-specific data]",
+=======
+  prompt="[output language directive]\n\n[content of modes/_shared.md]\n\n[content of modes/_profile.md if exists]\n\n[content of modes/_custom.md if exists]\n\n[content of modes/{mode}.md]\n\n[invocation-specific data]",
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   description="career-ops {mode}"
 )
 ```

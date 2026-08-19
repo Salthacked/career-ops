@@ -1,35 +1,50 @@
+<<<<<<< HEAD
 import { resolveColumns, parseTrackerRow, linkedReportNumbers, reportUrlForNumbers } from './tracker-parse.mjs';
 import { parseScanHistoryLine, scanHistoryDataLines } from './lib/scan-history-columns.mjs';
 import { sectionKind } from './lib/pipeline-sections.mjs';
 import { applyInboxSkip, postingUrl } from './lib/inbox-skip.mjs';
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Portals write closure banners with typographic punctuation and accents:
 // WTTJ renders "Cette offre n’est plus disponible." with U+2019, not ASCII "'".
 // A pattern spelled with a plain apostrophe silently never matches, so a clearly
 // expired posting fell through to `no_apply_control` → uncertain → never filtered.
 // Normalize once at the entry point and spell every pattern below in the
 // normalized alphabet: ASCII quotes, no diacritics, collapsed whitespace.
+<<<<<<< HEAD
 //
 // keepLineBreaks collapses a run of whitespace that held a line break to "\n"
 // instead of " ". Every run becomes one character either way, so the two forms
 // of a text line up index for index.
 function normalizeForMatch(text = '', { keepLineBreaks = false } = {}) {
+=======
+function normalizeForMatch(text = '') {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (typeof text !== 'string') return '';
   return text
     .replace(/[‘’ʼ′´`]/g, "'")
     .replace(/[“”″]/g, '"')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+<<<<<<< HEAD
     .replace(/\s+/g, (run) => (keepLineBreaks && run.includes('\n') ? '\n' : ' '));
+=======
+    .replace(/\s+/g, ' ');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 const HARD_EXPIRED_PATTERNS = [
   /job (is )?no longer available/i,
+<<<<<<< HEAD
   // "is no longer open" must stay on one sentence of the job copy. "no longer
   // open to relocation only" is prose about who may apply, not a closed posting,
   // but "no longer open to applicants" is a closure unless a qualifier narrows it
   // ("to candidates outside Canada").
   /\bjob\b[^.!?\n]{0,120}?\b(?:is|was) no longer open(?!\s+to\b(?!\s+(?:new\s+|all\s+|further\s+)?(?:applicants?|applications?|candidates?|submissions?|everyone|anyone|the\s+public)\b(?!\s+(?:outside|in|from|who|based|residing|living|located|within|except|other|without|that|with|currently|not)\b)))\b/i,
+=======
+  /job.*no longer open/i,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Generalized "filled" signal. The old /position has been filled/ missed the
   // phrasing SPA ATSs (Phenom, e.g. careers.icf.com) inject on a filled req —
   // "the job you are trying to apply for has been filled" — so those pages
@@ -112,6 +127,7 @@ const HARD_EXPIRED_PATTERNS = [
   /(?<!\bbe\s)closed on \d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i,
   /(?<!\bbe\s)closed on (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2}/i,
   /diese stelle (ist )?(nicht mehr|bereits) besetzt/i,
+<<<<<<< HEAD
   // VDAB keeps a closed vacancy's page, "Solliciteer nu" button and all, under
   // this banner.
   /deze vacature is niet meer gepubliceerd/i,
@@ -120,6 +136,8 @@ const HARD_EXPIRED_PATTERNS = [
   // an FAQ button such as "Can I apply from anywhere?", which reads as an Apply
   // control, so this has to be a hard pattern.
   /\boferta cerrada el \d{1,2}\/\d{1,2}\/\d{4}/i,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // French closure banners. Spelled accent-free on purpose: normalizeForMatch
   // strips diacritics, so "expiree" here matches "expirée" on the page.
   /offre (expiree|n'est plus disponible)/i,
@@ -129,6 +147,7 @@ const HARD_EXPIRED_PATTERNS = [
   /ce poste n'est plus (disponible|a pourvoir|ouvert)/i,
   /recrutement (termine|cloture)/i,
   /candidatures (closes|cloturees)/i,
+<<<<<<< HEAD
   // Polish (pracuj.pl and boards on the same layout keep an archived offer
   // online, "Aplikuj" button included, and say it is closed only in a banner).
   // Spelled in the normalized alphabet: normalizeForMatch() folds ą/ń/ż but
@@ -152,6 +171,8 @@ const HARD_EXPIRED_PATTERNS = [
   // read no_apply_control (uncertain), so scan --verify never dropped it.
   // Spelled in the normalized alphabet (ú -> u).
   /\bo anuncio que procura expirou\b/i,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ];
 
 const LISTING_PAGE_PATTERNS = [
@@ -246,6 +267,7 @@ const APPLY_PATTERNS = [
   /panelu aplikowania/i,
   // Accent-free: apply controls go through normalizeForMatch too ("wyślij" → "wyslij").
   /wyslij (cv|aplikacj)/i,
+<<<<<<< HEAD
   // Dutch (VDAB, Recruitee career sites in Dutch): "Solliciteer nu", "Solliciteren".
   /\bsollicit(?:eer|eren)\b/i,
   // Spanish (getManfred): "¡Apúntame!", "sign me up". Not the verb "aplicar":
@@ -289,6 +311,8 @@ const APPLY_PATTERNS = [
   // and only at the start of the label.
   /^(?:ga til|send) s[øo]knad(?:en)?(?![\p{L}\p{M}])/iu,
   /^s[øo]k (?:pa (?:denne |den )?(?:stillingen|jobben)|stillingen|her|na)(?![\p{L}\p{M}])/iu,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ];
 
 // CareerViet prints the application deadline in the posting's info block as
@@ -382,6 +406,7 @@ function opensTimeOrConditionClause(lines, match) {
   return DEADLINE_NOUN_START.test(match[0]) && ETTER_BEFORE_MATCH.test(lines.slice(0, match.index));
 }
 
+<<<<<<< HEAD
 // `lines` keeps its line breaks (normalizeForMatch with keepLineBreaks). The
 // patterns match on the joined text, as every other check here does, so a
 // banner broken over two lines still matches; only the clause test sees the
@@ -471,6 +496,11 @@ export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '',
   const bodyLines = normalizeForMatch(rawBodyText, { keepLineBreaks: true });
   const bodyText = bodyLines.replace(/\n/g, ' ');
   const applyControls = (Array.isArray(rawApplyControls) ? rawApplyControls : []).map((control) => normalizeForMatch(control));
+=======
+export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '', bodyText: rawBodyText = '', applyControls: rawApplyControls = [] } = {}) {
+  const bodyText = normalizeForMatch(rawBodyText);
+  const applyControls = (Array.isArray(rawApplyControls) ? rawApplyControls : []).map(normalizeForMatch);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (status === 404 || status === 410) {
     return { result: 'expired', code: 'http_gone', reason: `HTTP ${status}` };
@@ -487,13 +517,18 @@ export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '',
   // 429 belongs with 403/503: rate limiting is the board throttling US, never
   // evidence the posting is gone. Its body is a short "Too Many Requests", well
   // under MIN_CONTENT_CHARS, so without this it fell through to
+<<<<<<< HEAD
   // insufficient_content, which then read as `expired` — and an expired result is
+=======
+  // insufficient_content and read as `expired` — and an expired result is
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // written to scan-history as skipped_expired, whose URL every later scan
   // dedup-skips (indefinitely, unless scan_history.recheck_after_days is set).
   // Scanning harder is exactly what earns a 429, so this compounds.
   if (status === 403 || status === 429 || status === 503) {
     return { result: 'uncertain', code: 'access_blocked', reason: `HTTP ${status} (access blocked, likely anti-bot)` };
   }
+<<<<<<< HEAD
   // 401 and 451 refuse the REQUEST, not the posting: a sign-in wall, and a
   // posting withheld for legal reasons, usually by region. AGENTS.md: "a
   // login/error page is unconfirmed, not closed". Both bodies are short error
@@ -503,6 +538,8 @@ export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '',
     const why = status === 401 ? 'sign-in required' : 'unavailable for legal reasons, usually by region';
     return { result: 'uncertain', code: 'access_blocked', reason: `HTTP ${status} (${why})` };
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Any other 5xx is a transient origin error (502/504 gateway hiccups, 500s
   // during deploys), not evidence the posting is gone. Without this guard the
   // short error body ("502 Bad Gateway / nginx") falls through to the

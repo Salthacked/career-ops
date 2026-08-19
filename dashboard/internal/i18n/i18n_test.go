@@ -16,7 +16,10 @@ func TestStatusLabel(t *testing.T) {
 		{"offer", "Offer", "Teklif", "Oferta"},
 		{"hired", "Hired", "İşe Alındı", "Contratada"},
 		{"responded", "Responded", "Yanıt Verildi", "Respondida"},
+<<<<<<< HEAD
 		{"assessment", "Assessment", "Değerlendirme", "Prueba"},
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		{"applied", "Applied", "Başvuruldu", "Aplicada"},
 		{"evaluated", "Evaluated", "Değerlendirildi", "Evaluada"},
 		{"skip", "SKIP", "Uygun Değil", "OMITIR"},
@@ -144,17 +147,22 @@ func TestRuntimeLanguageManagement(t *testing.T) {
 		t.Errorf("after SetLang(\"fr\"), GetLang() = %q; want \"en\"", GetLang())
 	}
 
+<<<<<<< HEAD
 	// Test ToggleLang. It CYCLES every language rather than flipping between
 	// two: this assertion used to read Tr -> En, which was written before
 	// Spanish existed and left Es unreachable from the toggle key. See
 	// TestToggleLangReachesEveryLanguage.
 	SetLang("en")
+=======
+	// Test ToggleLang
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	ToggleLang()
 	if Current != &Tr || GetLang() != "tr" {
 		t.Errorf("after ToggleLang() from En, GetLang() = %q; want \"tr\"", GetLang())
 	}
 
 	ToggleLang()
+<<<<<<< HEAD
 	if Current != &Es || GetLang() != "es" {
 		t.Errorf("after ToggleLang() from Tr, GetLang() = %q; want \"es\"", GetLang())
 	}
@@ -162,6 +170,10 @@ func TestRuntimeLanguageManagement(t *testing.T) {
 	ToggleLang()
 	if Current != &En || GetLang() != "en" {
 		t.Errorf("after ToggleLang() from Es, GetLang() = %q; want \"en\"", GetLang())
+=======
+	if Current != &En || GetLang() != "en" {
+		t.Errorf("after ToggleLang() from Tr, GetLang() = %q; want \"en\"", GetLang())
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 }
 

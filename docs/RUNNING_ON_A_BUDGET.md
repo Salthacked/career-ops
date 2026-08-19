@@ -59,6 +59,7 @@ Inside Claude Code, `/status` reports the active login and shows an API-key row 
 
 `ANTHROPIC_AUTH_TOKEN` and the cloud-provider switches (`CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`) take precedence too, so check those if a stray key is not the culprit.
 
+<<<<<<< HEAD
 ### A settings.json helper can bring the key back
 
 Even with the environment clean, `~/.claude/settings.json` can set `apiKeyHelper` — a script Claude Code runs to produce an API key on every request. When it is set, that key wins over your subscription login, so the steps above alone will not fix billing.
@@ -82,6 +83,11 @@ Project-level `.claude/settings.json` and `~/.claude/settings.local.json` can se
 ### The batch mode is the exception worth knowing
 
 `batch/batch-runner.sh` drives `claude -p` workers by default, and the headless path does not use the interactive login. If you want batch runs on your subscription rather than on credits, generate a long-lived token once:
+=======
+### The batch mode is the exception worth knowing
+
+`batch/batch-runner.sh` drives `claude -p` workers, and the headless path does not use the interactive login. If you want batch runs on your subscription rather than on credits, generate a long-lived token once:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ```bash
 claude setup-token          # requires an active Claude subscription
@@ -157,6 +163,7 @@ To configure OpenCode with a custom provider:
 > `openai-eval.mjs`, `openai-tailor.mjs` — see `.env.example`. That is a
 > separate path from running a CLI as your engine.)
 
+<<<<<<< HEAD
 > **Headless runs need a model in config.** `opencode run` resolves its model
 > from the top-level `model` key (format `provider/model`, so an OpenRouter id
 > that itself contains a slash reads `openrouter/vendor/model:free`). Scripts
@@ -175,6 +182,12 @@ curl -s https://openrouter.ai/api/v1/models \
 Prefer a large context window for career-ops: the batch paths send many rows in
 a single prompt and parse strict JSON back, so a small context or a chatty small
 model both fail the parse.
+=======
+   # For Windows PowerShell:
+   $env:OPENAI_API_BASE="https://openrouter.ai/api/v1"
+   $env:OPENAI_API_KEY="your_openrouter_api_key_here"
+   ```
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ### Kimi K2.5 via OpenCode (Verified)
 
 > **Kimi the model, not Kimi the CLI.** This recipe runs the Kimi K2.5 *model* through the **OpenCode** CLI. That is a different thing from using the standalone **Kimi CLI** as your host (see [Supported CLIs](SUPPORTED_CLIS.md)). The names collide; the setups don't. Follow the steps below inside OpenCode.
@@ -280,6 +293,10 @@ When choosing a budget-friendly model, you need strong reasoning capabilities to
 | **GLM-4-Air / GLM-4** | Zhipu AI / OpenRouter | Very Cheap | Reliable multi-turn reasoning and JSON/Markdown generation. |
 | **Gemini 2.5 Flash** | Google AI Studio | Free Tier (15 RPM) | Available via the standalone script `node gemini-eval.mjs`. Excellent for zero-cost low-volume runs, but subject to rate limits. |
 | **Kimi K2.5** | Moonshot AI | API pricing applies | Verified with OpenCode using the Moonshot OpenAI-compatible endpoint. Produces structured Markdown suitable for Career-Ops evaluations. See the verified OpenCode recipe below. |
+<<<<<<< HEAD
+=======
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 
 > **Standalone evaluator (no CLI config needed):** every OpenAI-compatible provider above (DeepSeek, Qwen, GLM, Together, Groq, OpenRouter, Requesty, Cheaper Inference, API Route, Runcrate, …) works directly through `node openai-eval.mjs` — just set a base URL, model, and key:
@@ -391,8 +408,11 @@ When choosing a budget-friendly model, you need strong reasoning capabilities to
 
 > NVIDIA NIM also works (hosted `https://integrate.api.nvidia.com/v1` or a self-hosted container's `/v1`), e.g. `--model meta/llama-3.3-70b-instruct`. The hosted free tier can queue for minutes, so raise `OPENAI_TIMEOUT_MS` above the 300s default.
 
+<<<<<<< HEAD
 > **Output cap (`CAREER_OPS_MAX_TOKENS`, default `32768`).** `openai-eval.mjs` and `openai-tailor.mjs` send this as `max_tokens` (as `max_completion_tokens` to `api.openai.com`, whose reasoning models reject `max_tokens`). Without a cap, OpenRouter reserves credit for the model's whole output window before generating anything and answers **HTTP 402** when your balance cannot cover that reservation, even when the report itself costs cents. The default holds a full A-G report (about 9K tokens) plus the reasoning a thinking model spends first. If you see a 402 on a low balance, lower it (`CAREER_OPS_MAX_TOKENS=16384`); if the script warns that the reply stopped at the cap, raise it. `openai-tailor.mjs` saves nothing in that case, since a CV cut off at the cap is missing its last sections. `openrouter-runner.mjs` (`npm run or:*`) reads the same variable, but its default stays at 8192: raise it there when a pinned reasoning model's evaluation fails as cut off at `max_tokens`.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## 5. Local LLM Tradeoffs (Ollama / Llama.cpp)
 
 Running a model 100% locally via Ollama is completely free, but it comes with significant tradeoffs:
@@ -509,9 +529,15 @@ node openai-eval.mjs \
 ```
 
 **Approximate Token Usage:**
+<<<<<<< HEAD
 - **Input:** ~32,000 tokens. The static prefix alone is **29,341**: the script sends `modes/_shared.md` (7,307) plus `modes/oferta.md` (22,034) as the system prompt, and your `cv.md` and the JD come on top of that. Measured on 4 November 2026 with the command below.
 - **Output:** ~1,000 tokens (the A-G evaluation report).
 - **Cost:** at DeepSeek V3 prices (~$0.14/1M input, ~$0.28/1M output), roughly **$0.005 per evaluation**. Still cheap, and cheap enough that the number below matters more than this one.
+=======
+- **Input:** ~20,000 tokens. The static prefix alone is **17,728**: the script sends `modes/_shared.md` (4,127) plus `modes/oferta.md` (13,601) as the system prompt, and your `cv.md` and the JD come on top of that.
+- **Output:** ~1,000 tokens (the A-G evaluation report).
+- **Cost:** at DeepSeek V3 prices (~$0.14/1M input, ~$0.28/1M output), roughly **$0.003 per evaluation**. Still cheap, and cheap enough that the number below matters more than this one.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Measure it yourself rather than trusting this paragraph, because these files grow with every release:
 
@@ -525,11 +551,16 @@ for (const f of ['modes/_shared.md','modes/oferta.md','AGENTS.md'])
 
 ### What the default path costs (this is the number most people are actually paying)
 
+<<<<<<< HEAD
 The figures above are for the standalone script. **If you paste a job URL into your CLI instead, the agent loads `AGENTS.md` (23,430) + `modes/_shared.md` (7,307) + `modes/oferta.md` (22,034) = about 53,000 tokens of instructions per evaluation** (measured on 4 November 2026 with the command above), before your CV, the job description, or any tool output. That is the real floor of an interactive evaluation, and it is why a long session of pasting URLs burns a quota that a batch of standalone script calls would not.
+=======
+The figures above are for the standalone script. **If you paste a job URL into your CLI instead, the agent loads `AGENTS.md` (8,285) + `modes/_shared.md` (4,127) + `modes/oferta.md` (13,601) = about 26,000 tokens of instructions per evaluation**, before your CV, the job description, or any tool output. That is the real floor of an interactive evaluation, and it is why a long session of pasting URLs burns a quota that a batch of standalone script calls would not.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Two things follow from that, and they are the cheapest wins available:
 
 - **Batch beats pasting** when you have several roles: `batch/batch-runner.sh` reuses one worker instead of re-sending the instructions per role.
+<<<<<<< HEAD
 - **One evaluation is not the risk; unbounded research is.** A single evaluation used to be able to fan out into dozens of subagents and burn tens of millions of tokens (issue #1235). The modes now cap web research at five queries and forbid spawning subagents for it, so an evaluation stays bounded. If you write your own mode, keep that cap: it is the difference between a $0.005 evaluation and an exhausted five-hour limit.
 
 ### Measured: one Claude Code evaluation, per model
@@ -553,6 +584,9 @@ What to do with it:
 - **Haiku 4.5** is the cheapest on both views but not yet a drop-in: its scores ran ~0.5 higher than Opus and moved ±0.4 between identical runs, so double-check anything it puts near 4.0.
 
 These numbers age with every model and prompt release, and they predate the current tier models: `spend_tier` now maps to Haiku 5.5, Sonnet 5.5 and Opus 5.5 (the Spend Tier table in [`modes/_shared.md`](../modes/_shared.md)), and only Opus 5.5 is in the table above. Re-measure with `node evals/record-claude.mjs` (it spends real money; see [`evals/README.md`](../evals/README.md)).
+=======
+- **One evaluation is not the risk; unbounded research is.** A single evaluation used to be able to fan out into dozens of subagents and burn tens of millions of tokens (issue #1235). The modes now cap web research at five queries and forbid spawning subagents for it, so an evaluation stays bounded. If you write your own mode, keep that cap: it is the difference between a $0.003 evaluation and an exhausted five-hour limit.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ### Step 4: Tailor the CV HTML (~3,000 Tokens)
 

@@ -12,6 +12,7 @@
  * Run: node career-ops/dedup-tracker.mjs [--dry-run]
  */
 
+<<<<<<< HEAD
 import { readFileSync, copyFileSync, existsSync, mkdirSync, writeFileSync, unlinkSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -24,6 +25,15 @@ import {
   resolveWorkspaceRoot, containedReportFile, reportUrlToken,
 } from './tracker-utils.mjs';
 import { resolveColumns, parseTrackerRow, isUnsetUrlCell, normalizeVia, extractReqNumber, extractTrackerReportLinks, parseScore, normalizeTextKey } from './tracker-parse.mjs';
+=======
+import { readFileSync, copyFileSync, existsSync, mkdirSync } from 'fs';
+import { dirname } from 'path';
+import { fileURLToPath } from 'url';
+import {
+  openTrackerTransaction, rebuildRow, resolveTrackerPath, normalizeCompany,
+} from './tracker-utils.mjs';
+import { resolveColumns, parseTrackerRow, normalizeVia } from './tracker-parse.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { validateFlags } from './lib/cli-flags.mjs';
 
 const CAREER_OPS = getCareerOpsRoot();
@@ -31,9 +41,12 @@ const CAREER_OPS = getCareerOpsRoot();
 // (original). CAREER_OPS_TRACKER lets tests point the script at an isolated
 // fixture so the real user tracker is never touched.
 const APPS_FILE = resolveTrackerPath(CAREER_OPS);
+<<<<<<< HEAD
 // Report links resolve against the same root merge-tracker.mjs uses, so the
 // two tools read the same report for the same cell.
 const REPORTS_ROOT = resolveWorkspaceRoot(APPS_FILE);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── CLI args ────────────────────────────────────────────────────────
 // Same shape as scan-ats-full.mjs (#1633/PR #1635) and reply-watch.mjs
@@ -46,6 +59,10 @@ const USAGE = `Usage: node dedup-tracker.mjs [--dry-run]`;
 const cliArgs = process.argv.slice(2);
 
 validateFlags(cliArgs, KNOWN_FLAGS, USAGE);
+<<<<<<< HEAD
+=======
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const DRY_RUN = process.argv.includes('--dry-run');
 
 // Status advancement order (higher = more advanced in pipeline), keyed by
@@ -98,6 +115,60 @@ try {
 // Ensure the target tracker directory exists in both normal and fixture mode.
 mkdirSync(dirname(APPS_FILE), { recursive: true });
 
+<<<<<<< HEAD
+=======
+// Status advancement order (higher = more advanced in pipeline)
+// Aplicado > Rechazado because active application > terminal state
+const STATUS_RANK = {
+  // English canonicals (states.yml labels)
+  'skip': 0,
+  'discarded': 0,
+  'rejected': 1,
+  'evaluated': 2,
+  'applied': 3,
+  'responded': 4,
+  'interview': 5,
+  'offer': 6,
+  // Hired outranks everything: the accepted-job record must never lose a
+  // dedup contest to a repost row (aliases from templates/states.yml).
+  'hired': 7,
+  'accepted': 7,
+  'accept': 7,
+  // Spanish aliases — kept for backwards compat with existing tracker data
+  'no_aplicar': 0,
+  'no aplicar': 0,
+  'descartado': 0,
+  'descartada': 0,
+  'rechazado': 1,  // Terminal — below active states
+  'rechazada': 1,
+  'evaluada': 2,
+  'aplicado': 3,
+  'respondido': 4,
+  'entrevista': 5,
+  'oferta': 6,
+  'contratado': 7,
+  'contratada': 7,
+};
+
+/**
+ * Normalize tracker status text before ranking or comparing it.
+ *
+ * Existing trackers can contain bold Markdown wrappers or legacy dates appended
+ * to the status cell. Dedup needs the canonical status word only, in lowercase,
+ * so advanced-state protection works the same for old and new tracker rows.
+ *
+ * @param {string} status - Raw status cell from applications.md.
+ * @returns {string} Lowercase status key with Markdown/date noise removed.
+ */
+function normalizeStatus(status) {
+  return String(status ?? '')
+    .replace(/\*\*/g, '')
+    .replace(/\s+\d{4}-\d{2}-\d{2}.*$/, '')
+    .trim()
+    .toLowerCase();
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Convert a tracker status into its pipeline-advancement rank.
  *
@@ -165,7 +236,11 @@ function extractReportNum(reportStr) {
  * Determine whether two tracker rows point to the same exact report identity.
  *
  * Exact identity is stronger than fuzzy role matching: it may cluster rows
+<<<<<<< HEAD
  * even when an advanced status is present. Matching local report targets
+=======
+ * even when an advanced status is present. Matching bracketed report numbers
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * are that evidence. A shared tracker number alone is NOT — duplicate tracker
  * numbers are a known artifact of the old merge bug (verify-pipeline Check 12
  * exists because they never mean the same application), so a bare number match
@@ -176,7 +251,13 @@ function extractReportNum(reportStr) {
  * @returns {boolean} True when both rows represent the same report identity.
  */
 function sameReportIdentity(a, b) {
+<<<<<<< HEAD
   if (a.reportTarget != null && a.reportTarget === b.reportTarget) return true;
+=======
+  const reportA = extractReportNum(a.report);
+  const reportB = extractReportNum(b.report);
+  if (reportA !== null && reportA === reportB) return true;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return a.num === b.num && normalizeRole(a.role) === normalizeRole(b.role);
 }
 
@@ -413,6 +494,7 @@ if (!existsSync(APPS_FILE)) {
 }
 
 let trackerTransaction = null;
+<<<<<<< HEAD
 let statusHooks = null;
 let localToday = null;
 let committed = false;
@@ -425,6 +507,8 @@ const promotions = [];
 const removedInto = [];
 let preLiveNums = new Set();
 let liveNums = new Set();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 let COLMAP;
 if (!DRY_RUN) {
   try {
@@ -481,6 +565,7 @@ console.log(`📊 ${entries.length} entries loaded`);
 // Identical value at runtime, and the file stays greppable.
 // Pinned by tests/source-no-nul-bytes.test.mjs.
 const BLIND_KEY = '\u0000blind-via:';
+<<<<<<< HEAD
 
 // Pre-filter bucket for the pair-wise company gate below. Rows that could name
 // one employer under a different corporate form ("Acme Widgets, APC" vs "Acme
@@ -515,6 +600,8 @@ function sameCompany(a, b) {
   return left.key === right.key || corporateFormTokensMatch(left.tokens, right.tokens);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const groups = new Map();
 for (const entry of entries) {
   // Every row, including a blind `?` that groups by Via instead. The company
@@ -523,7 +610,11 @@ for (const entry of entries) {
   cachedCompany(entry);
   const key = String(entry.company).trim() === '?'
     ? BLIND_KEY + normalizeVia(entry.via || '')
+<<<<<<< HEAD
     : companyBucketKey(entry);
+=======
+    : normalizeCompany(entry.company);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!groups.has(key)) groups.set(key, []);
   groups.get(key).push(entry);
 }
@@ -693,6 +784,29 @@ for (const [company, companyEntries] of groups) {
       }
     }
 
+    // Merge notes from removed entries
+    let mergedNotes = String(keeper.notes || '').trim();
+    const originalNotes = mergedNotes;
+    for (let k = 1; k < cluster.length; k++) {
+      const dupNotes = String(cluster[k].notes || '').trim();
+      if (dupNotes && dupNotes !== 'N/A' && dupNotes !== '❌' && dupNotes !== 'pending' && dupNotes !== '-') {
+        if (!mergedNotes.includes(dupNotes)) {
+          mergedNotes = mergedNotes && mergedNotes !== 'N/A' && mergedNotes !== '-' ? `${mergedNotes}; ${dupNotes}` : dupNotes;
+        }
+      }
+    }
+
+    if (mergedNotes !== originalNotes) {
+      const lineIdx = keeper.lineIdx;
+      if (lineIdx !== undefined) {
+        const parts = lines[lineIdx].split('|').map(s => s.trim());
+        parts[COLMAP.notes] = mergedNotes;
+        lines[lineIdx] = rebuildRow(parts);
+        keeper.notes = mergedNotes;
+        console.log(`  📝 #${keeper.num}: notes merged`);
+      }
+    }
+
     // Remove duplicates
     for (let k = 1; k < cluster.length; k++) {
       const dup = cluster[k];
@@ -718,6 +832,7 @@ console.log(`\n📊 ${removed} duplicates removed`);
 if (!DRY_RUN && removed > 0) {
   const backupPath = `${APPS_FILE}.bak`;
   copyFileSync(APPS_FILE, backupPath);
+<<<<<<< HEAD
   // Loaded only when a status moves, so a run that just drops duplicates keeps
   // the import closure it always had.
   if (promotions.length > 0) {
@@ -765,11 +880,16 @@ if (!DRY_RUN && removed > 0) {
     console.log(`✅ Written to ${APPS_FILE} (backup: ${backupPath})`);
     committed = true;
   }
+=======
+  trackerTransaction.replace(lines.join('\n'));
+  console.log(`✅ Written to ${APPS_FILE} (backup: ${backupPath})`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } else if (DRY_RUN) {
   console.log('(dry-run — no changes written)');
 } else {
   console.log('✅ No duplicates found');
 }
+<<<<<<< HEAD
 preLiveNums = new Set(entries.map(e => e.num));
 liveNums = new Set(entries.filter(e => !committed || !linesToRemove.has(e.lineIdx)).map(e => e.num));
 } finally {
@@ -848,3 +968,8 @@ try {
 if (process.env.CAREER_OPS_DEDUP_STATS === '1') {
   console.error(`dedup-stats normalizes=${compareStats.normalizes} urlKeys=${compareStats.urlKeys} pairs=${compareStats.pairs}`);
 }
+=======
+} finally {
+  trackerTransaction?.close();
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

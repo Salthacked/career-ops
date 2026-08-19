@@ -65,6 +65,7 @@ export function looksLikeScoreCell(v) {
   return SCORE_CELL_RE.test(t) || t === 'N/A' || t === 'DUP' || t === '—' || t === '-';
 }
 
+<<<<<<< HEAD
 function foldScoreText(s) {
   // Fullwidth digits and a fullwidth dot or comma (a CJK keyboard, or a paste
   // from Word) are the same number. Leaving them out made the regex skip to
@@ -92,6 +93,8 @@ export function parseScore(s) {
   return m ? parseFloat(m[1].replace(',', '.')) : 0;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * A markdown table separator row: `|---|------|...|`, optionally with alignment
  * colons.
@@ -299,9 +302,14 @@ export function splitTrackerCells(line) {
  */
 export function detectColumns(lines, { allowTabs = false, allowIndentation = false } = {}) {
   for (const line of lines) {
+<<<<<<< HEAD
     if (!(allowIndentation ? line.trimStart() : line).startsWith('|')) continue;
     const cells = allowTabs ? splitTrackerCells(line) : line.split('|');
     const map = headerSchemaMap(cells.map(s => s.trim().toLowerCase()));
+=======
+    if (!line.startsWith('|')) continue;
+    const map = headerSchemaMap(line.split('|').map(s => s.trim().toLowerCase()));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (map) return map;
   }
   return null;
@@ -371,6 +379,7 @@ export function parseTrackerRow(line, colmap = LEGACY_COLMAP, { allowTabs = fals
 }
 
 /**
+<<<<<<< HEAD
  * Hash of every parsed cell of a tracker row except Status.
  *
  * A reviewer that shows a row, asks a human, and then hands the write to
@@ -443,6 +452,17 @@ export function extractReqNumber(notes) {
  *
  * @param {string} raw - Text after `](`, up to the closing paren.
  * @returns {string|null} The destination, or null when there is none.
+=======
+ * Extract report IDs referenced by one tracker Report cell.
+ *
+ * Both the numeric markdown label and the local report filename are returned.
+ * Keeping both makes tracker drift visible instead of silently trusting one
+ * side of a malformed link. External URLs are ignored even when their path
+ * happens to contain a reports/ segment.
+ *
+ * @param {string} reportCell - Raw Report cell value.
+ * @returns {number[]} Unique positive report IDs in encounter order.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 function markdownLinkDestination(raw) {
   const value = String(raw).trimStart();
@@ -475,6 +495,7 @@ function markdownLinkDestination(raw) {
   return destination ? destination.replace(/\\([\\()<> ])/g, '$1') : null;
 }
 
+<<<<<<< HEAD
 /**
  * Every markdown link in a string, as `{label, target}` in encounter order.
  *
@@ -521,6 +542,9 @@ export function soleMarkdownLink(value) {
 
 // parseMarkdownLinks plus each link's span in `value` (`end` exclusive).
 function scanMarkdownLinks(value) {
+=======
+function parseMarkdownLinks(value) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const links = [];
   let cursor = 0;
   while (cursor < value.length) {
@@ -535,11 +559,16 @@ function scanMarkdownLinks(value) {
         break;
       }
     }
+<<<<<<< HEAD
     // Any opener inside this label reaches the same closing bracket.
     // Once we exhaust the cell, there is no later complete label to try.
     if (labelEnd === -1) break;
     if (value[labelEnd + 1] !== '(') {
       cursor = labelEnd + 1;
+=======
+    if (labelEnd === -1 || value[labelEnd + 1] !== '(') {
+      cursor = labelStart + 1;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       continue;
     }
 
@@ -556,19 +585,28 @@ function scanMarkdownLinks(value) {
       }
     }
     if (linkEnd === -1) {
+<<<<<<< HEAD
       // Retry from after the label so a valid link inside a malformed
       // destination can still be found.
       cursor = labelEnd + 1;
+=======
+      cursor = labelStart + 1;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       continue;
     }
 
     const target = markdownLinkDestination(value.slice(labelEnd + 2, linkEnd));
+<<<<<<< HEAD
     if (target != null) links.push({ label: value.slice(labelStart + 1, labelEnd), target, start: labelStart, end: linkEnd + 1 });
+=======
+    if (target != null) links.push({ label: value.slice(labelStart + 1, labelEnd), target });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     cursor = linkEnd + 1;
   }
   return links;
 }
 
+<<<<<<< HEAD
 /**
  * The posting URL a tracker `URL` cell points at, in either written form.
  *
@@ -699,10 +737,44 @@ export function extractTrackerReportNumbers(reportCell, notesCell = '') {
     // before the number it points at, which is the order callers already saw.
     if (label != null) numbers.add(label);
     numbers.add(target);
+=======
+export function extractTrackerReportNumbers(reportCell) {
+  const value = String(reportCell ?? '').trim();
+  if (!value || value === '-' || value === '—') return [];
+
+  const numbers = new Set();
+  const numberFromTarget = (rawTarget) => {
+    const target = String(rawTarget).trim().replace(/^<|>$/g, '');
+    if (!target || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) return null;
+    const pathname = target.split(/[?#]/, 1)[0];
+    const match = pathname.match(/(?:^|[\\/])reports[\\/]0*(\d+)-/i)
+      || pathname.match(/(?:^|[\\/])0*(\d+)-[^\\/]*\.md$/i);
+    if (!match) return null;
+    const num = parseInt(match[1], 10);
+    return Number.isInteger(num) && num > 0 ? num : null;
+  };
+
+  const markdownLinks = parseMarkdownLinks(value);
+  for (const link of markdownLinks) {
+    const pathNum = numberFromTarget(link.target);
+    if (pathNum == null) continue;
+    const label = link.label.trim();
+    if (/^\d+$/.test(label)) {
+      const labelNum = parseInt(label, 10);
+      if (labelNum > 0) numbers.add(labelNum);
+    }
+    numbers.add(pathNum);
+  }
+
+  if (markdownLinks.length === 0) {
+    const pathNum = numberFromTarget(value);
+    if (pathNum != null) numbers.add(pathNum);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return [...numbers];
 }
 
+<<<<<<< HEAD
 export function linkedReportNumbers(reportCell, notesCell) {
   // Link syntax decides the Notes fallback, not a parsed target: `[1](<missing)`
   // is a present-but-invalid link and must not borrow a number from Notes. The
@@ -759,6 +831,8 @@ function scanNotesForReportLinks(notesCell) {
   return links;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Unicode-aware key for Via (agency) comparison.
  *
@@ -833,6 +907,7 @@ export function normalizeTextKey(value, separator = '') {
     .replace(/̇/gu, '')
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, separator)
     .trim();
+<<<<<<< HEAD
 }
 
 /**
@@ -889,4 +964,6 @@ export function reportUrlForNumbers(reportNumbers, reportsRoot, accept) {
     if (accept(url)) return url;
   }
   return null;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

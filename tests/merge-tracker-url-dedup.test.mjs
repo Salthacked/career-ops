@@ -1,25 +1,72 @@
 // tests/merge-tracker-url-dedup.test.mjs — URL-keyed deterministic dedup.
 //
+<<<<<<< HEAD
 // Drives the REAL merge-tracker.mjs CLI end-to-end against a temp tracker via
 // the CAREER_OPS_TRACKER / CAREER_OPS_ADDITIONS env hooks — the merge path is
 // where the bug lived, so asserting on the resulting tracker rows is what
 // actually proves the fix. normalizeUrl's own unit cases live in
 // tests/url-key.test.mjs.
 import { pass, fail, isolatedBatchStatePath } from './helpers.mjs';
+=======
+// Unit-tests normalizeUrl (pure), then drives the REAL merge-tracker.mjs CLI
+// end-to-end against a temp tracker via the CAREER_OPS_TRACKER /
+// CAREER_OPS_ADDITIONS env hooks — the merge path is where the bug lived, so
+// asserting on the resulting tracker rows is what actually proves the fix.
+import { pass, fail } from './helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import assert from 'node:assert';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 // The written cell is a markdown link since #3516; the KEY is its href, so the
 // assertions below read the href and check the rendering separately.
 import { extractCellUrl, extractReqNumber } from '../tracker-parse.mjs';
+=======
+import { normalizeUrl } from '../url-key.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MERGE = join(HERE, '..', 'merge-tracker.mjs');
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
+<<<<<<< HEAD
+=======
+// ───────────────────────── normalizeUrl (unit) ─────────────────────────
+console.log('normalizeUrl()');
+ok('strips utm_* and gh_src, keeps gh_jid', () => {
+  const a = normalizeUrl('https://careers.airbnb.com/positions/8028783?gh_jid=8028783&utm_source=x&gh_src=abc');
+  assert.equal(a, 'https://careers.airbnb.com/positions/8028783?gh_jid=8028783');
+});
+ok('lowercases host, forces https, drops trailing slash + fragment', () => {
+  assert.equal(normalizeUrl('HTTP://Jobs.Lever.co/Stripe/123/#apply'), 'https://jobs.lever.co/Stripe/123');
+});
+ok('query order does not matter (sorted)', () => {
+  assert.equal(normalizeUrl('https://x.com/j?b=2&a=1'), normalizeUrl('https://x.com/j?a=1&b=2'));
+});
+ok('two genuinely different postings stay different', () => {
+  assert.notEqual(
+    normalizeUrl('https://job-boards.greenhouse.io/doordashusa/jobs/8027044'),
+    normalizeUrl('https://job-boards.greenhouse.io/doordashusa/jobs/8026972'));
+});
+ok('idempotent', () => {
+  const once = normalizeUrl('https://X.com/a/?utm_source=y');
+  assert.equal(once, normalizeUrl(once));
+});
+ok('anything that is not an http(s) posting yields NO key', () => {
+  assert.equal(normalizeUrl(''), '');
+  assert.equal(normalizeUrl(null), '');
+  // Non-http references and placeholders must not become comparable values.
+  // The earlier lowercased-string fallback gave every one of these a key, so
+  // two unrelated employers whose report said "N/A" matched each other.
+  for (const v of ['local:jds/foo.md', 'N/A', 'n/a', 'TBD', '—', '-', 'none', 'see email']) {
+    assert.equal(normalizeUrl(v), '', `${JSON.stringify(v)} must yield no key`);
+  }
+});
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ───────────────────────── merge-tracker (integration) ─────────────────────────
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | URL |';
 const SEP = '|---|---|---|---|---|---|---|---|---|---|';
@@ -42,6 +89,7 @@ function addTsv(env, name, cols) {
   writeFileSync(join(env.addDir, name), cols.join('\t'));
 }
 function runMerge(env, args = []) {
+<<<<<<< HEAD
   // Pin the data root and the batch state to the fixture and drop every other
   // CAREER_OPS_* override, the way merge-tracker-cli-roots.test.mjs does.
   // Spreading process.env alone let CAREER_OPS_ROOT, CAREER_OPS_DATA_DIR,
@@ -58,6 +106,12 @@ function runMerge(env, args = []) {
   delete childEnv.CAREER_OPS_DATA_DIR;
   delete childEnv.CAREER_OPS_CODE_ROOT;
   return execFileSync('node', [MERGE, '--allow-headerless', ...args], { encoding: 'utf-8', env: childEnv });
+=======
+  return execFileSync('node', [MERGE, ...args], {
+    encoding: 'utf-8',
+    env: { ...process.env, CAREER_OPS_TRACKER: env.tracker, CAREER_OPS_ADDITIONS: env.addDir },
+  });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 function trackerRows(env) {
   // Exclude the markdown separator PRECISELY (not any `---`) so rows whose URL
@@ -74,10 +128,13 @@ function urlCell(row) {
   // split() yields a leading and trailing empty from the surrounding pipes.
   return cells[cells.length - 2] ?? '';
 }
+<<<<<<< HEAD
 /** The posting URL the row keys on, whichever form the cell is written in. */
 function urlHref(row) {
   return extractCellUrl(urlCell(row));
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const cleanup = (env) => rmSync(env.base, { recursive: true, force: true });
 
 console.log('\nmerge-tracker — deterministic URL dedup');
@@ -105,11 +162,15 @@ ok('a NEW row is written WITH its URL (the key must exist to ever match)', () =>
     runMerge(env);
     const rows = trackerRows(env);
     assert.equal(rows.length, 1);
+<<<<<<< HEAD
     assert.equal(urlHref(rows[0]), url, 'new row carries its posting URL');
     // ...and carries it as a labelled link (#3516) rather than a bare 141-char
     // URL. The label is derived, so it is asserted exactly: a hand-rolled one
     // could contain a pipe and shift every later column.
     assert.equal(urlCell(rows[0]), `[greenhouse](${url})`, 'new row renders the URL as a labelled markdown link');
+=======
+    assert.equal(urlCell(rows[0]), url, 'new row carries its posting URL');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     // …and the key is live immediately: a second TSV for a DIFFERENT posting at
     // the same company, with a fuzzy-matching title, must not collapse into it.
@@ -133,10 +194,14 @@ ok('THE REGRESSION: a 9-col re-eval UPDATES a URL-bearing row, never duplicates 
     const rows = trackerRows(env);
     assert.equal(rows.length, 1, `expected the row to be UPDATED, got ${rows.length} rows (duplicate)`);
     assert.ok(rows[0].includes('4.4/5'), 're-eval score written through');
+<<<<<<< HEAD
     // The row was written in the PRE-#3516 bare form and the addition carries
     // no url at all: the key must survive both the missing field and the cell's
     // change of form.
     assert.equal(urlHref(rows[0]), url, 'the row kept its key');
+=======
+    assert.equal(urlCell(rows[0]), url, 'the row kept its key');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } finally { cleanup(env); }
 });
 
@@ -172,7 +237,11 @@ ok('an update keeps the URL cell (key survives a re-eval)', () => {
     runMerge(env);
     const rows = trackerRows(env);
     assert.equal(rows.length, 1);
+<<<<<<< HEAD
     assert.equal(urlHref(rows[0]), url, 'update path did not blank the URL cell');
+=======
+    assert.equal(urlCell(rows[0]), url, 'update path did not blank the URL cell');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     assert.ok(rows[0].includes('4.4/5'), 're-eval score written through');
   } finally { cleanup(env); }
 });
@@ -223,7 +292,11 @@ ok('URL match → status never downgrades (monotonic funnel)', () => {
     assert.equal(rows.length, 1);
     assert.ok(rows[0].includes('Interview'), 'status stays Interview, not downgraded to Evaluated');
     assert.ok(rows[0].includes('4.3/5'), 'score advances via LWW');
+<<<<<<< HEAD
     assert.ok(rows[0].includes('✅'), 'PDF ✅ is not lost to a ❌ re-evaluation (monotonic)');
+=======
+    assert.ok(rows[0].includes('✅'), 'PDF ✅ is not lost to a ❌ re-eval (monotonic)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } finally { cleanup(env); }
 });
 
@@ -271,7 +344,11 @@ ok('--backfill-urls fills empty url from the linked report, idempotently', () =>
 });
 
 // NOTE: an earlier revision of this PR also guarded against an unscoreable
+<<<<<<< HEAD
 // re-evaluation (N/A → parseScore 0) overwriting a real score on a URL match. That
+=======
+// re-eval (N/A → parseScore 0) overwriting a real score on a URL match. That
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // guard is gone, deliberately: the hazard is neither URL-specific nor this
 // PR's. On pristine main an N/A re-eval already overwrites a real score through
 // the report-number tier — #2411 made re-evals write through in both
@@ -345,6 +422,7 @@ ok('--backfill-urls resolves a ROOT-relative reports/ link (the P0 regression)',
   } finally { cleanup(env); }
 });
 
+<<<<<<< HEAD
 // ─────────────── aggregator URLs are not requisition identities ───────────────
 //
 // The four cases below are one controlled contrast: same company, same role
@@ -894,6 +972,8 @@ ok('a re-evaluation of the same report updates the row across bare URL vs ?lang=
   } finally { cleanup(env); }
 });
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ok('row with `---` in its URL (Workday slug) stays visible to dedup', () => {
   const env = makeEnv();
   try {
@@ -910,6 +990,7 @@ ok('row with `---` in its URL (Workday slug) stays visible to dedup', () => {
     assert.ok(rows[0].includes('4.0/5'), 'the row was found and LWW-updated');
   } finally { cleanup(env); }
 });
+<<<<<<< HEAD
 
 // runMerge spreads process.env and overrides only CAREER_OPS_TRACKER and
 // CAREER_OPS_ADDITIONS, so CAREER_OPS_ROOT, CAREER_OPS_DATA_DIR,
@@ -946,3 +1027,5 @@ ok('the merge ignores a batch-state inherited from the environment', () => {
     cleanup(env);
   }
 });
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

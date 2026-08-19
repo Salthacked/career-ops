@@ -1,5 +1,9 @@
 // tests/providers/vdab.test.mjs
+<<<<<<< HEAD
 import { pass, fail, ROOT, rmSync } from '../helpers.mjs';
+=======
+import { pass, fail, ROOT } from '../helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
@@ -258,6 +262,7 @@ try {
     const withTmpCwd = async (setup, run) => {
       const tmp = mkdtempSync(join(tmpdir(), 'career-ops-vdab-fallback-'));
       const cwdBefore = process.cwd();
+<<<<<<< HEAD
       const rootEnvBefore = { root: process.env.CAREER_OPS_ROOT, dir: process.env.CAREER_OPS_DATA_DIR };
       try {
         setup(tmp);
@@ -272,6 +277,14 @@ try {
         else process.env.CAREER_OPS_DATA_DIR = rootEnvBefore.dir;
         process.chdir(cwdBefore);
         rmSync(tmp, { recursive: true, force: true });
+=======
+      try {
+        setup(tmp);
+        process.chdir(tmp);
+        return await run();
+      } finally {
+        process.chdir(cwdBefore);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       }
     };
 
@@ -324,6 +337,7 @@ try {
   } else {
     fail(`vdab.fetch() partial-success threw=${partialThrew}, result=${JSON.stringify(partial)}`);
   }
+<<<<<<< HEAD
   // ...but the failed keyword was never read, so the result says the board is
   // partial: scan.mjs logs it partial instead of reachable.
   if (partial?.truncated?.reason === 'fetch-error' && partial.truncated.fetched === 0) {
@@ -341,6 +355,8 @@ try {
   } else {
     fail(`vdab.fetch() all-answer result = ${bothAnswer.length} jobs, truncated=${JSON.stringify(bothAnswer.truncated)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // fetch() — every keyword fails → total outage, throws
   let totalOutageThrew = false;

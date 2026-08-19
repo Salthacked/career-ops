@@ -1,6 +1,7 @@
 import { defineConfig } from 'playwright/test';
 
 export default defineConfig({
+<<<<<<< HEAD
   testDir: './tests/cv-visual',
   testMatch: ['**/*.spec.mjs', '**/*.test.mjs'],
   fullyParallel: false,
@@ -8,6 +9,13 @@ export default defineConfig({
   retries: 0,
   // Missing baselines require an explicit, reviewed Linux update.
   updateSnapshots: 'none',
+=======
+  testDir: './test/cv-visual',
+  testMatch: '**/*.spec.mjs',
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   timeout: 60_000,
   expect: { timeout: 10_000 },
   outputDir: 'test-results/cv-visual-results',

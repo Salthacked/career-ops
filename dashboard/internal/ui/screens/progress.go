@@ -135,8 +135,19 @@ func (m ProgressModel) renderHeader() string {
 	if total > 0 {
 		totalCount = m.metrics.FunnelStages[0].Count
 	}
+<<<<<<< HEAD
 	info := right.Render(fmt.Sprintf(i18n.Current.ProgressSummary, totalCount, avgScoreLabel(m.metrics.AvgScore)))
 	return oneLine(m.width, style, fitTitleBar(m.width, title, info))
+=======
+	info := right.Render(fmt.Sprintf(i18n.Current.ProgressSummary, totalCount, m.metrics.AvgScore))
+
+	gap := m.width - lipgloss.Width(title) - lipgloss.Width(info) - 4
+	if gap < 1 {
+		gap = 1
+	}
+
+	return style.Render(title + strings.Repeat(" ", gap) + info)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 func (m ProgressModel) renderFunnel() string {
@@ -294,6 +305,7 @@ func (m ProgressModel) renderRates() string {
 
 	sep := sepStyle.Render("  |  ")
 
+<<<<<<< HEAD
 	// Nothing applied means the three rates were never computed, so they are
 	// ABSENT rather than 0%. Printing the zero value put the user's search in
 	// the worst colour band before they had sent a single application; the em
@@ -314,6 +326,16 @@ func (m ProgressModel) renderRates() string {
 		renderRate(i18n.Current.RateInterview, m.metrics.InterviewRate) +
 		sep +
 		renderRate(i18n.Current.RateOffer, m.metrics.OfferRate)
+=======
+	rates := labelStyle.Render(i18n.Current.RateResponse) +
+		valueStyle.Foreground(responseColor).Render(fmt.Sprintf("%.1f%%", m.metrics.ResponseRate)) +
+		sep +
+		labelStyle.Render(i18n.Current.RateInterview) +
+		valueStyle.Foreground(interviewColor).Render(fmt.Sprintf("%.1f%%", m.metrics.InterviewRate)) +
+		sep +
+		labelStyle.Render(i18n.Current.RateOffer) +
+		valueStyle.Foreground(offerColor).Render(fmt.Sprintf("%.1f%%", m.metrics.OfferRate))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 	lines = append(lines, padStyle.Render(rates))
 
@@ -392,11 +414,25 @@ func (m ProgressModel) renderHelp() string {
 
 	keyStyle := lipgloss.NewStyle().Bold(true).Foreground(m.theme.Text)
 	descStyle := lipgloss.NewStyle().Foreground(m.theme.Subtext)
+<<<<<<< HEAD
 	brandPlain := "career-ops by santifer.io"
 	brand := lipgloss.NewStyle().Foreground(m.theme.Overlay).Render(brandPlain)
 	budget := m.width - 2
 	if budget < 1 {
 		budget = 1
+=======
+
+	brand := lipgloss.NewStyle().Foreground(m.theme.Overlay).Render("career-ops by santifer.io")
+
+	keys := keyStyle.Render("↑↓") + descStyle.Render(i18n.Current.HelpScroll) +
+		keyStyle.Render("PgUp/Dn") + descStyle.Render(i18n.Current.HelpPage) +
+		keyStyle.Render("t") + descStyle.Render(i18n.Current.HelpLanguage) +
+		keyStyle.Render("Esc") + descStyle.Render(i18n.Current.HelpBack)
+
+	gap := m.width - lipgloss.Width(keys) - lipgloss.Width(brand) - 2
+	if gap < 1 {
+		gap = 1
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 	keys := joinHelp(budget, []helpPiece{
 		{keyStyle.Render("↑↓") + descStyle.Render(i18n.Current.HelpScroll), false},

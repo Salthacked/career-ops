@@ -22,6 +22,7 @@
 // from a tested core script is a follow-up once both call sites are stable).
 export const SKILL_TOKENS = [
   // Languages
+<<<<<<< HEAD
   'JavaScript', 'TypeScript', 'Python3', 'Python', 'Ruby', 'Java', 'Golang', 'Rust', 'PHP',
   'Kotlin', 'Swift', 'Scala', 'Elixir', 'C\\+\\+', 'C#', 'C Sharp', '\\.NET', 'dotnet', 'SQL',
   // Frontend / frameworks
@@ -30,10 +31,21 @@ export const SKILL_TOKENS = [
   'Node\\.?js', 'NodeJS',
   // Data stores
   'MongoDB', 'Mongo', 'MySQL', 'PostgreSQL', 'Postgres', 'Redis', 'Elasticsearch',
+=======
+  'JavaScript', 'TypeScript', 'Python', 'Ruby', 'Java', 'Golang', 'Rust', 'PHP',
+  'Kotlin', 'Swift', 'Scala', 'Elixir', 'C\\+\\+', 'C#', '\\.NET', 'SQL',
+  // Frontend / frameworks
+  'React Native', 'React', 'Angular', 'Vue\\.?js', 'Svelte', 'Next\\.?js',
+  'Django', 'Flask', 'FastAPI', 'Rails', 'Laravel', 'Symfony', 'Spring',
+  'Node\\.?js', 'NodeJS',
+  // Data stores
+  'MongoDB', 'MySQL', 'PostgreSQL', 'Postgres', 'Redis', 'Elasticsearch',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'Snowflake', 'BigQuery', 'Databricks', 'DynamoDB', 'Cassandra',
   // APIs / messaging
   'GraphQL', 'gRPC', 'Kafka', 'RabbitMQ',
   // Cloud / infra
+<<<<<<< HEAD
   'AWS', 'Amazon Web Services', 'GCP', 'Google Cloud Platform', 'Google Cloud', 'Azure', 'Docker', 'Kubernetes', 'k8s', 'Terraform',
   'Ansible', 'Helm', 'Jenkins', 'GitHub Actions', 'GitLab CI', 'Git', 'CI/CD', 'CICD',
   'Prometheus', 'Grafana', 'Datadog', 'Supabase', 'Inngest', 'Linux',
@@ -91,6 +103,18 @@ export const SKILL_TOKENS = [
   // exist, but extraction runs over gap descriptions only, never the whole
   // report, so a location line can't reach it.
   'OpenTelemetry', 'OTel', 'ELK', 'Splunk', 'CloudWatch',
+=======
+  'AWS', 'GCP', 'Azure', 'Docker', 'Kubernetes', 'k8s', 'Terraform',
+  'Ansible', 'Helm', 'Jenkins', 'GitHub Actions', 'GitLab CI', 'CI/CD',
+  'Prometheus', 'Grafana', 'Datadog', 'Supabase', 'Inngest',
+  // Data / ML / AI
+  'PyTorch', 'TensorFlow', 'scikit-learn', 'Pandas', 'NumPy', 'Spark',
+  'Airflow', 'dbt', 'MLOps', 'MLflow', 'LangChain', 'LlamaIndex',
+  'Hugging Face', 'RAG', 'LLMs?', 'Prompt Engineering', 'Fine-?tuning',
+  'Computer Vision', 'NLP',
+  // Analytics / enterprise
+  'Tableau', 'Power BI', 'Looker', 'Salesforce', 'SAP',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // ── Certifications, frameworks and methodologies (added 2026-08-07) ──────
   // Every token above this line is an engineering tool. That made `upskill`
   // structurally blind to the gap class that actually screens out delivery and
@@ -138,6 +162,7 @@ export const SKILL_TOKENS = [
   //
   // 'SAFe' is NOT here either — it is handled case-sensitively below, for the
   // same reason 'Go' is: 'safe' is an everyday English word.
+<<<<<<< HEAD
 
   // ── Marketing / GTM / revenue operations (added 2026-08-30) ──────────────
   // The certification block above records that the vocabulary, not the scoring,
@@ -207,6 +232,8 @@ export const SKILL_TOKENS = [
   //                    a language term.
   //   'MOps'/'MMM'   — abbreviations whose expansions are already listed and
   //                    whose bare forms read as noise ("mops", "mmm").
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ];
 
 // 'SAFe' cannot join the case-insensitive list — "a safe environment", "safe to
@@ -234,6 +261,7 @@ export const SKILL_PATTERN = new RegExp(
 // language (punctuation like "Go," "Go/Rust" "(Go)" still counts).
 const GO_SKILL_PATTERN = /(?<!\w)Go(?![\w-])/;
 
+<<<<<<< HEAD
 // Where grammar capitalizes the first word, so a capital letter there says
 // nothing about meaning: the start of a line, after a sentence end, and after
 // a list marker. A plain line start counts because a line break in posting
@@ -325,6 +353,8 @@ const MODEL_SKILLS = new Set([
   'Computer Vision', 'NLP',
 ]);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // lowercase → canonical display casing, derived from SKILL_TOKENS by stripping
 // regex syntax ('Vue\\.?js' → 'Vue.js'). Keeps case-insensitive matches like
 // "graphql" resolving to the same key ("GraphQL") as the CV-known-skills set.
@@ -349,17 +379,25 @@ export const CANONICAL = {
   'nextjs': 'Next.js', 'next.js': 'Next.js',
   'llm': 'LLMs', 'llms': 'LLMs',
   'finetuning': 'Fine-tuning', 'fine-tuning': 'Fine-tuning',
+<<<<<<< HEAD
   'fine tuning': 'Fine-tuning',
   'power bi': 'Power BI',
   'github actions': 'GitHub Actions',
   'gitlab ci': 'GitLab CI',
   'ci/cd': 'CI/CD', 'cicd': 'CI/CD', 'ci cd': 'CI/CD',
+=======
+  'power bi': 'Power BI',
+  'github actions': 'GitHub Actions',
+  'gitlab ci': 'GitLab CI',
+  'ci/cd': 'CI/CD',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'hugging face': 'Hugging Face',
   'react native': 'React Native',
   'prompt engineering': 'Prompt Engineering',
   'computer vision': 'Computer Vision',
   'scikit-learn': 'scikit-learn',
   'c++': 'C++', 'c#': 'C#', '.net': '.NET',
+<<<<<<< HEAD
   // Other spellings of the same skill, each landing on the display name its
   // sibling token already resolves to (so a CV that writes "ReactJS" meets a JD
   // that asks for "React", and "Amazon Web Services" meets "AWS"). Spelled-out
@@ -381,6 +419,10 @@ export const CANONICAL = {
   'large language model': 'LLMs', 'large language models': 'LLMs',
   'retrieval-augmented generation': 'RAG', 'retrieval augmented generation': 'RAG',
   'natural language processing': 'NLP',
+=======
+  'nlp': 'NLP', 'rag': 'RAG', 'sql': 'SQL', 'aws': 'AWS', 'gcp': 'GCP',
+  'grpc': 'gRPC', 'dbt': 'dbt', 'mlops': 'MLOps', 'mlflow': 'MLflow',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Certifications / methodologies (2026-08-07). Uppercase display forms, since
   // DISPLAY lowercases its keys and these are acronyms rather than title-case
   // words — without these, "pmp" in a JD would canonicalize to "Pmp" and miss
@@ -403,6 +445,7 @@ export const CANONICAL = {
   'prince 2': 'PRINCE2',
   'lean six-sigma': 'Lean Six Sigma',
   'six-sigma': 'Six Sigma',
+<<<<<<< HEAD
   // Marketing / GTM (2026-08-30). Only ALTERNATE spellings need an entry —
   // DISPLAY already resolves a token to its own casing ('abm' -> 'ABM'), so a
   // single-spelling token like 'HubSpot' needs nothing here. What must be
@@ -439,6 +482,8 @@ export const CANONICAL = {
   // is strictly worse than the silence being fixed. Same rule as the
   // no-umbrella-aliases policy above: "cloud" must never count as knowing AWS.
   //
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // NOTE: no 'safe' entry here, deliberately. canonicalize() lowercases its
   // input before reading this map, so a 'safe' key would make
   // canonicalize('safe') return 'SAFe' — re-opening through the exported
@@ -464,6 +509,7 @@ export function canonicalize(token) {
 }
 
 /**
+<<<<<<< HEAD
  * Whether `line` lists fine-tuning as an entry of its own (see
  * LIST_ENTRY_SEPARATOR for why a piece closed by a colon is skipped).
  * @param {string} line
@@ -496,6 +542,8 @@ function mentionsFineTuning(text) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Extract the set of canonical skill names present in a free-text blob.
  * @param {string} text
  * @returns {Set<string>}
@@ -506,9 +554,14 @@ export function extractSkills(text) {
   for (const m of text.matchAll(SKILL_PATTERN)) {
     found.add(canonicalize(m[0]));
   }
+<<<<<<< HEAD
   if (GO_SKILL_PATTERN.test(text.replace(GO_VERB_OPENER, ' '))) found.add('Go');
   if (SAFE_CERT_PATTERN.test(text)) found.add('SAFe');
   if (EXCEL_SKILL_PATTERN.test(text.replace(EXCEL_VERB_OPENER, ' '))) found.add('Excel');
   if (mentionsFineTuning(text)) found.add('Fine-tuning');
+=======
+  if (GO_SKILL_PATTERN.test(text)) found.add('Go');
+  if (SAFE_CERT_PATTERN.test(text)) found.add('SAFe');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return found;
 }

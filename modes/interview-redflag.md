@@ -152,7 +152,11 @@ Compute a **red-flag score**:
 
 ## Step 5 — Generate Output
 
+<<<<<<< HEAD
 **Output routing:** Red-flag analysis is company-wide (signals aggregate across rounds regardless of role). Write to a single company-level file: `interview-prep/{company-slug}-redflags.md`. Create it if absent, and replace it if present. If sessions span multiple role slugs, note all roles in the header. Do not append to per-role intel files — those are role-specific, this is company-specific. This file is cross-referenced by the evaluation report's `## Risk Summary` block (see `modes/oferta.md`), which surfaces its warning level plus a relative link — keep the `**Warning level:**` line intact. A file written here never carries the `<!-- career-ops:redflags-unverified -->` marker (Step 1); the rewrite drops it, so the Risk Summary shows the new warning level.
+=======
+**Output routing:** Red-flag analysis is company-wide (signals aggregate across rounds regardless of role). Write to a single company-level file: `interview-prep/{company-slug}-redflags.md`. Create it if absent. If sessions span multiple role slugs, note all roles in the header. Do not append to per-role intel files — those are role-specific, this is company-specific. This file is cross-referenced by the evaluation report's `## Risk Summary` block (see `modes/oferta.md`), which surfaces its warning level plus a relative link — keep the `**Warning level:**` line intact.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Write the following structure:
 

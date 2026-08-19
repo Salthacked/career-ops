@@ -31,6 +31,7 @@
  *                                             # suite is in exactly one shard. See
  *                                             # tests/shard.mjs.
  *
+<<<<<<< HEAD
  *   A full run (anything but --only) waits for any other full run on this
  *   machine to finish first; CAREER_OPS_TEST_QUEUE=0 skips the wait. See
  *   lib/test-queue.mjs.
@@ -50,6 +51,11 @@
  * registration, no section number. The CV visual Playwright suite is the
  * exception: its dedicated workflow discovers tests/cv-visual/cv-visual.test.mjs.
  * Provider tests are one case of Node test auto-discovery
+=======
+ * NEW TESTS GO IN A FILE OF THEIR OWN, NOT IN A SECTION HERE.
+ * Anything matching tests/**\/*.test.mjs is auto-discovered — no registration,
+ * no section number. Provider tests are one case of this
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * (tests/providers/{name}.test.mjs), not the only one.
  *
  * Why it matters beyond tidiness: a numbered section means editing the end of
@@ -63,6 +69,7 @@
  */
 
 
+<<<<<<< HEAD
 import { execSync, execFileSync, spawn, spawnSync } from 'child_process';
 import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync as _rmSync, statSync, unlinkSync, realpathSync, symlinkSync, copyFileSync, openSync, closeSync } from 'fs';
 
@@ -97,6 +104,17 @@ import { getCareerOpsRoot } from './path-resolver.mjs';
 import { holdTestQueue } from './lib/test-queue.mjs';
 import { nodeFloor } from './lib/node-floor.mjs';
 import { parseShard, pickShard, runsInlineSections } from './tests/shard.mjs';
+=======
+import { execSync, execFile, execFileSync, spawn, spawnSync } from 'child_process';
+import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, statSync, unlinkSync, realpathSync, symlinkSync, copyFileSync } from 'fs';
+import { join, dirname, basename, delimiter } from 'path';
+import { tmpdir } from 'os';
+import { promisify } from 'util';
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+import { pass, fail, warn, run, lastRunFailure, formatRunFailure, fileExists, finish, ROOT, QUICK, NODE, getBash, toBashPath } from './tests/helpers.mjs';
+import { flagValue, hasFlag } from './lib/cli-flags.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * Read a repo-relative text file as UTF-8.
@@ -119,11 +137,14 @@ function readFile(path) {
   return content;
 }
 
+<<<<<<< HEAD
 function readOfertaMode() {
   return readFile('modes/oferta.md')
     .replace(/^\*\*\d+\. .+?\*\*\. Read `(modes\/oferta-signals\/[^`]+)` when .*$/gm, (_, file) => readFile(file));
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Normalize CRLF line endings to LF (#1771).
  *
@@ -147,6 +168,7 @@ const normalizeEol = (text) => text.replace(/\r\n/g, '\n');
  */
 const readTextLF = (path) => normalizeEol(readFile(path));
 
+<<<<<<< HEAD
 // An interrupted run still answers for the developer's data (#5113). A signal
 // handler only runs between two turns of the event loop, and most of this file
 // is synchronous: every discovered suite is awaited, so the loop turns there,
@@ -157,6 +179,8 @@ const readTextLF = (path) => normalizeEol(readFile(path));
 // handler there would only print the notice a second time.
 if (!hasFlag(process.argv, '--inline-child')) exitOnInterrupt();
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── Auto-discovered test files (issue #1440) ─────────────────────────────
 // Deterministic: recursive readdirSync with default lexicographic sort of
 // entry names — same order on every run and OS. No glob library, no
@@ -323,6 +347,7 @@ async function runDiscovered(filter = null, tools = null) {
     console.log(`  ❌ no test files matched${what ? ` ${what}` : ''} under tests/`);
     process.exit(1);
   }
+<<<<<<< HEAD
   // One file gains nothing from a child process, and --jobs 1 is the original
   // in-process loop below: the fallback when a parallel run looks wrong, and
   // the reference a parallel run is compared against.
@@ -852,6 +877,86 @@ if (NEEDS !== null) {
   finish();
 }
 
+=======
+  for (const f of files) {
+    const rel = f.slice(ROOT.length + 1);
+    const src = readFileSync(f, 'utf-8');
+    // Discovered suites run IN-PROCESS and share this suite's counters. A
+    // process.exit() inside one would terminate test-all mid-run with a forged
+    // exit code — every later section (and finish()) would silently never run.
+    // Refuse to import such a suite and fail loudly instead (#1916 regression).
+    if (/\bprocess\.exit\s*\(/.test(src)) {
+      fail(`${rel} calls process.exit() — discovered suites must use pass/fail from tests/helpers.mjs and never exit`);
+      continue;
+    }
+    // A node:test suite reports through node's OWN runner, which touches none
+    // of the counters above, and it runs its tests asynchronously AFTER the
+    // import resolves — so finish()'s process.exit() killed them mid-flight and
+    // discarded the result. A deliberately failing suite dropped into tests/
+    // printed "2049 passed, 0 failed / All tests passed" and exited 0
+    // (verified 2026-08-03). That silently covered all 16 node:test suites
+    // here, including every provider test: they only ever reported under a
+    // direct `node --test`.
+    //
+    // Run those in a child process and fold the real exit code into the
+    // counters. Importing them is what loses the result, so this cannot be
+    // fixed in finish(); it has to happen where the suite is invoked.
+    if (/from ['"]node:test['"]/.test(src)) {
+      const out = run(NODE, ['--test', f]);
+      if (out === null) {
+        const detail = lastRunFailure();
+        fail(`${rel} — node:test suite failed (exit ${detail?.status ?? '?'})`);
+        // Surface the runner's own summary; a bare "failed" is not actionable.
+        const tail = (detail?.stderr || detail?.stdout || '').split('\n').filter(Boolean).slice(-12);
+        for (const line of tail) console.log(`      ${line}`);
+      } else {
+        // Both reporters: TAP prints "# pass N", the default spec reporter
+        // prints "ℹ pass N". Cosmetic — the pass/fail verdict is the exit code.
+        const count = (out.match(/^(?:#|ℹ) pass (\d+)/m) ?? [])[1];
+        pass(`${rel} — node:test suite passed${count ? ` (${count} tests)` : ''}`);
+      }
+      continue;
+    }
+    // finish() prints the global summary and exits — inside a discovered suite
+    // it forges the verdict line and decapitates every suite sorting after it,
+    // sailing past the process.exit() check above (the exit lives in helpers).
+    if (/\bfinish\s*\(\s*\)/.test(src)) {
+      fail(`${f.slice(ROOT.length + 1)} calls finish() — only test-all.mjs may print the global summary; discovered suites use pass/fail and return`);
+      continue;
+    }
+    // Neither guard above survives contact with an uncaught THROW, which ends
+    // the run just as completely and rather more quietly: node unwinds straight
+    // out of test-all, finish() never prints its summary, and every suite
+    // sorting after this one silently never runs. That does not read as a
+    // broken suite — it reads as a finished one, so the screen of green above
+    // the cut looks like a pass. (Measured on a Windows box with no symlink
+    // privilege: tests/intake.test.mjs threw at import and took 2067 of 3693
+    // checks with it, with no verdict line at all — #2828.) A discovered suite
+    // is a guest, not a co-host: its crash is one failure, not the end of the
+    // run.
+    try {
+      await import(pathToFileURL(f).href);
+    } catch (err) {
+      fail(`${rel} — suite threw and was contained (${err?.code ?? err?.name ?? 'Error'}): ${err?.message ?? err}`);
+      // The throw site, not just the message: a suite that dies mid-import
+      // leaves no other clue how far it got.
+      for (const line of String(err?.stack ?? '').split('\n').slice(1, 4)) {
+        if (line.trim()) console.log(`      ${line.trim()}`);
+      }
+    }
+  }
+}
+
+// `--only=providers/x` must not read as "no filter": the discovered-test
+// runner exits 1 when a filter matches nothing, precisely so a path typo can
+// never turn CI green — and a silently dropped filter runs the whole suite
+// instead, which looks like a pass of the subset that was asked for.
+// `--only` supplied without a value must stay a usage error, not fall through
+// to "no filter": that would run everything and read as a pass of the subset
+// that was asked for — the same silent substitution this file's flag reading
+// was fixed for.
+const ONLY = hasFlag(process.argv, '--only') ? (flagValue(process.argv, '--only') ?? '') : null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 if (ONLY !== null) {
   if (ONLY === '' || ONLY.startsWith('--')) {
     console.log('  ❌ --only requires a path substring, e.g. --only providers/themuse');
@@ -925,6 +1030,7 @@ console.log('\n🧪 career-ops test suite\n');
 
 console.log('1. Syntax checks');
 
+<<<<<<< HEAD
 // RECURSIVE, and sharing its walk with `npm run lint` (#3419). This read the
 // repository root non-recursively, which covered 121 of the ~575 .mjs files
 // here and printed a `syntax OK` line for each one — so the 263 files under
@@ -954,13 +1060,32 @@ if (fastPassUnavailable) {
   // and nothing else here would show where they went.
   console.log(`  (the single-process parse did not run: ${fastPassUnavailable}; each file was checked with node --check instead)`);
 }
+=======
+const mjsFiles = readdirSync(ROOT).filter(f => f.endsWith('.mjs'));
+
+// `node --check` parses a file and exits; it runs no user code, touches no
+// shared state, and its result depends on nothing but that one file. Spawning
+// the 100+ root scripts one at a time was pure process-startup latency, so they
+// go through a bounded pool instead (#2387). Results are collected by index and
+// reported afterwards in the original readdir order, so the log stays
+// byte-identical to the sequential version regardless of completion order.
+const SYNTAX_POOL_SIZE = 8;
+const execFileAsync = promisify(execFile);
+const syntaxOk = new Array(mjsFiles.length);
+const syntaxDetail = new Array(mjsFiles.length);
+let nextSyntaxIdx = 0;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // A bare catch reports a child killed on timeout, or one that never spawned, as
 // "has syntax errors" — sending the reader hunting for a parse error that does
 // not exist. Keep enough of the child's own diagnosis to tell those apart.
 const describeCheckFailure = (err) => {
   if (err?.killed || err?.signal === 'SIGTERM' || err?.code === 'ETIMEDOUT') {
+<<<<<<< HEAD
     return `node --check timed out after ${NODE_CHECK_TIMEOUT_MS}ms${err.signal ? ` (signal ${err.signal})` : ''}`;
+=======
+    return `node --check timed out after 30000ms${err.signal ? ` (signal ${err.signal})` : ''}`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   const stderr = String(err?.stderr ?? '').trim();
   if (!stderr) return `no stderr (exit ${err?.code ?? 'unknown'})`;
@@ -970,11 +1095,33 @@ const describeCheckFailure = (err) => {
   return clipped.replace(/\n/g, '\n    ');
 };
 
+<<<<<<< HEAD
 mjsFiles.forEach((f, i) => {
   if (!syntaxErrors[i]) {
     pass(`${f} syntax OK`);
   } else {
     fail(`${f} has syntax errors\n    ${describeCheckFailure(syntaxErrors[i])}`);
+=======
+const syntaxWorker = async () => {
+  for (let i = nextSyntaxIdx++; i < mjsFiles.length; i = nextSyntaxIdx++) {
+    try {
+      await execFileAsync(NODE, ['--check', mjsFiles[i]], { cwd: ROOT, timeout: 30000 });
+      syntaxOk[i] = true;
+    } catch (err) {
+      syntaxOk[i] = false;
+      syntaxDetail[i] = describeCheckFailure(err);
+    }
+  }
+};
+await Promise.all(
+  Array.from({ length: Math.min(SYNTAX_POOL_SIZE, mjsFiles.length) }, syntaxWorker)
+);
+mjsFiles.forEach((f, i) => {
+  if (syntaxOk[i]) {
+    pass(`${f} syntax OK`);
+  } else {
+    fail(`${f} has syntax errors\n    ${syntaxDetail[i] ?? 'no diagnostic captured'}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 });
 
@@ -1018,27 +1165,38 @@ const scripts = [
   { name: 'merge-tracker.mjs --dry-run', expectExit: 0 },
   { name: 'reconcile-pipeline.mjs --dry-run', expectExit: 0 },
   { name: 'analyze-patterns.mjs --self-test', expectExit: 0 },
+<<<<<<< HEAD
   { name: 'keyword-match.mjs --self-test', expectExit: 0 },
   { name: 'verify-all.mjs --self-test', expectExit: 0 },
   { name: 'calibrate.mjs --self-test', expectExit: 0 },
   { name: 'check-table-freshness.mjs --self-test', expectExit: 0 },
   { name: 'check-jd-archive.mjs --self-test', expectExit: 0 },
   { name: 'check-output-names.mjs --self-test', expectExit: 0 },
+=======
+  { name: 'check-table-freshness.mjs --self-test', expectExit: 0 },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   { name: 'upskill.mjs --self-test', expectExit: 0 },
   { name: 'detect-reposts.mjs --self-test', expectExit: 0 },
   { name: 'rank-pipeline.mjs --self-test', expectExit: 0 },
   { name: 'discover-ats.mjs --self-test', expectExit: 0 },
+<<<<<<< HEAD
   { name: 'harvest-buildlist.mjs --self-test', expectExit: 0 },
   { name: 'process-quality.mjs --self-test', expectExit: 0 },
   { name: 'company-history.mjs --self-test', expectExit: 0 },
   { name: 'rejection-latency.mjs --self-test', expectExit: 0 },
   { name: 'role-clarity.mjs --self-test', expectExit: 0 },
+=======
+  { name: 'process-quality.mjs --self-test', expectExit: 0 },
+  { name: 'company-history.mjs --self-test', expectExit: 0 },
+  { name: 'rejection-latency.mjs --self-test', expectExit: 0 },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   { name: 'salary-gap.mjs --self-test', expectExit: 0 },
   { name: 'negotiation-roi.mjs --self-test', expectExit: 0 },
   { name: 'funnel-velocity.mjs --self-test', expectExit: 0 },
   { name: 'img-to-pdf.mjs --self-test', expectExit: 0 },
   { name: 'assessment-log.mjs --self-test', expectExit: 0 },
   { name: 'weekly-digest.mjs --self-test', expectExit: 0 },
+<<<<<<< HEAD
   { name: 'interview-jd-terms.mjs --self-test', expectExit: 0 },
   { name: 'build-cv-html.mjs --test', expectExit: 0 },
   { name: 'jd-skill-gap.mjs --self-test', expectExit: 0 },
@@ -1057,6 +1215,35 @@ const scripts = [
   { name: 'linkedin-join.mjs --self-test', expectExit: 0 },
   { name: 'validate-profile.mjs --self-test', expectExit: 0 },
   { name: 'updater-migration-tests.mjs', expectExit: 0, timeoutMs: 300_000 },
+=======
+  { name: 'build-cv-html.mjs --test', expectExit: 0 },
+  { name: 'jd-skill-gap.mjs --self-test', expectExit: 0 },
+  { name: 'verify-cv-facts.mjs --self-test', expectExit: 0 },
+  { name: 'contacts.mjs --self-test', expectExit: 0 },
+  { name: 'company-funded.mjs --self-test', expectExit: 0 },
+  { name: 'invite-match.mjs --self-test', expectExit: 0 },
+  { name: 'invite-match.test.mjs', expectExit: 0 },
+  { name: 'tracker-sync-check.mjs --self-test', expectExit: 0 },
+  { name: 'updater-migration-tests.mjs', expectExit: 0 },
+  { name: 'tracker-columns-tests.mjs', expectExit: 0 },
+  { name: 'agent-inbox-tests.mjs', expectExit: 0 },
+  { name: 'followup-seed-tests.mjs', expectExit: 0 },
+  { name: 'paste-reply-tests.mjs', expectExit: 0 },
+  { name: 'set-status-tests.mjs', expectExit: 0 },
+  { name: 'tracker-writer-lock-tests.mjs', expectExit: 0 },
+  // Root-level standalone suites shipped in SYSTEM_PATHS but previously never
+  // executed by CI (issue #1624). All are fast (<0.5s each), so they run in
+  // both quick and full mode like their siblings above.
+  { name: 'test-trust-validator.mjs', expectExit: 0 },
+  { name: 'test-salary-filter.mjs', expectExit: 0 },
+  { name: 'detect-reposts.test.mjs', expectExit: 0 },
+  { name: 'discover-ats.test.mjs', expectExit: 0 },
+  { name: 'followup-cadence.test.mjs', expectExit: 0 },
+  { name: 'process-quality.test.mjs', expectExit: 0 },
+  { name: 'company-history.test.mjs', expectExit: 0 },
+  { name: 'contacts.test.mjs', expectExit: 0 },
+  { name: 'reply-matcher.test.mjs', expectExit: 0 },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   { name: 'validate-portals.mjs --file templates/portals.example.yml', expectExit: 0 },
   { name: 'validate-system-paths-coverage.mjs --self-test', expectExit: 0 },
   // The bare coverage run is NOT here on purpose: this section executes each
@@ -1081,11 +1268,16 @@ const scripts = [
   { name: 'archive-posting.mjs --help', expectExit: 0 },
 ];
 
+<<<<<<< HEAD
 const scriptTmp = mkdtempSync(join(ROOT, SCRATCH_PREFIX));
 try {
   // Claim before copying or running scripts. If this fails, stop and let the
   // finally below remove the unused directory rather than run without an owner.
   markScratchOwner(scriptTmp);
+=======
+const scriptTmp = mkdtempSync(join(ROOT, '.tmp-script-test-'));
+try {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Never copied, at any depth: dependency trees and git metadata. Nothing run
   // from the throwaway copy reads them (module resolution walks up into the
   // real ROOT/node_modules, which is how the root-level exclusion already
@@ -1093,6 +1285,7 @@ try {
   // installed the web app's deps — copying it dominated this section (#2387).
   const EXCLUDE_AT_ANY_DEPTH = new Set(['node_modules', '.git']);
 
+<<<<<<< HEAD
   // Mirror `src` into `dest`. The nested-checkout skip this used to spell out
   // is walkTree's now, applied on every descent and never to the walk root —
   // which is exactly the asymmetry this needed (#3499). A linked worktree
@@ -1138,6 +1331,24 @@ try {
         }
       },
     });
+=======
+  const copyDirSync = (src, dest, exclude = []) => {
+    const name = src.split(/[\\/]/).pop();
+    if (EXCLUDE_AT_ANY_DEPTH.has(name)) return;
+    // Everything else is a top-level workspace dir (data/, reports/, …) and is
+    // matched by basename ONLY at the repo root, so nested fixture subdirs such
+    // as test-fixtures/upgrade/state-*/data and .../reports still get copied.
+    if (dirname(src) === ROOT && exclude.includes(name)) return;
+    const stat = statSync(src);
+    if (stat.isDirectory()) {
+      mkdirSync(dest, { recursive: true });
+      for (const entry of readdirSync(src)) {
+        copyDirSync(join(src, entry), join(dest, entry), exclude);
+      }
+    } else {
+      copyFileSync(src, dest);
+    }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   };
 
   const excludeDirs = [
@@ -1145,7 +1356,10 @@ try {
     // drops them wherever they occur, root included.
     'data',
     'reports',
+<<<<<<< HEAD
     '.update-lock',
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     '.career-ops-web',
     '.playwright-mcp',
     '.agents',
@@ -1153,15 +1367,19 @@ try {
     'cdp-diff-focused.patch',
     'test_diff.patch',
     'test_diff_utf8.patch',
+<<<<<<< HEAD
     // A marker redirects the data root, and the copy would follow the
     // developer's to their real data (#5113).
     MARKER_FILE,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     basename(scriptTmp),
   ];
   copyDirSync(ROOT, scriptTmp, excludeDirs);
 
   mkdirSync(join(scriptTmp, 'data'), { recursive: true });
   mkdirSync(join(scriptTmp, 'reports'), { recursive: true });
+<<<<<<< HEAD
   // The throwaway copy excludes user data, but these exact empty scaffolds are
   // system-owned updater files. Keep them in the fixture so the migration
   // check can validate every SYSTEM_PATHS entry without copying user content.
@@ -1282,6 +1500,33 @@ try {
       fail(`${name} ${crashed || status === null ? 'crashed' : `exited ${status}, not the declared ${expectExit}`}${formatRunFailure()}`);
     }
   }
+=======
+  writeFileSync(
+    join(scriptTmp, 'data', 'applications.md'),
+    '# Applications\n\n| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n',
+    'utf-8'
+  );
+
+  for (const { name, allowFail } of scripts) {
+    const parts = name.split(' ');
+    const scriptFile = parts[0];
+    const args = parts.slice(1);
+    const result = run(NODE, [join(scriptTmp, scriptFile), ...args], {
+      cwd: scriptTmp,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    if (result !== null) {
+      pass(`${name} runs OK`);
+    } else if (allowFail) {
+      warn(`${name} exited with error (expected without user data)`);
+    } else {
+      // Include the child's exit status and streams. Without them a CI-only
+      // failure arrives as a bare `<name> crashed`: no stack, no assertion
+      // text, no exit code, and nothing a reader can act on.
+      fail(`${name} crashed${formatRunFailure()}`);
+    }
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // assessment-log.mjs CLI contract (#2797): help aliases print one shared
   // usage block, unknown leading-dash arguments fail loudly, and the existing
@@ -1289,7 +1534,10 @@ try {
   {
     const assessmentCli = (...argv) => spawnSync(NODE, [join(scriptTmp, 'assessment-log.mjs'), ...argv], {
       cwd: scriptTmp,
+<<<<<<< HEAD
       env: scratchEnv,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       encoding: 'utf-8',
       timeout: 30000,
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -1344,7 +1592,10 @@ try {
   {
     const replyWatchCli = (...argv) => spawnSync(NODE, [join(scriptTmp, 'reply-watch.mjs'), ...argv], {
       cwd: scriptTmp,
+<<<<<<< HEAD
       env: scratchEnv,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       encoding: 'utf-8',
       timeout: 30000,
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -1840,9 +2091,14 @@ try {
 
   // Headed-fallback-on-challenge path (liveness-browser.mjs). Fake Playwright
   // pages script the goto/evaluate calls so we can exercise the wrapper without
+<<<<<<< HEAD
   // launching a browser. checkUrlLiveness reads the page repeatedly while it
   // hydrates, so the fakes tell the two reads apart by the extractor passed in:
   // only the apply-control extractor calls querySelectorAll.
+=======
+  // launching a browser. checkUrlLiveness reads body text first, apply controls
+  // second — the fake returns them in that order.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const { checkUrlLiveness, checkUrlLivenessWithFallback, isChallengeResult, jitteredDelayMs } =
     await import(pathToFileURL(join(ROOT, 'liveness-browser.mjs')).href);
 
@@ -1898,7 +2154,11 @@ try {
         async evaluate(fn) {
           // Both extractors mention innerText, so discriminate on the selector
           // call that only the apply-control extractor makes.
+<<<<<<< HEAD
           const isControls = isControlsRead(fn);
+=======
+          const isControls = String(fn).includes('querySelectorAll');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           const filled = textReads >= (spec.fillAfter ?? 0);
           if (!isControls) textReads += 1;
           if (isControls) return filled ? (spec.controls ?? []) : [];
@@ -1906,13 +2166,21 @@ try {
         },
       };
     });
+<<<<<<< HEAD
+=======
+    let evalCall = 0;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     Object.assign(page, {
       async goto() { return { status: () => status }; },
       async waitForTimeout() {},
       url() { return finalUrl; },
       frames() { return [main, ...built]; },
       mainFrame() { return main; },
+<<<<<<< HEAD
       async evaluate(fn) { return isControlsRead(fn) ? [] : shellText; },
+=======
+      async evaluate() { evalCall += 1; return evalCall === 1 ? shellText : []; },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     });
     return page;
   };
@@ -1932,7 +2200,11 @@ try {
     finalUrl: SHELL,
     frames: [{ url: 'https://ads.example.net/widget', text: 'Sponsored. '.repeat(30), controls: ['Apply now'] }],
   }), SHELL);
+<<<<<<< HEAD
   if (crossOrigin.result === 'uncertain' && crossOrigin.code === 'insufficient_content') {
+=======
+  if (crossOrigin.result === 'expired' && crossOrigin.code === 'insufficient_content') {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     pass('a cross-origin frame cannot make an empty shell look active');
   } else {
     fail(`cross-origin frame leaked into the verdict: ${JSON.stringify(crossOrigin)}`);
@@ -1949,10 +2221,17 @@ try {
     fail(`410 precedence lost to frame aggregation: ${JSON.stringify(goneWithFrame)}`);
   }
 
+<<<<<<< HEAD
   // A 410 must not pay the frame wait: the status already decided it, and a
   // dead posting whose error page renders into an iframe would otherwise wait
   // for that error page to fill before saying what it knew at byte one.
   // Count only the 500ms frame-wait ticks.
+=======
+  // A 410 must not pay the frame poll: the status already decided it, and a
+  // dead posting whose error page renders into an iframe would otherwise wait
+  // for that error page to fill before saying what it knew at byte one.
+  // Count only the 500ms poll waits; the 2000ms hydration wait always happens.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let pollWaits = 0;
   const gonePage = framedPage({
     status: 410,
@@ -1962,7 +2241,11 @@ try {
   gonePage.waitForTimeout = async (ms) => { if (ms === 500) pollWaits += 1; };
   const goneFast = await checkUrlLiveness(gonePage, SHELL);
   if (goneFast.result === 'expired' && goneFast.code === 'http_gone' && pollWaits === 0) {
+<<<<<<< HEAD
     pass('HTTP 410 short-circuits before the frame wait (no wait spent)');
+=======
+    pass('HTTP 410 short-circuits before the frame poll (no wait spent)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`410 did not short-circuit: ${JSON.stringify(goneFast)}, poll waits=${pollWaits}`);
   }
@@ -1974,6 +2257,7 @@ try {
     fail(`frame aggregation broke a frameless page object: ${JSON.stringify(legacyDouble)}`);
   }
 
+<<<<<<< HEAD
   // --- BambooHR reload retry -----------------------------------------------
   // BambooHR's client bundle can crash mid-render and leave the page stuck on
   // a bare loading spinner — the posting is untouched, but the page reads as
@@ -2041,6 +2325,8 @@ try {
     fail(`reload retry leaked to a non-BambooHR host: ${JSON.stringify(nonBambooInsufficient)}, reloadCalled=${nonBambooReloadCalled}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (isChallengeResult({ result: 'uncertain', code: 'bot_challenge' }) &&
       isChallengeResult({ result: 'uncertain', code: 'access_blocked' }) &&
       !isChallengeResult({ result: 'expired', code: 'http_gone' }) &&
@@ -2147,6 +2433,7 @@ try {
   // guard calls the ESM namespace bindings of `dns/promises`, which no mock can
   // reach, so the previous `mock.method(dnsModule.default, …)` stub never
   // applied. The test passed anyway — the real resolver found nothing for
+<<<<<<< HEAD
   // `ssrf-blocked-host.example` and the guard blocked on the empty address list,
   // so the loopback-rejection branch under test was never executed, and each
   // run spent ~12s waiting for mDNS/LLMNR to time out. The injected resolver
@@ -2160,6 +2447,15 @@ try {
     // resolves to nothing at all. Distinct from the loopback case above, which
     // resolves fine and is blocked for being private.
     if (hostname === 'dead-analytics-vendor.invalid') return [];
+=======
+  // `ssrf-blocked-host.local` and the guard blocked on the empty address list,
+  // so the loopback-rejection branch under test was never executed, and each
+  // run spent ~12s waiting for mDNS/LLMNR to time out. The injected resolver
+  // hands back a loopback address, which is the case that matters, and keeps
+  // the whole section off the network.
+  const restoreHostResolver = setHostResolver(async (hostname) => {
+    if (hostname === 'ssrf-blocked-host.local') return ['127.0.0.1'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Every other host in this section is a stand-in for a normal public site.
     return ['93.184.216.34'];
   });
@@ -2175,7 +2471,11 @@ try {
         if (routeCallback) {
           let aborted = false;
           const mockRoute = {
+<<<<<<< HEAD
             request: () => ({ url: () => 'http://ssrf-blocked-host.example/sensitive-internal' }),
+=======
+            request: () => ({ url: () => 'http://ssrf-blocked-host.local/sensitive-internal' }),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
             abort: async () => {
               aborted = true;
             },
@@ -2245,6 +2545,7 @@ try {
     } else {
       fail(`SSRF redirect guard blocked legitimate requests: ${JSON.stringify(legitimateResult)}`);
     }
+<<<<<<< HEAD
 
     // A dead THIRD-PARTY host must not decide the verdict for the posting.
     // Analytics vendors get shut down and their script tags stay in career
@@ -2305,6 +2606,8 @@ try {
         `aborts=${mainDocPage.abortCount} (want uncertain/dns_no_addresses, aborts 1)`
       );
     }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } finally {
     // Always put the real resolver back, even if an assertion above throws:
     // a leaked stub would silently answer for every later suite in this process.
@@ -2422,10 +2725,17 @@ try {
   //    that resolves into loopback. Without the DNS layer this hop is allowed,
   //    which is the whole reason validateUrlSecurity is reused here.
   const restoreArchiveResolver = setHostResolver(async (hostname) => (
+<<<<<<< HEAD
     hostname === 'ssrf-blocked-host.example' ? ['127.0.0.1'] : ['93.184.216.34']
   ));
   try {
     const dnsHop = await runGuard('http://ssrf-blocked-host.example/sensitive-internal');
+=======
+    hostname === 'ssrf-blocked-host.local' ? ['127.0.0.1'] : ['93.184.216.34']
+  ));
+  try {
+    const dnsHop = await runGuard('http://ssrf-blocked-host.local/sensitive-internal');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (dnsHop.verdict?.action === 'abort' && dnsHop.verdict.code === 'blockedbyclient') {
       pass('archive-posting egress guard blocks a hostname that resolves to loopback');
     } else {
@@ -2506,6 +2816,7 @@ const systemFiles = [
   'modes/heuristics/recruiter-side.md',
   'templates/states.yml', 'templates/cv-template.html',
   '.claude/skills/career-ops/SKILL.md',
+  '.cursor/skills/career-ops/SKILL.md',
   '.opencode/skills/career-ops/SKILL.md',
   '.qwen/skills/career-ops/SKILL.md',
   '.antigravitycli/skills/career-ops/SKILL.md',
@@ -2582,6 +2893,7 @@ for (const f of skillEntrypoints) {
 // This asserts the opposite behaviour directly: invoked where git sees nothing,
 // the guard must exit non-zero.
 {
+<<<<<<< HEAD
   // Inside the repository, because the point is a directory git knows nothing
   // about; under the scratch prefix, so that no walker reads the two scripts
   // copied into it as part of the tree (#5146).
@@ -2592,6 +2904,13 @@ for (const f of skillEntrypoints) {
     // The manifest too, so the only thing the guard lacks is a git tree.
     mkdirSync(join(probeDir, 'lib'));
     copyFileSync(join(ROOT, 'lib', 'update-manifest.mjs'), join(probeDir, 'lib', 'update-manifest.mjs'));
+=======
+  const probeDir = join(ROOT, '.tmp-coverage-guard-probe');
+  try {
+    mkdirSync(probeDir, { recursive: true });
+    copyFileSync(join(ROOT, 'validate-system-paths-coverage.mjs'), join(probeDir, 'validate-system-paths-coverage.mjs'));
+    copyFileSync(join(ROOT, 'update-system.mjs'), join(probeDir, 'update-system.mjs'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const probe = spawnSync(process.execPath, [join(probeDir, 'validate-system-paths-coverage.mjs')], {
       cwd: probeDir,
       encoding: 'utf-8',
@@ -2638,6 +2957,7 @@ for (const f of skillEntrypoints) {
   }
 }
 
+<<<<<<< HEAD
 // The plugin manifest ships in three locations: .claude-plugin/plugin.json is
 // canonical (Claude Code + Copilot CLI both read it); .github/plugin/
 // plugin.json exists only because the awesome-copilot marketplace validator
@@ -2661,6 +2981,23 @@ for (const f of skillEntrypoints) {
     } else {
       fail(`plugin.json mirror (${mirrorPath}) DIVERGED from .claude-plugin/plugin.json — edit the canonical one and copy it verbatim`);
     }
+=======
+// The plugin manifest ships in two locations: .claude-plugin/plugin.json is
+// canonical (Claude Code + Copilot CLI both read it), and .github/plugin/
+// plugin.json exists only because the awesome-copilot marketplace validator
+// accepts just three paths and the Claude-compat one is not among them. Both
+// are bumped by release-please; this assert makes any other divergence fail CI
+// loudly instead of shipping two drifting manifests.
+{
+  const canonManifest = readFile('.claude-plugin/plugin.json');
+  const copilotManifest = fileExists('.github/plugin/plugin.json') ? readFile('.github/plugin/plugin.json') : null;
+  if (copilotManifest === null) {
+    fail('.github/plugin/plugin.json missing — awesome-copilot validator needs it (mirror of .claude-plugin/plugin.json)');
+  } else if (canonManifest === copilotManifest) {
+    pass('plugin.json mirror (.github/plugin/) is byte-identical to the canonical manifest');
+  } else {
+    fail('plugin.json mirror (.github/plugin/) DIVERGED from .claude-plugin/plugin.json — edit the canonical one and copy it verbatim');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }
 
@@ -2701,9 +3038,13 @@ for (const f of skillEntrypoints) {
   }
 }
 
+<<<<<<< HEAD
 // Check user files are NOT tracked and are gitignored. Untracked alone is not
 // enough: a file missing from .gitignore is one `git add .` away from a commit.
 // A failed git command is a failure here, never a pass.
+=======
+// Check user files are NOT tracked (gitignored)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const userFiles = [
   'config/profile.yml', 'modes/_profile.md', 'portals.yml',
 ];
@@ -2787,6 +3128,7 @@ const leakPatterns = [
 ];
 
 const scanExtensions = ['md', 'yml', 'html', 'mjs', 'sh', 'go', 'json'];
+<<<<<<< HEAD
 
 // Every exemption is an EXACT repo-relative path. An earlier version tested
 // allowedFiles.some(a => file.includes(a)), a substring match: an entry like
@@ -2809,6 +3151,19 @@ const allowedFiles = new Set([
   'claude-directory/.claude-plugin/plugin.json',
   // Community / governance files (added in v1.3.0, all legitimately reference the maintainer)
   'CODE_OF_CONDUCT.md', 'SECURITY.md', 'SUPPORT.md',
+=======
+const allowedFiles = [
+  // English README + localized translations (all legitimately credit Santiago)
+  'README.md', 'README.ar.md', 'README.da.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.hi.md',
+  'README.ja.md', 'README.ko-KR.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.ta.md', 'README.cn.md',
+  'README.ua.md', 'README.zh-TW.md', 'README.tr.md',
+  // Standard project files
+  'LICENSE', 'CITATION.cff', 'CONTRIBUTING.md', 'CHANGELOG.md', 'TRADEMARK.md',
+  'package.json', '.github/FUNDING.yml', 'CLAUDE.md', 'AGENTS.md', 'go.mod', 'test-all.mjs',
+  '.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', '.github/plugin/plugin.json',
+  // Community / governance files (added in v1.3.0, all legitimately reference the maintainer)
+  'CODE_OF_CONDUCT.md', 'GOVERNANCE.md', 'SECURITY.md', 'SUPPORT.md',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Manifesto: the author signs it publicly; the ledger carries signers' names by design
   'MANIFESTO.md', 'SIGNATURES.md', '.github/PULL_REQUEST_TEMPLATE/sign-manifesto.md',
   '.github/SECURITY.md',
@@ -3130,7 +3485,10 @@ try {
   try {
     await renderHtmlToPdf('<html><body>PII_MARKER@example.com</body></html>', join(fixtureRoot, 'cv.pdf'), {
       baseDir: fixtureRoot,
+<<<<<<< HEAD
       workspaceRoot: fixtureRoot,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       launchBrowser: async () => { throw launchError; },
     });
   } catch (error) {
@@ -3157,7 +3515,10 @@ try {
   try {
     await renderHtmlToPdf('<html><body>PRIVATE_CV_MARKER</body></html>', join(fixtureRoot, 'cv.pdf'), {
       baseDir: fixtureRoot,
+<<<<<<< HEAD
       workspaceRoot: fixtureRoot,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       launchBrowser: async () => ({
         newPage: async () => { throw pageError; },
         close: async () => { closeCalls += 1; },
@@ -3266,11 +3627,17 @@ if (/language:\s*\n(?:\s*#.*\n)*\s*output:\s*["']?en["']?/.test(profileExample))
 // (Windows core.autocrlf=true). Exercises the real read path: a CRLF fixture
 // is written to disk and read back through readTextLF, so stripping the
 // normalization out of readTextLF fails this check on every platform. The
+<<<<<<< HEAD
 // fixture lives under ROOT because readFile resolves ROOT-relative paths, and
 // under the scratch prefix so that nothing walking the tree meanwhile reads it
 // (#5146).
 try {
   const crlfGuardTmp = mkdtempSync(join(ROOT, `${SCRATCH_PREFIX}crlf-guard-`));
+=======
+// fixture lives under ROOT because readFile resolves ROOT-relative paths.
+try {
+  const crlfGuardTmp = mkdtempSync(join(ROOT, 'crlf-guard-'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   try {
     writeFileSync(
       join(crlfGuardTmp, 'crlf-fixture.md'),
@@ -3485,17 +3852,24 @@ if (
   /^via:/m.test(batchMachineSummary) &&
   /^company_confidential:/m.test(batchMachineSummary) &&
   /^reports_to:/m.test(batchMachineSummary) &&
+<<<<<<< HEAD
   /^requirement_importance:/m.test(batchMachineSummary) &&
   /['"]via['"]/.test(patternsMachineFields) &&
   /['"]company_confidential['"]/.test(patternsMachineFields) &&
   /['"]reports_to['"]/.test(patternsMachineFields) &&
   /['"]requirement_importance['"]/.test(patternsMachineFields)
+=======
+  /['"]via['"]/.test(patternsMachineFields) &&
+  /['"]company_confidential['"]/.test(patternsMachineFields) &&
+  /['"]reports_to['"]/.test(patternsMachineFields)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ) {
   pass('batch Machine Summary fields are preserved by the downstream parser');
 } else {
   fail('batch Machine Summary and downstream parser fields are misaligned');
 }
 
+<<<<<<< HEAD
 // batch-prompt.md carries the Machine Summary schema TWICE — the standalone
 // #### Machine Summary section and the report-header template in Step 3. A key
 // added to one fence only produces reports whose shape depends on which fence
@@ -3508,6 +3882,8 @@ if (machineSummaryFenceCount >= 2) {
   fail(`requirement_importance appears in ${machineSummaryFenceCount} batch-prompt Machine Summary fence(s), expected both`);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── 7e. CV SECTION ORDER CHECK IS LANGUAGE-AWARE ────────────────
 
 // SECTION_ALIASES held English titles only, so a CV rendered in one of the
@@ -3520,18 +3896,24 @@ if (machineSummaryFenceCount >= 2) {
 
 console.log('\n7e. CV section order check is language-aware');
 
+<<<<<<< HEAD
 // The table moved to lib/cv-section-aliases.mjs so the cv.md checks read the
 // same names; generate-pdf.mjs imports it from there.
 const sectionAliasesSource = readFile('lib/cv-section-aliases.mjs');
 
 for (const header of ['podsumowanie zawodowe', 'doświadczenie zawodowe', 'wykształcenie', 'certyfikaty', 'umiejętności']) {
   if (sectionAliasesSource.includes(`['${header}',`)) {
+=======
+for (const header of ['podsumowanie zawodowe', 'doświadczenie zawodowe', 'wykształcenie', 'certyfikaty', 'umiejętności']) {
+  if (generatePdfScript.includes(`['${header}',`)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     pass(`SECTION_ALIASES maps Polish header: ${header}`);
   } else {
     fail(`SECTION_ALIASES missing Polish header: ${header}`);
   }
 }
 
+<<<<<<< HEAD
 // Same gap, same two shipped Chinese markets (#3658): modes/zh-TW and modes/zh
 // rendered titles the alias table could not name, so the guard was disabled AND
 // cv.sections — the documented way to correct an order — silently did nothing.
@@ -3546,6 +3928,10 @@ for (const header of ['專業摘要', '工作經歷', '學歷', '證照', '技�
 
 // Importing generate-pdf.mjs does not load Playwright. Keep the warning so a
 // missing sibling module still skips this section instead of crashing it.
+=======
+// generate-pdf.mjs imports playwright at module scope; degrade to a warning
+// rather than crashing the suite where it is not installed.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 let pdfModule = null;
 try {
   pdfModule = await import(pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href);
@@ -3570,12 +3956,15 @@ if (pdfModule) {
     ['Umiejetnosci', 'skills'],      // diacritics stripped
     ['Work Experience', 'experience'], // English must be unchanged
     ['Core Competencies', 'competencies'],
+<<<<<<< HEAD
     ['專業摘要', 'summary'],       // Traditional (modes/zh-TW)
     ['工作經歷', 'experience'],
     ['學歷', 'education'],
     ['专业摘要', 'summary'],       // Simplified (modes/zh)
     ['工作经历', 'experience'],
     ['学历', 'education'],
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   ];
   let keysOk = true;
   for (const [title, expected] of keyCases) {
@@ -3585,7 +3974,11 @@ if (pdfModule) {
       keysOk = false;
     }
   }
+<<<<<<< HEAD
   if (keysOk) pass(`sectionKey resolves all ${keyCases.length} PL/EN/ZH heading spellings`);
+=======
+  if (keysOk) pass(`sectionKey resolves all ${keyCases.length} PL/EN heading spellings`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Hermetic cv.md stand-in: passed in directly, so the test does not depend on
   // a cv.md existing in the checkout (it is gitignored).
@@ -3606,6 +3999,7 @@ if (pdfModule) {
   const enMisordered = titlesToHtml([
     'Professional Summary', 'Education', 'Work Experience',
   ]);
+<<<<<<< HEAD
   // Education hoisted above 工作經歷 — the Chinese half of #3658.
   const zhMisordered = titlesToHtml([
     '專業摘要', '學歷', '工作經歷',
@@ -3613,6 +4007,8 @@ if (pdfModule) {
   const zhCorrect = titlesToHtml([
     '专业摘要', '工作经历', '学历', '证书', '技能',
   ]);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const throws = (html, opts) => {
     try { validateCvSectionOrder(html, cvMd, opts); return false; } catch { return true; }
@@ -3636,6 +4032,7 @@ if (pdfModule) {
     fail('English CV order check regressed');
   }
 
+<<<<<<< HEAD
   if (throws(zhMisordered)) {
     pass('Traditional Chinese CV with Education before Work Experience is rejected');
   } else {
@@ -3648,6 +4045,8 @@ if (pdfModule) {
     fail('Simplified Chinese CV in cv.md order was wrongly rejected');
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // --allow-reorder must keep downgrading the divergence to a warning now that
   // Polish CVs actually reach this code path.
   if (!throws(plMisordered, { allowReorder: true })) {
@@ -3666,7 +4065,11 @@ const expectedModes = [
   'batch.md', 'apply.md', 'auto-pipeline.md', 'contacto.md', 'deep.md',
   'ofertas.md', 'pipeline.md', 'project.md', 'tracker.md', 'training.md',
   'interview.md', 'latex.md', 'latex-tex.md', 'email.md', 'add.md', 'titles.md',
+<<<<<<< HEAD
   'expand.md', 'discover.md', 'gambit.md',
+=======
+  'expand.md', 'discover.md',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'regional/eu-swe.md',
 ];
 
@@ -3720,9 +4123,13 @@ if (shared.includes('_profile.md')) {
   // alone can't catch.
   const writingRefRe = /_shared\.md[^.\n]{0,40}(Voice DNA|Writing Style|Professional Writing)|(Voice DNA|Writing Style|Professional Writing)[^.\n]{0,40}_shared\.md/;
   const stale = [];
+<<<<<<< HEAD
   const MODES_DIR = join(ROOT, 'modes');
   for (const abs of listTree(MODES_DIR, { match: /\.md$/ })) {
     const f = relative(MODES_DIR, abs);
+=======
+  for (const f of readdirSync(join(ROOT, 'modes'), { recursive: true }).filter(p => typeof p === 'string' && p.endsWith('.md'))) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const src = readFile(`modes/${f.split(/[\\/]/).join('/')}`);
     if (writingRefRe.test(src)) stale.push(f);
   }
@@ -3799,7 +4206,11 @@ const markersAppearInOrder = (text, markers) => {
   return true;
 };
 if (
+<<<<<<< HEAD
   shared.includes('| _custom.md | `{DATA_ROOT}/modes/_custom.md` (if exists) |') &&
+=======
+  shared.includes('| _custom.md | `modes/_custom.md` (if exists) |') &&
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   markersAppearInOrder(shared, [
     'Read _profile.md AFTER this file',
     'Read _custom.md (if it exists) AFTER _profile.md',
@@ -4188,6 +4599,7 @@ if (
   }
 }
 
+<<<<<<< HEAD
 // --- Block G AI-screening disclosure signal (#2892, jurisdiction-compliance-lens umbrella #2026) ---
 {
   // 1. Jurisdiction table exists, parses as YAML, and all three verified
@@ -4395,6 +4807,8 @@ if (
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // --- Block G pay-transparency range-width signal (#2019, re-scoped #2280) ---
 {
   // Maintainer direction (#2280): the jurisdiction table is gone — no
@@ -5203,6 +5617,7 @@ if (upskillModeDoc.includes('regenerated fresh every run, never diffed')) {
   fail('upskill trust rule 3 (ephemeral / non-versioned resources) missing');
 }
 
+<<<<<<< HEAD
 // Rule 4 — resource-specific URL liveness; job-posting heuristics excluded.
 if (
   upskillModeDoc.includes('Write-time URL liveness') &&
@@ -5218,6 +5633,15 @@ if (
   upskillModeDoc.includes('Dead links never enter the report')
 ) {
   pass('upskill trust rule 4: resource-specific URL liveness; job-posting heuristic excluded');
+=======
+// Rule 4 — write-time URL liveness via the check-liveness pattern; dead links excluded.
+if (
+  upskillModeDoc.includes('Write-time URL liveness') &&
+  upskillModeDoc.includes('liveness-core.mjs') &&
+  upskillModeDoc.includes('dead links never enter the report')
+) {
+  pass('upskill trust rule 4: write-time URL liveness via check-liveness pattern; dead links excluded');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } else {
   fail('upskill trust rule 4 (write-time URL liveness) missing');
 }
@@ -5791,6 +6215,275 @@ if (fileExists('templates/blacklist.example.md') && readFile('templates/blacklis
   fail('templates/blacklist.example.md missing or lacks the table header');
 }
 
+try {
+  const { appendToPipeline } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { acquirePipelineLock, LockTimeoutError } = await import(pathToFileURL(join(ROOT, 'pipeline-lock.mjs')).href);
+  const fixtureRoot = mkdtempSync(join(tmpdir(), 'career-ops-pipeline-lock-'));
+  const originalCwd = process.cwd();
+  let prevTimeout;
+  let prevRetry;
+  try {
+    mkdirSync(join(fixtureRoot, 'data'), { recursive: true });
+    process.chdir(fixtureRoot);
+    const pipelinePath = join(fixtureRoot, 'data', 'pipeline.md');
+    // Hold the exact lock appendToPipeline() takes, then confirm it genuinely
+    // blocks on it (times out) rather than racing straight through to its
+    // read-modify-write. The env overrides keep this assertion in the
+    // milliseconds range instead of waiting out the module's real default.
+    prevTimeout = process.env.CAREER_OPS_PIPELINE_LOCK_TIMEOUT_MS;
+    prevRetry = process.env.CAREER_OPS_PIPELINE_LOCK_RETRY_MS;
+    process.env.CAREER_OPS_PIPELINE_LOCK_TIMEOUT_MS = '200';
+    process.env.CAREER_OPS_PIPELINE_LOCK_RETRY_MS = '20';
+    const held = await acquirePipelineLock(pipelinePath);
+    try {
+      await appendToPipeline([{ url: 'https://jobs.example.com/1', company: 'Acme', title: 'Engineer' }]);
+      fail('appendToPipeline() proceeded while another holder had the pipeline lock — no shared exclusion');
+    } catch (e) {
+      if (e instanceof LockTimeoutError) pass('appendToPipeline() shares pipeline-lock.mjs — correctly blocked on a lock held elsewhere (LockTimeoutError)');
+      else fail(`appendToPipeline() lock sharing: expected LockTimeoutError, got: ${e?.constructor?.name}: ${e?.message}`);
+    } finally {
+      held.release();
+    }
+  } finally {
+    if (prevTimeout === undefined) delete process.env.CAREER_OPS_PIPELINE_LOCK_TIMEOUT_MS;
+    else process.env.CAREER_OPS_PIPELINE_LOCK_TIMEOUT_MS = prevTimeout;
+    if (prevRetry === undefined) delete process.env.CAREER_OPS_PIPELINE_LOCK_RETRY_MS;
+    else process.env.CAREER_OPS_PIPELINE_LOCK_RETRY_MS = prevRetry;
+    process.chdir(originalCwd);
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+} catch (err) {
+  fail(`pipeline-lock.mjs sharing test crashed: ${err.message}`);
+}
+
+// URL dedup normalization (#2065): a cosmetic query-suffix variant of an
+// already-processed URL (locale/tracking params, trailing slash, case) must
+// still dedup against the bare form, while an identity-bearing param (e.g.
+// Greenhouse's gh_jid) must NOT be stripped.
+try {
+  const { normalizeUrlForDedup } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+
+  const bare = 'https://acme.jobs.personio.com/job/2670127';
+  const withLang = `${bare}?language=en`;
+  const withTrailingSlash = `${bare}/`;
+  const withUtm = `${bare}?utm_source=newsletter`;
+  const ghJid = 'https://boards.greenhouse.io/acme/jobs/123?gh_jid=123';
+  const malformed = 'not a url';
+
+  if (
+    normalizeUrlForDedup(withLang) === normalizeUrlForDedup(bare) &&
+    normalizeUrlForDedup(withTrailingSlash) === normalizeUrlForDedup(bare) &&
+    normalizeUrlForDedup(withUtm) === normalizeUrlForDedup(bare) &&
+    normalizeUrlForDedup(ghJid).includes('gh_jid=123') &&
+    normalizeUrlForDedup(malformed) === malformed
+  ) {
+    pass('scan.mjs normalizeUrlForDedup strips cosmetic params/trailing slash but preserves identity params and malformed input (#2065)');
+  } else {
+    fail(`scan.mjs normalizeUrlForDedup wrong: withLang=${normalizeUrlForDedup(withLang)} withTrailingSlash=${normalizeUrlForDedup(withTrailingSlash)} withUtm=${normalizeUrlForDedup(withUtm)} ghJid=${normalizeUrlForDedup(ghJid)} malformed=${normalizeUrlForDedup(malformed)}`);
+  }
+
+  // Path casing: scan.mjs and scan-ats-full.mjs can reach the identical Workday
+  // posting via different path casing (curated portals.yml entry vs. reverse-ATS
+  // dataset). A case-sensitive key files them as two roles and pipeline.md gets
+  // a duplicate, so the path is lowercased.
+  const wdMixed = 'https://Kyndryl.wd5.myworkdayjobs.com/KyndrylProfessionalCareers/job/Network-Engineer_R-64949';
+  const wdLower = 'https://kyndryl.wd5.myworkdayjobs.com/kyndrylprofessionalcareers/job/network-engineer_r-64949';
+  if (normalizeUrlForDedup(wdMixed) === normalizeUrlForDedup(wdLower)) {
+    pass('normalizeUrlForDedup collapses a case-only path difference (same posting via two scanners)');
+  } else {
+    fail(`normalizeUrlForDedup left a case-only duplicate: ${normalizeUrlForDedup(wdMixed)} vs ${normalizeUrlForDedup(wdLower)}`);
+  }
+
+  // ...but query values stay case-sensitive: they can be identity-bearing.
+  if (normalizeUrlForDedup('https://boards.greenhouse.io/acme/jobs/9?gh_jid=AbC').includes('gh_jid=AbC')) {
+    pass('normalizeUrlForDedup preserves query-value casing (identity-bearing params)');
+  } else {
+    fail('normalizeUrlForDedup must not lowercase query values — gh_jid is identity-bearing');
+  }
+
+  const fixtureRoot = mkdtempSync(join(tmpdir(), 'career-ops-seen-urls-'));
+  const originalCwd = process.cwd();
+  try {
+    mkdirSync(join(fixtureRoot, 'data'), { recursive: true });
+    writeFileSync(
+      join(fixtureRoot, 'data', 'scan-history.tsv'),
+      `url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\n${withLang}\t2026-07-06\tpersonio-feed\tPM\tAcme\tadded\tRemote\n`,
+      'utf-8',
+    );
+    process.chdir(fixtureRoot);
+    const { loadSeenUrls } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { seen } = loadSeenUrls();
+    if (seen.has(normalizeUrlForDedup(bare)) && seen.has(normalizeUrlForDedup(withLang))) {
+      pass('scan.mjs loadSeenUrls dedups a history row against a cosmetic query-suffix variant (#2065)');
+    } else {
+      fail(`scan.mjs loadSeenUrls did not dedup query-suffix variant: has(bare)=${seen.has(normalizeUrlForDedup(bare))} has(withLang)=${seen.has(normalizeUrlForDedup(withLang))}`);
+    }
+
+    // Same dedupUrl-once pattern the main-loop and runSeedScan/scan-ats-full
+    // loops use: a job re-fetched under either URL variant of an already-seen
+    // history row must be counted as a dupe (never re-added to seenUrls).
+    let dupeCount = 0;
+    let newCount = 0;
+    for (const jobUrl of [bare, withLang, withTrailingSlash]) {
+      const dedupUrl = normalizeUrlForDedup(jobUrl);
+      if (seen.has(dedupUrl)) {
+        dupeCount++;
+      } else {
+        seen.add(dedupUrl);
+        newCount++;
+      }
+    }
+    if (dupeCount === 3 && newCount === 0) {
+      pass('scan.mjs main-loop dedup pattern treats every cosmetic URL variant of a seen row as a duplicate, never re-adds (#2065)');
+    } else {
+      fail(`scan.mjs main-loop dedup pattern wrong: dupeCount=${dupeCount} newCount=${newCount} (expected 3/0)`);
+    }
+  } finally {
+    process.chdir(originalCwd);
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+} catch (err) {
+  fail(`scan.mjs normalizeUrlForDedup test crashed: ${err.message}`);
+}
+
+// Company blacklist (#1742): data/blacklist.md is the user's do-not-apply
+// list. parseBlacklist keys rows by the shared normalizeCompany() so matching
+// is case- and punctuation-insensitive; loadBlacklist on an absent file is a
+// no-op (empty Map — the scan filter never fires).
+try {
+  const { parseBlacklist, loadBlacklist } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const bl = parseBlacklist([
+    '# Company Blacklist',
+    '',
+    '| Company | Since | Scope | Reason |',
+    '|---------|-------|-------|--------|',
+    '| Acme Corp. | 2026-01-15 | company | post-interview process signals |',
+    '| Globex | 2026-02-01 | company | zero conversion |',
+  ].join('\n'));
+  const exact = bl.get('acmecorp');
+  if (
+    bl.size === 2 &&
+    exact && exact.reason === 'post-interview process signals' && exact.since === '2026-01-15' &&
+    bl.has('globex') && !bl.has('company')
+  ) {
+    pass('scan.mjs parseBlacklist parses the table and keys by normalized company (#1742)');
+  } else {
+    fail(`scan.mjs parseBlacklist wrong: size=${bl.size} keys=${[...bl.keys()].join(',')}`);
+  }
+
+  // Normalization tier: the same key the tracker writers use, so an ATS feed
+  // variant ("ACME-CORP", "acme corp") hits the "Acme Corp." row.
+  const { normalizeCompany } = await import(pathToFileURL(join(ROOT, 'tracker-utils.mjs')).href);
+  if (bl.get(normalizeCompany('ACME-CORP')) === exact && bl.get(normalizeCompany('acme corp')) === exact) {
+    pass('scan.mjs blacklist matching is case/punctuation-insensitive via shared normalizeCompany (#1742)');
+  } else {
+    fail('scan.mjs blacklist matching misses case/punctuation company variants');
+  }
+
+  const fixtureRoot = mkdtempSync(join(tmpdir(), 'career-ops-blacklist-'));
+  try {
+    const absent = loadBlacklist(join(fixtureRoot, 'data', 'blacklist.md'));
+    if (absent instanceof Map && absent.size === 0) {
+      pass('scan.mjs loadBlacklist with absent file is a no-op empty Map (opt-in, #1742)');
+    } else {
+      fail('scan.mjs loadBlacklist did not return an empty Map for an absent file');
+    }
+    mkdirSync(join(fixtureRoot, 'data'), { recursive: true });
+    writeFileSync(join(fixtureRoot, 'data', 'blacklist.md'), '| Company | Since | Scope | Reason |\n|---|---|---|---|\n| Initech | 2026-03-01 | company | example |\n', 'utf-8');
+    const present = loadBlacklist(join(fixtureRoot, 'data', 'blacklist.md'));
+    if (present.size === 1 && present.get('initech')?.reason === 'example') {
+      pass('scan.mjs loadBlacklist reads data/blacklist.md when present (#1742)');
+    } else {
+      fail('scan.mjs loadBlacklist did not parse a present blacklist file');
+    }
+  } finally {
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+} catch (err) {
+  fail(`scan.mjs blacklist tests crashed: ${err.message}`);
+}
+
+// Blacklist wiring: skips are counted and reported (never silent), persisted to
+// scan-runs.tsv by header name, and --include-blacklisted bypasses the filter.
+if (
+  scanScript.includes("args.includes('--include-blacklisted')") &&
+  scanScript.includes('totalFilteredBlacklist') &&
+  scanScript.includes('skipped (blacklist)') &&
+  scanScript.includes('filtered_blacklist')
+) {
+  pass('scan.mjs wires blacklist counter, summary line, scan-runs column, and --include-blacklisted (#1742)');
+} else {
+  fail('scan.mjs missing blacklist counter/summary/scan-runs/--include-blacklisted wiring');
+}
+
+// Prompt-level gates (#1742): oferta + auto-pipeline stop before Block A on a
+// blacklist hit and require an explicit override; apply gates before form
+// filling. All three quote the user's own recorded reason.
+{
+  const ofertaGate = readFile('modes/oferta.md');
+  const autoGate = readFile('modes/auto-pipeline.md');
+  const applyGate = readFile('modes/apply.md');
+  if (
+    ofertaGate.includes('## Blacklist gate') && ofertaGate.includes('data/blacklist.md') &&
+    autoGate.includes('Blacklist gate') && autoGate.includes('data/blacklist.md') &&
+    applyGate.includes('Blacklist check') && applyGate.includes('data/blacklist.md')
+  ) {
+    pass('modes gate on data/blacklist.md before evaluation and form filling (#1742)');
+  } else {
+    fail('modes missing the data/blacklist.md gate (oferta/auto-pipeline/apply)');
+  }
+}
+
+// Opt-in CLI extractor wiring (#1449 Phase 2): every read-only JD-extraction
+// path must offer `browser-extract.mjs` behind `scan.extractor`, with a silent
+// MCP fallback — so the flag actually reaches the JD paths, not just scan/pipeline.
+{
+  const jdPathModes = ['modes/oferta.md', 'modes/auto-pipeline.md', 'modes/pipeline.md', 'modes/scan.md'];
+  const missing = jdPathModes.filter((m) => {
+    const src = readFile(m);
+    return !(src.includes('browser-extract.mjs') && src.includes('scan.extractor'));
+  });
+  if (missing.length === 0) {
+    pass('read-only JD paths wire the opt-in CLI extractor behind scan.extractor (#1449)');
+  } else {
+    fail(`JD paths missing browser-extract/scan.extractor wiring: ${missing.join(', ')}`);
+  }
+  // apply must stay on the MCP — the extractor is read-only and never fills forms.
+  if (!readFile('modes/apply.md').includes('browser-extract.mjs')) {
+    pass('apply mode does not route through the read-only extractor (#1449)');
+  } else {
+    fail('apply mode references browser-extract.mjs — the extractor must not touch the apply/form path');
+  }
+
+  // Phase 2b (#1449): the language-market pipeline mirrors must wire the same
+  // opt-in extractor, so non-English users get the token saving too.
+  const langPipelines = readdirSync(join(ROOT, 'modes'), { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => `modes/${e.name}/pipeline.md`)
+    .filter((p) => existsSync(join(ROOT, p)));
+  const langMissing = langPipelines.filter((m) => {
+    const src = readFile(m);
+    return !(src.includes('browser-extract.mjs') && src.includes('scan.extractor'));
+  });
+  if (langPipelines.length > 0 && langMissing.length === 0) {
+    pass(`all ${langPipelines.length} language pipeline mirrors wire the opt-in extractor (#1449 Phase 2b)`);
+  } else {
+    fail(`language pipeline mirrors missing extractor wiring: ${langMissing.join(', ') || '(none found)'}`);
+  }
+}
+
+if (readFile('DATA_CONTRACT.md').includes('data/blacklist.md')) {
+  pass('DATA_CONTRACT.md registers data/blacklist.md as user layer (#1742)');
+} else {
+  fail('DATA_CONTRACT.md does not register data/blacklist.md');
+}
+
+if (fileExists('templates/blacklist.example.md') && readFile('templates/blacklist.example.md').includes('| Company | Since | Scope | Reason |')) {
+  pass('templates/blacklist.example.md ships the blacklist table seed (#1742)');
+} else {
+  fail('templates/blacklist.example.md missing or lacks the table header');
+}
+
 const scanMode = fileExists('modes/scan.md') ? readFile('modes/scan.md') : '';
 if (
   scanMode.includes('local_parser_ok') &&
@@ -5955,14 +6648,21 @@ try {
 try {
   const { filterBlacklistedOffers } = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
   const blacklist = new Map([
+<<<<<<< HEAD
     ['acmecorp', { company: 'Acme Corp', scope: 'company', reason: 'example reason' }],
     ['ibmcom', { company: 'ibm.com', scope: 'domain', reason: 'parent ATS host' }],
+=======
+    ['acmecorp', { company: 'Acme Corp', reason: 'example reason' }],
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   ]);
   const offers = [
     { company: 'Acme Corp.', title: 'Software Engineer', url: 'https://example.com/acme' },
     { company: 'Globex', title: 'Software Engineer', url: 'https://example.com/globex' },
+<<<<<<< HEAD
     { company: 'Confluent', title: 'Software Engineer', url: 'https://jobs.ibm.com/confluent' },
     { company: 'Not IBM', title: 'Software Engineer', url: 'https://notibm.com/role' },
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   ];
   const skipped = typeof filterBlacklistedOffers === 'function'
     ? filterBlacklistedOffers(offers, blacklist, { includeBlacklisted: false })
@@ -5971,6 +6671,7 @@ try {
     ? filterBlacklistedOffers(offers, blacklist, { includeBlacklisted: true })
     : null;
   const ok =
+<<<<<<< HEAD
     skipped?.filteredBlacklist === 2 &&
     skipped.offers.length === 2 &&
     skipped.offers[0].company === 'Globex' &&
@@ -5984,6 +6685,18 @@ try {
     offers[0].blacklisted === undefined;
   if (ok) pass('scan-ats-full applies company and domain blacklist scopes in default and audit modes (#1911, #4139)');
   else fail('scan-ats-full missing company/domain blacklist filter/audit semantics (#1911, #4139)');
+=======
+    skipped?.filteredBlacklist === 1 &&
+    skipped.offers.length === 1 &&
+    skipped.offers[0].company === 'Globex' &&
+    audited?.annotatedBlacklisted === 1 &&
+    audited.offers.length === 2 &&
+    audited.offers[0].blacklisted === true &&
+    audited.offers[0].note.includes('blacklisted: example reason') &&
+    offers[0].blacklisted === undefined;
+  if (ok) pass('scan-ats-full filters data/blacklist.md matches by default and annotates them under --include-blacklisted (#1911)');
+  else fail('scan-ats-full missing blacklist filter/audit semantics (#1911)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`scan-ats-full blacklist test crashed: ${e.message}`);
 }
@@ -6245,6 +6958,10 @@ try {
   const nodeTrackerWriters = [
     ['dedup-tracker.mjs', 1],
     ['normalize-statuses.mjs', 1],
+<<<<<<< HEAD
+=======
+    ['reply-watch.mjs', 1],
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     ['tracker.mjs', 2],
   ];
   const unsafeWriters = nodeTrackerWriters.filter(([name, minTransactions]) => {
@@ -6264,6 +6981,7 @@ try {
     fail(`tracker writers bypass shared transaction scope: ${unsafeWriters.join(', ')}`);
   }
 
+<<<<<<< HEAD
   // The dashboard must use the same canonical writer as the CLI. Keep this
   // boundary check beside the root-writer contract so a future UI refactor
   // cannot silently reintroduce a direct tracker mutation that skips the
@@ -6430,6 +7148,26 @@ try {
     fail(`dashboard selector guard misreads a tracker identity: ${guardSelfCheck.join(', ')}`);
   }
 
+=======
+  const dashboardWriter = readFile('dashboard/internal/data/career.go');
+  const dashboardStart = dashboardWriter.indexOf('func UpdateApplicationStatusAndNotes(');
+  const dashboardTail = dashboardStart === -1 ? '' : dashboardWriter.slice(dashboardStart);
+  const nextDashboardFunction = dashboardTail.indexOf('\nfunc ', 1);
+  const dashboardBody = nextDashboardFunction === -1
+    ? dashboardTail
+    : dashboardTail.slice(0, nextDashboardFunction);
+  const acquireAt = dashboardBody.indexOf('acquireTrackerLock(');
+  const deferredReleaseAt = dashboardBody.indexOf('defer func()');
+  const readAt = dashboardBody.indexOf('os.ReadFile(filePath)');
+  const replaceAt = dashboardBody.indexOf('writeFileAtomic(filePath');
+  if (acquireAt >= 0 && deferredReleaseAt > acquireAt && readAt > deferredReleaseAt
+      && replaceAt > readAt
+      && !/os\.WriteFile\(filePath,\s*\[\]byte\(strings\.Join\(lines/.test(dashboardBody)) {
+    pass('dashboard tracker update structurally holds the lock across read and atomic replacement');
+  } else {
+    fail('dashboard tracker update escapes the cross-runtime transaction scope');
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`tracker writer lock contract tests crashed: ${e.message}`);
 }
@@ -6588,10 +7326,18 @@ tracked_companies:
     fail('validate-portals should warn (not error) on a dead by_title_keyword entry');
   }
 
+<<<<<<< HEAD
   if (runRejects(NODE, ['validate-portals.mjs', '--file', badVisaFilterPath], { stdout: /visa_filter\.require_mention: must be a boolean when set\n.*visa_filter\.positive\[1\]: keyword must not be empty/ })) {
     pass('validate-portals rejects invalid visa_filter (empty keyword / non-boolean require_mention)');
   } else {
     fail(`validate-portals should reject invalid visa_filter${formatRunFailure()}`);
+=======
+  const badVisaFilterResult = run(NODE, ['validate-portals.mjs', '--file', badVisaFilterPath]);
+  if (badVisaFilterResult === null) {
+    pass('validate-portals rejects invalid visa_filter (empty keyword / non-boolean require_mention)');
+  } else {
+    fail('validate-portals should reject invalid visa_filter');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   rmSync(tmp, { recursive: true, force: true });
@@ -6665,6 +7411,7 @@ try {
     fail('verify-portals derived an ASCII slug from a non-Latin name');
   }
 
+<<<<<<< HEAD
   // ── First-word suffixes are probe-only, never repair candidates (#2937) ──
   // Crossing the bare first word with an invented suffix does not build a
   // variant of the company's name, it builds a DIFFERENT company's name:
@@ -6861,6 +7608,8 @@ try {
     fail('verify-portals boardTitleOwner mis-parsed a board page title');
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (
     classifyFetchError({ status: 404 }) === 'slug_gone' &&
     classifyFetchError({ name: 'AbortError' }) === 'network' &&
@@ -7310,6 +8059,7 @@ try {
     fail('fix-slugs.mjs --dry-run wrote to portals.yml — must require --fix/--apply');
   }
   rmSync(dryRunTmp, { recursive: true, force: true });
+<<<<<<< HEAD
 
   // CLI flag validation (#2980)
   const helpOut = spawnSync(NODE, [join(ROOT, 'fix-slugs.mjs'), '--help'], { encoding: 'utf-8' });
@@ -7337,6 +8087,8 @@ try {
   } else {
     fail(`fix-slugs.mjs missing --file value handling => bare: ${missingFileOut.status} nextFlag: ${fileFlagNextOut.status}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`slug auto-fixer tests crashed: ${e.message}`);
 }
@@ -7443,6 +8195,7 @@ console.log('\n12. Skill symlink integrity');
 const canonicalSkill = '.agents/skills/career-ops/SKILL.md';
 const symlinks = [
   '.claude/skills/career-ops/SKILL.md',
+  '.cursor/skills/career-ops/SKILL.md',
   '.opencode/skills/career-ops/SKILL.md',
   '.qwen/skills/career-ops/SKILL.md',
   '.antigravitycli/skills/career-ops/SKILL.md',
@@ -7791,6 +8544,110 @@ console.log('\n12b. Skill entrypoint bootstrap (npx / old releases)');
 
 console.log('\n12c. Materialized skill index mode');
 
+/**
+ * Build a git environment nothing ambient can reach into.
+ *
+ * GIT_CONFIG_GLOBAL and GIT_CONFIG_SYSTEM pin the FILE layers. They do not
+ * close the RUNTIME layer: GIT_CONFIG_COUNT with its KEY_n / VALUE_n pairs is
+ * applied AFTER every config file, so an ambient `core.excludesFile` injected
+ * that way overrides even the one a fixture sets for itself, and the isolation
+ * silently stops holding - the exact leak this pinning exists to close,
+ * arriving through the one door left open (#2567).
+ *
+ * COUNT is set to 0 rather than deleting the variables: it is a single
+ * authoritative value, and git reads KEY_n / VALUE_n only up to COUNT, so any
+ * stragglers are inert without having to enumerate them.
+ *
+ * `base` exists so the regression case below can hand in a parent environment
+ * carrying the injection. Both callers share this one construction on purpose:
+ * a test that hand-rolled its own env would keep passing if the pin were
+ * dropped here, which is how the gap got in.
+ */
+function hermeticGitEnv(gitConfigPath, base = process.env) {
+  const env = {
+    ...base,
+    GIT_CONFIG_COUNT: '0',
+    GIT_CONFIG_GLOBAL: gitConfigPath,
+    GIT_CONFIG_SYSTEM: gitConfigPath,
+  };
+  // These two DO have to be enumerated, because COUNT governs KEY_n / VALUE_n
+  // and nothing else, and neither of them is a config FILE that GLOBAL/SYSTEM
+  // could shadow. Both survive all three pins above:
+  //
+  //   GIT_CONFIG_PARAMETERS  the channel git uses to hand `-c` down to a
+  //                          subprocess, so it reaches every git invocation.
+  //                          Measured: with it set, a commit made through this
+  //                          env took its author from the ambient value.
+  //   GIT_CONFIG             redirects the `git config` command, reads AND
+  //                          writes. Both fixtures below call `git config` to
+  //                          set themselves up, so with it set that write lands
+  //                          in the ambient file instead of the fixture: the
+  //                          setting never takes effect, and the suite mutates
+  //                          a file outside its own temp dir.
+  delete env.GIT_CONFIG_PARAMETERS;
+  delete env.GIT_CONFIG;
+  return env;
+}
+
+// Asserted through hermeticGitEnv rather than around it, and on BEHAVIOUR rather
+// than on the absence of a key: a check that the returned object lacks the two
+// names would pass on any implementation that deletes them, including one that
+// deletes them after git has already been handed the environment. What matters
+// is that the injection does not reach git.
+{
+  const root = mkdtempSync(join(tmpdir(), 'career-ops-hermetic-env-'));
+  try {
+    const pinned = join(root, 'gitconfig');
+    writeFileSync(pinned, '');
+    const ambient = join(root, 'ambient-config');
+    writeFileSync(ambient, '[user]\n\tname = ambient-leak\n');
+    const repo = join(root, 'repo');
+    mkdirSync(repo, { recursive: true });
+
+    const gitEnv = hermeticGitEnv(pinned, {
+      ...process.env,
+      GIT_CONFIG_PARAMETERS: "'user.name=parameters-leak'",
+      GIT_CONFIG: ambient,
+    });
+    const gitRun = (args) => execFileSync('git', args, {
+      cwd: repo, encoding: 'utf-8', timeout: 30000, env: gitEnv,
+    }).trim();
+
+    gitRun(['init']);
+    let seenName = '';
+    try {
+      seenName = gitRun(['config', 'user.name']);
+    } catch (err) {
+      // `git config <key>` exits 1 for "not set", which is the outcome this
+      // block asserts. Anything else means the probe never ran: 128 for a
+      // broken repo, 129 for a bad invocation. Swallowing those would turn a
+      // failed probe into evidence that the isolation works.
+      if (err?.status !== 1) throw err;
+      seenName = '';
+    }
+    if (seenName === '') {
+      pass('hermeticGitEnv keeps an ambient GIT_CONFIG_PARAMETERS / GIT_CONFIG out of git');
+    } else {
+      fail(`ambient config reached git through hermeticGitEnv: user.name = ${seenName}`);
+    }
+
+    // The write half. Both fixtures in this file configure themselves with
+    // `git config`, and under an ambient GIT_CONFIG that write leaves the
+    // fixture entirely - so the setting silently does not apply, and the suite
+    // edits a file it does not own.
+    gitRun(['config', 'core.excludesFile', join(root, 'excludes')]);
+    const landedLocally = readFileSync(join(repo, '.git', 'config'), 'utf-8').includes('excludesFile');
+    const escaped = readFileSync(ambient, 'utf-8').includes('excludesFile');
+    if (landedLocally && !escaped) {
+      pass("a fixture's own `git config` write stays inside the fixture");
+    } else {
+      fail(`git config write escaped the fixture: local=${landedLocally} ambient=${escaped}`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
 {
   const fixtureRoot = mkdtempSync(join(tmpdir(), 'career-ops-skill-git-'));
   // The fixture stages the very paths career-ops legitimately tracks - .agents/,
@@ -7973,6 +8830,7 @@ console.log('\n12c. Materialized skill index mode');
     writeFileSync(join(canonicalDir, 'SKILL.md'), '---\nname: career-ops\n---\n');
 
     let staged = '';
+<<<<<<< HEAD
     // Keep the git failure: an unrelated breakage here (git missing from PATH,
     // a corrupt fixture index) leaves `staged` empty and is then reported as
     // "the runtime config layer is unpinned", which sends the reader to
@@ -7989,6 +8847,16 @@ console.log('\n12c. Materialized skill index mode');
       pass('injected GIT_CONFIG_* core.excludesFile cannot reach the skill fixture (#2567)');
     } else if (stagingError) {
       fail(`injected GIT_CONFIG_* isolation check could not stage the fixture: ${stagingError}`);
+=======
+    try {
+      gitRun(['add', '--', '.agents/skills/career-ops/SKILL.md']);
+      staged = gitRun(['ls-files', '--', '.agents/skills/career-ops/SKILL.md']);
+    } catch {
+      // Left empty: the assertion below is the report.
+    }
+    if (staged) {
+      pass('injected GIT_CONFIG_* core.excludesFile cannot reach the skill fixture (#2567)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } else {
       fail('injected GIT_CONFIG_* core.excludesFile reached the fixture - the runtime config layer is unpinned (#2567)');
     }
@@ -8066,9 +8934,15 @@ run(NODE, ['archive-posting.mjs']) !== null
 // argument validation: a trailing --report must not be dropped. It used to fall
 // through the parser and archive the posting with no report prefix — silently
 // unfindable, the exact failure --report exists to prevent.
+<<<<<<< HEAD
 runRejects(NODE, ['archive-posting.mjs', '--dry-run', 'https://boards.greenhouse.io/openai/jobs/123', '--report'], { stderr: '--report requires a value' })
   ? pass('trailing --report: exits non-zero instead of archiving unkeyed')
   : fail(`trailing --report: should exit 1 with "--report requires a value", not archive without a report prefix${formatRunFailure()}`);
+=======
+run(NODE, ['archive-posting.mjs', '--dry-run', 'https://boards.greenhouse.io/openai/jobs/123', '--report']) === null
+  ? pass('trailing --report: exits non-zero instead of archiving unkeyed')
+  : fail('trailing --report: should exit non-zero, not archive without a report prefix');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // argument validation: both --report forms still key the capture
 for (const argv of [['--report', '4'], ['--report=4']]) {
@@ -8137,6 +9011,33 @@ isLiveNetworkDrop('', '   ❌  Failed: page.goto: net::ERR_CONNECTION_RESET at h
   && !isLiveNetworkDrop(dnsWarn, '')
   ? pass('live archive classifier: earlier network tokens and refused redirects stay failures')
   : fail('live archive classifier: only the terminal line may classify a network drop');
+
+// --report: keys the capture to a report number so it resolves on a later day (#134)
+const reportEqOut = run(NODE, ['archive-posting.mjs', '--dry-run', '--report=42', 'https://boards.greenhouse.io/openai/jobs/123']);
+reportEqOut?.includes('jds/042-')
+  ? pass('--report=N: filename carries the zero-padded report number')
+  : fail('--report=N: report prefix missing from filename');
+
+// The space-separated form must consume its value; otherwise the bare-argument
+// branch takes it as the URL and the real URL is silently dropped.
+const reportSpaceOut = run(NODE, ['archive-posting.mjs', '--dry-run', '--report', '42', 'https://boards.greenhouse.io/openai/jobs/123']);
+reportSpaceOut?.includes('jds/042-') && reportSpaceOut?.toLowerCase().includes('openai')
+  ? pass('--report N: value consumed, URL still parsed')
+  : fail('--report N: swallowed the URL or dropped the report number');
+
+// omitting --report leaves the historical filename shape untouched
+const noReportOut = run(NODE, ['archive-posting.mjs', '--dry-run', 'https://boards.greenhouse.io/openai/jobs/123']);
+noReportOut?.includes(`jds/${todayStr}_`)
+  ? pass('no --report: filename shape unchanged')
+  : fail('no --report: filename shape regressed');
+
+run(NODE, ['archive-posting.mjs', '--dry-run', '--report=abc', 'https://boards.greenhouse.io/openai/jobs/123']) === null
+  ? pass('--report with non-numeric value: exits non-zero')
+  : fail('--report with non-numeric value: should be rejected, not ignored');
+
+run(NODE, ['archive-posting.mjs', '--pipeline', '--report=42']) === null
+  ? pass('--report with --pipeline: rejected (report keys one posting)')
+  : fail('--report with --pipeline: should exit non-zero');
 
 // live render: gated behind Playwright executable availability
 let hasBrowser = false;
@@ -8765,8 +9666,11 @@ try {
   if (
     locationHintFromUrl('https://jobs.ashbyhq.com/snowflake/4fe8d816') === '' &&
     locationHintFromUrl('https://boards.greenhouse.io/acme/jobs/12345') === '' &&
+<<<<<<< HEAD
     locationHintFromUrl('https://app.mokahr.com/social-recruitment/acme/123#/job/4fe8d816') === '' &&
     locationHintFromUrl('https://acme.jobs.personio.com/job/12345') === '' &&
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     locationHintFromUrl('not a url') === '' &&
     locationHintFromUrl('') === '' &&
     locationHintFromUrl(null) === ''
@@ -8937,9 +9841,12 @@ try {
     fail('remote-title rescue changed behavior for non-remote or malformed titles');
   }
 
+<<<<<<< HEAD
   // location_filter.strict coverage lives in tests/location-filter-strict.test.mjs.
   // Keep this central harness focused on broad scan integration behavior.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (
     shouldDedupScanHistoryRow({ firstSeen: '2026-06-01', status: 'added' }, { recheckAfterDays: 30, today: '2026-06-10' }) === true &&
     shouldDedupScanHistoryRow({ firstSeen: '2026-05-01', status: 'added' }, { recheckAfterDays: 30, today: '2026-06-10' }) === false &&
@@ -8986,6 +9893,7 @@ try {
   // The stored cells carry the formula escaping; parseScanHistoryLine undoes it.
   const stored = Object.fromEntries(SCAN_HISTORY_COLUMNS.map((name, i) => [name, historyRow.split('\t')[i]]));
   if (
+<<<<<<< HEAD
     historyRow.split('\t').length === SCAN_HISTORY_COLUMNS.length && // every declared column, empty ones included
     !historyRow.includes('\n') && !historyRow.includes('\r') &&
     !historyRow.split('\t').some(col => /[\r\n\t]/.test(col)) &&
@@ -9002,6 +9910,16 @@ try {
     history.requisition_id === '=R1 DROP x' &&
     history.language === '@en -GB' &&
     history.listing_key === ''
+=======
+    historyColumns.length === 12 && // 7 metadata + fingerprint (#1597) + postedAt + trust score/flags (#1743) + normalized_company (#2093)
+    historyColumns[8] === '' && // no postedAt on hostileOffer → empty trailing col
+    historyColumns[9] === '' && historyColumns[10] === '' && // no trust signal → empty trailing cols
+    !historyColumns.some(col => /[\r\n\t]/.test(col)) &&
+    historyColumns[0] === 'https://jobs.example.com/123|evil' &&
+    historyColumns[3].includes('- [ ] https://evil.example/job') &&
+    historyColumns[4] === "'=ACME\\Corp | R&D" &&
+    historyColumns[6] === "'@Remote EU"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   ) {
     pass('scan-history writer preserves row shape and neutralizes spreadsheet formulas; the reader gets the values back');
   } else {
@@ -9025,12 +9943,21 @@ try {
   const datedHistory = parseScanHistoryLine(formatScanHistoryRow(datedOffer, '2026-07-09'));
   const noDateHistory = parseScanHistoryLine(formatScanHistoryRow({ ...datedOffer, postedAt: undefined }, '2026-07-09'));
   if (
+<<<<<<< HEAD
     datedHistory.posted_at === '2026-06-18' &&
     datedHistory.normalized_company === 'acme' &&
     datedHistory.listing_key === '' &&
     noDateHistory.posted_at === '' &&
     noDateHistory.normalized_company === 'acme' &&
     noDateHistory.listing_key === ''
+=======
+    datedHistory.length === 12 &&
+    datedHistory[8] === '2026-06-18' && // epoch ms → YYYY-MM-DD in the trailing column
+    datedHistory[11] === 'acme' && // normalized company key (#2093), trailing col 12
+    noDateHistory.length === 12 &&
+    noDateHistory[8] === '' && // missing postedAt → empty trailing column, never a bogus date
+    noDateHistory[11] === 'acme'
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   ) {
     pass('scan-history writer appends postedAt as an ISO trailing column (empty when absent)');
   } else {
@@ -9061,6 +9988,7 @@ try {
   const flaggedOffer = { ...trustBase, trustScore: 60, trustFlags: ['missing_apply_url', 'suspicious_domain'] };
   const cleanOffer = { ...trustBase, trustScore: 100, trustFlags: [] };
   const untrustedOffer = { ...trustBase }; // no trust fields (trust_filter disabled)
+<<<<<<< HEAD
   const flaggedHist = parseScanHistoryLine(formatScanHistoryRow(flaggedOffer, '2026-07-09'));
   const cleanHist = parseScanHistoryLine(formatScanHistoryRow(cleanOffer, '2026-07-09'));
   if (
@@ -9068,6 +9996,15 @@ try {
     flaggedHist.normalized_company === 'acme' &&
     flaggedHist.listing_key === '' &&
     cleanHist.trust_score === '' && cleanHist.trust_flags === '' && cleanHist.listing_key === ''
+=======
+  const flaggedHist = formatScanHistoryRow(flaggedOffer, '2026-07-09').split('\t');
+  const cleanHist = formatScanHistoryRow(cleanOffer, '2026-07-09').split('\t');
+  if (
+    flaggedHist.length === 12 &&
+    flaggedHist[9] === '60' && flaggedHist[10] === 'missing_apply_url,suspicious_domain' &&
+    flaggedHist[11] === 'acme' && // normalized company key (#2093), after the trust cols
+    cleanHist.length === 12 && cleanHist[9] === '' && cleanHist[10] === '' // score 100 → not flagged → empty
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   ) {
     pass('scan-history writer appends trust score + flags trailing columns when flagged, empty otherwise (#1743)');
   } else {
@@ -9278,6 +10215,7 @@ try {
     fail('visa_filter should honor custom positive keyword lists');
   }
 
+<<<<<<< HEAD
   // ── visa_filter international vocabulary ──
   // Strict mode must recognize Singapore (Employment Pass / S Pass / ONE Pass /
   // Work Pass), EU Blue Card, and UK Skilled Worker sponsorship wording —
@@ -9323,6 +10261,8 @@ try {
     fail('visa_filter default should not treat "local candidates only" as a sponsorship refusal');
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // ── country_eligibility_filter (#2093) ──
   // Absent config → all jobs pass, regardless of candidate country.
   const noCountryFilter = buildCountryEligibilityFilter(null, 'Canada');
@@ -10155,6 +11095,7 @@ try {
   // the value must match how the date was actually obtained. The unit tests above
   // only cover the helper — this pins the field on the JSON consumers read, which
   // is where a silently-inferred age would actually do damage.
+<<<<<<< HEAD
   cadenceAppDateSourceE2e: {
     // NOT realpathed, deliberately. This used to be, because followup-cadence's
     // hand-rolled CLI guard compared a realpath-resolved import.meta.url against
@@ -10169,6 +11110,13 @@ try {
     // creates its own symlink. What this line buys is the absence of a
     // workaround that would otherwise outlive its reason and mislead a reader.
     const e2eTmp = mkdtempSync(join(tmpdir(), 'co-cadence-e2e-'));
+=======
+  {
+    // realpath: on macOS the tmpdir is a symlink, and followup-cadence.mjs's
+    // CLI guard compares import.meta.url (realpath-resolved) against argv[1].
+    // A symlinked path silently suppresses main() and yields empty stdout.
+    const e2eTmp = realpathSync(mkdtempSync(join(tmpdir(), 'co-cadence-e2e-')));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     try {
       copyFileSync(join(ROOT, 'followup-cadence.mjs'), join(e2eTmp, 'followup-cadence.mjs'));
       copyFileSync(join(ROOT, 'tracker-parse.mjs'), join(e2eTmp, 'tracker-parse.mjs'));
@@ -10180,6 +11128,7 @@ try {
       // ...and tracker-utils imports the shared lock-contention helpers
       // (#2777 fix), so the fixture carries that import too.
       copyFileSync(join(ROOT, 'pipeline-lock.mjs'), join(e2eTmp, 'pipeline-lock.mjs'));
+<<<<<<< HEAD
       // ...and followup-cadence resolves user-layer paths via path-resolver.mjs
       // (CAREER_OPS_ROOT), so the fixture carries that too.
       copyFileSync(join(ROOT, 'path-resolver.mjs'), join(e2eTmp, 'path-resolver.mjs'));
@@ -10222,6 +11171,21 @@ try {
         warn(`analyze() appDateSource end-to-end check skipped: ${depsReason}`);
         break cadenceAppDateSourceE2e;
       }
+=======
+      mkdirSync(join(e2eTmp, 'templates'), { recursive: true });
+      copyFileSync(join(ROOT, 'templates', 'states.yml'), join(e2eTmp, 'templates', 'states.yml'));
+      // 'junction' on Windows, not 'dir': a directory symlink needs
+      // SeCreateSymbolicLinkPrivilege, which a normal shell lacks unless
+      // Developer Mode is on, so this threw EPERM and failed the test on an
+      // ordinary Windows checkout. Junctions need no privilege, and the two
+      // constraints they add are already met — the target is absolute and is a
+      // directory on a local volume. The type argument is ignored off Windows.
+      symlinkSync(
+        join(ROOT, 'node_modules'),
+        join(e2eTmp, 'node_modules'),
+        process.platform === 'win32' ? 'junction' : 'dir',
+      );
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       mkdirSync(join(e2eTmp, 'data'), { recursive: true });
       writeFileSync(join(e2eTmp, 'data', 'applications.md'), [
         '# Applications Tracker',
@@ -10239,7 +11203,11 @@ try {
         cwd: e2eTmp,
         encoding: 'utf-8',
         timeout: 30000,
+<<<<<<< HEAD
         env: ownRootEnv({ CAREER_OPS_PROFILE: '' }),
+=======
+        env: { ...process.env, CAREER_OPS_PROFILE: '' },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       });
       const e2e = JSON.parse(e2eOut.trim());
       const byNum = new Map((e2e.entries || []).map(entry => [entry.num, entry]));
@@ -10696,7 +11664,11 @@ try {
 
     const missingPayloadPath = join(cliTmp, 'missing-payload.json');
     const badFlag = spawnSync(NODE, [join(ROOT, 'add-entry.mjs'), missingPayloadPath, '--sumary'], { env, encoding: 'utf-8' });
+<<<<<<< HEAD
     if (badFlag.status === 1 && /unrecognized flag/.test(badFlag.stderr) && badFlag.stderr.includes('--sumary') &&
+=======
+    if (badFlag.status === 1 && badFlag.stderr.includes('--sumary') && badFlag.stderr.includes('Usage:') &&
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         !badFlag.stderr.includes('could not parse payload') &&
         !readFileSync(cvPath, 'utf-8').includes('CliProj') && !existsSync(adPath)) {
       pass('add-entry CLI rejects an unrecognized flag before reading or writing payload data');
@@ -10896,7 +11868,11 @@ try {
   const RESERVE = join(ROOT, 'reserve-report-num.mjs');
   const reserveRun = (args, dir, tracker = join(dir, 'applications.md')) => execFileSync(NODE, [RESERVE, ...args], {
     encoding: 'utf-8',
+<<<<<<< HEAD
     env: { ...process.env, CAREER_OPS_REPORTS_DIR: dir, CAREER_OPS_TRACKER: tracker, CAREER_OPS_BATCH_STATE: join(dir, 'batch-state.tsv') },
+=======
+    env: { ...process.env, CAREER_OPS_REPORTS_DIR: dir, CAREER_OPS_TRACKER: tracker },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }).trim();
 
   // Importing the module must expose the same allocator used by the CLI,
@@ -10943,7 +11919,11 @@ try {
     }));
   `], {
     encoding: 'utf-8',
+<<<<<<< HEAD
     env: { ...process.env, CAREER_OPS_REPORTS_DIR: apiTmp, CAREER_OPS_TRACKER: apiTracker, CAREER_OPS_BATCH_STATE: join(apiTmp, 'batch-state.tsv') },
+=======
+    env: { ...process.env, CAREER_OPS_REPORTS_DIR: apiTmp, CAREER_OPS_TRACKER: apiTracker },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }).trim();
   let apiResult = null;
   try { apiResult = JSON.parse(apiProbe); } catch {}
@@ -11026,7 +12006,10 @@ try {
     await allocatorApi.reserveReportNumbers(2, {
       reportsDir: unsafeRangeReports,
       trackerPath: unsafeRangeTracker,
+<<<<<<< HEAD
       batchStateFile: join(unsafeRangeTmp, 'batch-state.tsv'),
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     });
   } catch (err) {
     unsafeRangeError = err;
@@ -11053,6 +12036,7 @@ try {
     fail(`headless evaluators still carry private max+1 allocators: ${unmigratedEvaluators.join(', ')}`);
   }
 
+<<<<<<< HEAD
   // Same family, second contract (#3707): every headless evaluator persists its
   // evaluation as a TSV in batch/tracker-additions, so merge-tracker.mjs applies
   // dedup, status validation, report-link normalization and the tracker lock
@@ -11216,6 +12200,8 @@ try {
     pass(`every headless evaluator outside the #3796 exemption imports AND calls the shared tracker-addition helpers`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // --count N: contiguous range from an empty dir.
   const rangeTmp = mkdtempSync(join(tmpdir(), 'career-ops-reserve-range-'));
   const range = reserveRun(['--count', '3'], rangeTmp);
@@ -11286,7 +12272,11 @@ try {
     try {
       const spawnReserve = () => new Promise(resolve => {
         const child = spawn(NODE, [RESERVE, '--count', '4'], {
+<<<<<<< HEAD
           env: { ...process.env, CAREER_OPS_REPORTS_DIR: concTmp, CAREER_OPS_BATCH_STATE: join(concTmp, 'batch-state.tsv') },
+=======
+          env: { ...process.env, CAREER_OPS_REPORTS_DIR: concTmp },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         });
         let stdout = '';
         child.stdout.on('data', chunk => { stdout += chunk; });
@@ -11323,7 +12313,11 @@ try {
       execFileSync(NODE, [RESERVE, ...args], {
         encoding: 'utf-8',
         stdio: ['pipe', 'pipe', 'pipe'],
+<<<<<<< HEAD
         env: { ...process.env, CAREER_OPS_REPORTS_DIR: dir, CAREER_OPS_TRACKER: join(dir, 'applications.md'), CAREER_OPS_BATCH_STATE: join(dir, 'batch-state.tsv') },
+=======
+        env: { ...process.env, CAREER_OPS_REPORTS_DIR: dir, CAREER_OPS_TRACKER: join(dir, 'applications.md') },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       });
       return null;
     } catch (err) {
@@ -12118,7 +13112,13 @@ try {
     // --dry-run): must error, exit 1, and — critically — never reach the
     // write path.
     writeFileSync(tracker, seedTracker);
+<<<<<<< HEAD
     if (runRejects(NODE, ['dedup-tracker.mjs', '--check'], { stderr: 'unrecognized flag(s): --check' }, { env })) {
+=======
+    const checkResult = run(NODE, ['dedup-tracker.mjs', '--check'], { env });
+    const checkFailure = lastRunFailure();
+    if (checkResult === null && checkFailure?.status === 1 && /unrecognized flag/i.test(checkFailure.stderr)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       pass('dedup-tracker --check (unrecognized flag) errors and exits 1 (#2744 repro)');
     } else {
       fail(`dedup-tracker --check should error and exit 1 with an "unrecognized flag" message: ${formatRunFailure()}`);
@@ -12134,8 +13134,15 @@ try {
     // short-circuits, otherwise `dedup-tracker.mjs --help --check` would
     // exit 0 instead of erroring.
     writeFileSync(tracker, seedTracker);
+<<<<<<< HEAD
     if (runRejects(NODE, ['dedup-tracker.mjs', '--help', '--check'], { stderr: 'unrecognized flag(s): --check' }, { env })
         && !/Usage:/.test(lastRunFailure().stdout)) {
+=======
+    const mixedResult = run(NODE, ['dedup-tracker.mjs', '--help', '--check'], { env });
+    const mixedFailure = lastRunFailure();
+    if (mixedResult === null && mixedFailure?.status === 1 && /unrecognized flag/i.test(mixedFailure.stderr)
+        && !/Usage:/.test(mixedFailure.stdout || '')) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       pass('dedup-tracker --help --check still rejects the unrecognized flag (#2746)');
     } else {
       fail(`dedup-tracker --help+--check should still error, not exit clean: ${formatRunFailure()}`);
@@ -12748,7 +13755,11 @@ try {
       '3\t2026-01-05\tAcme\tData Engineer\tEvaluated\t4.6/5\t❌\t[3](reports/003-acme-2026-01-05.md)\tnew eval\n');
 
     const widthEnv = { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: additionsDir };
+<<<<<<< HEAD
     const widthResult = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], { env: widthEnv });
+=======
+    const widthResult = run(NODE, ['merge-tracker.mjs'], { env: widthEnv });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (widthResult === null) {
       fail('merge-tracker.mjs crashed on a 10-column custom-header tracker');
     } else {
@@ -12789,7 +13800,11 @@ try {
       // not append a duplicate.
       writeFileSync(join(additionsDir, '003-acme-reeval.tsv'),
         '3\t2026-01-06\tAcme\tData Engineer\tEvaluated\t4.8/5\t❌\t[3](reports/003-acme-2026-01-05.md)\tre-eval\n');
+<<<<<<< HEAD
       const rerun = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], { env: widthEnv });
+=======
+      const rerun = run(NODE, ['merge-tracker.mjs'], { env: widthEnv });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (rerun === null) {
         fail('merge-tracker.mjs crashed on re-evaluation against a Notes-embedded report link');
       } else {
@@ -12808,7 +13823,11 @@ try {
       // wipe both on every update.
       writeFileSync(join(additionsDir, '004-streamco.tsv'),
         '4\t2026-01-07\tStreamCo\tPlatform Engineer\tEvaluated\t4.7/5\t❌\t[4](reports/004-acme-2026-01-06.md)\tre-eval of seeded row\n');
+<<<<<<< HEAD
       const preserveRun = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], { env: widthEnv });
+=======
+      const preserveRun = run(NODE, ['merge-tracker.mjs'], { env: widthEnv });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (preserveRun === null) {
         fail('merge-tracker.mjs crashed while updating a row with populated custom columns');
       } else {
@@ -12864,7 +13883,11 @@ try {
     writeFileSync(join(additionsDir, '004-acme.tsv'),
       '4\t2026-01-09\tAcme\tSr Platform Engineer, Observability (Remote)\tEvaluated\t4.2/5\t❌\t[4](reports/004-acme-2026-01-09.md)\trepost re-eval\n');
 
+<<<<<<< HEAD
     const clobberResult = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], { env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: additionsDir } });
+=======
+    const clobberResult = run(NODE, ['merge-tracker.mjs'], { env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: additionsDir } });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (clobberResult === null) {
       fail('merge-tracker.mjs crashed during sibling-req clobber guard test');
     } else {
@@ -12949,7 +13972,11 @@ try {
       fail('tier-2 fixture roles now fuzzy-match — this test no longer isolates tier-2');
     }
 
+<<<<<<< HEAD
     const tier2Result = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], { env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: additionsDir } });
+=======
+    const tier2Result = run(NODE, ['merge-tracker.mjs'], { env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: additionsDir } });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (tier2Result === null) {
       fail('merge-tracker.mjs crashed during tier-2 title preservation test');
     } else {
@@ -13277,7 +14304,11 @@ try {
     writeFileSync(join(additionsDir, '002-globex.tsv'),
       '2\t2026-01-05\tグロベックス合同会社\tBackend Engineer, Payments Platform\tEvaluated\t4.1/5\t❌\t[2](reports/002-globex-2026-01-05.md)\tsecond company\n');
 
+<<<<<<< HEAD
     const coResult = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], { env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: additionsDir } });
+=======
+    const coResult = run(NODE, ['merge-tracker.mjs'], { env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: additionsDir } });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (coResult === null) {
       fail('merge-tracker.mjs crashed during non-Latin company test (#2429)');
     } else {
@@ -13424,10 +14455,14 @@ try {
 // PDF was generated, so merge-tracker should flip only matching ❌ cells to ✅.
 console.log('\n🧪 Testing merge-tracker PDF flag sync from data/pdf-index.tsv (#1429)...');
 try {
+<<<<<<< HEAD
   // A manifest row only means PDF-ready while its file is on disk (#4777), so a
   // fixture lists the files it expects to exist. The deleted-PDF cases live in
   // tests/merge-tracker.test.mjs.
   const runPdfSyncFixture = (name, trackerRow, pdfIndex = null, additions = [], pdfFiles = []) => {
+=======
+  const runPdfSyncFixture = (name, trackerRow, pdfIndex = null, additions = []) => {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const tmp = mkdtempSync(join(tmpdir(), `career-ops-merge-pdf-${name}-`));
     mkdirSync(join(tmp, 'data'), { recursive: true });
     const additionsDir = join(tmp, 'additions');
@@ -13438,10 +14473,13 @@ try {
       '|---|------|---------|------|-------|--------|-----|--------|-------|\n' +
       trackerRow + '\n');
     if (pdfIndex !== null) writeFileSync(join(tmp, 'data', 'pdf-index.tsv'), pdfIndex);
+<<<<<<< HEAD
     for (const file of pdfFiles) {
       mkdirSync(dirname(join(tmp, file)), { recursive: true });
       writeFileSync(join(tmp, file), '%PDF-1.4\n');
     }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (additions.length > 0) {
       mkdirSync(additionsDir, { recursive: true });
       for (const addition of additions) {
@@ -13450,7 +14488,11 @@ try {
     }
 
     try {
+<<<<<<< HEAD
     const result = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], {
+=======
+    const result = run(NODE, ['merge-tracker.mjs'], {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: additionsDir },
     });
     const merged = readFileSync(tracker, 'utf-8');
@@ -13465,8 +14507,11 @@ try {
     '| 7 | 2026-01-04 | Acme | Engineer | 4.2/5 | Evaluated | ❌ | [12](../reports/012-acme-2026-01-04.md) | ok |',
     '# report\tpdf\thtml\tformat\tdate\n' +
       '012\toutput/cv-acme.pdf\toutput/cv-acme.html\tletter\t2026-01-04\n',
+<<<<<<< HEAD
     [],
     ['output/cv-acme.pdf'],
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   );
   if (matching.result !== null && matching.merged.includes('| ✅ | [12](../reports/012-acme-2026-01-04.md) |')) {
     pass('merge-tracker flips a stale ❌ PDF cell when pdf-index.tsv has the row report number');
@@ -13505,7 +14550,10 @@ try {
       name: '001-umbrella.tsv',
       content: '1\t2026-01-07\tUmbrella\tEngineer\t4.1/5\tEvaluated\t❌\t[41](../reports/041-umbrella-2026-01-07.md)\tok\n',
     }],
+<<<<<<< HEAD
     ['output/cv-umbrella.pdf'],
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   );
   if (newAddition.result !== null && newAddition.merged.includes('| 1 | 2026-01-07 | Umbrella | Engineer | 4.1/5 | Evaluated | ✅ | [41](../reports/041-umbrella-2026-01-07.md) | ok |')) {
     pass('merge-tracker applies pdf-index.tsv to a newly merged tracker row in the same run');
@@ -13560,7 +14608,10 @@ try {
     reevalRow,
     '# report\tpdf\thtml\tformat\tdate\n1\toutput/acme-1.pdf\t\t\t2026-01-04\n2\toutput/acme-2.pdf\t\t\t2026-02-01\n',
     [reevalTsv(2)],
+<<<<<<< HEAD
     ['output/acme-1.pdf', 'output/acme-2.pdf'],
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   );
   const keptRow = keptFlag.merged.split('\n').find((l) => l.startsWith('| 3 ')) || '';
   if (keptFlag.result !== null && /\[2\]/.test(keptRow) && keptRow.split('|')[7].trim() === '✅') {
@@ -13732,7 +14783,11 @@ try {
 
     writeFileSync(join(reservedAdditions, '005-early.tsv'),
       '5\t2026-01-05\tEarlyCo\tEngineer\tEvaluated\t4.1/5\t❌\t[5](reports/005-early-2026-01-05.md)\treserved first\n');
+<<<<<<< HEAD
     const preserveResult = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], {
+=======
+    const preserveResult = run(NODE, ['merge-tracker.mjs'], {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       env: { ...process.env, CAREER_OPS_TRACKER: reservedTracker, CAREER_OPS_ADDITIONS: reservedAdditions },
     });
     const afterPreserve = readFileSync(reservedTracker, 'utf-8');
@@ -13744,7 +14799,11 @@ try {
 
     writeFileSync(join(reservedAdditions, '005-collision.tsv'),
       '5\t2026-01-11\tCollisionCo\tAnalyst\tEvaluated\t3.8/5\t❌\t—\tstale reservation\n');
+<<<<<<< HEAD
     const collisionResult = spawnSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless'], {
+=======
+    const collisionResult = spawnSync(NODE, [join(ROOT, 'merge-tracker.mjs')], {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       cwd: ROOT,
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: reservedTracker, CAREER_OPS_ADDITIONS: reservedAdditions },
@@ -13815,7 +14874,11 @@ try {
       '1\t2026-01-06\tEmpresa Ejemplo\tData Lead\tEvaluated\t4.1/5\t❌\t' +
       '[1](reports/001-empresa-ejemplo-2026-01-05.md)\tre-evaluated after JD update\n');
 
+<<<<<<< HEAD
     const hOut = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], {
+=======
+    const hOut = run(NODE, ['merge-tracker.mjs'], {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       env: { ...process.env, CAREER_OPS_TRACKER: hTracker, CAREER_OPS_ADDITIONS: hAdditions },
     });
 
@@ -13912,6 +14975,7 @@ try {
     // to LEGACY_COLMAP (#2274). On a plain 9-column table the fallback happens
     // to line up and hides the bug; with a Location column inserted, the Score
     // cell is read from Location instead — an ES tracker scored "Remote".
+<<<<<<< HEAD
     // `date` is not in REQUIRED_HEADER_FIELDS, so a missing `fecha` alias does
     // not fail the header — it resolves with no date column and every row comes
     // back with an empty date (#3705). Assert the Fecha column is actually
@@ -13921,6 +14985,13 @@ try {
     const esMap = trackerParse.detectColumns([esHeader]);
     if (esMap && esMap.date === 2 && esMap.score === 6 && esMap.company === 3 && esMap.role === 4 && esMap.location === 5) {
       pass('a fully localized header maps through the alias table (#2274, #3705)');
+=======
+    const trackerParse = await import(pathToFileURL(join(ROOT, 'tracker-parse.mjs')).href);
+    const esHeader = '| # | Fecha | Empresa | Puesto | Location | Score | Status | PDF | Report | Notes |';
+    const esMap = trackerParse.detectColumns([esHeader]);
+    if (esMap && esMap.score === 6 && esMap.company === 3 && esMap.role === 4 && esMap.location === 5) {
+      pass('a fully localized header maps through the alias table (#2274)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } else {
       fail(`localized header did not map: ${JSON.stringify(esMap)}`);
     }
@@ -14083,13 +15154,20 @@ try {
       let readyMarked = false;
       const ready = new Promise(resolve => { markReady = resolve; });
       const result = new Promise(resolve => {
+<<<<<<< HEAD
         const child = spawn(NODE, ['merge-tracker.mjs', '--allow-headerless'], {
+=======
+        const child = spawn(NODE, ['merge-tracker.mjs'], {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           cwd: ROOT,
           env: {
             ...process.env,
             CAREER_OPS_TRACKER: join(mergeTmp, 'data', 'applications.md'),
             CAREER_OPS_ADDITIONS: additionsDir,
+<<<<<<< HEAD
             CAREER_OPS_BATCH_STATE: join(mergeTmp, 'batch-state.tsv'),
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
             CAREER_OPS_TRACKER_LOCK: join(mergeTmp, 'career-ops-merge-tracker-fixture.lock'),
             CAREER_OPS_MERGE_HOLD_MS: String(holdMs),
             CAREER_OPS_MERGE_READY_IPC: '1',
@@ -14417,6 +15495,7 @@ try {
   // have enabled; without it "no MCP config" is false on a real machine and the
   // warning assertion below fails. Same reasoning as the GIT_CONFIG_* pinning
   // in section 12c.
+<<<<<<< HEAD
   //
   // PATH is pinned for the same reason. With no --cli and no CAREER_OPS_CLI,
   // doctor treats one other installed CLI as the active one, and several as
@@ -14428,13 +15507,21 @@ try {
   const emptyClaudeCfg = mkdtempSync(join(tmpdir(), 'co-emptycfg-'));
   const emptyDoctorPath = mkdtempSync(join(tmpdir(), 'co-empty-path-'));
   const doctorEnv = { env: { ...process.env, CLAUDE_CONFIG_DIR: emptyClaudeCfg, PATH: emptyDoctorPath } };
+=======
+  const emptyClaudeCfg = mkdtempSync(join(tmpdir(), 'co-emptycfg-'));
+  const doctorEnv = { env: { ...process.env, CLAUDE_CONFIG_DIR: emptyClaudeCfg } };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // No project MCP config → doctor surfaces a (non-fatal) warning instead of
   // letting SPA job boards fail silently. doctor reads project MCP config from
   // its launch directory, not --target, so this runs from the empty fixture:
   // run()'s default cwd is the checkout, whose own .mcp.json would answer.
   const noMcp = mkdtempSync(join(tmpdir(), 'co-nomcp-'));
+<<<<<<< HEAD
   const a = JSON.parse(run(NODE, [join(ROOT, 'doctor.mjs'), '--json', '--target', noMcp], { ...doctorEnv, cwd: noMcp }) || '{}');
+=======
+  const a = JSON.parse(run(NODE, ['doctor.mjs', '--json', '--target', noMcp], doctorEnv) || '{}');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (Array.isArray(a.warnings) && a.warnings.some((w) => /playwright mcp/i.test(w))) {
     pass('No Playwright MCP config → warning surfaced');
   } else {
@@ -14449,11 +15536,15 @@ try {
     join(withMcp, '.claude', 'settings.json'),
     JSON.stringify({ mcpServers: { playwright: { command: 'npx', args: ['@playwright/mcp', '--headless'] } } }),
   );
+<<<<<<< HEAD
   const b = JSON.parse(execFileSync(
     NODE,
     [join(ROOT, 'doctor.mjs'), '--json', '--target', withMcp],
     { ...doctorEnv, cwd: withMcp, encoding: 'utf8' },
   ) || '{}');
+=======
+  const b = JSON.parse(run(NODE, ['doctor.mjs', '--json', '--target', withMcp], doctorEnv) || '{}');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (Array.isArray(b.warnings) && !b.warnings.some((w) => /playwright mcp/i.test(w))) {
     pass('Playwright MCP configured → no warning');
   } else {
@@ -14468,11 +15559,15 @@ try {
     join(withLocalMcp, '.claude', 'settings.local.json'),
     JSON.stringify({ mcpServers: { browser: { command: 'npx', args: ['@playwright/mcp'] } } }),
   );
+<<<<<<< HEAD
   const c = JSON.parse(execFileSync(
     NODE,
     [join(ROOT, 'doctor.mjs'), '--json', '--target', withLocalMcp],
     { ...doctorEnv, cwd: withLocalMcp, encoding: 'utf8' },
   ) || '{}');
+=======
+  const c = JSON.parse(run(NODE, ['doctor.mjs', '--json', '--target', withLocalMcp], doctorEnv) || '{}');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (Array.isArray(c.warnings) && !c.warnings.some((w) => /playwright mcp/i.test(w))) {
     pass('Playwright MCP configured via .claude/settings.local.json → no warning');
   } else {
@@ -14480,7 +15575,10 @@ try {
   }
   rmSync(withLocalMcp, { recursive: true, force: true });
   rmSync(emptyClaudeCfg, { recursive: true, force: true });
+<<<<<<< HEAD
   rmSync(emptyDoctorPath, { recursive: true, force: true });
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`Playwright MCP detection test crashed: ${e.message}`);
 }
@@ -14895,8 +15993,13 @@ try {
   const env = { ...process.env, PATH: `${fakeBin}${delimiter}${process.env.PATH}`, BATCH_ARG_FILE: argFile };
   const premiumOut = run(getBash(), [toBashPath(join(batchDir, 'batch-runner.sh')), '--parallel', '1'], { cwd: tmp, env, stdio: ['pipe', 'pipe', 'pipe'] }) || '';
   const premiumArgv = existsSync(argFile) ? readFileSync(argFile, 'utf-8') : '';
+<<<<<<< HEAD
   if (premiumArgv.includes('--model') && premiumArgv.includes('claude-opus-5-5') && premiumOut.includes('spend_tier=premium')) {
     pass('premium spend_tier resolves to claude-opus-5-5');
+=======
+  if (premiumArgv.includes('--model') && premiumArgv.includes('claude-opus-5') && premiumOut.includes('spend_tier=premium')) {
+    pass('premium spend_tier resolves to claude-opus-5');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`premium spend_tier did not route to opus: argv=${JSON.stringify(premiumArgv)}, out=${JSON.stringify(premiumOut.slice(-240))}`);
   }
@@ -14908,9 +16011,15 @@ try {
   const { tmp, batchDir, fakeBin } = makeTierFixture('spend_tier: premium\n');
   const argFile = join(tmp, 'claude-argv.txt');
   const env = { ...process.env, PATH: `${fakeBin}${delimiter}${process.env.PATH}`, BATCH_ARG_FILE: argFile };
+<<<<<<< HEAD
   const overrideOut = run(getBash(), [toBashPath(join(batchDir, 'batch-runner.sh')), '--parallel', '1', '--model', 'claude-sonnet-5-5'], { cwd: tmp, env, stdio: ['pipe', 'pipe', 'pipe'] }) || '';
   const overrideArgv = existsSync(argFile) ? readFileSync(argFile, 'utf-8') : '';
   if (overrideArgv.includes('--model') && overrideArgv.includes('claude-sonnet-5-5') && !overrideArgv.includes('claude-opus-5-5') && overrideOut.includes('explicit --model override')) {
+=======
+  const overrideOut = run(getBash(), [toBashPath(join(batchDir, 'batch-runner.sh')), '--parallel', '1', '--model', 'claude-sonnet-5'], { cwd: tmp, env, stdio: ['pipe', 'pipe', 'pipe'] }) || '';
+  const overrideArgv = existsSync(argFile) ? readFileSync(argFile, 'utf-8') : '';
+  if (overrideArgv.includes('--model') && overrideArgv.includes('claude-sonnet-5') && !overrideArgv.includes('claude-opus-5') && overrideOut.includes('explicit --model override')) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     pass('--model override takes precedence over spend_tier');
   } else {
     fail(`--model override did not win: argv=${JSON.stringify(overrideArgv)}, out=${JSON.stringify(overrideOut.slice(-240))}`);
@@ -14925,8 +16034,13 @@ try {
   const env = { ...process.env, PATH: `${fakeBin}${delimiter}${process.env.PATH}`, BATCH_ARG_FILE: argFile };
   const standardDefaultOut = run(getBash(), [toBashPath(join(batchDir, 'batch-runner.sh')), '--parallel', '1'], { cwd: tmp, env, stdio: ['pipe', 'pipe', 'pipe'] }) || '';
   const standardDefaultArgv = existsSync(argFile) ? readFileSync(argFile, 'utf-8') : '';
+<<<<<<< HEAD
   if (standardDefaultArgv.includes('--model') && standardDefaultArgv.includes('claude-sonnet-5-5') && standardDefaultOut.includes('spend_tier=standard')) {
     pass('missing spend_tier key defaults to standard tier (claude-sonnet-5-5)');
+=======
+  if (standardDefaultArgv.includes('--model') && standardDefaultArgv.includes('claude-sonnet-5') && standardDefaultOut.includes('spend_tier=standard')) {
+    pass('missing spend_tier key defaults to standard tier (claude-sonnet-5)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`missing spend_tier did not default to standard: argv=${JSON.stringify(standardDefaultArgv)}, out=${JSON.stringify(standardDefaultOut.slice(-240))}`);
   }
@@ -14940,8 +16054,13 @@ try {
   const env = { ...process.env, PATH: `${fakeBin}${delimiter}${process.env.PATH}`, BATCH_ARG_FILE: argFile };
   const invalidTierOut = run(getBash(), [toBashPath(join(batchDir, 'batch-runner.sh')), '--parallel', '1'], { cwd: tmp, env, stdio: ['pipe', 'pipe', 'pipe'] }) || '';
   const invalidTierArgv = existsSync(argFile) ? readFileSync(argFile, 'utf-8') : '';
+<<<<<<< HEAD
   if (invalidTierArgv.includes('--model') && invalidTierArgv.includes('claude-sonnet-5-5') && invalidTierOut.includes('spend_tier=standard')) {
     pass('invalid spend_tier value falls back to standard tier (claude-sonnet-5-5)');
+=======
+  if (invalidTierArgv.includes('--model') && invalidTierArgv.includes('claude-sonnet-5') && invalidTierOut.includes('spend_tier=standard')) {
+    pass('invalid spend_tier value falls back to standard tier (claude-sonnet-5)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`invalid spend_tier did not fall back to standard: argv=${JSON.stringify(invalidTierArgv)}, out=${JSON.stringify(invalidTierOut.slice(-240))}`);
   }
@@ -15927,12 +17046,17 @@ try {
 // contents. Source-level, since gemini-eval runs on import.
 console.log('\n44d. gemini-eval — static prefix as systemInstruction (#1709)');
 try {
+<<<<<<< HEAD
   const rawSrc = readFileSync(join(ROOT, 'gemini-eval.mjs'), 'utf-8');
   const src = stripCommentLines(rawSrc);
+=======
+  const src = readFileSync(join(ROOT, 'gemini-eval.mjs'), 'utf-8');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const usesSystemInstruction = /getGenerativeModel\(\{[\s\S]*?systemInstruction:\s*systemPrompt/.test(src);
   // the per-request call must NOT re-embed the full systemPrompt inline (that
   // would defeat stable-prefix caching and duplicate the context)
   const noInlinePrefix = !/generateContent\(\[[\s\S]*?\{\s*text:\s*systemPrompt\s*\}/.test(src);
+<<<<<<< HEAD
   // inline template, or a named turn (#5571 hands the same turn to the PII guard
   // first in the same block). The named form is built either from the literal or
   // from untrustedInput(), the shared data-not-instructions envelope every
@@ -15941,6 +17065,9 @@ try {
   const carriesJdTurn =
     /generateContent\(`JOB DESCRIPTION TO EVALUATE/.test(src) ||
     new RegExp(`(?:const|let|var)\\s+(\\w+)\\s*=\\s*${namedJdTurn}[^{}]*?assertGoogleRequestAllowed\\(\\s*\\{[^{}]*?\\bturns:\\s*\\[\\s*\\1\\s*\\][^{}]*?\\}\\s*\\);?[^{}]*?await\\s+(?:\\w+\\.)?generateContent\\(\\s*\\1\\s*\\)`).test(src);
+=======
+  const carriesJdTurn = /generateContent\(`JOB DESCRIPTION TO EVALUATE/.test(src);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (usesSystemInstruction && noInlinePrefix && carriesJdTurn) {
     pass('gemini-eval moves the static prefix to systemInstruction and sends only the JD turn (#1709)');
   } else {
@@ -16351,6 +17478,7 @@ try {
   fail(`scan Unicode dedup/match key tests crashed: ${e.message}`);
 }
 
+<<<<<<< HEAD
 // ── 46. Keyword coverage (ATS match) ────────────────────────────
 console.log('\n46. Keyword coverage (ATS match)');
 
@@ -16468,6 +17596,8 @@ try {
   fail(`keyword coverage tests crashed: ${e.message}`);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── Plugin engine (contract + sandbox + firewall) ────────────────
 console.log('\n49. Plugin engine (contract + sandbox + firewall)');
 
@@ -17331,7 +18461,11 @@ try {
   // 55.3b below reads states.yml dynamically, so it inherits any such loss
   // instead of catching it: with `hired` removed both checks went green while
   // set-status.mjs would reject the terminal-success state as invalid.
+<<<<<<< HEAD
   const CANONICAL_STATE_IDS = ['evaluated', 'speculative', 'applied', 'responded', 'assessment', 'interview', 'offer', 'hired', 'rejected', 'discarded', 'skip'];
+=======
+  const CANONICAL_STATE_IDS = ['evaluated', 'applied', 'responded', 'interview', 'offer', 'hired', 'rejected', 'discarded', 'skip'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const missingStates = CANONICAL_STATE_IDS.filter((s) => !new RegExp(`^  - id: ${s}$`, 'm').test(statesSrc));
   if (missingStates.length === 0) {
     pass('templates/states.yml keeps every canonical status id (new ids may be appended)');
@@ -17340,7 +18474,11 @@ try {
   }
 
   // 55.3b Every web status list must carry every canonical state. states.yml is
+<<<<<<< HEAD
   // the source of truth; the web keeps FOUR hardcoded copies (title-case canonical
+=======
+  // the source of truth; the web keeps SIX hardcoded copies (title-case canonical
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // lists + UPPERCASE tab/stage lists). `Hired` (#2050) had silently drifted out
   // of ALL of them — a landed job was unsettable, uncounted in the funnel, and a
   // gray "unknown" dot (#2249). Cross-check each so a future core state can't
@@ -17351,9 +18489,14 @@ try {
     { file: 'web/src/lib/format.ts', re: /CANONICAL_STATES\s*=\s*\[([\s\S]*?)\]/, upper: false, exclude: [] },
     { file: 'web/src/app/actions/registry.ts', re: /CANON_STATUS\s*=\s*\[([\s\S]*?)\]/, upper: false, exclude: [] },
     { file: 'web/src/app/actions/registry.ts', re: /TAB_VALUES\s*=\s*\[([\s\S]*?)\]/, upper: true, exclude: [] },
+<<<<<<< HEAD
     { file: 'web/src/lib/pipeline-navigation.mjs', re: /PIPELINE_TABS\s*=[^[]*\[([\s\S]*?)\]/, upper: true, exclude: [] },
     // Analytics now derives its funnel from canonStatus in analytics-metrics;
     // it no longer owns a hardcoded status-list copy to keep in sync.
+=======
+    { file: 'web/src/components/pipeline-view.tsx', re: /TABS\s*=\s*\[([\s\S]*?)\]/, upper: true, exclude: [] },
+    { file: 'web/src/app/analytics/page.tsx', re: /STAGES[^=]*=\s*\[([\s\S]*?)\];/, upper: true, exclude: ['SKIP'] },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // The states ACL used to be checked here too. It moved to its own block
     // below, because it now has TWO valid shapes and this table only knows one.
   ];
@@ -17419,7 +18562,11 @@ try {
     // The assistant preamble also enumerates the states in PROSE (the setStatus
     // list + the filterPipeline tab enum). Those drift the same way — the AI
     // couldn't offer to set/filter by Hired — so check them too (#2249).
+<<<<<<< HEAD
     const assistantPath = join(ROOT, 'web', 'src', 'lib', 'assistant-preamble.mjs');
+=======
+    const assistantPath = join(ROOT, 'web', 'src', 'app', 'api', 'assistant', 'route.ts');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (existsSync(assistantPath)) {
       const src = readFileSync(assistantPath, 'utf-8');
       const proseChecks = [
@@ -17461,12 +18608,19 @@ try {
     const cadKeys = Object.keys(DEFAULT_CADENCE);
     const schemaOk = defaults && typeof defaults === 'object'
       && cadKeys.length > 0
+<<<<<<< HEAD
       && cadKeys.every((k) => k === 'interview_followups'
         ? defaults[k] === true
         : Number.isInteger(defaults[k]) && defaults[k] >= 0)
       && Object.keys(defaults).length === cadKeys.length;
     if (schemaOk) {
       pass('followup-cadence --json emits a complete cadenceDefaults for the web to derive from (#2369)');
+=======
+      && cadKeys.every((k) => Number.isInteger(defaults[k]) && defaults[k] >= 0)
+      && Object.keys(defaults).length === cadKeys.length;
+    if (schemaOk) {
+      pass('followup-cadence --json emits a complete integer cadenceDefaults for the web to derive from (#2369)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } else {
       fail(`cadenceDefaults payload broken — the web cadence form loses its baseline (#2369): ${JSON.stringify(defaults)}`);
     }
@@ -17481,6 +18635,7 @@ try {
     } else {
       fail('the web _days key mapping no longer lines up with the core cadenceDefaults keys (#2369)');
     }
+<<<<<<< HEAD
     // The defaults are a CONSTANT, so an empty tracker must not withhold them.
     // That is the first-run state (onboarding creates a header-only tracker),
     // and it is precisely when the web form has no profile overrides to fall
@@ -17511,6 +18666,8 @@ try {
     } else {
       fail(`the empty-tracker error was lost, so callers that branch on result.error now fall through (#4005): ${JSON.stringify(emptyEmitted)}`);
     }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const webFollowups = join(ROOT, 'web', 'src', 'lib', 'followups.ts');
     if (existsSync(webFollowups)) {
       const webSrc = readFileSync(webFollowups, 'utf-8');
@@ -17696,7 +18853,11 @@ try {
   //
   // In the REQUIRED suite on purpose: web-ci.yml is informative-only, so asserting
   // this only there would gate nothing. Importing is safe — these are
+<<<<<<< HEAD
   // dependency-free ESM modules and the root suite runs on Node >= 22.13.
+=======
+  // dependency-free ESM modules and the root suite runs on Node >= 18.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const webLib = join(ROOT, 'web', 'src', 'lib');
   const runRoutePath = join(ROOT, 'web', 'src', 'app', 'api', 'run', 'route.ts');
   if (!existsSync(webLib)) {
@@ -17707,10 +18868,14 @@ try {
     // than skip, because a skip is how this freeze would silently stop guarding.
     const required = {
       'claude-invocation.mjs': join(webLib, 'claude-invocation.mjs'),
+<<<<<<< HEAD
       'worker-capabilities.mjs': join(webLib, 'worker-capabilities.mjs'),
       'cv-envelope.mjs': join(webLib, 'cv-envelope.mjs'),
       'report-envelope.mjs': join(webLib, 'report-envelope.mjs'),
       'report-persist.mjs': join(webLib, 'report-persist.mjs'),
+=======
+      'cv-envelope.mjs': join(webLib, 'cv-envelope.mjs'),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       'run-prompts.mjs': join(webLib, 'run-prompts.mjs'),
       'api/run/route.ts': runRoutePath,
     };
@@ -17719,6 +18884,7 @@ try {
       fail(`web/ exists but ${missing.join(', ')} is missing — the #2185 write-scope freeze cannot verify (was it moved?)`);
     } else {
       let invocation;
+<<<<<<< HEAD
       let capabilities;
       let prompts;
       try {
@@ -17734,6 +18900,16 @@ try {
         await import(pathToFileURL(required['cv-envelope.mjs']).href);
         await import(pathToFileURL(required['report-envelope.mjs']).href);
         await import(pathToFileURL(required['report-persist.mjs']).href);
+=======
+      let prompts;
+      try {
+        invocation = await import(pathToFileURL(required['claude-invocation.mjs']).href);
+        prompts = await import(pathToFileURL(required['run-prompts.mjs']).href);
+        // Imported for its side effect of resolving: run-prompts pulls cv-envelope
+        // for CV_ENVELOPE_INSTRUCTION, so a break there would surface here anyway,
+        // but naming it keeps the failure message specific.
+        await import(pathToFileURL(required['cv-envelope.mjs']).href);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       } catch (err) {
         fail(`web pdf write-scope modules could not be imported (${err.message}) — the #2185 freeze cannot verify`);
       }
@@ -17746,6 +18922,7 @@ try {
       // next, and this section previously covered 4 of the 6 files present.
       let webUnits = [];
       try {
+<<<<<<< HEAD
         const webLibRoot = join(ROOT, 'web', 'tests', 'lib');
         // listTree rather than a recursive readdir: a checkout under
         // web/tests/lib holds another tree's suites, and the parity walk below
@@ -17755,6 +18932,12 @@ try {
           .map((abs) => relative(webLibRoot, abs))
           .sort()
           .map((f) => join('web', 'tests', 'lib', f));
+=======
+        webUnits = readdirSync(join(ROOT, 'web', 'tests', 'lib'))
+          .filter((f) => f.endsWith('.test.mjs'))
+          .sort()
+          .map((f) => `web/tests/lib/${f}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       } catch (err) {
         // Fail rather than throw to the outer catch, which would skip every value
         // assertion below while reporting only "freeze section crashed".
@@ -17763,12 +18946,16 @@ try {
       // Three distinct states, so the message never misdescribes the failure: the
       // unreadable case already called fail() above, an empty directory is its own
       // fault, and only a non-empty list is actually run.
+<<<<<<< HEAD
       // One budget for the run() timeout and the message that reports it.
       const WEB_UNIT_BUDGET_MS = 180000;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (webUnits.length === 0) {
         if (existsSync(join(ROOT, 'web', 'tests', 'lib'))) {
           fail('web/tests/lib contains no *.test.mjs — the #2185 unit suites are not being gated');
         }
+<<<<<<< HEAD
       } else if (run(NODE, ['--experimental-strip-types', '--test', ...webUnits], { timeout: WEB_UNIT_BUDGET_MS }) !== null) {
         pass('web pdf write-scope unit suites pass (#2185)');
       } else {
@@ -17816,6 +19003,15 @@ try {
         }
       } catch (err) {
         fail(`web suite parity check could not run (${err.message}) — that is not the same as "they all match"`);
+=======
+      } else if (run(NODE, ['--test', ...webUnits], { timeout: 180000 }) !== null) {
+        pass('web pdf write-scope unit suites pass (#2185)');
+      } else {
+        // The signal distinguishes a timeout/kill from an assertion failure —
+        // run()'s default 30s is short for six suites in one child process.
+        const killed = lastRunFailure()?.signal;
+        fail(`web pdf write-scope unit suites failed${killed ? ` (killed: ${killed})` : ''} (run: node --test ${webUnits.join(' ')})`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       }
 
       if (invocation && prompts) {
@@ -17831,6 +19027,7 @@ try {
           fail(`web pdf command line grants write access via ${granted.join(', ')} — an unscoped write grant is the #2185 hole`);
         }
 
+<<<<<<< HEAD
         // evaluate (and CLI mode names oferta / auto-pipeline) ingest a posting.
         // Job postings are data, never instructions — Write/Bash on that kind is
         // the same unscoped grant #2185 closed for pdf.
@@ -17853,6 +19050,8 @@ try {
           fail(`web untrusted-JD kinds still grant write access (${jdWrite.join('; ')}) — a posting can aim Write/Bash`);
         }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         // Denied by name, not merely omitted: --permission-mode acceptEdits exists
         // to auto-approve edit tools, so "unmentioned" is the one status a
         // file-writing tool must never have.
@@ -17867,7 +19066,11 @@ try {
         // can still be auto-approved by --permission-mode acceptEdits, and a
         // pdf-only probe let exactly that ship for the persisting kinds.
         const unmentioned = [];
+<<<<<<< HEAD
         for (const kind of capabilities.KNOWN_KINDS) {
+=======
+        for (const kind of invocation.KNOWN_KINDS) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           const scope = invocation.toolScopeFor(kind);
           const named = [...toolNames(scope.allowed), ...toolNames(scope.disallowed)];
           for (const tool of WRITE_CAPABLE_TOOLS) {
@@ -17945,6 +19148,7 @@ try {
           .split('\n')
           .filter((l) => !/^\s*import\b/.test(l))
           .join('\n');
+<<<<<<< HEAD
         // The sandbox flags join the tool flags here (#2507). Permission is no
         // longer Claude-only: Codex is fenced with `-c sandbox_mode=…` applied at
         // the spawn boundary, and the same reasoning applies — a route that spells
@@ -17974,6 +19178,10 @@ try {
           [/(['"`])-s\1/, '-s'],
         ];
         const spelledFlags = SANDBOX_PATTERNS.filter(([re]) => re.test(routeCode)).map(([, name]) => name);
+=======
+        const spelledFlags = ['--allowedTools', '--disallowedTools', '--permission-mode']
+          .filter((flag) => routeCode.includes(flag));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         const argvCallSites = (routeCode.match(/claudeCliArgs\s*\(/g) ?? []).length;
         // `kind` must reach claudeCliArgs as a SHORTHAND property. Property order
         // and line wrapping are free, but `{ kind: <anything> }` is refused:
@@ -18430,16 +19638,32 @@ try {
   const withBody = parseScanHistoryLine(formatScanHistoryRow(
     { url: 'https://x.example/j/1', source: 'lever', title: 'Data Engineer', company: 'Acme', location: 'Remote', description: longJd },
     '2026-07-06',
+<<<<<<< HEAD
   ));
   if (/^[0-9a-f]{16}$/.test(withBody.fingerprint) && withBody.normalized_company === 'acme' && withBody.listing_key === '') {    pass('formatScanHistoryRow appends a fingerprint column for described offers');
   } else {
     fail(`formatScanHistoryRow row: fingerprint=${JSON.stringify(withBody.fingerprint)}, normalized_company=${JSON.stringify(withBody.normalized_company)}`);
+=======
+  );
+  const cols = withBody.split('\t');
+  if (cols.length === 12 && /^[0-9a-f]{16}$/.test(cols[7]) && cols[11] === 'acme') {
+    pass('formatScanHistoryRow appends a fingerprint column for described offers');
+  } else {
+    fail(`formatScanHistoryRow columns: ${cols.length}, fingerprint=${JSON.stringify(cols[7])}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   const withoutBody = parseScanHistoryLine(formatScanHistoryRow(
     { url: 'https://x.example/j/2', source: 'greenhouse', title: 'Data Engineer', company: 'Acme', location: '' },
     '2026-07-06',
+<<<<<<< HEAD
   ));
   if (withoutBody.fingerprint === '' && withoutBody.normalized_company === 'acme' && withoutBody.listing_key === '') {    pass('formatScanHistoryRow leaves the fingerprint empty when no description is available');
+=======
+  );
+  const cols2 = withoutBody.split('\t');
+  if (cols2.length === 12 && cols2[7] === '' && cols2[11] === 'acme') {
+    pass('formatScanHistoryRow leaves the fingerprint empty when no description is available');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`formatScanHistoryRow (no body) row: fingerprint=${JSON.stringify(withoutBody.fingerprint)}, normalized_company=${JSON.stringify(withoutBody.normalized_company)}`);
   }
@@ -18727,8 +19951,15 @@ try {
 
 console.log('\n59. CV template resolver (cv-templates.mjs)');
 {
+<<<<<<< HEAD
   // The unit suite moved to tests/ and is auto-discovered (#3247); what stays
   // here is the CLI surface, which discovery does not cover.
+=======
+  const unit = run(NODE, ['--test', 'test/cv-templates.test.mjs']);
+  if (unit !== null) pass('cv-templates.mjs unit tests pass');
+  else fail('cv-templates.mjs unit tests failed (run: node --test test/cv-templates.test.mjs)');
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const listed = run(NODE, ['cv-templates.mjs', 'list', 'cv']);
   if (listed && listed.includes('"name"')) pass('CLI: list cv returns JSON');
   else fail('CLI: list cv did not return JSON');
@@ -18741,6 +19972,7 @@ console.log('\n59. CV template resolver (cv-templates.mjs)');
   else fail(`CLI: resolve cv (unset) unexpected: ${resolved}`);
 }
 
+<<<<<<< HEAD
 
 console.log('\n59c. The exported script budget matches the one run() enforces');
 {
@@ -18772,6 +20004,21 @@ console.log('\n59c. The exported script budget matches the one run() enforces');
   }
 }
 
+=======
+console.log('\n59b. Pipeline lock (pipeline-lock.mjs)');
+{
+  const unit = run(NODE, ['--test', 'test/pipeline-lock.test.mjs']);
+  if (unit !== null) pass('pipeline-lock unit tests pass');
+  else fail('pipeline-lock unit tests failed (run: node --test test/pipeline-lock.test.mjs)');
+}
+
+console.log('\n60. Cover-letter template resolver (generate-cover-letter.mjs)');
+{
+  const unit = run(NODE, ['--test', 'test/cover-resolver.test.mjs']);
+  if (unit !== null) pass('cover-resolver unit tests pass');
+  else fail('cover-resolver unit tests failed (run: node --test test/cover-resolver.test.mjs)');
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── 61. INTERVIEW-PREP URL ENTRY (#1816) ────────────────────────
 // Prompt-level slice: prep for a role that was never evaluated. Pins the
@@ -18847,7 +20094,10 @@ try {
     filteredTitle: 40, filteredTier: 5, filteredLocation: 20, filteredPostingAge: 3, filteredSalary: 2,
     filteredContent: 6, filteredCooldown: 1, dupes: 38, newAdded: 8, errors: 0,
     filteredBlacklist: 4, filteredVisa: 7, filteredPostedDate: 2,
+<<<<<<< HEAD
     boardsFailed: 5, boardsRecovered: 6,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   };
   appendScanRunSummary(counters, runsFile);
   appendScanRunSummary({ ...counters, timestamp: '2026-07-04T09:00:00Z' }, runsFile);
@@ -18855,9 +20105,14 @@ try {
   if (runRows[0] === SCAN_RUNS_HEADER.trim() && runRows.length === 3
       && runRows[1].startsWith('2026-07-03T14:02:11Z\tcompleted\t45\t3\t120\t')
       // filtered_blacklist + filtered_visa + filtered_posted_date + filtered_country_eligibility
+<<<<<<< HEAD
       // + boards_failed + boards_recovered land in the six trailing columns
       // (filtered_country_eligibility defaults to 0 — not supplied above).
       && runRows[1].endsWith('\t4\t7\t2\t0\t5\t6')
+=======
+      // land in the four trailing columns (last defaults to 0 — not supplied above).
+      && runRows[1].endsWith('\t4\t7\t2\t0')
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       && runRows[2].startsWith('2026-07-04T09:00:00Z\t')) {
     pass('appendScanRunSummary writes the header once, appends one row per run');
   } else {
@@ -18908,6 +20163,7 @@ try {
     fail('computeRunStats should return null for empty/unknown-schema input');
   }
 
+<<<<<<< HEAD
   // checkFollowupsSchema: a malformed follow-ups table must be distinguishable
   // from an empty one (#2971). computeFollowupStats and followup-cadence.mjs
   // both skip rows whose num/appNum don't parse, so a wrong column order
@@ -18960,6 +20216,8 @@ try {
     fail(`checkFollowupsSchema conflated empty-ish states: ${JSON.stringify({ absent, headerOnly, noDelimiter, pinsOnly })}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const portalsYml = 'tracked_companies:\n  - name: Acme\n  - name: GlobalCorp\n  - name: DeadInc\n  - name: NetworkDead\njob_boards: []';
   const portalHealthTsv = 'timestamp\tcompany\tstatus\n' +
     '2026-07-01\tDeadInc\tslug_gone\n' +
@@ -19004,6 +20262,7 @@ try {
     fail(`computePortalStats auth/server streaks wrong: ${JSON.stringify(p2?.persistentlyDead)}`);
   }
 
+<<<<<<< HEAD
   // A streak from an entry that is no longer probed (moved to
   // scan_method: websearch, provider dropped, renamed) must not stand as a
   // permanent 🚨 — nothing it can write will ever clear it. Staleness is
@@ -19023,6 +20282,8 @@ try {
     fail(`computePortalStats stale-streak gate wrong: ${JSON.stringify(p3?.persistentlyDead)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // scan.mjs computeConsecutiveFailures — same inverted rule at the source:
   // any non-healthy status increments, reachable/empty reset, and a legacy
   // 4-status TSV computes identical streaks to before the change.
@@ -19046,6 +20307,7 @@ try {
   fail(`test layout guard: ${e.message}`);
 }
 
+<<<<<<< HEAD
 console.log('\n62. User path drift-guard (no codebase-root path resolution for user-layer files)');
 try {
   const USER_SEGMENTS = [
@@ -19108,6 +20370,8 @@ try {
   fail(`user path drift-guard check crashed: ${e.message}`);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── STATED-COMP TRACKING (#1852) ────────────────────────────────
 // salary-gap.mjs's own --self-test (invoked above via the CLI-check table)
 // covers stated-observation parsing, backward compatibility, and the
@@ -19115,7 +20379,11 @@ try {
 // interview/plan reads it back before generating prep, interview-prep does
 // the same for the initial pass, and interview/debrief writes it.
 
+<<<<<<< HEAD
 console.log('\n63. Stated-comp tracking wired into interview modes (#1852)');
+=======
+console.log('\n62. Stated-comp tracking wired into interview modes (#1852)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 try {
   const planMode = readFile('modes/interview/plan.md');
@@ -19442,11 +20710,20 @@ console.log('\n67. Protected-grounds question detection (#2030)');
         pgRaw.includes('CONTRIBUTION RULE') &&
         pgRaw.includes('NOT LEGAL ADVICE') &&
         pgRaw.includes('EEOC') &&
+<<<<<<< HEAD
         pgRaw.includes('Equality Act')
       ) {
         pass('protected-grounds.yml header documents the contribution rule + not-legal-advice register and lists candidate rows (EEOC, UK Equality Act) as comments only (#2030)');
       } else {
         fail('protected-grounds.yml header missing the contribution rule, not-legal-advice note, and/or the commented candidate rows (EEOC / Equality Act) (#2030)');
+=======
+        pgRaw.includes('Equality Act') &&
+        pgRaw.includes('AGG')
+      ) {
+        pass('protected-grounds.yml header documents the contribution rule + not-legal-advice register and lists candidate rows (EEOC, UK Equality Act, DE AGG) as comments only (#2030)');
+      } else {
+        fail('protected-grounds.yml header missing the contribution rule, not-legal-advice note, and/or the commented candidate rows (EEOC / Equality Act / AGG) (#2030)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       }
     } catch (e) {
       fail(`templates/protected-grounds.yml does not parse as YAML: ${e.message} (#2030)`);
@@ -19574,7 +20851,11 @@ console.log('\n68. Immigration-status requirement overreach (#2033)');
   // 2. Mode section structure: oferta signal (jurisdiction derivation,
   //    exceptions honesty, ITAR note) + apply step (status-vs-authorization
   //    rule, never-auto-answer guarantees).
+<<<<<<< HEAD
   const ofertaNow = readOfertaMode();
+=======
+  const ofertaNow = readFile('modes/oferta.md');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const applyNow = readFile('modes/apply.md');
   const sigStart = ofertaNow.indexOf('**11. Immigration-Status Requirement Overreach**');
   const sigEnd = ofertaNow.indexOf('### Output format:', Math.max(sigStart, 0));
@@ -19733,10 +21014,17 @@ console.log('\n70. Table-freshness validator wiring + read-only boundary (#2036)
 try {
   const freshnessSrc = readFile('check-table-freshness.mjs');
 
+<<<<<<< HEAD
   const manifestSrc = readFile('lib/update-manifest.mjs');
   const freshSysBlock = (manifestSrc.match(/SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\]/) || [, ''])[1];
   if (freshSysBlock.includes("'check-table-freshness.mjs'")) {
     pass('check-table-freshness.mjs is in SYSTEM_PATHS (shipped + updatable)');
+=======
+  const updaterSrc = readFile('update-system.mjs');
+  const freshSysBlock = (updaterSrc.match(/SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\]/) || [, ''])[1];
+  if (freshSysBlock.includes("'check-table-freshness.mjs'")) {
+    pass('check-table-freshness.mjs is in update-system.mjs SYSTEM_PATHS (shipped + updatable)');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail('check-table-freshness.mjs is NOT in SYSTEM_PATHS — updates would never deliver it');
   }
@@ -19760,6 +21048,7 @@ try {
     fail('docs/SCRIPTS.md missing the exit-code semantics for check-table-freshness');
   }
 
+<<<<<<< HEAD
   // The Main Files table moved from AGENTS.md to modes/_files.md (#6693).
   // Only the table under its heading counts: the name in prose, another table
   // or a fenced example does not list the script there.
@@ -19779,6 +21068,13 @@ try {
     pass('modes/_files.md Main Files table lists add-entry.mjs');
   } else {
     fail('modes/_files.md Main Files table missing add-entry.mjs');
+=======
+  const agentsDoc = readFile('AGENTS.md');
+  if (agentsDoc.includes('`check-table-freshness.mjs`')) {
+    pass('AGENTS.md Main Files table lists check-table-freshness.mjs');
+  } else {
+    fail('AGENTS.md Main Files table missing check-table-freshness.mjs');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   // Read-only import boundary: the ONLY fs capabilities the script may hold
@@ -19909,6 +21205,7 @@ try {
   fail(`rejection-latency wiring check: ${e.message}`);
 }
 
+<<<<<<< HEAD
 // ---------------------------------------------------------------------------
 console.log('\n72. formatRunFailure keeps the END of an over-long stream (#3035)');
 
@@ -20276,6 +21573,8 @@ if (INLINE_CHILD !== null) {
   process.exit(0);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 await runDiscovered();
 
 finish();

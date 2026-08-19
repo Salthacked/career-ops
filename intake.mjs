@@ -22,6 +22,7 @@
 // PDFs and .docx are out of scope for v1 (the summary tells the user to
 // convert them).
 //
+<<<<<<< HEAD
 // Snapshots (#5779): `--commit` also keeps the extracted text of each recorded
 // source in data/intake-snapshots/, so `--diff` can show a `changed` source as
 // the lines that moved instead of the whole document again. A snapshot is
@@ -29,19 +30,27 @@
 // (an install from before snapshots, a deleted ledger, a crash between the two
 // writes) falls back to the full text, labelled as such.
 //
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Usage:
 //   node intake.mjs                 # scan + extract, JSON to stdout
 //   node intake.mjs --summary       # human-readable table instead of JSON
 //   node intake.mjs --text <path>   # full extracted text of one source
+<<<<<<< HEAD
 //   node intake.mjs --diff <path>   # what changed in one source since it was
 //                                   # last committed (unified line diff)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //   node intake.mjs --commit <path …>
 //                                   # record the confirmed sources as ingested
 //                                   # (run only after the user confirmed)
 //   node intake.mjs --commit --all  # record every source with new material —
 //                                   # only when the user merged all of them
 //   node intake.mjs --self-test     # pure-function self-test, no filesystem
+<<<<<<< HEAD
 //   node intake.mjs --help          # usage, then exit 0. An unknown flag exits 1.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 import { createHash } from 'crypto';
 import { execFileSync } from 'child_process';
@@ -50,6 +59,7 @@ import {
 } from 'fs';
 import { dirname, extname, join, relative, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { isMainModule } from './lib/is-main-module.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
@@ -68,6 +78,16 @@ const SNAPSHOT_DIR = join(dirname(STATE_FILE), 'intake-snapshots');
 // The four intake folders from the issue spec. Files directly under
 // documents/ are picked up too — the folders are guidance, not a gate.
 export const INTAKE_FOLDERS = ['cv', 'linkedin', 'diplomas', 'references', 'ai-export'];
+=======
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const DOCS_DIR = process.env.CAREER_OPS_DOCUMENTS_DIR || join(ROOT, 'documents');
+const STATE_FILE = process.env.CAREER_OPS_INTAKE_STATE || join(ROOT, 'data', 'intake-state.json');
+
+// The four intake folders from the issue spec. Files directly under
+// documents/ are picked up too — the folders are guidance, not a gate.
+export const INTAKE_FOLDERS = ['cv', 'linkedin', 'diplomas', 'references'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Extraction ladder for PDFs, in preference order. v1 has a single rung;
 // an OCR rung for scanned PDFs is an explicit later opt-in (see #1723
@@ -121,6 +141,7 @@ function defaultProbe(candidate) {
     // Bounded like extract() below: a wedged binary must not hang every run.
     execFileSync(candidate.name, candidate.probeArgs, { stdio: 'pipe', timeout: 5_000 });
     return true;
+<<<<<<< HEAD
   } catch (err) {
     return probeRan(err);
   }
@@ -147,6 +168,13 @@ export function probeRan(err) {
   return typeof err?.status === 'number';
 }
 
+=======
+  } catch {
+    return false;
+  }
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export function sha256(text) {
   return createHash('sha256').update(text).digest('hex');
 }
@@ -158,7 +186,11 @@ export function sha256(text) {
  * agent must not re-propose it; that is what makes re-runs idempotent).
  */
 export function computeDelta(state, sources) {
+<<<<<<< HEAD
   const recorded = new Map(Object.entries(state?.ingested || {}));
+=======
+  const recorded = new Map(Object.entries(state.ingested || {}));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return sources.map((s) => {
     if (!s.hash) return { ...s, status: s.status || 'error' };
     const prev = recorded.get(s.path);
@@ -168,6 +200,7 @@ export function computeDelta(state, sources) {
   });
 }
 
+<<<<<<< HEAD
 function toNullProtoLedger(raw) {
   const out = Object.create(null);
   if (!raw || typeof raw !== 'object') return out;
@@ -223,6 +256,15 @@ export function loadState() {
     parsed.ingested = toNullProtoLedger(parsed.ingested);
   }
   return parsed;
+=======
+function loadState() {
+  if (!existsSync(STATE_FILE)) return { ingested: {} };
+  try {
+    return JSON.parse(readFileSync(STATE_FILE, 'utf-8')) || { ingested: {} };
+  } catch {
+    return { ingested: {} };
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 function listSourceFiles() {
@@ -268,7 +310,11 @@ function listSourceFiles() {
     realDirs.add(real);
     for (const entry of readDir(dir)) {
       if (entry.name.startsWith('.')) continue;
+<<<<<<< HEAD
       if (entry.isDirectory() && !isNestedCheckout(join(dir, entry.name))) claimRealDirs(join(dir, entry.name));
+=======
+      if (entry.isDirectory()) claimRealDirs(join(dir, entry.name));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   };
   claimRealDirs(DOCS_DIR);
@@ -307,10 +353,13 @@ function listSourceFiles() {
           try { target = realpathSync(abs); } catch { continue; }
           if (realDirs.has(target)) continue;
         }
+<<<<<<< HEAD
         // A repository someone cloned into documents/ is not a document they
         // dropped in: every source file in it would be offered as intake
         // material for the profile (#3762).
         if (isNestedCheckout(abs)) continue;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         walk(abs);
       } else if (isFile) out.push(abs);
     }
@@ -324,6 +373,7 @@ function toRelPath(abs) {
   return relative(DOCS_DIR, abs).split(sep).join('/');
 }
 
+<<<<<<< HEAD
 /**
  * Snapshot filename for a documents/-relative source path. Pure.
  *
@@ -448,6 +498,9 @@ export function formatHunks(ops, context = 2) {
 }
 
 function extractAll({ withText = false } = {}) {
+=======
+function extractAll() {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const extractor = detectPdfExtractor();
   const { files, unreadable } = listSourceFiles();
   const sources = files.map((abs) => {
@@ -478,12 +531,16 @@ function extractAll({ withText = false } = {}) {
           reason: 'no text extracted — likely a scanned/image-only PDF; convert or re-export with a text layer',
         };
       }
+<<<<<<< HEAD
       // `text` only on the --commit path, which writes it as the snapshot:
       // the scan JSON must keep printing a preview, not every whole CV.
       return {
         ...base, chars: text.length, hash: sha256(text), preview: text.slice(0, 400),
         ...(withText ? { text } : {}),
       };
+=======
+      return { ...base, chars: text.length, hash: sha256(text), preview: text.slice(0, 400) };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } catch (err) {
       return { ...base, status: 'error', reason: String(err.message || err).split('\n')[0] };
     }
@@ -520,6 +577,7 @@ const COMMIT_ALL = Symbol('commit-all');
 // confirmed for merge, or COMMIT_ALL. A blanket commit after a per-item
 // confirmation would mark declined sources as ingested and silently bury them
 // on every future run, so an empty list records nothing.
+<<<<<<< HEAD
 async function commitState(result, only = []) {
   mkdirSync(dirname(STATE_FILE), { recursive: true });
   const lock = await acquireTrackerLock(`${STATE_FILE}.lock`, { tracker: STATE_FILE });
@@ -558,6 +616,25 @@ async function commitState(result, only = []) {
     lock.release();
   }
 }
+=======
+function commitState(result, only = []) {
+  const all = only === COMMIT_ALL;
+  const state = loadState();
+  state.ingested = state.ingested || {};
+  const now = new Date().toISOString();
+  let count = 0;
+  for (const s of result.sources) {
+    if (!s.hash || s.status === 'ingested') continue;
+    if (!all && !only.includes(s.path)) continue;
+    state.ingested[s.path] = { hash: s.hash, ingestedAt: now };
+    count += 1;
+  }
+  mkdirSync(dirname(STATE_FILE), { recursive: true });
+  writeFileSync(STATE_FILE, JSON.stringify(state, null, 2) + '\n', 'utf-8');
+  return count;
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function printSummary(result) {
   console.log(`documents/: ${result.documentsDir}`);
   console.log(`PDF extractor: ${result.pdfExtractor || 'none — ' + PDF_INSTALL_HINT}`);
@@ -596,6 +673,7 @@ function runSelfTest() {
     detectPdfExtractor(() => true)?.name, 'pdftotext');
   eq('ladder degrades to null', detectPdfExtractor(() => false), null);
 
+<<<<<<< HEAD
   // A version probe that exits nonzero is not proof the binary is absent:
   // Xpdf's pdftotext prints its version and exits 99. Only a process that never
   // ran counts as missing.
@@ -608,6 +686,8 @@ function runSelfTest() {
     probeRan({ code: 'ETIMEDOUT', status: null, signal: 'SIGTERM' }), false);
   eq('missing error object counts as absent', probeRan(undefined), false);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const state = { ingested: { 'cv/master.md': { hash: sha256('old') } } };
   const delta = computeDelta(state, [
     { path: 'cv/master.md', hash: sha256('old') },
@@ -622,6 +702,7 @@ function runSelfTest() {
   const delta2 = computeDelta(state, [{ path: 'cv/master.md', hash: sha256('edited') }]);
   eq('re-extracted source with different text is changed', delta2[0].status, 'changed');
 
+<<<<<<< HEAD
   // Line diff + hunks (#5779).
   const ops = diffLines('a\nb\nc\n', 'a\nB\nc\nd\n');
   eq('diffLines marks a replaced line as - then +',
@@ -638,10 +719,13 @@ function runSelfTest() {
   eq('snapshot names keep case-variant paths apart',
     snapshotFileName('cv/CV.md') !== snapshotFileName('cv/cv.md'), true);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   console.log(`\nself-test: ${passed} passed, ${failed} failed`);
   process.exit(failed > 0 ? 1 : 0);
 }
 
+<<<<<<< HEAD
 /**
  * Resolve, contain and extract one source named on the command line. Shared by
  * --text and --diff so both refuse the same paths the same way. Exits 1 with a
@@ -728,11 +812,15 @@ export function diffSource({ path, text }) {
 }
 
 const isMain = isMainModule(import.meta.url);
+=======
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // A function, not a bare `if (isMain)` block, so the success paths can `return`
 // instead of calling process.exit(0). `--text` writes a whole CV to stdout and
 // is meant to be piped; process.exit() is synchronous and can truncate a pipe
 // write that hasn't drained. Falling off the end leaves exitCode at 0.
+<<<<<<< HEAD
 const INTAKE_USAGE = [
   'Usage: node intake.mjs [--summary]',
   '       node intake.mjs --text <path>',
@@ -767,6 +855,52 @@ async function main() {
   const commitIdx = args.indexOf('--commit');
   // Full text only when committing: that is where it becomes the snapshot.
   const result = extractAll({ withText: commitIdx !== -1 });
+=======
+function main() {
+  const args = process.argv.slice(2);
+  if (args.includes('--self-test')) runSelfTest();
+
+  ensureScaffold();
+  const textIdx = args.indexOf('--text');
+  if (textIdx !== -1) {
+    const target = args[textIdx + 1];
+    if (!target) { console.error('Usage: node intake.mjs --text <path relative to documents/>'); process.exit(1); }
+    const abs = resolve(DOCS_DIR, target);
+    // Scan output only ever emits paths inside documents/ — refuse anything
+    // that resolves outside it.
+    if (!abs.startsWith(resolve(DOCS_DIR) + sep)) {
+      console.error(`Path escapes documents/: ${target}`);
+      process.exit(1);
+    }
+    if (!existsSync(abs)) { console.error(`Not found: ${target}`); process.exit(1); }
+    const cls = classifySource(target);
+    let text;
+    // existsSync() only proves the name resolves — a directory called `cv.md`,
+    // a file the user can't read, or a malformed PDF all throw from here. Fail
+    // the way extractAll() does (first line of the message, nonzero) instead of
+    // dumping a stack trace at someone who mistyped a path.
+    try {
+      if (cls.kind === 'direct') text = readFileSync(abs, 'utf-8');
+      else if (cls.kind === 'pdf') {
+        const extractor = detectPdfExtractor();
+        if (!extractor) { console.error(PDF_INSTALL_HINT); process.exit(1); }
+        text = extractor.extract(abs);
+      } else { console.error(`Unsupported source: ${cls.reason}`); process.exit(1); }
+    } catch (err) {
+      console.error(`Could not read ${target}: ${String(err.message || err).split('\n')[0]}`);
+      process.exit(1);
+    }
+    if (!text.trim()) {
+      console.error('No text extracted — likely a scanned/image-only PDF; convert or re-export with a text layer.');
+      process.exit(1);
+    }
+    process.stdout.write(text);
+    return;
+  }
+
+  const result = extractAll();
+  const commitIdx = args.indexOf('--commit');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (commitIdx !== -1) {
     const only = args.slice(commitIdx + 1).filter((a) => !a.startsWith('--'));
     const all = args.includes('--all');
@@ -779,6 +913,7 @@ async function main() {
       );
       process.exit(1);
     }
+<<<<<<< HEAD
     // commitState() matches the scan's documents/-relative keys exactly, so a
     // path spelled any other way (`./cv/master.md`, `documents/cv/master.md` as
     // modes/intake.md annotates proposals, a typo) recorded nothing at exit 0,
@@ -817,6 +952,9 @@ async function main() {
       keys = matches.map(([key]) => key);
     }
     const count = await commitState(result, all ? COMMIT_ALL : keys);
+=======
+    const count = commitState(result, all ? COMMIT_ALL : only);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     console.log(`Recorded ${count} source(s) as ingested → ${STATE_FILE}`);
     return;
   }
@@ -824,6 +962,7 @@ async function main() {
   else console.log(JSON.stringify(result, null, 2));
 }
 
+<<<<<<< HEAD
 if (isMain) {
   // Only StateError. Every other expected failure in main() already prints one
   // line and exits 1; a ledger this function cannot trust is the one that
@@ -837,3 +976,6 @@ if (isMain) {
     process.exit(1);
   }
 }
+=======
+if (isMain) main();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

@@ -37,13 +37,19 @@
   "pdf": "pdf",
   "materials": "pdf",
   "report": "report",
+<<<<<<< HEAD
   "rapor": "report",
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   "apply link": "applylink",
   "apply": "applylink",
   "follow-up": "followup",
   "follow up": "followup",
   "followup": "followup",
   "notes": "notes",
+<<<<<<< HEAD
   "notlar": "notes",
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   "url": "url"
 }

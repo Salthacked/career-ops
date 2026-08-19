@@ -28,6 +28,7 @@
  * Probing hits live third-party APIs, so honor CAREER_OPS_PORTALS to point at a
  * scratch portals file during tests/experiments.
  *
+<<<<<<< HEAD
  * Issue #1864 — github.com/career-ops-hq/career-ops
  */
 
@@ -40,6 +41,17 @@ import { renameSyncWithRetry } from './tracker-utils.mjs';
 import { withPipelineLock } from './pipeline-lock.mjs';
 
 import { makeHttpCtx, isRefusedRedirectError } from './providers/_http.mjs';
+=======
+ * Issue #1864 — github.com/santifer/career-ops
+ */
+
+import { readFileSync, existsSync, writeFileSync, renameSync } from 'fs';
+import { dirname, join, resolve } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as yaml from 'js-yaml';
+
+import { makeHttpCtx } from './providers/_http.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import greenhouse from './providers/greenhouse.mjs';
 import ashby from './providers/ashby.mjs';
 import lever from './providers/lever.mjs';
@@ -52,6 +64,7 @@ import bamboohr from './providers/bamboohr.mjs';
 import pinpoint from './providers/pinpoint.mjs';
 import rippling from './providers/rippling.mjs';
 import joinProvider from './providers/join.mjs';
+<<<<<<< HEAD
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { DEFAULT_SMALL_THRESHOLD, isSmallBoard, smallBoardDetail } from './lib/small-board.mjs';
@@ -62,11 +75,17 @@ const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
 const PORTALS_PATH = process.env.CAREER_OPS_PORTALS || join(DATA_ROOT, 'portals.yml');
 const BLACKLIST_PATH = process.env.CAREER_OPS_BLACKLIST || join(DATA_ROOT, 'data', 'blacklist.md');
+=======
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+const PORTALS_PATH = process.env.CAREER_OPS_PORTALS || join(CAREER_OPS, 'portals.yml');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Safe charset for a slug that will be interpolated into an ATS URL. Consistent
 // with the SLUG_RE guard in scan-ats-full.mjs and seeds/vc-portfolios.mjs — a
 // tampered or malformed input can never inject unexpected characters into a URL.
 // Mixed case is intentional: Ashby boards are case-sensitive (AlephAlpha, DeepL).
+<<<<<<< HEAD
 // Defined in lib/ats-board-url.mjs next to the URL builders it guards.
 export { SLUG_RE };
 
@@ -74,6 +93,9 @@ export { SLUG_RE };
 // built by the same functions VENDORS uses below. employers/ keys every
 // row on it.
 export { buildBoardUrl } from './lib/ats-board-url.mjs';
+=======
+export const SLUG_RE = /^[A-Za-z0-9._-]+$/;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Bounded concurrency for live probes — lower than scan-ats-full.mjs's 20
 // because Ashby's provider holds a ~30s connection per board.
@@ -97,6 +119,7 @@ const DEFAULT_CONCURRENCY = 8;
 // present. Those hosts are matched lowercase-only by their providers, so their
 // buildUrl lowercases the slug rather than emitting a URL the provider would
 // then reject (Ashby is the reason slugs are not lowercased globally: its boards
+<<<<<<< HEAD
 // are case-sensitive). The buildUrl functions live in lib/ats-board-url.mjs, so
 // the employer registry builds its canonical URLs with exactly these.
 const lower = (s) => String(s).toLowerCase();
@@ -116,6 +139,25 @@ const VENDORS = {
   breezy:          { id: 'breezy',          provider: breezy,          hostFor: (s) => `${lower(s)}.breezy.hr`,      buildUrl: B.breezy },
   bamboohr:        { id: 'bamboohr',        provider: bamboohr,        hostFor: (s) => `${lower(s)}.bamboohr.com`,   buildUrl: B.bamboohr },
   pinpoint:        { id: 'pinpoint',        provider: pinpoint,        hostFor: (s) => `${lower(s)}.pinpointhq.com`, buildUrl: B.pinpoint },
+=======
+// are case-sensitive).
+const lower = (s) => String(s).toLowerCase();
+
+const VENDORS = {
+  gh:    { id: 'greenhouse', provider: greenhouse, host: 'job-boards.greenhouse.io', buildUrl: (s) => `https://job-boards.greenhouse.io/${s}`, api: (s) => `https://boards-api.greenhouse.io/v1/boards/${s}/jobs` },
+  ashby: { id: 'ashby',      provider: ashby,      host: 'jobs.ashbyhq.com',        buildUrl: (s) => `https://jobs.ashbyhq.com/${s}` },
+  lever: { id: 'lever',      provider: lever,      host: 'jobs.lever.co',           buildUrl: (s) => `https://jobs.lever.co/${s}` },
+
+  // Long tail, probed only after the three above miss (see VENDOR_ORDER).
+  workable:        { id: 'workable',        provider: workable,        host: 'apply.workable.com',          buildUrl: (s) => `https://apply.workable.com/${s}` },
+  smartrecruiters: { id: 'smartrecruiters', provider: smartrecruiters, host: 'careers.smartrecruiters.com', buildUrl: (s) => `https://careers.smartrecruiters.com/${s}` },
+  rippling:        { id: 'rippling',        provider: rippling,        host: 'ats.rippling.com',            buildUrl: (s) => `https://ats.rippling.com/${s}/jobs` },
+  join:            { id: 'join',            provider: joinProvider,            host: 'join.com',                    buildUrl: (s) => `https://join.com/companies/${s}` },
+  recruitee:       { id: 'recruitee',       provider: recruitee,       hostFor: (s) => `${lower(s)}.recruitee.com`,  buildUrl: (s) => `https://${lower(s)}.recruitee.com` },
+  breezy:          { id: 'breezy',          provider: breezy,          hostFor: (s) => `${lower(s)}.breezy.hr`,      buildUrl: (s) => `https://${lower(s)}.breezy.hr` },
+  bamboohr:        { id: 'bamboohr',        provider: bamboohr,        hostFor: (s) => `${lower(s)}.bamboohr.com`,   buildUrl: (s) => `https://${lower(s)}.bamboohr.com` },
+  pinpoint:        { id: 'pinpoint',        provider: pinpoint,        hostFor: (s) => `${lower(s)}.pinpointhq.com`, buildUrl: (s) => `https://${lower(s)}.pinpointhq.com` },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 };
 // Slug-resolvable vendors, probed in order for each company (first match wins).
 // Probe order is also a cost decision. resolveCompany probes candidates in this
@@ -138,12 +180,18 @@ const WORKDAY_INSTANCES = ['wd1', 'wd2', 'wd3', 'wd5', 'wd10', 'wd12', 'wd101', 
 const USAGE = `Usage:
   node discover-ats.mjs --in companies.yml            # PREVIEW — resolve + print entries, write nothing
   node discover-ats.mjs --in companies.yml --write    # opt in: append resolved entries to portals.yml
+<<<<<<< HEAD
   node discover-ats.mjs --in companies.yml --dry-run  # preview, even next to --write
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   node discover-ats.mjs Stripe Ramp Mollie            # company names as positional args
   node discover-ats.mjs --in companies.yml --summary  # human-readable table
   node discover-ats.mjs --in companies.yml --vendors gh,ashby,lever  # restrict probes
   node discover-ats.mjs --in companies.yml --vendors workday         # Workday only
+<<<<<<< HEAD
   node discover-ats.mjs --in companies.yml --small-threshold 10  # what counts as a small board (default ${DEFAULT_SMALL_THRESHOLD}, 0 = off)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   node discover-ats.mjs --self-test                   # inline test suite
   node discover-ats.mjs --help                        # print this usage block
 
@@ -219,7 +267,11 @@ export function parseCompanyInput(rawYaml, cliNames = []) {
     // object. parseWorkdayHint validates the contents downstream. Warn on a
     // present-but-wrong-typed value (e.g. a number) so it isn't dropped silently.
     if (typeof raw.workday === 'string' && raw.workday.trim()) entry.workday = raw.workday.trim();
+<<<<<<< HEAD
     else if (raw.workday && typeof raw.workday === 'object' && !Array.isArray(raw.workday)) entry.workday = raw.workday;
+=======
+    else if (raw.workday && typeof raw.workday === 'object') entry.workday = raw.workday;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     else if (raw.workday !== undefined && raw.workday !== null && raw.workday !== '') {
       warnings.push(`${origin}: ignored "workday" hint for "${name}" — expected a URL string or {tenant, site} object`);
     }
@@ -229,7 +281,11 @@ export function parseCompanyInput(rawYaml, cliNames = []) {
   if (rawYaml && rawYaml.trim()) {
     let doc;
     try {
+<<<<<<< HEAD
       doc = loadYaml(rawYaml);
+=======
+      doc = yaml.load(rawYaml);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } catch (err) {
       warnings.push(`input: malformed YAML — ${err.message}`);
       doc = null;
@@ -327,10 +383,15 @@ const WORKDAY_SEGMENT_RE = /^[A-Za-z0-9_-]+$/;
 /**
  * Extract Workday coordinates {tenant, instance?, site} from a company's hints.
  * Accepts, in priority order:
+<<<<<<< HEAD
  *   1. A full Workday URL in `workday`, `careers_url`, or `website`, either as a
  *      careers page or as the CXS endpoint it resolves to:
  *      https://<tenant>.<instance>.myworkdayjobs.com[/<locale>]/<site>[/...]
  *      https://<tenant>.<instance>.myworkdayjobs.com/wday/cxs/<tenant>/<site>[/jobs]
+=======
+ *   1. A full Workday URL in `workday`, `careers_url`, or `website`:
+ *      https://<tenant>.<instance>.myworkdayjobs.com[/<locale>]/<site>[/...]
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *   2. An explicit object `workday: { tenant, site, instance? }`.
  * Returns null when no Workday coordinates are present. `instance` may be null
  * (caller then auto-probes WORKDAY_INSTANCES). Every returned segment is
@@ -340,17 +401,25 @@ const WORKDAY_SEGMENT_RE = /^[A-Za-z0-9_-]+$/;
  * @returns {{tenant:string, instance:string|null, site:string}|null}
  */
 export function parseWorkdayHint(company) {
+<<<<<<< HEAD
   if (!company || typeof company !== 'object') return null;
   const clean = (v) => (typeof v === 'string' && WORKDAY_SEGMENT_RE.test(v) ? v : null);
 
   // 1. Explicit object form.
   if (company.workday && typeof company.workday === 'object' && !Array.isArray(company.workday)) {
+=======
+  const clean = (v) => (typeof v === 'string' && WORKDAY_SEGMENT_RE.test(v) ? v : null);
+
+  // 1. Explicit object form.
+  if (company.workday && typeof company.workday === 'object') {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const tenant = clean(company.workday.tenant);
     const site = clean(company.workday.site);
     const instance = clean(company.workday.instance);
     if (tenant && site) return { tenant, instance: instance || null, site };
   }
 
+<<<<<<< HEAD
   // 2. URL form — parse through new URL so scheme/userinfo/trailing-dot/case
   // variations are checked reliably before extracting tenant/instance/site.
   const urlCandidates = [company.workday, company.careers_url, company.website]
@@ -371,6 +440,19 @@ export function parseWorkdayHint(company) {
     const m = cxs || u.pathname.match(/^\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/?#]+)/);
     if (!m) continue;
     const site = m[1];
+=======
+  // 2. URL form — check every field that might carry a Workday link. No
+  // substring pre-filter here (CodeQL js/incomplete-url-substring-sanitization):
+  // the anchored regex below is the actual gate and already rejects anything
+  // that isn't a well-formed *.myworkdayjobs.com URL.
+  const urlCandidates = [company.workday, company.careers_url, company.website]
+    .filter((v) => typeof v === 'string');
+  for (const raw of urlCandidates) {
+    // Mirrors the tenant regex in providers/workday.mjs resolveEndpoint().
+    const m = raw.match(/https?:\/\/([\w-]+)\.(wd[\w-]*)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/?#]+)/);
+    if (!m) continue;
+    const [, tenant, instance, site] = m;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (clean(tenant) && clean(instance) && clean(site)) {
       return { tenant, instance, site };
     }
@@ -394,16 +476,24 @@ export function buildWorkdayCandidates(coords) {
   }));
 }
 
+<<<<<<< HEAD
 const YAML_LITERAL_RE = /^(?:true|false|yes|no|on|off|null|~|\.inf|[+-]\.inf|\.nan|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|0x[0-9a-f]+|0o[0-7]+)$/i;
 
 /**
  * Quote and escape a YAML scalar when needed so user/API values can never split
  * YAML lines via control characters, inject sibling keys, or coerce into booleans/numbers.
+=======
+/**
+ * Quote a YAML scalar only when it needs it. Bare values stay bare (matching the
+ * existing hand-written portals.yml style); values with YAML-special characters
+ * are double-quoted and escaped.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * @param {string} value
  * @returns {string}
  */
 export function yamlScalar(value) {
   const s = String(value ?? '');
+<<<<<<< HEAD
   const needsQuote = s === ''
     || /^[\s]|[\s]$/.test(s)
     || /[\x00-\x1f\x7f-\x9f]/.test(s)
@@ -429,6 +519,11 @@ function yamlSafeInlineValue(value) {
     return yamlScalar(s);
   }
   return s;
+=======
+  const needsQuote = s === '' || /^[\s]|[\s]$/.test(s) || /[:#"'{}\[\],&*!|>%@`]/.test(s);
+  if (!needsQuote) return s;
+  return `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -444,6 +539,7 @@ function yamlSafeInlineValue(value) {
  */
 export function renderPortalEntry(match) {
   const lines = [`  - name: ${yamlScalar(match.name)}`];
+<<<<<<< HEAD
   lines.push(`    careers_url: ${yamlSafeInlineValue(match.careers_url)}`);
   if (match.api) lines.push(`    api: ${yamlSafeInlineValue(match.api)}`);
   if (match.provider) lines.push(`    provider: ${yamlSafeInlineValue(match.provider)}`);
@@ -470,6 +566,16 @@ export function flagSmallBoards(resolved, threshold = DEFAULT_SMALL_THRESHOLD) {
   return resolved;
 }
 
+=======
+  lines.push(`    careers_url: ${match.careers_url}`);
+  if (match.api) lines.push(`    api: ${match.api}`);
+  if (match.provider) lines.push(`    provider: ${match.provider}`);
+  lines.push(`    enabled: true`);
+  if (match.notes) lines.push(`    notes: ${yamlScalar(match.notes)}`);
+  return '\n' + lines.join('\n') + '\n';
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** Normalize a careers_url/api for dedupe comparison: lowercase, strip trailing slash. */
 function normalizeUrl(u) {
   return String(u || '').trim().toLowerCase().replace(/\/+$/, '');
@@ -524,6 +630,7 @@ export function dedupeAgainstPortals(matches, existingEntries) {
  */
 export function insertIntoTrackedCompanies(fileText, snippets) {
   if (!snippets.length) return fileText;
+<<<<<<< HEAD
   let block = snippets.join('');
 
   // The header line as a user can legitimately write it: bare, with a trailing
@@ -531,19 +638,28 @@ export function insertIntoTrackedCompanies(fileText, snippets) {
   // used to miss this match, so a SECOND `tracked_companies:` key was appended
   // to the file, which no YAML parser accepts.
   const header = fileText.match(/^tracked_companies:[ \t]*(?:\[[ \t]*\][ \t]*)?(?:#[^\n]*)?$/m);
+=======
+  const block = snippets.join('');
+
+  const header = fileText.match(/^tracked_companies:[ \t]*$/m);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!header) {
     // No block at all — append a fresh one at EOF.
     const sep = fileText.endsWith('\n') ? '\n' : '\n\n';
     return `${fileText}${sep}tracked_companies:${block}`;
   }
 
+<<<<<<< HEAD
   // An empty flow list becomes the block form; its trailing comment stays.
   const headerText = header[0].replace(/^(tracked_companies:)[ \t]*\[[ \t]*\]/, '$1');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const headerEnd = header.index + header[0].length; // index of the newline after the header
   const rest = fileText.slice(headerEnd);
   // Find the block's end: the next top-level key (a line starting with a
   // non-space, non-# char and containing a colon). Comments and indented lines
   // stay in-block. `m` anchors ^ to line starts; the leading \n keeps us from
+<<<<<<< HEAD
   // matching the header line itself. A list item written at column 0 (`- name:`,
   // valid YAML and what some YAML emitters produce) is part of the block, not a
   // key, so a line that starts a sequence entry is never the boundary.
@@ -567,10 +683,22 @@ export function insertIntoTrackedCompanies(fileText, snippets) {
   // snippets don't stack extra blank lines before the next key.
   const bodyStart = header.index + headerText.length;
   before = before.replace(/\n[ \t]*(?=\n*$)/g, (m2, off) => (off >= bodyStart ? '\n' : m2));
+=======
+  // matching the header line itself.
+  const boundary = rest.match(/\n[^\s#][^\n]*:/);
+  const insertAt = boundary ? headerEnd + boundary.index : fileText.length;
+
+  let before = fileText.slice(0, insertAt);
+  const after = fileText.slice(insertAt);
+  // Trim trailing blank lines that belong to the block so our leading-newline
+  // snippets don't stack extra blank lines before the next key.
+  before = before.replace(/\n[ \t]*(?=\n*$)/g, (m2, off) => (off >= headerEnd ? '\n' : m2));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   return before + block + after;
 }
 
+<<<<<<< HEAD
 /**
  * Whether a spliced portals.yml text still parses and carries exactly the
  * expected number of tracked_companies entries. The text splice above works on
@@ -590,6 +718,8 @@ export function splicedCorrectly(text, expectedCount) {
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── Network functions (separated from pure logic, like vc-portfolios.mjs) ──
 
 /**
@@ -613,6 +743,7 @@ export async function probeVendor(company, candidate, ctx) {
     // what lets the caller tell a definitive 404 from a transient 5xx instead of
     // re-parsing the message text (#2883).
     if (Number.isInteger(err?.status)) out.httpStatus = err.status;
+<<<<<<< HEAD
     // A refused redirect has no status at all: it is a bare `TypeError: fetch
     // failed`, and the vendor's actual answer lives one level down in
     // err.cause. Recording only err.message discarded that answer, so a
@@ -625,6 +756,8 @@ export async function probeVendor(company, candidate, ctx) {
       out.refusedRedirect = true;
       out.error = `${out.error} (${err.cause.message})`;
     }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return out;
   }
 }
@@ -645,6 +778,7 @@ export function isDefinitiveAbsence(probeError) {
 }
 
 /**
+<<<<<<< HEAD
  * Whether an EMPTY answer to a slug probe establishes nothing, for a candidate
  * URL that buildCandidateUrls built. SmartRecruiters' public postings API
  * answers 200 with totalFound:0 for ANY slug, including one that does not
@@ -660,6 +794,8 @@ export function emptyProbeProvesNothing(careersUrl) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Resolve a Workday board from parsed coordinates. Probes each candidate host
  * (one, when the instance is known; a bounded list otherwise) via the real
  * providers/workday.mjs fetch, capped to a single CXS page (ctx.maxPages: 1 —
@@ -674,7 +810,10 @@ export async function resolveWorkday(company, coords, ctx) {
   const tried = [];
   let emptyUrl = null;
   let lastError;
+<<<<<<< HEAD
   let lastRefusedRedirect = false;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   for (const candidate of candidates) {
     tried.push(candidate.careers_url);
@@ -700,6 +839,7 @@ export async function resolveWorkday(company, coords, ctx) {
       if (!emptyUrl) emptyUrl = candidate.careers_url;
     } catch (err) {
       lastError = err?.message || String(err);
+<<<<<<< HEAD
       // The file's second `.fetch(` site, and workday.mjs passes
       // redirect:'error' too — so a Workday host that redirects arrives here as
       // the same bare "fetch failed" probeVendor used to report. Keeping the
@@ -711,11 +851,17 @@ export async function resolveWorkday(company, coords, ctx) {
       } else {
         lastRefusedRedirect = false;
       }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   }
   return emptyUrl
     ? { status: 'empty', tried, careers_url: emptyUrl }
+<<<<<<< HEAD
     : { status: 'error', tried, detail: lastError, refusedRedirect: lastRefusedRedirect };
+=======
+    : { status: 'error', tried, detail: lastError };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -745,6 +891,7 @@ export async function resolveCompany(company, { vendors = VENDOR_ORDER, ctx, inc
       if (cfg.api) resolved.api = cfg.api(candidate.slug);
       return { resolved };
     }
+<<<<<<< HEAD
     if (result.status === 'empty' && emptyProbeProvesNothing(candidate.careers_url)) {
       // SmartRecruiters' public postings API answers 200 with totalFound:0
       // for ANY slug, including one that does not exist — unlike every other
@@ -760,12 +907,18 @@ export async function resolveCompany(company, { vendors = VENDOR_ORDER, ctx, inc
       // OPEN postings right now also reads as "not found" instead of "found,
       // empty" — cheaper than every unmatched name reading as "found".
     } else if (result.status === 'empty') {
+=======
+    if (result.status === 'empty') {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       emptyBoards.push({ vendor: candidate.vendor, careers_url: candidate.careers_url });
     } else {
       /** @type {any} */
       const entry = { vendor: candidate.vendor, error: result.error };
       if (Number.isInteger(result.httpStatus)) entry.httpStatus = result.httpStatus;
+<<<<<<< HEAD
       if (result.refusedRedirect) entry.refusedRedirect = true;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (isDefinitiveAbsence(result)) entry.definitive = true;
       errors.push(entry);
     }
@@ -782,6 +935,7 @@ export async function resolveCompany(company, { vendors = VENDOR_ORDER, ctx, inc
       // Use the host resolveWorkday actually confirmed empty, not always wd1.
       emptyBoards.push({ vendor: 'workday', careers_url: wd.careers_url });
     } else if (wd.detail) {
+<<<<<<< HEAD
       /** @type {any} */
       const wdEntry = { vendor: 'workday', error: wd.detail };
       // Carried so errors[] describes a Workday refusal the same way it
@@ -791,6 +945,9 @@ export async function resolveCompany(company, { vendors = VENDOR_ORDER, ctx, inc
       // know that (#3788).
       if (wd.refusedRedirect) wdEntry.refusedRedirect = true;
       errors.push(wdEntry);
+=======
+      errors.push({ vendor: 'workday', error: wd.detail });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   }
 
@@ -802,6 +959,7 @@ export async function resolveCompany(company, { vendors = VENDOR_ORDER, ctx, inc
   const workdayHintProvided = includeWorkday
     && (typeof company.workday === 'string' ? !!company.workday.trim()
       : (company.workday && typeof company.workday === 'object'));
+<<<<<<< HEAD
   // A failure is SETTLED when the vendor answered and re-running the identical
   // probe cannot produce a different answer. Two ways that happens, and they
   // mean different things:
@@ -818,18 +976,25 @@ export async function resolveCompany(company, { vendors = VENDOR_ORDER, ctx, inc
   // the first establishes absence, which is why refusedRedirect gets its own
   // verdict below instead of joining isDefinitiveAbsence().
   const isSettled = (e) => isDefinitiveAbsence(e) || e.refusedRedirect === true;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const reason = emptyBoards.length
     ? 'board(s) found but currently list 0 jobs — re-run later or force-add manually'
     // Every probe errored and nothing was confirmed absent or empty — don't
     // claim "no board found", the status is unknown.
     //
+<<<<<<< HEAD
     // Unless every failure was SETTLED. A 404 from Greenhouse/Ashby/Lever is
+=======
+    // Unless every failure was DEFINITIVE. A 404 from Greenhouse/Ashby/Lever is
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // an answer, not a hiccup: the board is not there and re-running will say so
     // again. Advising a retry in that case erased the difference between "this
     // company has no board" and "the network hiccuped", which is exactly the
     // pair a user pruning portals.yml has to tell apart (#2883). One transient
     // failure among them is enough to leave the question open — that vendor
     // never answered, so absence is not established.
+<<<<<<< HEAD
     : (errors.length && !coords && !errors.every(isSettled))
       ? 'probe error(s) occurred — board status unknown, see errors[] and re-run'
       // Settled, but by a redirect rather than a 404: the actionable fix is the
@@ -855,6 +1020,26 @@ export async function resolveCompany(company, { vendors = VENDOR_ORDER, ctx, inc
               : 'no supported ATS board found. If this company uses Workday, add a hint — '
                 + 'a full careers URL (workday: https://<tenant>.wd<N>.myworkdayjobs.com/<site>) or '
                 + 'workday: {tenant, site} — and re-run; discover-ats will confirm and add it.';
+=======
+    : (errors.length && !coords && !errors.every(isDefinitiveAbsence))
+      ? 'probe error(s) occurred — board status unknown, see errors[] and re-run'
+      // A hint was given but rejected by parseWorkdayHint (bad chars, missing
+      // tenant/site): tell the user to fix it, not to add one.
+      : (workdayHintProvided && !coords)
+        ? 'Workday hint given but rejected (invalid/missing tenant or site) — check the `workday` field and re-run'
+        : coords
+          ? 'Workday coordinates given but no live board with open jobs found at the probed host(s).'
+          // Nothing was probeable: every vendor's own contract rejected this
+          // slug's shape, so no board was ruled out — say that, rather than
+          // implying we looked and found nothing.
+          : (!candidates.length && unsupported.length)
+            ? `slug "${company.slug || deriveSlug(company.name)}" is not a valid board slug for any probed vendor `
+              + `(${unsupported.join(', ')}) — nothing was probed; fix the \`slug\` field and re-run.`
+            // VENDOR_ORDER covers eleven vendors now, so name none of them here.
+            : 'no supported ATS board found. If this company uses Workday, add a hint — '
+              + 'a full careers URL (workday: https://<tenant>.wd<N>.myworkdayjobs.com/<site>) or '
+              + 'workday: {tenant, site} — and re-run; discover-ats will confirm and add it.';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   /** @type {any} */
   const unresolved = { name: company.name, triedVendors, reason };
@@ -868,6 +1053,7 @@ export async function resolveCompany(company, { vendors = VENDOR_ORDER, ctx, inc
   return { unresolved };
 }
 
+<<<<<<< HEAD
 /**
  * Split companies on the user's do-not-apply list (data/blacklist.md) away from
  * the rest, using scan.mjs's own findBlacklistEntry so discovery and scanning
@@ -905,6 +1091,8 @@ function asBlacklistUrl(value) {
   return /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : `https://${v}`;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** Bounded-concurrency map (mirrors scan-ats-full.mjs parallelEach; not exported there). */
 async function parallelEach(items, limit, fn) {
   let i = 0;
@@ -938,10 +1126,17 @@ export async function runDiscovery(companies, { vendors = VENDOR_ORDER, ctx, con
 
 // ── Summary output ────────────────────────────────────────────────────
 
+<<<<<<< HEAD
 function printSummary({ resolved, unresolved, duplicates, blacklisted = [] }) {
   console.log(`\n${'='.repeat(78)}`);
   console.log('  ATS Discovery — career-ops');
   console.log(`  resolved: ${resolved.length} | unresolved: ${unresolved.length} | duplicates skipped: ${duplicates.length} | blacklisted skipped: ${blacklisted.length}`);
+=======
+function printSummary({ resolved, unresolved, duplicates }) {
+  console.log(`\n${'='.repeat(78)}`);
+  console.log('  ATS Discovery — career-ops');
+  console.log(`  resolved: ${resolved.length} | unresolved: ${unresolved.length} | duplicates skipped: ${duplicates.length}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   console.log(`${'='.repeat(78)}\n`);
 
   if (resolved.length) {
@@ -949,8 +1144,12 @@ function printSummary({ resolved, unresolved, duplicates, blacklisted = [] }) {
     console.log('  ' + '-'.repeat(90));
     for (const r of resolved) {
       console.log('  ' + String(r.name).substring(0, 22).padEnd(24)
+<<<<<<< HEAD
         + String(r.vendor).padEnd(12) + String(r.jobCount).padEnd(7) + r.careers_url
         + (r.smallBoard ? `  [small board — verify ownership]` : ''));
+=======
+        + String(r.vendor).padEnd(12) + String(r.jobCount).padEnd(7) + r.careers_url);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
     console.log('');
   }
@@ -963,6 +1162,7 @@ function printSummary({ resolved, unresolved, duplicates, blacklisted = [] }) {
     }
     console.log('');
   }
+<<<<<<< HEAD
 
   if (blacklisted.length) {
     console.log('  Skipped — on data/blacklist.md (never added):');
@@ -971,6 +1171,8 @@ function printSummary({ resolved, unresolved, duplicates, blacklisted = [] }) {
     }
     console.log('');
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // ── Self-test (pure, no network) ────────────────────────────────────────
@@ -1080,12 +1282,15 @@ function runSelfTest() {
   const q = renderPortalEntry({ name: 'Foo: Bar', careers_url: 'https://jobs.ashbyhq.com/foo' });
   check(q.includes('name: "Foo: Bar"'), 'renderPortalEntry quotes name with colon');
 
+<<<<<<< HEAD
   // small-board flag (#4772): advisory field + `# verify:` comment, only when flagged
   const sb = flagSmallBoards([{ name: 'A', jobCount: 1 }, { name: 'B', jobCount: 6 }]);
   check(sb[0].smallBoard === true && sb[1].smallBoard === undefined, 'flagSmallBoards flags only boards at or under the threshold');
   check(renderPortalEntry({ name: 'A', careers_url: 'https://x', smallBoard: true, jobCount: 1 }).includes('# verify:'), 'renderPortalEntry adds # verify: for a small board');
   check(!renderPortalEntry({ name: 'B', careers_url: 'https://x', jobCount: 6 }).includes('# verify:'), 'renderPortalEntry omits # verify: for a larger board');
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // dedupeAgainstPortals
   const existing = [{ name: 'Adyen', careers_url: 'https://job-boards.greenhouse.io/adyen/' }];
   const d1 = dedupeAgainstPortals([{ name: 'Adyen', careers_url: 'x' }], existing);
@@ -1104,7 +1309,11 @@ function runSelfTest() {
   check(inserted.startsWith('title_filter:\n  positive: [a]\n'), 'insert preserves leading bytes');
   check(inserted.includes('job_boards:\n  - name: Foo\n'), 'insert preserves trailing block');
   // idempotency via dedupe: the same board already present → nothing fresh → no insert
+<<<<<<< HEAD
   const parsed = loadYaml(inserted);
+=======
+  const parsed = yaml.load(inserted);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const again = dedupeAgainstPortals([{ name: 'New', careers_url: 'https://jobs.lever.co/new' }], parsed.tracked_companies);
   check(again.fresh.length === 0, 'insert is idempotent through dedupe');
 
@@ -1146,11 +1355,18 @@ function runSelfTest() {
 // ── CLI arg parsing ──────────────────────────────────────────────────
 
 // --write is the explicit opt-in to modify portals.yml (a user-layer file);
+<<<<<<< HEAD
 // without it the run is preview-only. --dry-run means "don't write": alone it
 // restates the default, and next to --write it wins, so a run that asks for a
 // dry run never touches portals.yml.
 const KNOWN_FLAGS = ['--in', '--vendors', '--small-threshold', '--write', '--dry-run', '--summary', '--self-test', '--help', '-h'];
 const VALUE_FLAGS = ['--in', '--vendors', '--small-threshold'];
+=======
+// without it the run is preview-only. --dry-run is accepted as a harmless alias
+// for "don't write" (the default) so an older invocation never surprises anyone.
+const KNOWN_FLAGS = ['--in', '--vendors', '--write', '--dry-run', '--summary', '--self-test', '--help', '-h'];
+const VALUE_FLAGS = ['--in', '--vendors'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 function parseArgs(argv) {
   const args = argv.slice(2);
@@ -1201,6 +1417,7 @@ function parseArgs(argv) {
   // Positional args (not flags, not a consumed flag value) are company names.
   const names = args.filter((a, idx) => !a.startsWith('-') && !consumedValueIndices.has(idx));
 
+<<<<<<< HEAD
   // Same shape check as audit-portals.mjs: a non-negative number, 0 = off.
   const rawThreshold = valueOf('--small-threshold');
   const smallThreshold = rawThreshold === null ? DEFAULT_SMALL_THRESHOLD : Number(rawThreshold);
@@ -1219,6 +1436,15 @@ function parseArgs(argv) {
     // portals.yml.
     write: args.includes('--write') && !args.includes('--dry-run'),
     dryRun: args.includes('--dry-run'),
+=======
+  return {
+    inPath: valueOf('--in'),
+    vendors,
+    includeWorkday,
+    // Preview by default; only --write may touch portals.yml. --dry-run is an
+    // accepted no-op alias (it just reaffirms the default).
+    write: args.includes('--write'),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     summary: args.includes('--summary'),
     selfTest: args.includes('--self-test'),
     names,
@@ -1249,16 +1475,24 @@ async function main() {
     // zero-company run gets the documented envelope, not undefined fields.
     const out = {
       metadata: {
+<<<<<<< HEAD
         resolved: 0, unresolved: 0, duplicatesSkipped: 0, blacklistedSkipped: 0, fresh: 0, freshWritten: 0,
         written: false, previewOnly: true, portalsPath: PORTALS_PATH, warnings,
       },
       resolved: [], unresolved: [], blacklisted: [],
+=======
+        resolved: 0, unresolved: 0, duplicatesSkipped: 0, fresh: 0, freshWritten: 0,
+        written: false, previewOnly: true, portalsPath: PORTALS_PATH, warnings,
+      },
+      resolved: [], unresolved: [],
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     };
     if (opts.summary) printSummary({ resolved: [], unresolved: [], duplicates: [] });
     else console.log(JSON.stringify(out, null, 2));
     process.exit(0);
   }
 
+<<<<<<< HEAD
   const blacklist = loadBlacklist(BLACKLIST_PATH);
   const pre = partitionBlacklisted(companies, blacklist);
   const discovered = await runDiscovery(pre.allowed, { vendors: opts.vendors, includeWorkday: opts.includeWorkday });
@@ -1323,12 +1557,50 @@ async function main() {
   const { fresh, duplicates, snippets, written } = opts.write
     ? await withPipelineLock(PORTALS_PATH, updatePortals)
     : updatePortals();
+=======
+  const { resolved, unresolved } = await runDiscovery(companies, { vendors: opts.vendors, includeWorkday: opts.includeWorkday });
+
+  // Dedupe resolved matches against the existing tracker.
+  let existingEntries = [];
+  if (existsSync(PORTALS_PATH)) {
+    try {
+      const parsed = yaml.load(readFileSync(PORTALS_PATH, 'utf-8'));
+      existingEntries = Array.isArray(parsed?.tracked_companies) ? parsed.tracked_companies : [];
+    } catch (err) {
+      warnings.push(`portals.yml: could not parse for dedupe — ${err.message}`);
+    }
+  }
+  const { fresh, duplicates } = dedupeAgainstPortals(resolved, existingEntries);
+  const snippets = fresh.map(renderPortalEntry);
+
+  // Data-contract rule: portals.yml is a USER-LAYER file and is NEVER written
+  // unless the user explicitly opts in with --write. The default is preview —
+  // we print the entries we WOULD add and touch nothing. This mirrors how the
+  // rest of career-ops treats user files (see DATA_CONTRACT.md).
+  let written = false;
+  if (opts.write && fresh.length && existsSync(PORTALS_PATH)) {
+    const current = readFileSync(PORTALS_PATH, 'utf-8');
+    // Write-to-temp-then-rename: atomic on the same filesystem, so a crash
+    // mid-write can't leave the user's portals.yml truncated.
+    const tmpPath = `${PORTALS_PATH}.tmp-${process.pid}`;
+    writeFileSync(tmpPath, insertIntoTrackedCompanies(current, snippets), 'utf-8');
+    renameSync(tmpPath, PORTALS_PATH);
+    written = true;
+  } else if (opts.write && fresh.length && !existsSync(PORTALS_PATH)) {
+    warnings.push(`--write given but portals.yml not found at ${PORTALS_PATH} — printing entries instead`);
+  } else if (!opts.write && fresh.length) {
+    warnings.push(`preview only — ${fresh.length} new entr${fresh.length === 1 ? 'y' : 'ies'} shown in pendingEntries; re-run with --write to append them to portals.yml`);
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const metadata = {
     resolved: resolved.length,
     unresolved: unresolved.length,
     duplicatesSkipped: duplicates.length,
+<<<<<<< HEAD
     blacklistedSkipped: blacklisted.length,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     fresh: fresh.length,
     freshWritten: written ? fresh.length : 0,
     written,
@@ -1338,14 +1610,21 @@ async function main() {
   };
 
   if (opts.summary) {
+<<<<<<< HEAD
     printSummary({ resolved, unresolved, duplicates, blacklisted });
   } else {
     const out = { metadata, resolved, unresolved, blacklisted };
+=======
+    printSummary({ resolved, unresolved, duplicates });
+  } else {
+    const out = { metadata, resolved, unresolved };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Show the would-be YAML whenever we didn't write it (preview, or --write
     // that couldn't find the file), so the user can paste it manually.
     if (!written) out.pendingEntries = snippets.join('');
     console.log(JSON.stringify(out, null, 2));
   }
+<<<<<<< HEAD
   // No process.exit(0) here: main() returns, and the process exits 0 once the
   // event loop drains. On Windows, Node 24 aborts when process.exit() runs right
   // after a request (nodejs/node#56645): it prints a libuv assertion and exits
@@ -1360,5 +1639,15 @@ if (isMainModule(import.meta.url)) {
   main().catch((err) => {
     console.error(`discover-ats: ${err?.stack || err?.message || err}`);
     process.exitCode = 1; // not process.exit(1), for the reason given at the end of main()
+=======
+  process.exit(0);
+}
+
+// --- Run (CLI only; guarded so the module is safely importable for tests) ---
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(`discover-ats: ${err?.stack || err?.message || err}`);
+    process.exit(1);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   });
 }

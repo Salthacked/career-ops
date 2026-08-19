@@ -1,7 +1,13 @@
 // tests/cv-optional-sections.test.mjs — the optional CV sections
+<<<<<<< HEAD
 // (competencies, experience, projects, education, certifications, awards,
 // skills) must vanish entirely when they have no entries, rather than
 // rendering a bare section header with nothing under it.
+=======
+// (competencies, projects, education, certifications, awards, skills) must
+// vanish entirely when they have no entries, rather than rendering a bare
+// section header with nothing under it.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 //
 // #1879 fixed this for projects; education is the same bug (not every
 // candidate has a degree). Certifications was fixed once directly in
@@ -14,6 +20,7 @@
 // bullets, so payloads legitimately omit it — and like certifications it has
 // no LaTeX marker, so it is html-only. Skills (#2515) is optional for the
 // plainest reason of all: plenty of candidates simply have no skills section.
+<<<<<<< HEAD
 // Work experience (#2504) is the last of the seven and the one that sounds
 // wrong until you name the people it is for: students, new graduates, and
 // career changers with no professional history to list, who lead with
@@ -24,6 +31,13 @@
 // exercised here.
 //
 // Skills carries one extra burden the other six do not. It is the LAST
+=======
+// All six are delimited by marker matching rather than parsed, so the
+// boundary pattern is the whole correctness story — see the header comment in
+// cv-sections-core.mjs for the failure modes exercised here.
+//
+// Skills carries one extra burden the other five do not. It is the LAST
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // section in every shipped template, so it may have no following section marker
 // to stop at; with the shared `…|$` boundary, stripping it would run to
 // end-of-file and swallow the closing document skeleton. Its patterns therefore
@@ -39,6 +53,7 @@
 //     valid without the sentinel — cv-templates.mjs requires only
 //     NAME/EXPERIENCE/EDUCATION — so this case must degrade to the cosmetic
 //     bare-header bug, never to a truncated CV.
+<<<<<<< HEAD
 //
 // The professional summary (#5019) is the one optional section held as text
 // rather than as a list of entries, so blank and whitespace-only text count as
@@ -58,11 +73,26 @@ const FULL = {
   summary: 'Summary.',
   competencies: ['Tag'],
   experience: [{ company: 'E' }],
+=======
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { pass, fail, ROOT } from './helpers.mjs';
+import { stripEmptySections } from '../cv-sections-core.mjs';
+
+console.log('\ncv-sections-core.mjs — optional sections leave no bare header');
+
+const EMPTY = { competencies: [], projects: [], education: [], certifications: [], awards: [], skills: [] };
+const FULL = {
+  competencies: ['Tag'],
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   projects: [{ name: 'P' }],
   education: [{ degree: 'D' }],
   certifications: [{ title: 'C' }],
   awards: [{ title: 'A' }],
+<<<<<<< HEAD
   interests: ['Chess'],
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   skills: [{ category: 'S', items: 'x' }],
 };
 
@@ -78,6 +108,7 @@ function check(label, actual, expected) {
 // are empty — the `<!-- END -->` / `%%%% END %%%%` marker itself, never the
 // (now-strippable) SKILLS marker or its content.
 const TEMPLATES = [
+<<<<<<< HEAD
   { file: 'templates/cv-template.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: true },
   { file: 'templates/resume-template.html', format: 'html', after: '<!-- END -->', hasCertifications: false, hasCompetencies: true, hasInterests: false },
   { file: 'templates/cv-template.zh-minimal.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
@@ -121,6 +152,14 @@ if (phantom.length === 0) pass('every template in the matrix exists on disk');
 else fail(`TEMPLATES names templates that are not on disk: ${phantom.join(', ')}`);
 
 for (const { file, format, after, hasCertifications, hasCompetencies, hasInterests } of TEMPLATES) {
+=======
+  { file: 'templates/cv-template.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true },
+  { file: 'templates/resume-template.html', format: 'html', after: '<!-- END -->', hasCertifications: false, hasCompetencies: true },
+  { file: 'templates/cv-template.tex', format: 'tex', after: '%%%%  END  %%%%', hasCertifications: false, hasCompetencies: false },
+];
+
+for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLATES) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const template = readFileSync(join(ROOT, file), 'utf-8');
   const name = file.split('/').pop();
   const closingSkeleton = format === 'html' ? '</body>\n</html>' : '\\end{document}';
@@ -131,6 +170,7 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
   const certificationsMarker = '<!-- CERTIFICATIONS -->'; // html-only; no LaTeX Certifications section exists
   const competenciesMarker = '<!-- CORE COMPETENCIES -->'; // html-only; no LaTeX Competencies section exists
   const awardsMarker = format === 'html' ? '<!-- AWARDS -->' : 'AWARDS  %';
+<<<<<<< HEAD
   const interestsMarker = '<!-- INTERESTS -->'; // html-only; no LaTeX Interests section exists
   const skillsMarker = format === 'html' ? '<!-- SKILLS -->' : 'Technical Skills  %';
   // The LaTeX banner reads "Experience" while its \section reads "Work
@@ -138,6 +178,9 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
   // string, which is exactly the kind of drift these template-backed
   // assertions exist to catch.
   const experienceMarker = format === 'html' ? '<!-- WORK EXPERIENCE -->' : 'Experience  %';
+=======
+  const skillsMarker = format === 'html' ? '<!-- SKILLS -->' : 'Technical Skills  %';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   check(`${name}: empty payload removes the projects block`, stripped.includes(projectsMarker), false);
   check(`${name}: empty payload removes the education block`, stripped.includes(educationMarker), false);
@@ -148,6 +191,7 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
     check(`${name}: empty payload removes the competencies block`, stripped.includes(competenciesMarker), false);
   }
   check(`${name}: empty payload removes the awards block`, stripped.includes(awardsMarker), false);
+<<<<<<< HEAD
   if (hasInterests) {
     check(`${name}: empty payload removes the interests block`, stripped.includes(interestsMarker), false);
   }
@@ -165,6 +209,12 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
     check(`${name}: empty payload removes the summary heading with its block`, stripped.includes('{{SECTION_SUMMARY}}'), false);
     check(`${name}: empty payload removes {{SUMMARY_TEXT}} with its block`, stripped.includes('{{SUMMARY_TEXT}}'), false);
   }
+=======
+  check(`${name}: empty payload removes the skills block`, stripped.includes(skillsMarker), false);
+  check(`${name}: the trailing sentinel survives`, stripped.includes(after), true);
+  check(`${name}: the closing document skeleton survives`, stripped.trimEnd().endsWith(closingSkeleton), true);
+  check(`${name}: {{EXPERIENCE}} is untouched`, stripped.includes('{{EXPERIENCE}}'), true);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Populated payload must be a no-op — the strip only ever removes.
   check(`${name}: populated payload leaves the template unchanged`,
@@ -201,6 +251,7 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
   if (hasCertifications) {
     check(`${name}: empty awards alone keeps certifications`, onlyAwards.includes(certificationsMarker), true);
   }
+<<<<<<< HEAD
   if (hasInterests) {
     check(`${name}: empty awards alone keeps interests`, onlyAwards.includes(interestsMarker), true);
   }
@@ -259,6 +310,10 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
   }
 
   // Competencies empty on its own: it is first among the list sections,
+=======
+
+  // Competencies empty on its own: it is first among the optional sections,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // sitting between Professional Summary and Work Experience, so a boundary
   // slip here would swallow the entire experience section rather than a
   // trailing one.
@@ -272,6 +327,7 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
     check(`${name}: empty competencies alone keeps skills`, onlyComp.includes(skillsMarker), true);
   }
 
+<<<<<<< HEAD
   // Experience empty on its own — the #2504 case. It sits mid-document with
   // populated sections on both sides, so an over-greedy boundary here does
   // not truncate a tail, it eats Projects (and in the shipped HTML templates,
@@ -321,6 +377,8 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
   check(`${name}: omitted experience key keeps the closing document skeleton`,
     omittedExperience.trimEnd().endsWith(closingSkeleton), true);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Skills empty on its own: every other populated section survives, and the
   // closing document skeleton is not swallowed with it — Skills is last, so
   // this is the case the sentinel exists for.
@@ -337,6 +395,7 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
   if (hasCertifications) {
     check(`${name}: empty skills alone keeps certifications`, onlySkills.includes(certificationsMarker), true);
   }
+<<<<<<< HEAD
   if (hasInterests) {
     check(`${name}: empty skills alone keeps interests`, onlySkills.includes(interestsMarker), true);
 
@@ -350,6 +409,8 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
     check(`${name}: empty interests+skills keeps the closing document skeleton`,
       bothEmpty.trimEnd().endsWith(closingSkeleton), true);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // An omitted `skills` key must behave identically to an explicit empty
   // array — isEmptySection() treats both as empty, but #2515 covered both a
@@ -457,6 +518,7 @@ check('tex: with no sentinel, \\end{document} survives', texWithout.includes('\\
 check('tex: with no sentinel, no half-eaten banner is left behind',
   texWithout.includes('Technical Skills'), true);
 
+<<<<<<< HEAD
 // --- The summary stops only at a following marker ---------------------------
 // A hand-written template may mark its summary and nothing after it. An
 // end-of-input boundary would then strip an empty summary together with the
@@ -504,6 +566,8 @@ check('isEmptySection: a numeric 0 summary is content', isEmptySection({ summary
 check('isEmptySection: null, undefined, an object and blank text are empty',
   [null, undefined, {}, '', '  \n'].every((summary) => isEmptySection({ summary }, 'summary')), true);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // --- Skills is not always the last section ---------------------------------
 // A custom template may put Skills above Education. The Skills boundary must
 // then stop at the NEXT section's marker, not run all the way to the trailing
@@ -580,6 +644,7 @@ check('an absent projects key is treated as empty',
 let threw = false;
 try { stripEmptySections('x', EMPTY, 'pdf'); } catch { threw = true; }
 check('an unknown template format throws', threw, true);
+<<<<<<< HEAD
 
 // --- Rendered HTML: the same strip, driven by content instead of a payload --
 // The web pdf path has no payload. Since #2185 the agent emits finished HTML
@@ -664,3 +729,5 @@ check('stripEmptyRenderedSections: the closing document skeleton survives',
   strippedRendered.includes('</body>\n</html>'), true);
 check('stripEmptyRenderedSections: a CV with nothing empty comes out byte-identical',
   stripEmptyRenderedSections(strippedRendered), strippedRendered);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

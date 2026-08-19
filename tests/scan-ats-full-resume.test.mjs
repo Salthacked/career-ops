@@ -8,7 +8,11 @@ import { pass, fail, ROOT } from './helpers.mjs';
 console.log('\nscan-ats-full — resume machinery');
 
 const mod = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
+<<<<<<< HEAD
 const { parallelEach, withTimeout, datasetFingerprint, restorePendingRetries, retryCheckpointFields } = mod;
+=======
+const { parallelEach, withTimeout, datasetFingerprint } = mod;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // withTimeout: passes a fast promise through untouched.
 {
@@ -95,7 +99,11 @@ const { parallelEach, withTimeout, datasetFingerprint, restorePendingRetries, re
 }
 
 // ── Checkpoint compatibility rules (Task 3) ─────────────────────────
+<<<<<<< HEAD
 const { loadCheckpoint, checkpointCompatible, checkpointMismatch } = mod;
+=======
+const { loadCheckpoint, checkpointCompatible } = mod;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 {
   const cp = { version: 1, cutoffMs: 1, ats: ['workday'], limit: null, includeUndated: false };
@@ -103,9 +111,12 @@ const { loadCheckpoint, checkpointCompatible, checkpointMismatch } = mod;
   if (checkpointCompatible(cp, opts)) pass('checkpoint compatible with identical settings');
   else fail('identical settings judged incompatible');
 
+<<<<<<< HEAD
   if (checkpointMismatch(cp, opts) === null) pass('checkpointMismatch returns null on identical settings');
   else fail(`expected null mismatch, got: ${checkpointMismatch(cp, opts)}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!checkpointCompatible(cp, { ...opts, ats: ['greenhouse'] })) pass('ats mismatch rejected');
   else fail('ats mismatch accepted');
 
@@ -117,6 +128,7 @@ const { loadCheckpoint, checkpointCompatible, checkpointMismatch } = mod;
 
   if (!checkpointCompatible(null, opts)) pass('null checkpoint rejected');
   else fail('null checkpoint accepted');
+<<<<<<< HEAD
 
   if (checkpointMismatch(null, opts) === 'missing checkpoint') pass('checkpointMismatch reports missing checkpoint');
   else fail(`null checkpoint mismatch: ${checkpointMismatch(null, opts)}`);
@@ -256,15 +268,25 @@ const { loadCheckpoint, checkpointCompatible, checkpointMismatch } = mod;
   // Checkpoints written before filters were recorded resume as before.
   if (changedFilterKeys({ version: 1 }, filterFingerprints(config)).length === 0) pass('checkpoint without filters still resumes');
   else fail('checkpoint without filters rejected');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // loadCheckpoint: garbage and wrong-version files → null, never a throw.
 {
+<<<<<<< HEAD
   const { writeFileSync, mkdtempSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   // A temp directory of its own. This used to be data/cache/.test-checkpoint
   // under ROOT, which is the developer's data directory (#5113).
   const dir = mkdtempSync(join(tmpdir(), 'co-scan-checkpoint-'));
+=======
+  const { writeFileSync, mkdirSync, rmSync } = await import('node:fs');
+  // Anchored to ROOT, not CWD: run from anywhere else and a relative path would
+  // create — and then rmSync — a directory outside the project.
+  const dir = join(ROOT, 'data/cache/.test-checkpoint');
+  mkdirSync(dir, { recursive: true });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const p = `${dir}/cp.json`;
   writeFileSync(p, 'not json', 'utf-8');
   if (loadCheckpoint(p) === null) pass('loadCheckpoint returns null on garbage JSON');
@@ -283,10 +305,13 @@ const { loadCheckpoint, checkpointCompatible, checkpointMismatch } = mod;
     ['non-numeric resumeAt', { name: 'workday', resumeAt: 'x', datasetLen: 10 }],
     ['negative resumeAt', { name: 'workday', resumeAt: -1, datasetLen: 10 }],
     ['missing name', { resumeAt: 5, datasetLen: 10 }],
+<<<<<<< HEAD
     ['non-array deferred', { name: 'workday', resumeAt: 5, datasetLen: 10, deferred: 3 }],
     ['non-integer deferred index', { name: 'workday', resumeAt: 5, datasetLen: 10, deferred: [1, 'x'] }],
     ['non-array retries', { name: 'workday', resumeAt: 5, datasetLen: 10, retries: 3 }],
     ['non-integer retries index', { name: 'workday', resumeAt: 5, datasetLen: 10, retries: [1, 'x'] }],
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   ]) {
     writeFileSync(p, JSON.stringify({ version: 1, current }), 'utf-8');
     if (loadCheckpoint(p) === null) pass(`loadCheckpoint rejects malformed current (${label})`);
@@ -297,6 +322,7 @@ const { loadCheckpoint, checkpointCompatible, checkpointMismatch } = mod;
   if (loadCheckpoint(p)?.current?.resumeAt === 500) pass('loadCheckpoint accepts a well-formed current');
   else fail('well-formed current rejected');
 
+<<<<<<< HEAD
   // The domain gate's deferred boards ride along in `current`, so a resumed
   // run can retry the ones below its offset (#3304).
   writeFileSync(p, JSON.stringify({ version: 1, current: { name: 'workday', resumeAt: 500, datasetLen: 12884, deferred: [12, 480] } }), 'utf-8');
@@ -335,6 +361,8 @@ const { loadCheckpoint, checkpointCompatible, checkpointMismatch } = mod;
   if (JSON.stringify(after.retries) === '[1]') pass('dropping a finished retry removes it from the next checkpoint');
   else fail(`finished retry stayed in the checkpoint: ${JSON.stringify(after)}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // current: null is the legitimate "source finished" marker, not malformed.
   writeFileSync(p, JSON.stringify({ version: 1, current: null }), 'utf-8');
   if (loadCheckpoint(p)?.version === 1) pass('loadCheckpoint accepts current: null');

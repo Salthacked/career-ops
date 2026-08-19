@@ -87,7 +87,11 @@ Per-URL loop에 들어가기 전에, 대기 중인 LinkedIn 외 URL을 zero-toke
 ## URL에서 공고를 지능적으로 감지
 
 1. **Playwright (preferred):** `browser_navigate` + `browser_snapshot`. 모든 SPA에 대응합니다.
+<<<<<<< HEAD
    - **선택 — CLI 추출기 (`config/profile.yml`의 `scan.extractor: cli`):** 대신 `node browser-extract.mjs <url>`(기본 `--mode jd`)을 실행합니다. 간결한 `{ "url", "title", "text" }`를 반환하며, 전체 snapshot보다 약 4-5배 적은 token으로 공고 본문을 얻습니다. `text`를 공고로 사용합니다. 오류가 나거나 없으면 **조용히** `browser_navigate` + `browser_snapshot`로 fallback합니다.
+=======
+   - **선택 — CLI 추출기 (`config/profile.yml`의 `scan.extractor: cli`):** 대신 `node browser-extract.mjs <url>`(`--mode jd`) 실행 — 간결한 `{ "url", "title", "text" }`, 더 적은 토큰(포털에 따라 다름). 오류나 부재 시 **조용히** `browser_navigate` + `browser_snapshot`로 폴백.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 2. **WebFetch (fallback):** 정적 페이지 또는 Playwright를 사용할 수 없을 때 사용합니다.
 3. **WebSearch (last resort):** 공고를 index하는 secondary portal에서 검색합니다.
 

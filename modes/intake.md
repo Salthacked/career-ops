@@ -1,7 +1,10 @@
 # Mode: intake — Multi-Source Profile Intake
 
+<<<<<<< HEAD
 **Unattended runs** (`modes/_shared.md` → **Unattended runs**): never ask and never wait. Unless the prompt already approves named items, show the Step 4 proposal table, write nothing, and end with `needs_confirmation: approval {n} proposed edits - rerun with "approve" and the items to apply`.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## Purpose
 
 A thin profile produces a generic tailored CV. This mode populates
@@ -23,6 +26,7 @@ confirm.**
 ## Inputs
 
 - `documents/` — intake folder (user layer, gitignored): `cv/`, `linkedin/`,
+<<<<<<< HEAD
   `diplomas/`, `references/`, `ai-export/` (an AI assistant's answer to the
   prompt in `docs/INTAKE_AI_EXPORT.md`)
 - `config/profile.yml`, `cv.md`, `modes/_profile.md` — merge targets
@@ -31,6 +35,12 @@ confirm.**
 - `data/intake-snapshots/` — the extracted text of each committed source, the
   baseline `intake.mjs --diff` compares against (written by `--commit`, user
   layer)
+=======
+  `diplomas/`, `references/`
+- `config/profile.yml`, `cv.md`, `modes/_profile.md` — merge targets
+- `data/intake-state.json` — fingerprints of already-ingested sources
+  (written by `intake.mjs --commit`, user layer)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 > **Symlinks inside `documents/` are followed.** Linking a master CV that lives
 > elsewhere is the point, so the scan reads through the link rather than
@@ -54,6 +64,7 @@ node intake.mjs            # JSON: per-source status + preview
 - Sources with `status: "ingested"` are already merged — **do not
   re-propose them.** Only `new` and `changed` sources carry new material.
 
+<<<<<<< HEAD
 ## Step 2 — Read each new source in full, and what moved in each changed one
 
 ```bash
@@ -78,6 +89,14 @@ Its first line says which case you got:
   full text, exactly as `--text` would print it. The next `--commit` writes
   the snapshot, so this happens once per source.
 
+=======
+## Step 2 — Read the full text of each new or changed source
+
+```bash
+node intake.mjs --text <path-relative-to-documents/>
+```
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## Step 3 — Map to proposals (read-before-write)
 
 Read the current `config/profile.yml`, `cv.md`, and `modes/_profile.md`
@@ -88,6 +107,7 @@ FIRST. Then, per source type:
   about-summary
 - **diplomas/transcripts** → verified degree names, dates, coursework
 - **references** → referee quotes, competency language
+<<<<<<< HEAD
 - **AI assistant export** (`ai-export/`) → numbered facts in the form
   `[N] CATEGORY | fact` with `when`, `evidence` and `confidence` lines. Each
   one is a lead, not a fact: the assistant may misremember. Show the user its
@@ -98,6 +118,8 @@ FIRST. Then, per source type:
   `modes/_profile.md` only if the user asks. Its "Questions" section is a list
   to ask the user, not facts. If the answer says the assistant had no memory or
   history of the user, there is nothing to propose.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Rules (non-negotiable):
 
@@ -117,10 +139,13 @@ Rules (non-negotiable):
   show both side by side and let the user pick.
 - Additions only go to fields that are empty or explicitly confirmed for
   replacement.
+<<<<<<< HEAD
 - **A removed line is a proposal too, never an automatic deletion.** A `-`
   line in a `--diff` means the source no longer says it; it does not mean the
   user wants it gone from `cv.md`. Offer the removal or rewording in the Step 4
   table like any other change.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Step 4 — Present and confirm
 
@@ -144,9 +169,13 @@ node intake.mjs --commit --all               # only if ALL were merged
    Never blanket-commit after a partial confirmation — a declined source
    must stay `new` so it is re-proposed next time. A bare `--commit` with no
    paths records nothing and exits nonzero: recording everything has to be
+<<<<<<< HEAD
    asked for explicitly. Each recorded source's extracted text is also saved
    to `data/intake-snapshots/`, and the next `--diff` compares against it, so
    a change committed without being merged drops out of every later diff.
+=======
+   asked for explicitly.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 3. Verify: `node doctor.mjs` should report the profile prerequisites
    satisfied.

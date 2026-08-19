@@ -16,7 +16,11 @@
 import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { loadYaml } from '../../lib/yaml-document.mjs';
+=======
+import * as yaml from 'js-yaml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const STATES_PATH = join(DIR, '..', '..', 'templates', 'states.yml');

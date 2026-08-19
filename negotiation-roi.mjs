@@ -11,14 +11,20 @@
  * verification logic):
  *
  *   A story-bank.md numeric claim is used ONLY if the same number, with a
+<<<<<<< HEAD
  *   matching unit, ALSO appears verbatim in cv.md — for a before/after claim,
  *   both numbers in the SAME cv.md sentence. If it doesn't, the claim is
  *   EXCLUDED from output entirely — not flagged, not included with a
+=======
+ *   matching unit, ALSO appears verbatim in cv.md. If it doesn't, the claim
+ *   is EXCLUDED from output entirely — not flagged, not included with a
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *   caveat. Pulling an unverified figure into words a candidate will say out
  *   loud in a negotiation is a higher-stakes place for a fabrication to land
  *   than an interview answer: if challenged and it doesn't hold up, the
  *   damage is to credibility and the offer, not just to one interview
  *   answer. This is deliberately the narrowest possible check — direct
+<<<<<<< HEAD
  *   substring match, no fuzzy scoring, no new infrastructure.
  *
  *   A story whose `**Provenance:**` marker reads `user-cannot-confirm` is
@@ -30,6 +36,15 @@
  *   inside the story) is honoured here too. That checker's four-bucket
  *   classification is not used as the gate itself: its `existing` bucket
  *   accepts a context match this gate deliberately does not.
+=======
+ *   substring match, no fuzzy scoring, no new infrastructure. A richer
+ *   four-tier provenance classifier for story-bank.md claims is in progress
+ *   on a separate, unmerged branch (`story-provenance-check.mjs`, PR #2948).
+ *   Once that lands, this script would be a natural candidate to consume its
+ *   `existing` bucket directly instead of doing its own narrower check — but
+ *   that is a future upgrade, not a dependency: this file has zero import
+ *   from that branch and ships standalone.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Second invariant: wage basis and task frequency are NEVER guessed. Both
  * must come from either (a) explicit text in the story-bank entry itself
@@ -59,6 +74,7 @@
  *      node negotiation-roi.mjs --wage 45 --occurrences 52       (direct annual count)
  *      node negotiation-roi.mjs --self-test
  *
+<<<<<<< HEAD
  * Issue #2949 — github.com/career-ops-hq/career-ops
  */
 
@@ -81,6 +97,21 @@ const DATA_ROOT = getCareerOpsRoot();
 // produced an empty draft that looks like "you have no quantified stories".
 const STORY_BANK_PATH = join(DATA_ROOT, 'interview-prep', 'story-bank.md');
 const CV_PATH = join(DATA_ROOT, 'cv.md');
+=======
+ * Issue #2949 — github.com/santifer/career-ops
+ */
+
+import { readFileSync, existsSync } from 'fs';
+import { dirname, join } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { spawnSync } from 'child_process';
+import { parseStories } from './match-star.mjs';
+import { flagValue, hasFlag } from './lib/cli-flags.mjs';
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+const STORY_BANK_PATH = join(CAREER_OPS, 'interview-prep', 'story-bank.md');
+const CV_PATH = join(CAREER_OPS, 'cv.md');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ── Frequency vocabulary ─────────────────────────────────────────────
 // Occurrences per year, business-cadence convention (matches how a candidate
@@ -108,7 +139,11 @@ const WAGE_TEXT_RE = /\$\s?(\d+(?:\.\d+)?)\s*(?:\/|per\s+)\s*(?:hr|hour)\b/i;
 // Second unit is OPTIONAL and inherits the first ("8 hours to 2" — the
 // example this issue was filed with). `[^.\n\d]{0,40}?` keeps the connector
 // short so unrelated numbers elsewhere in the sentence aren't bridged.
+<<<<<<< HEAD
 const TIME_REDUCTION_RE = /(\d+(?:\.\d+)?)\s*(hours?|hrs?|h)\b[^.\n\d]{0,40}?(?:down to|to|→|->|➞)\s*(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?)?\b/gi;
+=======
+const TIME_REDUCTION_RE = /(\d+(?:\.\d+)?)\s*(hours?|hrs?|h)\b[^.\n\d]{0,40}?(?:down to|to|→|->|➞)\s*(\d+(?:\.\d+)?)\s*(hours?|hrs?|h)?\b/gi;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const PERCENT_REDUCTION_RE = /(?:cut|reduced?|decreased?|dropped|shaved)[^.\n]{0,60}?by\s+(\d+(?:\.\d+)?)\s*%/gi;
 
@@ -164,10 +199,13 @@ export function extractQuantifiedClaims(storyText, storyTitle) {
 // ── Verification gate (the v1 safety boundary) ───────────────────────
 
 const HOUR_UNIT_FAMILY = ['hour', 'hours', 'hr', 'hrs', 'h'];
+<<<<<<< HEAD
 const MINUTE_UNIT_FAMILY = ['minute', 'minutes', 'min', 'mins'];
 
 const isMinutes = (unit) => /^min/i.test(unit ?? '');
 const inHours = ({ value, unit }) => (isMinutes(unit) ? value / 60 : value);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 function numberVariants(value, unitFamily) {
   const num = String(value);
@@ -184,21 +222,35 @@ function escapeRegExp(s) {
 }
 
 // Boundary-aware match: a numeric variant like "8 hours" must NOT match
+<<<<<<< HEAD
 // inside "18 hours", "1,200 hours", or "8 high-availability", and "60%" must
 // NOT match inside "160%" or "0.60%", while still matching sentence-ending
 // forms such as "60%." and "2h.". Plain substring matching (`includes`) is
 // unbounded and lets a candidate's story-bank claim "verify" against an
 // unrelated figure or word in cv.md — the exact fabrication-into-negotiation
 // gap this gate exists to close.
+=======
+// inside "18 hours", and "60%" must NOT match inside "160%". Plain substring
+// matching (`includes`) is unbounded and lets a candidate's story-bank claim
+// "verify" against an unrelated, larger number in cv.md — the exact
+// fabrication-into-negotiation gap this gate exists to close. A negative
+// lookbehind/lookahead for an adjacent digit (or decimal point) rules that
+// out while still matching the variant anywhere else in the text.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function anyVariantInText(variants, text) {
   const hay = text.toLowerCase();
   return variants.some((v) => {
     const escaped = escapeRegExp(v.toLowerCase());
+<<<<<<< HEAD
     const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_.])(?<!\\d,)${escaped}(?![\\p{L}\\p{M}\\p{N}_])`, 'iu');
+=======
+    const re = new RegExp(`(?<![\\d.])${escaped}(?![\\d.])`, 'i');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return re.test(hay);
   });
 }
 
+<<<<<<< HEAD
 // A sentence ends at a line break or at `.`/`!`/`?` followed by whitespace,
 // so "1.5 hours" stays in one piece.
 function cvSentences(text) {
@@ -210,6 +262,10 @@ function cvSentences(text) {
  * A time reduction needs both numbers in ONE cv.md sentence: "8 hours of
  * on-call coverage" in one bullet and "a 2 hours workshop" in another are two
  * unrelated facts, not a reduction from 8 hours to 2.
+=======
+/**
+ * Verify a claim's number(s) appear verbatim (with a matching unit) in cv.md.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Returns { verified: boolean, checkedVariants: string[] } — never mutates
  * the claim, never partially includes an unverified figure.
  * @param {object} claim
@@ -219,10 +275,17 @@ export function verifyClaim(claim, cvText) {
   const text = String(cvText || '');
   if (claim.type === 'time-reduction') {
     const beforeVariants = numberVariants(claim.before.value, HOUR_UNIT_FAMILY);
+<<<<<<< HEAD
     const afterVariants = numberVariants(claim.after.value, isMinutes(claim.after.unit) ? MINUTE_UNIT_FAMILY : HOUR_UNIT_FAMILY);
     const verified = cvSentences(text).some((sentence) =>
       anyVariantInText(beforeVariants, sentence) && anyVariantInText(afterVariants, sentence));
     return { verified, checkedVariants: [...beforeVariants, ...afterVariants] };
+=======
+    const afterVariants = numberVariants(claim.after.value, HOUR_UNIT_FAMILY);
+    const beforeOk = anyVariantInText(beforeVariants, text);
+    const afterOk = anyVariantInText(afterVariants, text);
+    return { verified: beforeOk && afterOk, checkedVariants: [...beforeVariants, ...afterVariants] };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   if (claim.type === 'percent-reduction') {
     const variants = [`${claim.percent}%`, `${claim.percent} %`];
@@ -273,9 +336,15 @@ export function resolveWage(storyText, opts) {
 export function computeCalculation(claim, storyText, opts) {
   if (claim.type !== 'time-reduction') return { calculation: null, reason: 'percent-only claim: no time baseline to convert into hours saved (out of scope for v1)' };
 
+<<<<<<< HEAD
   const hoursSaved = inHours(claim.before) - inHours(claim.after);
   if (!(hoursSaved > 0)) {
     return { calculation: null, reason: `not a time reduction (before ${inHours(claim.before)}h is not greater than after ${inHours(claim.after)}h)` };
+=======
+  const hoursSaved = claim.before.value - claim.after.value;
+  if (!(hoursSaved > 0)) {
+    return { calculation: null, reason: `not a time reduction (before ${claim.before.value}h is not greater than after ${claim.after.value}h)` };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   const wageResolved = resolveWage(storyText, opts);
@@ -348,13 +417,19 @@ export function buildDraftParagraph(claim, calc) {
  */
 export function analyze(storyBankText, cvText, opts = {}) {
   const stories = parseStories(storyBankText);
+<<<<<<< HEAD
   const provenanceAt = new Map(parseStoryBlocks(storyBankText)
     .filter((e) => e.kind === 'story').map((e) => [e.line, e.provenance]));
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const warnings = [];
 
   let claimsFound = 0;
   let excludedUnverified = 0;
+<<<<<<< HEAD
   let excludedCannotConfirm = 0;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const calculable = [];
   const uncalculable = [];
 
@@ -365,6 +440,7 @@ export function analyze(storyBankText, cvText, opts = {}) {
     const claims = extractQuantifiedClaims(storyText, storyLabel);
     claimsFound += claims.length;
 
+<<<<<<< HEAD
     // Before the cv.md gate, not after it: a figure the user said they can't
     // confirm stays out even when cv.md happens to carry the same numbers.
     if (provenanceAt.get(story.line) === 'user-cannot-confirm') {
@@ -372,6 +448,8 @@ export function analyze(storyBankText, cvText, opts = {}) {
       continue;
     }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     for (const claim of claims) {
       const { verified } = verifyClaim(claim, cvText);
       if (!verified) { excludedUnverified += 1; continue; } // v1 safety gate — silently excluded, not flagged
@@ -394,9 +472,12 @@ export function analyze(storyBankText, cvText, opts = {}) {
   if (excludedUnverified > 0) {
     warnings.push(`${excludedUnverified} quantified claim${excludedUnverified === 1 ? '' : 's'} found in story-bank.md ${excludedUnverified === 1 ? 'was' : 'were'} excluded: no matching figure found verbatim in cv.md (v1 safety gate).`);
   }
+<<<<<<< HEAD
   if (excludedCannotConfirm > 0) {
     warnings.push(`${excludedCannotConfirm} quantified claim${excludedCannotConfirm === 1 ? '' : 's'} ${excludedCannotConfirm === 1 ? 'was' : 'were'} excluded: the story is marked **Provenance:** user-cannot-confirm, so its figures are never used as a talking point.`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (stories.length === 0) {
     warnings.push('No stories found in story-bank.md.');
   }
@@ -406,7 +487,10 @@ export function analyze(storyBankText, cvText, opts = {}) {
     claimsFound,
     verified: calculable.length + uncalculable.length,
     excludedUnverified,
+<<<<<<< HEAD
     excludedCannotConfirm,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     calculable,
     uncalculable,
     warnings,
@@ -647,7 +731,10 @@ function printSummary(result) {
   console.log(`  Quantified claims found: ${result.claimsFound}`);
   console.log(`  Verified against cv.md: ${result.verified}`);
   console.log(`  Excluded (no verbatim match in cv.md): ${result.excludedUnverified}`);
+<<<<<<< HEAD
   console.log(`  Excluded (story marked user-cannot-confirm): ${result.excludedCannotConfirm}`);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (result.calculable.length) {
     console.log('\n  Draft talking points:\n');
@@ -700,11 +787,14 @@ function main() {
     console.error('Error: --occurrences requires a value.');
     process.exit(1);
   }
+<<<<<<< HEAD
   const frequencyRaw = flagValue(args, '--frequency');
   if (hasFlag(args, '--frequency') && !frequencyRaw) {
     console.error('Error: --frequency requires a value.');
     process.exit(1);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (!existsSync(STORY_BANK_PATH)) {
     console.error(`Error: ${STORY_BANK_PATH} not found.`);
@@ -722,7 +812,11 @@ function main() {
   }
   const wage = wageParsed.value;
 
+<<<<<<< HEAD
   const frequency = frequencyRaw ?? null;
+=======
+  const frequency = flagValue(args, '--frequency') ?? null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (frequency && !Object.hasOwn(FREQUENCY_MAP, frequency)) {
     console.error(`Error: --frequency must be one of ${Object.keys(FREQUENCY_MAP).join(', ')}, got "${frequency}"`);
     process.exit(1);
@@ -746,6 +840,7 @@ function main() {
   }
 }
 
+<<<<<<< HEAD
 // Derived from the flags this file actually accepts, so `--help` cannot
 // describe an option that does not exist.
 const KNOWN_FLAGS = ['--summary', '--wage', '--frequency', '--occurrences', '--self-test', '--help', '-h'];
@@ -768,5 +863,8 @@ if (isMainModule(import.meta.url)) {
   // requireOperand stays off: main() keeps its own per-flag missing-value
   // messages (#2950), recorded in OWN_GUARD in tests/validate-flags-value-operand.test.mjs.
   validateFlags(process.argv.slice(2), KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
+=======
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   main();
 }

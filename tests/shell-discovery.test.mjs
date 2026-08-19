@@ -23,6 +23,7 @@ test('resolution is memoized and the source stays consistent with it', () => {
   assert.equal(bashSource(), source);
 });
 
+<<<<<<< HEAD
 test('a literal-path bash actually exists, and only fallback branches stay bare', () => {
   const bash = getBash();
   if (bash === 'bash') {
@@ -33,6 +34,16 @@ test('a literal-path bash actually exists, and only fallback branches stay bare'
     return;
   }
   assert.ok(['git-bash', 'path'].includes(bashSource()), `unexpected source: ${bashSource()}`);
+=======
+test('a literal-path bash is reported as git-bash and actually exists', () => {
+  const bash = getBash();
+  if (bash === 'bash') {
+    // Fallback shell — the branch this test is not about.
+    assert.notEqual(bashSource(), 'git-bash');
+    return;
+  }
+  assert.equal(bashSource(), 'git-bash');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   assert.ok(existsSync(bash), `getBash() returned a path that does not exist: ${bash}`);
 });
 

@@ -11,7 +11,10 @@ source-annotated additions to `config/profile.yml` / `cv.md` /
 | `linkedin/` | LinkedIn "Save to PDF" export |
 | `diplomas/` | Transcripts, degree certificates |
 | `references/` | Reference letters |
+<<<<<<< HEAD
 | `ai-export/` | What an AI assistant you used knows about you, from the prompt in `docs/INTAKE_AI_EXPORT.md` (`.md` or `.txt`) |
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Your source documents here are **user layer**: gitignored, never touched by
 the updater, never leaving your machine. `README.md` and `.gitkeep` are the
@@ -24,6 +27,9 @@ are out of scope — convert them first.
 
 Re-runs are idempotent: already-merged sources are fingerprinted in
 `data/intake-state.json` and only genuinely new material is proposed again.
+<<<<<<< HEAD
 When a merged source changes, its last merged text, kept in
 `data/intake-snapshots/` (also user layer and gitignored), lets intake propose
 from the lines that changed instead of the whole document.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

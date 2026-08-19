@@ -1,12 +1,27 @@
+<<<<<<< HEAD
 // tests/providers/_http.test.mjs — direct coverage for the shared HTTP layer
 // (providers/_http.mjs).
+=======
+// tests/providers/_http.test.mjs — direct coverage of isRetryableError() and
+// fetchJsonWithRetry(), previously only exercised indirectly through
+// consumer providers' tests.
+//
+// Main case: a refused redirect (redirect:'error' meeting a 3xx — mandatory
+// on every provider, #1440) surfaces as a bare TypeError with no .status, the
+// same shape as a transient network error, but it's deterministic and must
+// NOT be retried.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { pass, fail, ROOT } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — _http retry helpers');
 
+<<<<<<< HEAD
 const { isRetryableError, isRefusedRedirectError, fetchJsonWithRetry, fetchResponse, fetchResponseWithRetry, makeHttpCtx, sleep } =
+=======
+const { isRetryableError, fetchJsonWithRetry, fetchResponse } =
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
 
 // isRetryableError() — status-based classification.
@@ -31,6 +46,7 @@ if (isRetryableError(new Error('network down')) === true) {
   fail('isRetryableError(generic no-status network error) should be true');
 }
 
+<<<<<<< HEAD
 // A redirect refused by the mandatory SSRF guard — redirect:'error' meeting a
 // 3xx (#1440) — arrives as a bare TypeError with no .status, indistinguishable
 // by shape from a timeout or a DNS failure; only err.cause.message tells them
@@ -42,6 +58,13 @@ if (isRetryableError(new Error('network down')) === true) {
 // a typo/drift in the production constant instead of comparing it to itself, so
 // a Node/undici bump that changes the wording fails loudly here instead of
 // silently reverting to over-retrying.
+=======
+// The refused-redirect shape: a bare TypeError with err.cause.message set to
+// undici's REDIRECT_REFUSAL_CAUSE_MESSAGE (see providers/_http.mjs). Hardcoded
+// here rather than imported — the whole point of pinning it is to catch a
+// typo/drift in the production constant, not compare it to itself. Must be
+// classified as non-retryable, unlike a plain network error above.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const UNEXPECTED_REDIRECT_CAUSE_MESSAGE = 'unexpected redirect';
 const redirectRefusal = Object.assign(new TypeError('fetch failed'), {
   cause: { message: UNEXPECTED_REDIRECT_CAUSE_MESSAGE },
@@ -73,6 +96,7 @@ if (isRetryableError(nonTypeErrorLookalike) === true) {
   fail('isRetryableError(non-TypeError with matching cause.message) should stay retryable');
 }
 
+<<<<<<< HEAD
 // isRefusedRedirectError() — the same verdict, now reachable by name so a
 // second consumer (discover-ats.mjs, which reports it to a human) cannot drift
 // from the retry layer's answer. Asserted directly rather than only through
@@ -117,6 +141,8 @@ if (isRefusedRedirectError(transportFailure) === false) {
   fail('isRefusedRedirectError(DNS-shaped TypeError) should be false');
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // End-to-end: fetchJsonWithRetry must call ctx.fetchJson exactly once on a
 // redirect-refusal error, not retries+1 times.
 {
@@ -168,6 +194,7 @@ if (isRefusedRedirectError(transportFailure) === false) {
     const empty = await fetchResponse('https://example.com/empty');
     if (empty.status === 204) pass('fetchResponse() handles null-body statuses (204) without throwing');
     else fail(`fetchResponse() 204 wrong: status=${empty.status}`);
+<<<<<<< HEAD
 
     // Stateful providers must be able to inspect a manual redirect and
     // validate Location themselves. This exercises the production makeHttpCtx
@@ -179,12 +206,15 @@ if (isRefusedRedirectError(transportFailure) === false) {
     } else {
       fail(`makeHttpCtx().fetchResponse manual redirect wrong: status=${redirected.status} location=${redirected.headers.get('location')}`);
     }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (e) {
     fail(`fetchResponse() threw: ${e.message}`);
   } finally {
     globalThis.fetch = realFetch;
   }
 }
+<<<<<<< HEAD
 
 // redirect:'manual' — a 3xx is a non-ok response, not a followed hop and not a
 // thrown TypeError, so the error carries the status AND the Location. jobvite
@@ -557,3 +587,5 @@ if (isRefusedRedirectError(transportFailure) === false) {
     fail(`createKeyedLimiter: peakA=${peakA} peakAll=${peakAll} log=${log.join(',')}`);
   }
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

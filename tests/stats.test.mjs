@@ -2,9 +2,14 @@
 import { pass, fail, run, runRejects, formatRunFailure, NODE, ROOT } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
+<<<<<<< HEAD
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import assert from 'node:assert/strict';
+=======
+import { mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 console.log('\nstats.mjs — lifetime pipeline stats aggregator (#1604)');
 try {
@@ -93,12 +98,15 @@ try {
   } else {
     fail(`computeFunnel mishandles Hired: ${JSON.stringify(fh)}`);
   }
+<<<<<<< HEAD
   const fa = stats.computeFunnel({ Applied: 1, Assessment: 1 });
   if (fa.everApplied === 2 && fa.everResponded === 1 && fa.everInterview === 0) {
     pass('computeFunnel treats Assessment as responded-before-interview');
   } else {
     fail(`computeFunnel mishandles Assessment: ${JSON.stringify(fa)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (stats.computeFunnel({ Applied: 3 }).smallSample === true) {
     pass('computeFunnel flags small samples (everApplied < 10)');
   } else {
@@ -318,6 +326,7 @@ try {
     fail(`stats.mjs -h missing usage output: ${hOut}`);
   }
 
+<<<<<<< HEAD
   // Unknown flag smoke: must fail cleanly and report the invalid-flag message.
   if (runRejects(NODE, [join(ROOT, 'stats.mjs'), '--bogus'], { stderr: 'unrecognized flag(s): --bogus' })) {
     pass('stats.mjs --bogus exits 1 naming the unrecognized flag');
@@ -339,13 +348,36 @@ try {
     const coldSummaryOut = run(NODE, [join(ROOT, 'stats.mjs'), '--summary'], {
       env: { ...process.env, CAREER_OPS_ROOT: coldRoot, CAREER_OPS_DATA_DIR: '' },
     });
+=======
+  // --summary cold-classification integration (#2123): the CLI reads its
+  // fixed data/ paths, so exercise it against real (temporary) tracker +
+  // follow-ups files at those exact paths, then restore whatever was there.
+  const liveAppsFile = join(ROOT, 'data', 'applications.md');
+  const liveFupsFile = join(ROOT, 'data', 'follow-ups.md');
+  const { existsSync, readFileSync: readFileSyncNode, mkdirSync } = await import('fs');
+  const dataDirExisted = existsSync(join(ROOT, 'data'));
+  const appsExisted = existsSync(liveAppsFile);
+  const fupsExisted = existsSync(liveFupsFile);
+  const appsBackup = appsExisted ? readFileSyncNode(liveAppsFile, 'utf-8') : null;
+  const fupsBackup = fupsExisted ? readFileSyncNode(liveFupsFile, 'utf-8') : null;
+  try {
+    if (!dataDirExisted) mkdirSync(join(ROOT, 'data'), { recursive: true });
+    writeFileSync(liveAppsFile, coldTrackerMd);
+    writeFileSync(liveFupsFile, coldFollowupsMd);
+    const coldSummaryOut = run(NODE, [join(ROOT, 'stats.mjs'), '--summary']);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (coldSummaryOut && coldSummaryOut.includes('3 active (2 live, 1 cold)')) {
       pass('stats.mjs --summary integrates live/cold counts into the existing Tracker line');
     } else {
       fail(`stats.mjs --summary missing live/cold breakdown: ${coldSummaryOut}`);
     }
   } finally {
+<<<<<<< HEAD
     rmSync(coldRoot, { recursive: true, force: true });
+=======
+    if (appsBackup !== null) writeFileSync(liveAppsFile, appsBackup); else if (!appsExisted) rmSync(liveAppsFile, { force: true });
+    if (fupsBackup !== null) writeFileSync(liveFupsFile, fupsBackup); else if (!fupsExisted) rmSync(liveFupsFile, { force: true });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 } catch (e) {
   fail(`stats.mjs tests crashed: ${e.message}`);

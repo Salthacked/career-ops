@@ -4,14 +4,22 @@
 // mock Ollama server. This proves profile content reaches the model without
 // touching a contributor's local career-ops data.
 import { execFile } from 'node:child_process';
+<<<<<<< HEAD
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { createServer } from 'node:http';
 import {
   copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync,
 } from 'node:fs';
+<<<<<<< HEAD
 import { dirname, join, relative } from 'node:path';
 import { listTree } from '../lib/walk-tree.mjs';
 import { pass, fail, ownRootEnv, NODE, ROOT } from './helpers.mjs';
+=======
+import { dirname, join } from 'node:path';
+import { pass, fail, NODE, ROOT } from './helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 console.log('\nollama-eval — includes profile.yml and _profile.md in model context (#2488)');
 
@@ -22,6 +30,7 @@ const copyIntoFixture = (relativePath) => {
   copyFileSync(join(ROOT, relativePath), destination);
 };
 
+<<<<<<< HEAD
 /** Copy a directory (and everything under it) into the fixture root. */
 const copyDirIntoFixture = (relativeDir) => {
   for (const abs of listTree(join(ROOT, relativeDir))) copyIntoFixture(relative(ROOT, abs));
@@ -37,6 +46,8 @@ const copyDirIntoFixture = (relativeDir) => {
 // hand. Top-level entry points stay explicit — those are the files under test.
 copyDirIntoFixture('lib');
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 for (const relativePath of [
   'ollama-eval.mjs',
   'profile-language.mjs',
@@ -47,9 +58,13 @@ for (const relativePath of [
   // tracker-utils imports the shared lock-contention helpers (#2777 fix):
   // a fixture that carries tracker-utils has to carry its import too.
   'pipeline-lock.mjs',
+<<<<<<< HEAD
   // ollama-eval/reserve-report-num resolve user-layer paths via
   // path-resolver.mjs (CAREER_OPS_ROOT), so the fixture carries that too.
   'path-resolver.mjs',
+=======
+  'lib/context-budget.mjs',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'utils/token-tracker.mjs',
 ]) {
   copyIntoFixture(relativePath);
@@ -100,7 +115,10 @@ const server = createServer((req, res) => {
     if (req.url === '/api/chat') {
       res.end(JSON.stringify({
         message: { role: 'assistant', content: responseText },
+<<<<<<< HEAD
         done: true,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         prompt_eval_count: 10,
         eval_count: 5,
       }));
@@ -114,15 +132,23 @@ const server = createServer((req, res) => {
 });
 
 try {
+<<<<<<< HEAD
   await listenOnSafePort(server);
+=======
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const port = server.address().port;
   const result = await new Promise((resolve) => {
     execFile(
       NODE,
       [join(fixtureRoot, 'ollama-eval.mjs'), '--url', `http://127.0.0.1:${port}`, '--no-save', 'On-site role.'],
+<<<<<<< HEAD
       // The fixture is its own data root; without this the evaluator reads
       // the profile from the root the suite pins, not the one written above.
       { timeout: 30000, env: ownRootEnv() },
+=======
+      { timeout: 30000 },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       (error, stdout, stderr) => resolve({ error, stdout, stderr }),
     );
   });

@@ -5,7 +5,11 @@
 // Each scenario uses a fresh --target dir so no MCP config leaks across cases.
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 import { execFileSync } from 'child_process';
+<<<<<<< HEAD
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'fs';
+=======
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { tmpdir } from 'os';
 import { join } from 'path';
 
@@ -20,6 +24,7 @@ const DOCTOR = join(ROOT, 'doctor.mjs');
 // reasoning as the GIT_CONFIG_* pinning in test-all.mjs section 12c (#2569).
 // Scenarios that exercise the plugin path pass their own CLAUDE_CONFIG_DIR.
 const EMPTY_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'co-mcp-emptycfg-'));
+<<<<<<< HEAD
 // OpenCode resolves its global config from homedir() (USERPROFILE/HOME), so
 // default scenarios also need an isolated home: without it, a developer who
 // keeps Playwright in their REAL ~/.config/opencode would decide scenario
@@ -62,6 +67,16 @@ function runDoctor(cwd, args, env, { executionCwd = cwd } = {}) {
       // / HOME from the developer's own shell, while a scenario's explicit env
       // still wins.
       env: { ...hostEnv(), CLAUDE_CONFIG_DIR: EMPTY_CONFIG_DIR, HOME: EMPTY_HOME_DIR, USERPROFILE: EMPTY_HOME_DIR, ...env },
+=======
+
+function runDoctor(cwd, args, env) {
+  try {
+    const out = execFileSync(NODE, [DOCTOR, '--json', '--target', cwd, ...args], {
+      cwd,
+      // Order matters: the empty dir must override an ambient CLAUDE_CONFIG_DIR
+      // from the developer's own shell, while a scenario's explicit env still wins.
+      env: { ...process.env, CLAUDE_CONFIG_DIR: EMPTY_CONFIG_DIR, ...env },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
@@ -71,6 +86,7 @@ function runDoctor(cwd, args, env, { executionCwd = cwd } = {}) {
   }
 }
 
+<<<<<<< HEAD
 function runDoctorHuman(cwd, env, { executionCwd = cwd } = {}) {
   try {
     return execFileSync(NODE, [DOCTOR, '--target', cwd], {
@@ -84,6 +100,8 @@ function runDoctorHuman(cwd, env, { executionCwd = cwd } = {}) {
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Build a fake Claude Code config dir: settings.json (enabledPlugins) plus
 // plugins/installed_plugins.json (installPath per plugin) plus each plugin's
 // own .mcp.json - the exact three-file shape doctor resolves.
@@ -108,6 +126,7 @@ function expectWarn(state, msg) {
 const PLAYWRIGHT_RE = /playwright mcp/i;
 
 try {
+<<<<<<< HEAD
   // Split checkout: MCP config lives beside doctor.mjs, while --target points
   // at the user-data root. The CLI never reads a decoy config in that data root.
   {
@@ -141,6 +160,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // 1. Default CLI (no flag/env/.env), no MCP config anywhere → warning fires.
   {
     const dir = mkdtempSync(join(tmpdir(), 'co-mcp-1-'));
@@ -182,6 +203,7 @@ try {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 
+<<<<<<< HEAD
   // 2b. The nixpkgs build of the server (pkgs.playwright-mcp) is configured by
   // its binary name and never mentions the npm package → still detected.
   {
@@ -202,6 +224,8 @@ try {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // 3. --cli opencode + opencode.json with Playwright → no warning; source=flag.
   {
     const dir = mkdtempSync(join(tmpdir(), 'co-mcp-3-'));
@@ -721,6 +745,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // 26. A literal `null` inside a plugin's entry array. This is valid JSON and
   //     a half-written install can leave it behind, so doctor has to survive
   //     it. Destructuring the entry threw a TypeError - `= {}` defaults only
@@ -1306,10 +1331,15 @@ try {
     });
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`opencode-mcp-detection tests crashed: ${e.message}`);
 } finally {
   rmSync(EMPTY_CONFIG_DIR, { recursive: true, force: true });
+<<<<<<< HEAD
   rmSync(EMPTY_HOME_DIR, { recursive: true, force: true });
   rmSync(EMPTY_PATH_DIR, { recursive: true, force: true });
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

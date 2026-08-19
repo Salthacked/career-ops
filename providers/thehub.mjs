@@ -30,10 +30,13 @@
 //
 // Wire in via a `job_boards:` entry with `provider: thehub`.
 
+<<<<<<< HEAD
 import { coerceId } from './_ids.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const FEED_BASE = 'https://thehub.io/api/v2/jobsandfeatured';
 const TRUSTED_HOST = 'thehub.io';
 const DEFAULT_COUNTRY_CODE = 'EU';
@@ -75,6 +78,7 @@ export function parseThehubConfig(entry) {
  *               "The Hub".
  *   - location: `location.address`, else assembled from `location.locality` /
  *               `location.country`; "Remote" is appended when `isRemote` is true.
+<<<<<<< HEAD
  *   - externalId: `id`, the feed's own posting id. Every returned row has a
  *               usable id (rows without one are dropped above), so it is
  *               always set here.
@@ -82,6 +86,12 @@ export function parseThehubConfig(entry) {
  * @param {any} j
  * @param {string} [fallbackCompany]
  * @returns {{ title: string, url: string, company: string, location: string, externalId?: string } | null}
+=======
+ *
+ * @param {any} j
+ * @param {string} [fallbackCompany]
+ * @returns {{ title: string, url: string, company: string, location: string } | null}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 export function normalizeHubJob(j, fallbackCompany) {
   if (!j || typeof j !== 'object') return null;
@@ -91,12 +101,16 @@ export function normalizeHubJob(j, fallbackCompany) {
 
   const id = typeof j.id === 'string' ? j.id.trim() : '';
   if (!id) return null;
+<<<<<<< HEAD
   // A lone surrogate in id would throw URIError out of encodeURIComponent and
   // abort the caller's pagination loop; id is also the dedup key (byUrl). Drop
   // this one.
   const encodedId = safeEncodeURIComponent(id);
   if (encodedId === null) return null;
   const url = `https://${TRUSTED_HOST}/jobs/${encodedId}`;
+=======
+  const url = `https://${TRUSTED_HOST}/jobs/${encodeURIComponent(id)}`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const company =
     j.company && typeof j.company === 'object' && typeof j.company.name === 'string' && j.company.name.trim()
@@ -112,8 +126,12 @@ export function normalizeHubJob(j, fallbackCompany) {
   const base = address || [locality, country].filter(Boolean).join(', ');
   const location = [base, j.isRemote === true ? 'Remote' : ''].filter(Boolean).join(', ');
 
+<<<<<<< HEAD
   const externalId = coerceId(j.id);
   return { title, url, company, location, ...(externalId ? { externalId } : {}) };
+=======
+  return { title, url, company, location };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -133,7 +151,11 @@ export function normalizeHubJob(j, fallbackCompany) {
  * @param {string} query the query string beyond `?`, e.g. `countryCode=EU` or `isRemote=true`
  * @param {number} maxPages
  * @param {string | undefined} fallbackCompany
+<<<<<<< HEAD
  * @param {Map<string, {title: string, url: string, company: string, location: string, externalId?: string}>} byUrl
+=======
+ * @param {Map<string, {title: string, url: string, company: string, location: string}>} byUrl
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * @param {{ fetchJson: (url: string, opts?: object) => Promise<any> }} ctx
  * @param {{ succeededOnce: boolean }} state
  * @returns {Promise<boolean>}
@@ -180,6 +202,7 @@ export default {
     const state = { succeededOnce: false };
 
     const regionOk = await fetchScope(`countryCode=${encodeURIComponent(countryCode)}`, maxPages, fallbackCompany, byUrl, ctx, state);
+<<<<<<< HEAD
     const remoteOk = regionOk && includeRemote
       ? await fetchScope('isRemote=true', maxPages, fallbackCompany, byUrl, ctx, state)
       : true;
@@ -190,5 +213,12 @@ export default {
     // scan.mjs logs it partial instead of reachable (lib/board-truncation.mjs).
     if (!regionOk || !remoteOk) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
     return jobs;
+=======
+    if (regionOk && includeRemote) {
+      await fetchScope('isRemote=true', maxPages, fallbackCompany, byUrl, ctx, state);
+    }
+
+    return [...byUrl.values()];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

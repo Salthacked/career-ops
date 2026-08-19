@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Automation: recurring scans, a zero-token triage, and a follow-up sweep
 
 `career-ops` offers to scan for you on a schedule ("just say *scan every 3 days*"),
@@ -8,6 +9,17 @@ that turns a pile of freshly-scanned URLs into a short "worth a look" list —
 sweep** that drafts (never sends) chase-up emails for aging applications.
 
 Four independent pieces, smallest first. You can use any of them on their own.
+=======
+# Automation: recurring scans + a zero-token triage
+
+`career-ops` offers to scan for you on a schedule ("just say *scan every 3 days*"),
+but the actual scheduling is left to your operating system. This page ships the
+recipe: how to run the scanner unattended, and a cheap, zero-token **triage** pass
+that turns a pile of freshly-scanned URLs into a short "worth a look" list — *before*
+you spend any tokens evaluating them.
+
+Two independent pieces, smallest first. You can use either on its own.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 - **[1. Schedule the scan](#1-schedule-the-scan)** — run `node scan.mjs` on cron /
   launchd / Windows Task Scheduler. Zero tokens: the scanner only reads public
@@ -16,6 +28,7 @@ Four independent pieces, smallest first. You can use any of them on their own.
   reads `## Pending` from `data/pipeline.md`, compares each posting against
   `config/profile.yml`, and writes a shortlist you actually open. No web, no JD
   extraction, no PDFs, no subagents.
+<<<<<<< HEAD
 - **[3. Automate the follow-up sweep](#3-automate-the-follow-up-sweep)** — a
   headless `claude -p` call on the same cron/launchd pattern, driven by
   `scripts/followup-sweep.sh`, that drafts follow-ups for overdue applications
@@ -24,6 +37,8 @@ Four independent pieces, smallest first. You can use any of them on their own.
 - **[4. Run the full ATS sweep on a laptop](#4-run-the-full-ats-sweep-on-a-laptop)**
   — the long `scan-ats-full.mjs` sweep with `--resume` and a keep-awake wrapper, so
   a sleep mid-run does not restart it from board 0.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 > Everything here is **local-first**: your CV, profile, and pipeline stay on your
 > machine — none of your data is uploaded. The scan does reach out to *public*
@@ -32,10 +47,13 @@ Four independent pieces, smallest first. You can use any of them on their own.
 > local files. Evaluating a shortlisted role later (`/career-ops pipeline`) is the
 > only step that spends tokens.
 
+<<<<<<< HEAD
 > Companion page: [Keeping portals.yml live](KEEPING_PORTALS_LIVE.md) covers the
 > house rule that keeps the scan list itself current (companies get auto-added as
 > they come up) and the zero-token commands to validate `portals.yml` afterwards.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ---
 
 ## 1. Schedule the scan
@@ -43,6 +61,7 @@ Four independent pieces, smallest first. You can use any of them on their own.
 `node scan.mjs` is safe to run unattended — it's idempotent (already-seen URLs are
 deduped) and costs nothing. Pick your platform.
 
+<<<<<<< HEAD
 The scan exits 2 when every target it tried failed (no network, for example), and 0
 when at least one board was read, so a scheduler that alerts on a non-zero exit
 reports an outage without flagging every run that hit one dead board.
@@ -51,10 +70,13 @@ The standalone scanners (`scan-topdev.mjs`, `scan-interamt.mjs`, `scan-dayforce.
 `scan-seek.mjs`) follow the same rule: exit 2 when every search or board they tried
 failed, 0 when at least one was read.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 Replace `/path/to/career-ops` with your checkout path, and make sure `node` is on
 the `PATH` the scheduler uses (schedulers often run with a minimal environment — use
 an absolute path to `node` if in doubt, e.g. `which node`).
 
+<<<<<<< HEAD
 Two ways to schedule, both local and token-free:
 
 - **A. A fixed scan** of `scan.mjs` on one cadence, with the OS scheduler.
@@ -64,6 +86,9 @@ Two ways to schedule, both local and token-free:
 ### A. Fixed scan with `scan.mjs`
 
 #### Linux — cron
+=======
+### macOS / Linux — cron
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Edit your crontab with `crontab -e` and add one line. This runs at 9am on every
 3rd day **of the month** (the 1st, 4th, 7th, … 31st) — note that `*/3` in the
@@ -81,9 +106,13 @@ absorb the days you don't need — `0 9 * * *` — or on weekdays only, at 8am:
 0 8 * * 1-5 cd /path/to/career-ops && /usr/local/bin/node scan.mjs >> data/scan.log 2>&1
 ```
 
+<<<<<<< HEAD
 macOS also runs cron, but launchd below survives sleep better.
 
 #### macOS — launchd
+=======
+### macOS — launchd (survives sleep better than cron)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Save as `~/Library/LaunchAgents/io.career-ops.scan.plist`, then
 `launchctl load ~/Library/LaunchAgents/io.career-ops.scan.plist`:
@@ -93,7 +122,11 @@ Save as `~/Library/LaunchAgents/io.career-ops.scan.plist`, then
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+<<<<<<< HEAD
   <key>Label</key> <string>io.career-ops.scan</string>
+=======
+  <key>Label</key>            <string>io.career-ops.scan</string>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   <key>ProgramArguments</key>
   <array>
     <string>/usr/local/bin/node</string>
@@ -102,10 +135,17 @@ Save as `~/Library/LaunchAgents/io.career-ops.scan.plist`, then
   <key>WorkingDirectory</key> <string>/path/to/career-ops</string>
   <key>StartCalendarInterval</key>
   <dict>
+<<<<<<< HEAD
     <key>Hour</key><integer>9</integer>
     <key>Minute</key><integer>0</integer>
   </dict>
   <key>StandardOutPath</key> <string>/path/to/career-ops/data/scan.log</string>
+=======
+    <key>Hour</key>    <integer>9</integer>
+    <key>Minute</key>  <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>   <string>/path/to/career-ops/data/scan.log</string>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   <key>StandardErrorPath</key> <string>/path/to/career-ops/data/scan.log</string>
 </dict>
 </plist>
@@ -123,7 +163,11 @@ replace the `StartCalendarInterval` block with an interval in seconds:
   <integer>259200</integer>
 ```
 
+<<<<<<< HEAD
 #### Windows — Task Scheduler
+=======
+### Windows — Task Scheduler
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ```powershell
 $action  = New-ScheduledTaskAction -Execute "node.exe" -Argument "scan.mjs" -WorkingDirectory "C:\path\to\career-ops"
@@ -131,6 +175,7 @@ $trigger = New-ScheduledTaskTrigger -Daily -At 9am
 Register-ScheduledTask -TaskName "career-ops scan" -Action $action -Trigger $trigger -Description "Recurring career-ops job scan"
 ```
 
+<<<<<<< HEAD
 ### B. Scheduled scans page (web UI)
 
 The Scheduled scans page runs due scans automatically on Windows, macOS and Linux.
@@ -207,6 +252,11 @@ The 15-minute worker in option B also reads `data/linkedin-alerts` when that
 folder exists. A fixed `scan.mjs` job in option A does not. Running one saved
 job by hand does not either. See [docs/LINKEDIN_ALERTS.md](LINKEDIN_ALERTS.md).
 
+=======
+After any of these, new postings land in `data/pipeline.md` under `## Pending` on
+each run. Next you decide which are worth your attention — cheaply.
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ---
 
 ## 2. Triage the queue
@@ -235,10 +285,15 @@ In data/pipeline.md, the `## Pending` section holds one posting per line:
 (columns after the title are optional and may be absent).
 
 For each pending posting, judge fit from TITLE and LOCATION only, against my profile:
+<<<<<<< HEAD
   - target_roles.primary[] titles and target_roles.archetypes[] name and fit fields
     (primary / secondary / adjacent)
   - my candidate.location, location.*, and compensation.location_flexibility
     (remote/relocation preferences)
+=======
+  - target_roles[].title and their fit tier (primary / secondary / adjacent)
+  - my identity.location and location.* remote/relocation preferences
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Do NOT open any URL, fetch a JD, generate a PDF, run scan/eval, or spawn subagents —
 this is a zero-cost first glance, not an evaluation.
@@ -263,6 +318,7 @@ that already cleared a free title/location filter.
 
 ---
 
+<<<<<<< HEAD
 ## 3. Automate the follow-up sweep
 
 Unlike the scan (deterministic, zero-token), a follow-up sweep needs an LLM to
@@ -472,6 +528,8 @@ and the next run starts from board 0, and that progress is lost.
 
 ---
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## How this fits the rest of career-ops
 
 - **Zero-token by default.** Scheduling and triage cost nothing; only the eval you

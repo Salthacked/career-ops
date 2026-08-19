@@ -5,22 +5,36 @@
 // Auto-detects from careers_url on any `*.icims.com` https host
 // (canonical form: `https://careers-<tenant>.icims.com/jobs/search?ss=1`).
 //
+<<<<<<< HEAD
 // iCIMS list pages carry title/location/URL but no dates. Posted and close
 // dates live on the job detail page's JSON-LD (`datePosted`, `validThrough`).
+=======
+// iCIMS list pages carry title/location/URL but NO posted date; dates live
+// only on the job detail page's JSON-LD (schema.org JobPosting `datePosted`).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // The provider therefore returns undated jobs plus an `enrichDate(job, ctx)`
 // hook — scan-ats-full.mjs calls it only for jobs that already passed the
 // cheap title/location filters, so a 10k-tenant sweep pays detail-page
 // requests for real candidates only, never for noise.
 
+<<<<<<< HEAD
 import { BROWSER_LIKE_USER_AGENT, sleep } from './_http.mjs';
 import { decodeEntities } from './_html-entities.mjs';
 import { closesAtIso } from '../lib/posting-close.mjs';
+=======
+import { BROWSER_LIKE_USER_AGENT } from './_http.mjs';
+import { decodeEntities } from './_html-entities.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ~20 postings/page → 30 pages covers 600 postings; tenants bigger than that
 // are rare on iCIMS and a reverse scan only needs the fresh slice anyway.
 const ICIMS_MAX_PAGES = 30;
 // Same per-tenant courtesy delay as workday.mjs — only multi-page tenants pay it.
+<<<<<<< HEAD
 const INTER_PAGE_DELAY_MS = 250;
+=======
+const INTER_PAGE_DELAY_MS = 150;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // iCIMS serves 200 directly to a browser-like UA (verified live); the default
 // career-ops UA risks WAF interstitials, same as workday/glints.
@@ -29,6 +43,14 @@ const HEADERS = {
   'accept-language': 'en-US,en;q=0.9',
 };
 
+<<<<<<< HEAD
+=======
+function sleep(ms, ctx) {
+  if (typeof ctx?.sleep === 'function') return ctx.sleep(ms);
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function resolveOrigin(entry) {
   // entry.api takes precedence over careers_url (mirrors greenhouse/ashby).
   for (const raw of [entry.api, entry.careers_url]) {
@@ -50,9 +72,14 @@ const searchUrl = (origin, page) => `${origin}/jobs/search?ss=1&pr=${page}&in_if
  *
  * Postings are `<li class="iCIMS_JobCardItem">` cards: posting URL in an
  * `iCIMS_Anchor` href (`/jobs/{id}/{title-slug}/job`, query stripped), title
+<<<<<<< HEAD
  * in the anchor's `<h3>`, location in the span following a `field-label`
  * whose text starts with the word Location ("Location", "Location : Country").
  * Cards whose href resolves off-origin are
+=======
+ * in the anchor's `<h3>`, location in the span following the card's
+ * `field-label` "Location" label. Cards whose href resolves off-origin are
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * dropped (defense in depth —
  * a portal page should never link a posting on another host).
  *
@@ -81,6 +108,7 @@ export function parseIcimsSearchPage(html, origin, companyName) {
     if (!title || !title[1].trim()) continue;
     // `field-label` is one token in a themed class list, not reliably the last
     // one, so anchoring on the literal `field-label">` read an empty location
+<<<<<<< HEAD
     // off any tenant that appended a class.
     // The lookarounds keep `field-label` a whole token, so a longer hyphenated
     // class like `field-label-inline` still doesn't count as a match.
@@ -89,6 +117,13 @@ export function parseIcimsSearchPage(html, origin, companyName) {
     // span. Requiring the span to contain only "Location" left those boards
     // blank. "Locations" does not match: the word boundary stops it.
     const location = card.match(/<span\b[^>]*class=["'][^"']*(?<![\w-])field-label(?![\w-])[^"']*["'][^>]*>\s*Location\b[^<]*<\/span>\s*<span\b[^>]*>\s*([\s\S]*?)<\/span>/);
+=======
+    // off any tenant that appended a class. An empty location then fails
+    // location_filter and the posting is dropped with nothing to explain it.
+    // The lookarounds keep `field-label` a whole token, so a longer hyphenated
+    // class like `field-label-inline` still doesn't count as a match.
+    const location = card.match(/<span\b[^>]*class=["'][^"']*(?<![\w-])field-label(?![\w-])[^"']*["'][^>]*>\s*Location\s*<\/span>\s*<span\b[^>]*>\s*([\s\S]*?)<\/span>/);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     jobs.push({
       title: decodeEntities(title[1].replace(/\s+/g, ' ').trim()),
       url: `${parsed.origin}${parsed.pathname}`,
@@ -100,6 +135,7 @@ export function parseIcimsSearchPage(html, origin, companyName) {
   return jobs;
 }
 
+<<<<<<< HEAD
 /**
  * Walk one host's search pages for `entry`. Split out of fetch() so a
  * fallback host runs exactly the same pagination and truncation rules.
@@ -138,6 +174,8 @@ async function fetchPortal(origin, entry, ctx) {
   return all;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** @type {Provider} */
 export default {
   id: 'icims',
@@ -147,6 +185,7 @@ export default {
     return origin ? { url: searchUrl(origin, 0) } : null;
   },
 
+<<<<<<< HEAD
   /**
    * Walk a tenant's search pages. An entry may carry `fallback_urls`: other
    * hosts the same tenant could be served from (scan-ats-full.mjs builds them,
@@ -179,10 +218,36 @@ export default {
       }
     }
     throw notFound;
+=======
+  async fetch(entry, ctx) {
+    const origin = resolveOrigin(entry);
+    if (!origin) throw new Error(`icims: cannot derive portal origin for ${entry.name}`);
+    const all = [];
+    let prevFirstUrl = null;
+    // Distinguishes "walked the whole board" from "stopped at the page cap".
+    // Exhausting the cap silently would drop every later posting and look
+    // identical to a complete board — the same failure mode the Workday
+    // truncation tag exists to prevent.
+    let reachedEnd = false;
+    for (let pageNum = 0; pageNum < ICIMS_MAX_PAGES; pageNum++) {
+      if (pageNum > 0) await sleep(INTER_PAGE_DELAY_MS, ctx);
+      const html = await ctx.fetchText(searchUrl(origin, pageNum), { headers: HEADERS, redirect: 'error' });
+      const pageJobs = parseIcimsSearchPage(html, origin, entry.name);
+      if (pageJobs.length === 0) { reachedEnd = true; break; } // past the last page
+      // Some tenants serve the last real page again for an out-of-range pr
+      // instead of an empty one — a repeated first URL means we're looping.
+      if (pageJobs[0].url === prevFirstUrl) { reachedEnd = true; break; }
+      prevFirstUrl = pageJobs[0].url;
+      all.push(...pageJobs);
+    }
+    if (!reachedEnd) all.icimsTruncated = true;
+    return all;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 
   /**
    * Fill in job.postedAt from the posting's detail page (JSON-LD JobPosting
+<<<<<<< HEAD
    * `datePosted`) — the list pages carry no date at all. A real `validThrough`
    * on that same node becomes job.closesAt. Any failure leaves the job
    * undated; the caller's undated policy then applies as usual.
@@ -194,6 +259,10 @@ export default {
    * US-only board reaches the results with no country attached and the reader
    * has to look each posting up by hand. Measured 2026-08-13: all six iCIMS
    * matches in a 1,000-company sweep were US postings that arrived this way.
+=======
+   * `datePosted`) — the list pages carry no date at all. Any failure leaves
+   * the job undated; the caller's undated policy then applies as usual.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
    */
   async enrichDate(job, ctx) {
     const sep = job.url.includes('?') ? '&' : '?';
@@ -214,6 +283,7 @@ export default {
     }
     const ts = Date.parse(pickDatePosted(nodes) || '');
     if (!Number.isNaN(ts)) job.postedAt = ts;
+<<<<<<< HEAD
     const closesAt = pickClosesAt(nodes);
     if (closesAt) job.closesAt = closesAt;
     if (!String(job.location || '').trim() || /^n\/?a$/i.test(String(job.location).trim())) {
@@ -296,3 +366,21 @@ function pickClosesAt(nodes) {
   }
   return sawTyped ? '' : fallback;
 }
+=======
+  },
+};
+
+// From flattened JSON-LD nodes, return the datePosted of the first JobPosting
+// node; if none carries a @type, fall back to the first node that has a
+// datePosted at all (preserves the original lenient single-object behavior).
+function pickDatePosted(nodes) {
+  let fallback = null;
+  for (const node of nodes) {
+    if (!node || typeof node !== 'object' || !node.datePosted) continue;
+    const type = node['@type'];
+    if (type === 'JobPosting' || (Array.isArray(type) && type.includes('JobPosting'))) return node.datePosted;
+    if (fallback == null) fallback = node.datePosted;
+  }
+  return fallback;
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

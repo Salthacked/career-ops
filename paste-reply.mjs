@@ -8,10 +8,15 @@
  * Need Action / Rejected / Offer / Auto-confirmation / Noise / Unknown), matches
  * them to tracker rows, and prompts before touching data/applications.md — but
  * its only input is data/reply-candidates.json, and the only planned way to
+<<<<<<< HEAD
  * populate that file is a Gmail reply scanner (#1583, unbuilt, requires OAuth
  * inbox-read access). The bundled plugins/gmail reads job leads from a label
  * into the pipeline; it does not write reply candidates. This script is the
  * alternative for anyone who doesn't
+=======
+ * populate that file is a Gmail scanner (#1583, unbuilt, requires OAuth
+ * inbox-read access). This script is the alternative for anyone who doesn't
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * want to grant any tool mailbox access but is willing to paste an email's
  * text themselves.
  *
@@ -40,13 +45,19 @@
  *
  * Env:
  *   CAREER_OPS_REPLY_CANDIDATES  override the output JSON path (used by tests;
+<<<<<<< HEAD
  *                                 defaults to data/reply-candidates.json under
  *                                 the data root, matching reply-watch.mjs's default)
+=======
+ *                                 defaults to data/reply-candidates.json next to
+ *                                 this script, matching reply-watch.mjs's default)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
+<<<<<<< HEAD
 import { writeFileAtomic } from './tracker-utils.mjs';
 import { withPipelineLock } from './pipeline-lock.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
@@ -56,6 +67,13 @@ import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 const DATA_ROOT = getCareerOpsRoot();
 export const CANDIDATES_PATH = process.env.CAREER_OPS_REPLY_CANDIDATES
   || path.join(DATA_ROOT, 'data', 'reply-candidates.json');
+=======
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CANDIDATES_PATH = process.env.CAREER_OPS_REPLY_CANDIDATES
+  || path.join(__dirname, 'data', 'reply-candidates.json');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 
 /**
@@ -114,6 +132,7 @@ export function normalizeCandidate({ subject, from, body }) {
 /**
  * Append a candidate to the candidates JSON file, creating the file/array if
  * missing, without disturbing any existing entries. Exported for direct unit
+<<<<<<< HEAD
  * testing. Resolves to the total candidate count after the append.
  */
 export async function appendCandidate(candidate, candidatesPath = CANDIDATES_PATH) {
@@ -151,6 +170,33 @@ export async function appendCandidate(candidate, candidatesPath = CANDIDATES_PAT
     writeFileAtomic(candidatesPath, JSON.stringify(candidates, null, 2));
     return candidates.length;
   }, { timeoutMs: 30_000 });
+=======
+ * testing. Returns the total candidate count after the append.
+ */
+export function appendCandidate(candidate, candidatesPath = CANDIDATES_PATH) {
+  let candidates = [];
+  if (fs.existsSync(candidatesPath)) {
+    let parsed;
+    try {
+      parsed = JSON.parse(fs.readFileSync(candidatesPath, 'utf-8'));
+    } catch (e) {
+      throw new Error(`Could not parse existing candidates file at ${candidatesPath}: ${e.message}`);
+    }
+    if (!Array.isArray(parsed)) {
+      throw new Error(`Existing candidates file at ${candidatesPath} is not a JSON array`);
+    }
+    candidates = parsed;
+  } else {
+    fs.mkdirSync(path.dirname(candidatesPath), { recursive: true });
+  }
+  candidates.push(candidate);
+  // Write-then-rename so an interrupted write (crash, signal, disk full)
+  // can never leave the real candidates file truncated/corrupted.
+  const tmpPath = `${candidatesPath}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(candidates, null, 2), 'utf-8');
+  fs.renameSync(tmpPath, candidatesPath);
+  return candidates.length;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Collect subject/from/body from stdin via a single readline.Interface and a
@@ -163,7 +209,11 @@ export async function appendCandidate(candidate, candidatesPath = CANDIDATES_PAT
 // callback when the input isn't a real TTY — confirmed directly against this
 // Node build, not assumed. A single 'line' listener with manual state
 // tracking works identically on both TTY and piped/non-interactive stdin.
+<<<<<<< HEAD
 export function collectInteractive() {
+=======
+function collectInteractive() {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   let stage = 'subject';
   let subject = '';
@@ -193,9 +243,14 @@ export function collectInteractive() {
   });
 }
 
+<<<<<<< HEAD
 const KNOWN_FLAGS = ['--file', '--help', '-h'];
 
 const USAGE = `paste-reply.mjs — manual/no-Gmail input into the reply-watch.mjs pipeline (#1802)
+=======
+function printHelp() {
+  console.log(`paste-reply.mjs — manual/no-Gmail input into the reply-watch.mjs pipeline (#1802)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Usage:
   node paste-reply.mjs                  interactive: prompts for subject, from, body
@@ -213,11 +268,17 @@ If no Subject:/From: header lines are found, the whole file is treated as the bo
 Appends one normalized candidate to data/reply-candidates.json (creates it if
 missing; never overwrites or removes existing entries). Run
 \`node reply-watch.mjs\` afterward to classify it and review tracker updates —
+<<<<<<< HEAD
 this script never runs reply-watch.mjs or touches data/applications.md itself.`;
+=======
+this script never runs reply-watch.mjs or touches data/applications.md itself.`);
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 async function main() {
   const args = process.argv.slice(2);
 
+<<<<<<< HEAD
   // Without this, a mistyped --flie or an unrecognized flag fell through to
   // the interactive prompt — a hang on a terminal, a confusing "no subject or
   // body" under a pipe. valueFlags lets the `--file=path` form through:
@@ -255,6 +316,21 @@ async function main() {
   let input;
   if (hasFlag(args, '--file')) {
     const filePath = flagValue(args, '--file');
+=======
+  if (args.includes('--help') || args.includes('-h')) {
+    printHelp();
+    return;
+  }
+
+  const fileIdx = args.indexOf('--file');
+  let input;
+  if (fileIdx !== -1) {
+    const filePath = args[fileIdx + 1];
+    if (!filePath) {
+      console.error('Error: --file requires a path argument.');
+      process.exit(1);
+    }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (!fs.existsSync(filePath)) {
       console.error(`Error: file not found: ${filePath}`);
       process.exit(1);
@@ -271,7 +347,11 @@ async function main() {
   }
 
   const candidate = normalizeCandidate(input);
+<<<<<<< HEAD
   const total = await appendCandidate(candidate);
+=======
+  const total = appendCandidate(candidate);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const preview = candidate.body_snippet.length > 80
     ? `${candidate.body_snippet.slice(0, 80)}…`
@@ -288,7 +368,11 @@ async function main() {
 
 // Only run when executed directly (`node paste-reply.mjs`), not when imported
 // for unit testing (e.g. `import(pathToFileURL(SCRIPT).href)` in tests).
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
+=======
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   main().catch((err) => {
     console.error('Fatal:', err);
     process.exit(1);

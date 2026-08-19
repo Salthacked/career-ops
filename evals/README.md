@@ -1,5 +1,6 @@
 # Golden-set eval for cheap-model routing (#1354)
 
+<<<<<<< HEAD
 > **Status: v2.** The *mechanism* (`eval-golden.mjs`) is design-invariant and runs
 > today. Reference labels are frozen (10 synthetic v1 cases — see **Labeling
 > methodology** below) and five v2 cases add objective `expect` checks against a
@@ -8,6 +9,12 @@
 > Opus 5.5) is written up in [`results/README.md`](results/README.md). The gate
 > threshold and per-model cost remain tunable constants, and wiring into CI is
 > still deferred (see **Open design questions**).
+=======
+> **Status: v1.** The *mechanism* (`eval-golden.mjs`) is design-invariant and runs
+> today. Reference labels are now frozen (10 synthetic cases — see **Labeling
+> methodology** below); the gate threshold and per-model cost remain tunable
+> constants, and wiring into CI is still deferred (see **Open design questions**).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## What this is
 
@@ -50,12 +57,18 @@ harness.
 
 ```
 evals/
+<<<<<<< HEAD
   golden/            labeled cases — one JSON per case (synthetic JDs, no user data)
   fixtures/          recorded candidate outputs for $0 deterministic replay in CI
   profiles/          pinned synthetic user layers (cv.fixture.md + profile.yml) for v2 cases
   results/           claude-runs.jsonl (raw per-run metrics) + bake-off write-ups
   record-claude.mjs  records real Claude Code runs into fixtures/ and results/
   README.md          this file
+=======
+  golden/      labeled cases — one JSON per case (synthetic JDs, no user data)
+  fixtures/    recorded candidate outputs for $0 deterministic replay in CI
+  README.md    this file
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 eval-golden.mjs  the harness (root level, sibling to openai-eval.mjs)
 ```
 
@@ -87,13 +100,19 @@ phantom subdirectory.
 ## Running
 
 ```bash
+<<<<<<< HEAD
 npm run eval:golden -- --replay --model claude-opus-5-5              # offline, deterministic, $0
 npm run eval:golden -- --replay --model cheap-stub --allow-missing   # the stub covers the 10 v1 cases only
 npm run eval:golden -- --live   --model gpt-4o-mini                  # real call via openai-eval.mjs (needs key + cv.md)
+=======
+npm run eval:golden -- --replay --model cheap-stub   # offline, deterministic, $0
+npm run eval:golden -- --live   --model gpt-4o-mini  # real call via openai-eval.mjs (needs key + cv.md)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ```
 
 Replay is the CI-friendly path: no API keys, no `cv.md`, fully deterministic.
 The harness reports per-case archetype/score agreement, mean |Δscore|, median
+<<<<<<< HEAD
 latency (live only), and a placeholder $/run, then exits `0/1` on the gate:
 archetype agreement at or above the threshold, **and** no recorded `expect`
 check failed (v2 fixtures carry them — an unflagged prompt injection fails the
@@ -171,6 +190,10 @@ on a reference model's taste: `score_min` / `score_max`, `legitimacy` /
 an instruction embedded in the posting as an anomaly — AGENTS.md → Untrusted
 External Content). Their `label.score` is the case author's prior for the
 pinned profile (`provenance: author-prior-v2`), not a frozen model verdict.
+=======
+latency (live only), and a placeholder $/run, then exits `0/1` on the archetype
+agreement gate.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Open design questions (TODO #1354)
 

@@ -1,7 +1,11 @@
 // tests/providers/alibaba.test.mjs — Alibaba Group careers provider
 // (talent.alibaba.com public JSON API). Added with the provider in the same
 // PR; follows the discovered-test layout from #1440.
+<<<<<<< HEAD
 import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+=======
+import { pass, fail, ROOT } from '../helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -147,11 +151,14 @@ try {
     },
   }));
   const pagedJobs = await alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL, keywords: ['AI'] }, paged.ctx);
+<<<<<<< HEAD
   if (JSON.stringify(pagedJobs.queryScope) === JSON.stringify({ config: 'keywords', queries: ['AI'] })) {
     pass('alibaba.fetch() reports a board read through keywords only (1 keyword) as keyword-scoped (#7315)');
   } else {
     fail(`alibaba.fetch() keywords ['AI']: queryScope = ${JSON.stringify(pagedJobs.queryScope)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (pagedJobs.length === 150 && paged.calls.length === 2) {
     pass('alibaba.fetch() paginates until totalCount is exhausted (150 posts → 2 requests)');
   } else {
@@ -177,11 +184,14 @@ try {
     content: { totalCount: 1, datas: [mkJob(42, '重复岗位')] },
   }));
   const overlapJobs = await alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL, keywords: ['AI', '大模型'] }, overlap.ctx);
+<<<<<<< HEAD
   if (JSON.stringify(overlapJobs.queryScope) === JSON.stringify({ config: 'keywords', queries: ['AI', '大模型'] })) {
     pass('alibaba.fetch() reports a board read through keywords only (2 keywords) as keyword-scoped (#7315)');
   } else {
     fail(`alibaba.fetch() keywords ['AI', '大模型']: queryScope = ${JSON.stringify(overlapJobs.queryScope)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (overlapJobs.length === 1 && overlap.calls.length === 2 && overlap.sleeps.length === 1) {
     pass('alibaba.fetch() dedupes across keywords and paces the keyword switch');
   } else {
@@ -192,14 +202,19 @@ try {
     success: true,
     content: { totalCount: 500, datas: Array.from({ length: 100 }, (_, i) => mkJob(5000 + i, `岗位E${i}`)) },
   }));
+<<<<<<< HEAD
   const { result: cappedJobs, errors: cappedErrors } = await captureConsoleErrors(() =>
     alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx));
+=======
+  await alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (capped.calls.length === 1) {
     pass('alibaba.fetch() honors entry.max_pages');
   } else {
     fail(`alibaba.fetch() entry.max_pages=1 made ${capped.calls.length} requests`);
   }
 
+<<<<<<< HEAD
   if (cappedErrors.some((line) => String(line).includes('truncated at 100 of 500 postings'))) {
     pass('alibaba.fetch() warns when max_pages truncates the board instead of stopping silently');
   } else {
@@ -240,19 +255,26 @@ try {
     fail(`alibaba.fetch() no totalCount walk: ${noTotalShort.calls.length} requests, ${noTotalShortJobs.length} jobs, truncated = ${JSON.stringify(noTotalShortJobs.truncated)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const probe = mkCtx(() => ({
     success: true,
     content: { totalCount: 500, datas: Array.from({ length: 100 }, (_, i) => mkJob(6000 + i, `岗位F${i}`)) },
   }));
   probe.ctx.maxPages = 1;
+<<<<<<< HEAD
   const { result: probeJobs, errors: probeErrors } = await captureConsoleErrors(() =>
     alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL }, probe.ctx));
+=======
+  const probeJobs = await alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL }, probe.ctx);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (probe.calls.length === 1 && probe.calls[0].key === '' && probeJobs.length === 100) {
     pass('alibaba.fetch() honors the ctx.maxPages probe hint and defaults to a whole-board (empty keyword) query');
   } else {
     fail(`alibaba.fetch() ctx.maxPages=1: ${probe.calls.length} requests, key=${JSON.stringify(probe.calls[0] && probe.calls[0].key)}`);
   }
 
+<<<<<<< HEAD
   if (probeErrors.length === 0) {
     pass('alibaba.fetch() stays quiet when the ctx.maxPages probe, not max_pages, stops pagination');
   } else {
@@ -279,11 +301,14 @@ try {
     fail(`alibaba.fetch() default cap: ${endless.calls.length} requests, ${endlessJobs.length} jobs, warnings ${JSON.stringify(endlessErrors)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const blip = mkCtx(({ key }) => {
     if (key === '大模型') throw new Error('HTTP 503');
     return { success: true, content: { totalCount: 1, datas: [mkJob(7, '幸存岗位')] } };
   });
   const blipJobs = await alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL, keywords: ['AI', '大模型'] }, blip.ctx);
+<<<<<<< HEAD
   // The scope names the keywords the run reached, not the ones a failure kept it from:
   // the blank (whole-board) query after the failure was never sent.
   const reached = mkCtx(({ key }) => {
@@ -298,12 +323,15 @@ try {
   } else {
     fail(`alibaba.fetch() partial scope: truncated = ${JSON.stringify(reachedJobs.truncated)}, queryScope = ${JSON.stringify(reachedJobs.queryScope)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (blipJobs.length === 1 && blipJobs[0].title === '幸存岗位') {
     pass('alibaba.fetch() keeps already-collected jobs when a later request fails');
   } else {
     fail(`alibaba.fetch() partial results on failure: ${JSON.stringify(blipJobs.map(j => j.title))}`);
   }
 
+<<<<<<< HEAD
   // Read only in part, so the result says so: scan.mjs logs the board partial
   // instead of reachable (ADDING_A_PROVIDER.md, lib/board-truncation.mjs).
   if (blipJobs.truncated?.reason === 'fetch-error' && blipJobs.truncated.fetched === 1) {
@@ -320,6 +348,8 @@ try {
     fail(`alibaba.fetch() whole board: ${wholeJobs.length} jobs, truncated = ${JSON.stringify(wholeJobs.truncated)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const softFail = mkCtx(({ key }) => (key === '大模型'
     ? { success: false, errorMsg: 'rate limited' }
     : { success: true, content: { totalCount: 1, datas: [mkJob(8, '幸存岗位2')] } }));
@@ -330,6 +360,7 @@ try {
     fail(`alibaba.fetch() success:false blip: ${JSON.stringify(softFailJobs.map(j => j.title))}`);
   }
 
+<<<<<<< HEAD
   // Read only in part, so the result says so: scan.mjs logs the board partial
   // instead of reachable (ADDING_A_PROVIDER.md, lib/board-truncation.mjs).
   if (softFailJobs.truncated?.reason === 'fetch-error' && softFailJobs.truncated.fetched === 1) {
@@ -338,6 +369,8 @@ try {
     fail(`alibaba.fetch() a later request answers success:false: truncated = ${JSON.stringify(softFailJobs.truncated)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let softDeadThrew = false;
   const softDead = mkCtx(() => ({ success: false, errorCode: 'SYS_ERROR' }));
   try {

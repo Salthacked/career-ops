@@ -5,12 +5,20 @@
 // #2026 and the next reservation jumped to 2027 — silently, and permanently.
 
 import { strict as assert } from 'assert';
+<<<<<<< HEAD
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, existsSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
 import { reserveReportNumbers, releaseReportNumbers } from '../reserve-report-num.mjs';
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
+=======
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { reserveReportNumbers, releaseReportNumbers } from '../reserve-report-num.mjs';
+import { pass, fail } from './helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Reserve one slot in a scratch root and report which number it got. Released
 // afterwards so the assertion reflects the occupancy scan, not leftover state.
@@ -26,9 +34,13 @@ async function peekIn(files) {
   );
   for (const f of files) writeFileSync(join(dir, 'reports', f), '# x\n');
   try {
+<<<<<<< HEAD
     // The fixture's own batch-state: the default is the checkout's, and a failed
     // row there would move the number this asserts on.
     const nums = await reserveReportNumbers(1, { rootDir: dir, batchStateFile: join(dir, 'batch', 'batch-state.tsv') });
+=======
+    const nums = await reserveReportNumbers(1, { rootDir: dir });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     await releaseReportNumbers(nums, { rootDir: dir });
     return String(nums[0]).padStart(3, '0');
   } finally {
@@ -74,6 +86,7 @@ for (const c of cases) {
     fail(`${c.name}: expected ${c.expect}, got ${got}`);
   }
 }
+<<<<<<< HEAD
 
 // Regression: `--help`/`-h` used to fall through the CLI's cmd dispatch into
 // the default reserve-1 path — silently burning a real report-number slot
@@ -99,3 +112,5 @@ for (const flag of ['--help', '-h']) {
     rmSync(dir, { recursive: true, force: true });
   }
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

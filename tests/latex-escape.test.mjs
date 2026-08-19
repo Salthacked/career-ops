@@ -76,15 +76,25 @@ const CV_JSON = {
 
 /**
  * Render the CV template through build-cv-latex.mjs with the given email URL
+<<<<<<< HEAD
  * (and any other payload fields to override) and return the produced .tex
  * source (or null when the CLI failed).
  */
 function renderWithEmail(emailUrl, overrides = {}) {
+=======
+ * and return the produced .tex source (or null when the CLI failed).
+ */
+function renderWithEmail(emailUrl) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const dir = mkdtempSync(join(tmpdir(), 'latex-href-'));
   try {
     const inPath = join(dir, 'cv.json');
     const outPath = join(dir, 'cv.tex');
+<<<<<<< HEAD
     writeFileSync(inPath, JSON.stringify({ ...CV_JSON, email: { url: emailUrl, display: 'test@example.com' }, ...overrides }), 'utf-8');
+=======
+    writeFileSync(inPath, JSON.stringify({ ...CV_JSON, email: { url: emailUrl, display: 'test@example.com' } }), 'utf-8');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (run(NODE, [join(ROOT, 'build-cv-latex.mjs'), inPath, outPath]) === null) return null;
     return readFileSync(outPath, 'utf-8');
   } finally {
@@ -121,6 +131,7 @@ for (const [label, input] of [['a bare address', 'test@example.com'], ['an expli
     ? pass(`rendered .tex keeps the outer \\href braces for LINKEDIN_URL/GITHUB_URL (${label} run)`)
     : fail(`LINKEDIN_URL/GITHUB_URL lost their outer \\href braces (${label} run)`);
 }
+<<<<<<< HEAD
 
 // ---------------------------------------------------------------------------
 // %, #, ~ and & in link targets.
@@ -174,3 +185,5 @@ if (withLinks === null) {
     ? pass('rendered .tex escapes the & of a project URL inside \\resumeProjectHeading')
     : fail(`project \\href left a raw & that stops pdflatex: ${lineWith('\\textbf{Demo}')}`);
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

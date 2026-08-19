@@ -1,5 +1,6 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg"><img src="docs/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
+<<<<<<< HEAD
 <p align="center">L'agent IA open source de recherche d'emploi.</p>
 
 <p align="center">
@@ -34,6 +35,16 @@
 <p align="center">
 <strong>Des mois à envoyer des CV dans le&nbsp;silence.</strong><br>
 Alors j'ai construit le filtre dont j'avais&nbsp;besoin.
+=======
+<div align="center">
+
+[English](README.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (Brasil)](README.pt-BR.md) | [한국어](README.ko-KR.md) | [日本語](README.ja.md) | [简体中文](README.cn.md) | [繁體中文](README.zh-TW.md) | [Українська](README.ua.md) | [Русский](README.ru.md) | [Polski](README.pl.md) | [Dansk](README.da.md) | [العربية](README.ar.md) | [हिन्दी](README.hi.md)
+
+</div>
+
+<p align="center">
+  <a href="https://x.com/santifer"><img src="docs/hero-banner.jpg" alt="Système de recherche d'emploi multi-agent career-ops" width="800"></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -47,7 +58,11 @@ Il adapte votre CV et rédige vos&nbsp;réponses. <strong>Vous&nbsp;cliquez&nbsp
 </p>
 
 <p align="center">
+<<<<<<< HEAD
   <img src="docs/demo.gif" alt="La recherche de l'auteur lui-même dans le tableau de bord de career-ops : des annonces notées, un compteur rouge de celles marquées « ne pas postuler », puis un rapport d'évaluation complet" width="800">
+=======
+  <a href="https://www.producthunt.com/products/santifer-io?utm_source=badge-featured&utm_medium=badge" target="_blank"><img src="docs/press/producthunt.svg" alt="career-ops sur Claude | Product Hunt" style="width: 206px; height: 54px; vertical-align: middle;" width="206" height="54"/></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center"><sub>Ma propre recherche, à mi-parcours, avec&nbsp;l'interface&nbsp;en&nbsp;espagnol.</sub></p>
@@ -88,7 +103,17 @@ Il adapte votre CV et rédige vos&nbsp;réponses. <strong>Vous&nbsp;cliquez&nbsp
 </p>
 
 <p align="center">
+<<<<<<< HEAD
   <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
+=======
+  <img src="docs/demo.gif" alt="Démo de career-ops" width="800">
+</p>
+
+<p align="center"><strong>Plus de 740 offres d'emploi évaluées · Plus de 100 CV personnalisés · 1 poste de rêve décroché</strong></p>
+
+<p align="center">
+  <a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/Rejoindre_la_communauté-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 </p>
 
 <p align="center">
@@ -540,6 +565,7 @@ Le dashboard TUI en Go, les scripts Node.js et les modes d'agent IA respectent t
 
 ## Également en open source
 
+<<<<<<< HEAD
 - **[cv-santiago](https://github.com/santifer/cv-santiago)** : le site portfolio (santifer.io) avec chatbot IA, tableau de bord LLMOps et études de cas. Si tu as besoin d'un portfolio pour accompagner ta recherche d'emploi, forke-le et fais-en le tien.
 
 ## FAQ
@@ -549,6 +575,19 @@ career-ops ([career-ops.org](https://career-ops.org), aussi connu sous le nom de
 
 **Le CV personnalisé peut-il inventer des choses ?**
 Il ne doit pas, et les prompts le disent : reformuler, jamais inventer. `generate-pdf` bloque un CV dont les chiffres ou les faits ne figurent pas dans tes sources, sauf si tu passes `--skip-fact-check`. Le mode `pdf` lance aussi `cv-title-check.mjs`, qui compare chaque intitulé de poste du CV adapté à celui que cv.md donne au même poste (apparié par entreprise et dates) et te demande, pour chaque différence, si tu la gardes ou si tu reviens à l'intitulé de cv.md. Il avertit sans bloquer, car reformuler un intitulé relève parfois de ton choix. Rien ne juge encore les reformulations : [#1411](https://github.com/career-ops-hq/career-ops/issues/1411) (contrôle de fidélité bloquant) suit ce point. D'ici là, relis chaque CV avant de l'envoyer. L'[avertissement légal](LEGAL_DISCLAIMER.md) dit la même chose en plus long.
+=======
+career-ops ([career-ops.org](https://career-ops.org), également connu sous le nom de **careerops**) transforme n'importe quelle interface de ligne de commande (CLI) de codage IA en un véritable centre de commandement pour votre recherche d'emploi. Au lieu de suivre manuellement vos candidatures dans un tableau de bord, vous disposez d'un pipeline alimenté par l'IA qui :
+
+- **Évalue les offres** avec une évaluation structurée de A à F (cinq dimensions alimentant un score de 1,0 à 5,0)
+- **Génère des PDF sur mesure** — des CV optimisés pour les systèmes ATS, personnalisés pour chaque description de poste
+- **Scanne automatiquement les portails** (Greenhouse, Ashby, Lever, pages carrières des entreprises)
+- **Traite en lot** — évalue plus de 10 offres en parallèle avec des sous-agents
+- **Suit tout** dans une source unique de vérité avec des vérifications d'intégrité
+
+> **Important : Il ne s'agit PAS d'un outil pour postuler en masse de manière abusive (spray-and-pray).** career-ops est un filtre — il vous aide à identifier les rares offres qui méritent votre temps parmi des centaines d'autres. Le système recommande fortement de ne pas postuler aux offres ayant un score inférieur à 4,0/5. Votre temps est précieux, tout comme celui des recruteurs. Relisez toujours avant d'envoyer.
+
+career-ops est agentic : Claude Code navigue sur les pages carrières avec Playwright, évalue l'adéquation en analysant votre CV par rapport à la description du poste (et non par simple correspondance de mots-clés), et adapte votre CV pour chaque offre.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 **Puis-je utiliser career-ops gratuitement, ou avec un modèle moins cher / local ?**
 Oui. career-ops est indépendant de la CLI et tourne avec des modèles gratuits et locaux (modèles gratuits d'OpenRouter, Ollama ou n'importe quel endpoint compatible OpenAI), donc tu n'es lié à aucun abonnement payant. Voir [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) pour la configuration complète.
@@ -565,6 +604,7 @@ career-ops fonctionne sous Windows. La configuration propre à la plateforme et 
 **career-ops postule-t-il aux offres à ma place ?**
 Non. career-ops est un filtre, pas un robot qui postule en rafale. L'IA évalue, classe et rédige ; vous relisez et vous décidez. Il rédige et remplit ; il n'envoie jamais. Vous cliquez sur Envoyer. Cette conception avec l'humain aux commandes, c'est tout l'intérêt.
 
+<<<<<<< HEAD
 **career-ops est-il gratuit et open source ?**
 Oui. career-ops est gratuit et open source, et pour le candidat il le restera toujours. C'est la première implémentation de référence du [Manifeste CareerOps](https://career-ops.org/manifesto). Lis-le, et s'il dit ce que tu crois, signe-le.
 
@@ -577,6 +617,226 @@ Curieux de savoir comment un dépôt de cette taille est maintenu par une flotte
 Mon portfolio et mes autres projets open source → [santifer.io](https://santifer.io)
 
 Wikidata : [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/wiki/Q138710224) · [career-ops](https://www.wikidata.org/wiki/Q139007988).
+=======
+**La méthode la plus rapide — une seule commande :**
+
+```bash
+npx @santifer/career-ops init
+```
+
+> 💡 `npx` est fourni avec [Node.js](https://nodejs.org) — il exécute l'installateur une seule fois, sans rien installer globalement. Si vous n'avez pas encore Node, installez-le d'abord. (Si vous utilisez déjà un CLI Claude Code / Gemini / Codex, vous l'avez déjà.)
+
+Cette commande clone la dernière version dans `./career-ops` et installe les dépendances. Ensuite :
+
+```bash
+cd career-ops
+claude   # ou gemini / codex / qwen / opencode — ouvrez votre CLI d'IA ici
+```
+
+**Lors du premier lancement, career-ops vous guide à travers la configuration — votre CV, votre profil et vos rôles cibles — simplement par chat. Rien à modifier à la main.**
+
+<details>
+<summary><b>Vous préférez le configurer manuellement ? (git clone)</b></summary>
+
+```bash
+git clone https://github.com/santifer/career-ops.git
+cd career-ops && npm install
+npx playwright install chromium   # requis uniquement pour la génération de PDF
+claude   # ouvrez votre CLI d'IA — il vous guidera au premier lancement
+```
+
+</details>
+
+> **Le système est conçu pour être personnalisé par Claude lui-même.** Modes, archétypes, pondérations des scores, scripts de négociation — demandez simplement à Claude de les modifier. Il lit les mêmes fichiers qu'il utilise, il sait donc exactement quoi modifier.
+
+Voir [docs/SETUP.md](docs/SETUP.md) (en anglais) pour le guide de configuration complet.
+
+## Intégration de l'interface en ligne de commande Gemini
+
+career-ops prend en charge [Gemini CLI](https://github.com/google-gemini/gemini-cli) nativement, de la même manière qu'il supporte Claude Code et OpenCode. Les 15 commandes slash sont disponibles, utilisant la même logique d'évaluation `modes/*.md`.
+
+### Option A : Gemini CLI Natif (Recommandé)
+
+```bash
+# 1. Installez Gemini CLI
+npm install -g @google/gemini-cli
+# ou : npx @google/gemini-cli --version
+#    L'authentification se fait via votre compte Google (gratuit) au premier lancement
+
+# 2. Exécutez dans le dossier career-ops
+cd career-ops
+gemini
+
+# 3. Utilisez la commande unifiée /career-ops avec ses sous-commandes :
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+Le fichier `GEMINI.md` est chargé automatiquement comme contexte. Toutes les sous-commandes sont routées via la définition unifiée `.agents/skills/career-ops/SKILL.md`.
+
+### Option B : Script d'API autonome (Aucune installation de CLI requise)
+
+```bash
+# 1. Obtenez une clé d'API gratuite sur https://aistudio.google.com/apikey
+cp .env.example .env
+# Modifiez .env, définissez GEMINI_API_KEY=votre_cle_ici
+
+# 2. Installez les dépendances
+npm install
+
+# 3. Évaluez une description de poste
+node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
+node gemini-eval.mjs --file ./jds/my-job.txt
+npm run gemini:eval -- "Texte de la description de poste ici"
+```
+
+> **Offre gratuite :** Les deux options fonctionnent sans facturation. Le CLI natif utilise l'authentification OAuth Google ; le script d'API utilise `gemini-3.6-flash` (les limites de requêtes dépendent du modèle et du niveau d'accès ; voir la documentation Google AI pour les quotas actuels).
+
+## Utilisation
+
+career-ops est accessible via une commande slash unique avec plusieurs modes :
+
+```
+/career-ops                → Afficher toutes les commandes disponibles
+/career-ops {coller JD}    → Pipeline automatique complet (évaluation + PDF + tracker)
+/career-ops scan           → Scanner les portails pour de nouvelles offres
+/career-ops pdf            → Générer un CV optimisé pour les ATS
+/career-ops batch          → Évaluer plusieurs offres en lot
+/career-ops tracker        → Consulter l'état des candidatures
+/career-ops apply          → Remplir des formulaires de candidature avec l'IA
+/career-ops outcome        → Enregistrer le résultat et archiver la candidature
+/career-ops pipeline       → Traiter les URL en attente
+/career-ops contacto       → Message d'approche LinkedIn
+/career-ops deep           → Recherche approfondie sur une entreprise
+/career-ops training       → Évaluer une formation/certification
+/career-ops project        → Évaluer un projet de portfolio
+```
+
+Ou collez simplement l'URL ou la description d'un emploi — career-ops le détecte automatiquement et lance le pipeline complet.
+
+## Comment ça fonctionne
+
+```
+Vous collez l'URL ou la description d'un emploi
+        │
+        ▼
+┌──────────────────┐
+│  Détection de    │  Classification : LLMOps / Agentic / PM / SA / FDE / Transformation
+│  l'archétype     │
+└────────┬─────────┘
+         │
+┌────────▼─────────┐
+│ Évaluation A-F   │  Correspondance, lacunes, recherche de salaire, récits STAR
+│ (lit cv.md)      │
+└────────┬─────────┘
+         │
+    ┌────┼────┐
+    ▼    ▼    ▼
+ Rapport  PDF  Tracker
+  .md    .pdf   .tsv
+```
+
+## Portails préconfigurés
+
+Le scanner est livré avec **plus de 45 entreprises** prêtes à être analysées et **19 requêtes de recherche** sur les principaux sites d'emploi. Copiez `templates/portals.example.yml` sous le nom de `portals.yml` et ajoutez les vôtres :
+
+**Laboratoires d'IA :** Anthropic, OpenAI, Mistral, Cohere, LangChain, Pinecone  
+**IA vocale :** ElevenLabs, PolyAI, Parloa, Hume AI, Deepgram, Vapi, Bland AI  
+**Plateformes d'IA :** Retool, Airtable, Vercel, Temporal, Glean, Arize AI  
+**Centres de contact :** Ada, LivePerson, Sierra, Decagon, Talkdesk, Genesys  
+**Entreprises :** Salesforce, Twilio, Gong, Dialpad  
+**LLMOps :** Langfuse, Weights & Biases, Lindy, Cognigy, Speechmatics  
+**Automatisation :** n8n, Zapier, Make.com  
+**Européennes :** Factorial, Attio, Tinybird, Clarity AI, Travelperk  
+
+**Plateformes d'emploi scannées :** Ashby, Greenhouse, Lever, Wellfound, Workable, RemoteFront  
+
+Par défaut, `node scan.mjs` (alias `npm run scan`) fait confiance aux données renvoyées par les flux ATS. Certaines entreprises laissent des offres obsolètes actives sur leurs API publiques même après la fermeture du poste, ce qui peut polluer `pipeline.md`. Passez l'option `--verify` pour lancer Playwright après l'analyse de l'API afin de supprimer les offres expirées :
+
+```bash
+node scan.mjs --verify          # découverte sans jeton + vérification de l'état actif via Playwright
+```
+
+La vérification est séquentielle et ne s'exécute que sur les nouvelles offres (après déduplication), afin de limiter l'utilisation des ressources.
+
+## TUI de Tableau de Bord
+
+Le tableau de bord terminal intégré vous permet d'explorer visuellement votre pipeline :
+
+```bash
+cd dashboard
+go build -o career-dashboard .
+./career-dashboard --path ..
+```
+
+Fonctionnalités : 6 onglets de filtrage, 4 modes de tri, vue groupée ou plate, chargement différé des aperçus, modification du statut en ligne.
+
+## Structure du projet
+
+```
+career-ops/
+├── AGENTS.md                    # Instructions de l'agent canonique (tous CLI)
+├── CLAUDE.md                    # Wrapper Claude Code (importe AGENTS.md)
+├── cv.md                        # Votre CV (à créer)
+├── article-digest.md            # Vos réalisations clés (optionnel)
+├── config/
+│   └── profile.example.yml      # Modèle pour votre profil
+├── modes/                       # Les 14 modes de compétences
+│   ├── _shared.md               # Contexte partagé (à personnaliser)
+│   ├── oferta.md                # Évaluation individuelle
+│   ├── pdf.md                   # Génération de CV
+│   ├── scan.md                  # Scanner de portails
+│   ├── batch.md                 # Traitement par lot
+│   └── ...
+├── templates/
+│   ├── cv-template.html         # Modèle de CV optimisé pour les ATS
+│   ├── portals.example.yml      # Modèle de configuration du scanner
+│   └── states.yml               # Statuts canoniques
+├── batch/
+│   ├── batch-prompt.md          # Consigne pour le traitement par lot
+│   └── batch-runner.sh          # Script d'orchestration
+├── dashboard/                   # Visualiseur de pipeline TUI en Go
+├── data/                        # Vos données de suivi (gitignoré)
+├── reports/                     # Rapports d'évaluation (gitignoré)
+├── output/                      # CV PDF générés (gitignoré)
+├── fonts/                       # Polices Space Grotesk + DM Sans
+├── docs/                        # Configuration, personnalisation, architecture
+└── examples/                    # Exemples de CV, rapport, réalisations
+```
+
+## Pile technique
+
+- **Agent** : Claude Code avec compétences et modes personnalisés
+- **PDF** : Playwright/Puppeteer + modèle HTML
+- **Scanner** : Playwright + API Greenhouse + Recherche Web
+- **Tableau de bord** : Go + Bubble Tea + Lipgloss (thème Catppuccin Mocha)
+- **Données** : Tableaux Markdown + configuration YAML + fichiers TSV pour les lots
+
+## Également en Open Source
+
+- **[cv-santiago](https://github.com/santifer/cv-santiago)** — Le site web de portfolio (santifer.io) avec chatbot IA, tableau de bord LLMOps et études de cas. Si vous avez besoin d'un portfolio pour accompagner votre recherche d'emploi, forkez-le et personnalisez-le.
+
+## À propos de l'auteur
+
+Je m'appelle [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about) (santifer) — Head of Applied AI, ancien fondateur (j'ai créé et vendu une entreprise qui fonctionne toujours sous mon nom). J'ai conçu career-ops pour gérer ma propre recherche d'emploi. Cela a fonctionné : je l'ai utilisé pour décrocher mon poste actuel.
+
+Mon portfolio et mes autres projets open source → [santifer.io](https://santifer.io)
+
+Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/wiki/Q138710224) · [career-ops](https://www.wikidata.org/wiki/Q139007988).
+
+## Historique des étoiles
+
+<a href="https://www.star-history.com/?repos=santifer%2Fcareer-ops&type=timeline&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=santifer/career-ops&type=timeline&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=santifer/career-ops&type=timeline&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=santifer/career-ops&type=timeline&legend=top-left" />
+ </picture>
+</a>
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ## Clause de non-responsabilité
 

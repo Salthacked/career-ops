@@ -52,12 +52,16 @@
 import { closeSync, constants as fsConstants, existsSync, fstatSync, lstatSync, openSync, readFileSync, readSync, realpathSync } from 'fs';
 import { join, dirname, basename } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+<<<<<<< HEAD
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { normalizeTextKey } from './tracker-parse.mjs';
 import { replaceUserFile, userFileWriteTarget } from './tracker-utils.mjs';
 import { acquireDirLock, releaseOrWarn } from './lib/dir-lock.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+=======
+import { normalizeTextKey } from './tracker-parse.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const CAREER_OPS = getCareerOpsRoot();
 
@@ -379,6 +383,7 @@ function readBoundedPayloadFile(filePath, maxBytes) {
 async function main() {
   const args = process.argv.slice(2);
 
+<<<<<<< HEAD
   // Migrated to shared validateFlags to reject mistyped flags (#3112).
   // Inside the main-module guard so importers are unaffected (#3088).
   validateFlags(args, KNOWN_FLAGS, USAGE);
@@ -397,6 +402,26 @@ async function main() {
   }
   if (positionals.length > 1) {
     console.error(`add-entry: unexpected extra argument(s): ${positionals.slice(1).join(' ')}`);
+=======
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+
+  const unknownFlags = args.filter(a => a.startsWith('-') && !KNOWN_FLAGS.includes(a));
+  if (unknownFlags.length) {
+    console.error(`add-entry: unrecognized flag(s): ${unknownFlags.join(', ')}. Valid flags: ${KNOWN_FLAGS.join(', ')}`);
+    console.error(USAGE);
+    process.exit(1);
+  }
+
+  const dryRun = args.includes('--dry-run');
+  const useStdin = args.includes('--stdin');
+  const fileArg = args.find(a => !a.startsWith('-'));
+
+  if (!useStdin && !fileArg) {
+    console.error(USAGE);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     process.exit(1);
   }
 

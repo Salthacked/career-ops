@@ -23,6 +23,7 @@
  */
 
 import { readFileSync, existsSync, statSync, realpathSync, writeFileSync, symlinkSync, rmSync } from 'fs';
+<<<<<<< HEAD
 import { join, dirname, relative, resolve, sep } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
@@ -31,6 +32,12 @@ import { resolveColumns, parseTrackerRow, firstLinkTarget } from './tracker-pars
 import { validateFlags, flagValue, hasFlag } from './lib/cli-flags.mjs';
 import { loadCanonicalStates, resolveCanonicalStateId } from './tracker-utils.mjs';
 import { rankSkipBlockers, parseRequirementImportance } from './skip-blockers.mjs';
+=======
+import { join, dirname, relative, sep } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { load as yamlLoad } from 'js-yaml';
+import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 import { getCareerOpsRoot, getProfilePath, rawTrackerPath, resolveTrackerPath } from './path-resolver.mjs';
 
@@ -47,6 +54,51 @@ const TRACKER_DIR = dirname(resolve(rawTrackerPath(CAREER_OPS)));
 const CV_FILE = join(CAREER_OPS, 'cv.md');
 const PROFILE_FILE = getProfilePath();
 const STATES_FILE = join(ROOT, 'templates/states.yml');
+
+// Canonical reports-root containment. A tracker link resolves to a candidate
+// path; accept it only if it stays inside the repo's reports/ directory. Two
+// layers: a cheap lexical traversal guard (no stat) rejects a crafted link like
+// reports/../../etc/passwd, which join() collapses to a repo-relative path that
+// no longer starts with reports/; then realpath canonicalization rejects a
+// symlink whose target escapes reports/ (a lexical-only check would follow it).
+// realpathSync throws ENOENT/ENOTDIR for a not-yet-created candidate or a
+// missing reports root — both are non-fatal: a missing candidate falls through
+// to the downstream read (which returns null, preserving prior semantics), a
+// missing root means there are simply no reports. Only genuinely unexpected
+// errors rethrow, matching readTextIfExists. Identical to the guard in
+// analyze-patterns.mjs so both sites behave the same.
+function withinReports(candidate) {
+  const repoRelative = relative(CAREER_OPS, candidate).split(sep).join('/');
+  if (!repoRelative.startsWith('reports/') || repoRelative.includes('..')) return false;
+  let realRoot;
+  try {
+    realRoot = realpathSync(join(CAREER_OPS, 'reports'));
+  } catch (err) {
+    if (err.code === 'ENOENT' || err.code === 'ENOTDIR') return false;
+    throw err;
+  }
+  let realCandidate;
+  try {
+    realCandidate = realpathSync(candidate);
+  } catch (err) {
+    if (err.code === 'ENOENT' || err.code === 'ENOTDIR') return true;
+    throw err;
+  }
+  const rootWithSep = realRoot.endsWith(sep) ? realRoot : realRoot + sep;
+  return realCandidate === realRoot || realCandidate.startsWith(rootWithSep);
+}
+
+// Read a file, returning null when it does not exist. A pre-flight existsSync
+// costs a full stat per report and races with the read (#2385); attempting the
+// read and handling the missing-file error costs the same as a bare read.
+function readTextIfExists(path) {
+  try {
+    return readFileSync(path, 'utf-8');
+  } catch (err) {
+    if (err.code === 'ENOENT' || err.code === 'ENOTDIR') return null;
+    throw err;
+  }
+}
 
 // Canonical reports-root containment. A tracker link resolves to a candidate
 // path; accept it only if it stays inside the repo's reports/ directory. Two
@@ -112,9 +164,12 @@ const LOW_FIT_SCORE = 4.0;
 // upskill, jd-skill-gap, and analyze-patterns share ONE source of truth. Re-
 // exported here so existing importers of extractSkills keep working unchanged.
 import { extractSkills } from './skill-extract.mjs';
+<<<<<<< HEAD
 import { isMainModule } from './lib/is-main-module.mjs';
 import { browserLaunchOptions } from './lib/browser-launch.mjs';
 import { rejectPrivateOrInvalid, validateUrlSecurity as validateResolvedAddresses } from './liveness-browser.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export { extractSkills };
 
 // --- Known-skills text assembly ---
@@ -164,7 +219,11 @@ export function yamlValueText(raw, onParseFailure) {
   if (!raw) return '';
   let doc;
   try {
+<<<<<<< HEAD
     doc = loadYaml(raw);
+=======
+    doc = yamlLoad(raw);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (err) {
     if (onParseFailure) onParseFailure(err);
     return raw;
@@ -176,7 +235,11 @@ export function yamlValueText(raw, onParseFailure) {
   // which js-yaml resolves into a real JS cycle (doc.root.self === doc.root).
   // An unguarded walk chases that forever and dies with a RangeError, killing
   // the whole run — the parse try/catch above cannot help, because the throw
+<<<<<<< HEAD
   // happens here, not in loadYaml(). The WeakSet also collapses a non-cyclic
+=======
+  // happens here, not in yamlLoad(). The WeakSet also collapses a non-cyclic
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // alias reused in several places, which is harmless: the caller turns this
   // into a Set of skills, so emitting a value once is sufficient.
   const seen = new WeakSet();
@@ -448,6 +511,32 @@ export function computeTargetedGaps(jdText, knownText) {
   return { gaps, excludedAsKnown, knownSkills: [...known].sort() };
 }
 
+/**
+ * Targeted-mode gap analysis for a single JD (#1739): which JD skills are gaps
+ * vs. already known from the CV/profile.
+ *
+ * Uses the SAME canonicalization as the aggregate path (extractSkills on both
+ * sides, canonical-to-canonical comparison) so a known CV skill is suppressed
+ * and a real gap surfaces. The previous inline implementation matched raw
+ * lowercased regex tokens with substring `.includes()`, which (a) never matched
+ * symbol skills like `c\+\+`/`\.net` and (b) over-suppressed via substrings
+ * (`go` ⊂ `mongodb`, `sql` ⊂ `postgresql`, `java` ⊂ `javascript`) — inverting the
+ * result on every skill (#1851). Emits canonical names, matching aggregate mode.
+ *
+ * @param {string} jdText - the target job description text
+ * @param {string} knownText - cv + profile text (already-known skills)
+ * @returns {{ gaps: string[], excludedAsKnown: string[], knownSkills: string[] }}
+ */
+export function computeTargetedGaps(jdText, knownText) {
+  const known = extractSkills(knownText);
+  const gaps = [];
+  const excludedAsKnown = [];
+  for (const skill of extractSkills(jdText)) {
+    (known.has(skill) ? excludedAsKnown : gaps).push(skill);
+  }
+  return { gaps, excludedAsKnown, knownSkills: [...known].sort() };
+}
+
 // --- Main ---
 function analyze(minReports) {
   if (!existsSync(APPS_FILE)) {
@@ -476,6 +565,7 @@ function analyze(minReports) {
     if (linkTarget == null) continue;
     reportsLinked += 1;
     // Tracker links are normalized relative to the tracker file's directory
+<<<<<<< HEAD
     // (see merge-tracker.mjs); resolve against it as spelled and as realpathed
     // (see TRACKER_DIR), with a root-relative fallback.
     // The read is attempted directly instead of probing with existsSync first,
@@ -485,6 +575,12 @@ function analyze(minReports) {
       join(dirname(APPS_FILE), linkTarget),
       join(CAREER_OPS, linkTarget),
     ]);
+=======
+    // (see merge-tracker.mjs); resolve against it, with a root-relative fallback.
+    // The read is attempted directly instead of probing with existsSync first,
+    // which costs a full stat per report and races with the read (#2385).
+    const candidates = new Set([join(dirname(APPS_FILE), linkMatch[1]), join(CAREER_OPS, linkMatch[1])]);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     let content = null;
     for (const p of candidates) {
       if (!withinReports(p)) continue;
@@ -493,7 +589,11 @@ function analyze(minReports) {
     }
     if (content === null) continue;
     reportsRead += 1;
+<<<<<<< HEAD
     const { score, gapText, hasMachineSummary, requirements } = parseReportGaps(content);
+=======
+    const { score, gapText, hasMachineSummary } = parseReportGaps(content);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (hasMachineSummary) reportsWithMachineSummary += 1;
     const trackerScore = parseFloat(row.score);
     parsedReports.push({
@@ -590,10 +690,15 @@ function runSelfTest() {
   const failures = [];
 
   // The extractSkills canonicalization/boundary fixtures now live with the
+<<<<<<< HEAD
   // module in tests/skill-extract.test.mjs (#1896), and the known-skills comment
   // handling lives in tests/upskill-known-skills.test.mjs (#5183). upskill's
   // self-test keeps the aggregation/suppression/targeted checks that are
   // upskill's own logic.
+=======
+  // module in tests/skill-extract.test.mjs (#1896). upskill's self-test keeps
+  // the aggregation/suppression/targeted checks that are upskill's own logic.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Over-suppression guard: cv "Java" must NOT swallow a "JavaScript" gap,
   // and cv "AWS" must not swallow GCP/Azure. This is the failure mode the
@@ -769,15 +874,127 @@ soft_gaps:
     }
   }
 
+<<<<<<< HEAD
+=======
+  // --- known-skills text: comments must never register as known skills ---
+  // A comment recording that the user does NOT have something must not make it
+  // count as known and suppress it from the gap map.
+  {
+    const profile = [
+      'candidate:',
+      '  full_name: "Test User"',
+      '# We dropped Kubernetes last year and never picked up Terraform.',
+      'skills:',
+      '  - Python',
+    ].join('\n');
+    const cv = '# CV\n\n<!-- template note: list Snowflake if you have used it -->\n\n## Skills\nSQL, AWS\n';
+
+    const leaked = extractSkills([cv, profile].join('\n'));
+    if (!leaked.has('Kubernetes') || !leaked.has('Snowflake')) {
+      failures.push('known-skills: fixture no longer reproduces the raw-concat leak — rewrite it, not the fix');
+    }
+
+    const fixed = extractSkills(knownSkillsText(cv, profile));
+    for (const ghost of ['Kubernetes', 'Terraform', 'Snowflake']) {
+      if (fixed.has(ghost)) failures.push(`known-skills: "${ghost}" leaked from a comment`);
+    }
+    for (const real of ['Python', 'SQL', 'AWS']) {
+      if (!fixed.has(real)) failures.push(`known-skills: real skill "${real}" was dropped`);
+    }
+
+    // A skill in KEY position stays known — dropping keys would silently narrow
+    // what counts as known, a different behaviour change than removing comments.
+    if (!extractSkills(yamlValueText('skills:\n  Python: expert\n')).has('Python')) {
+      failures.push('known-skills: key-position skill dropped');
+    }
+
+    // Parsing beats regex-stripping: a '#' inside a quoted string is not a comment.
+    if (!extractSkills(yamlValueText('note: "uses C# daily"\n')).has('C#')) {
+      failures.push('known-skills: "#" inside a quoted string was treated as a comment');
+    }
+
+    // Unparseable YAML degrades to the raw text (previous behaviour). Returning
+    // nothing would empty the known-skills set and flood the map with false gaps.
+    if (!yamlValueText('key: [unclosed\n  bad: : :').includes('unclosed')) {
+      failures.push('known-skills: unparseable YAML should fall back to raw text');
+    }
+
+    // ...but that fallback re-exposes the bug, so it must not be silent. The
+    // caller has to be told, or a malformed profile quietly reinstates exactly
+    // the suppression this fix removes.
+    {
+      const badProfile = '# We dropped Kubernetes.\nkey: [unclosed\n  bad: : :';
+      let notified = 0;
+      const text = yamlValueText(badProfile, () => { notified++; });
+      if (notified !== 1) {
+        failures.push(`known-skills: unparseable YAML must notify the caller exactly once (got ${notified})`);
+      }
+      if (!text.includes('unclosed')) {
+        failures.push('known-skills: notifying must not change the raw-text fallback');
+      }
+      // The leak the warning exists to announce — assert it is real, so this
+      // test cannot pass because the fixture stopped being malformed.
+      if (!extractSkills(text).has('Kubernetes')) {
+        failures.push('known-skills: malformed-YAML fixture no longer leaks — rewrite it, not the warning');
+      }
+      // Valid YAML must stay quiet: a warning on every run is noise, and noise
+      // is how a real one gets ignored.
+      let spurious = 0;
+      yamlValueText('skills:\n  - Python\n', () => { spurious++; });
+      if (spurious !== 0) {
+        failures.push('known-skills: valid YAML must not emit a parse-failure warning');
+      }
+      // knownSkillsText must forward the callback — the CLI paths rely on it,
+      // and a dropped forward would silently disable both warnings at once.
+      let forwarded = 0;
+      knownSkillsText('# CV\n', badProfile, () => { forwarded++; });
+      if (forwarded !== 1) {
+        failures.push(`known-skills: knownSkillsText must forward the parse-failure callback (got ${forwarded})`);
+      }
+    }
+
+    if (stripMarkdownComments('a <!-- x --> b').includes('x')) {
+      failures.push('known-skills: markdown comment not stripped');
+    }
+
+    // A YAML alias can produce a genuinely cyclic object. Without a visited-set
+    // the walk recurses until the stack dies, taking the whole run with it —
+    // and the parse try/catch cannot help, because the throw is in the walk.
+    const cyclicYaml = 'root: &a\n  name: Python\n  self: *a\n';
+    // Load ONCE and compare within that graph — two separate loads produce two
+    // independent object trees, so a cross-load identity check never holds and
+    // would assert nothing.
+    const cyclicDoc = yamlLoad(cyclicYaml);
+    if (cyclicDoc?.root?.self !== cyclicDoc?.root) {
+      failures.push('known-skills: cyclic fixture no longer produces a cycle — rewrite it, not the guard');
+    }
+    try {
+      if (!extractSkills(yamlValueText(cyclicYaml)).has('Python')) {
+        failures.push('known-skills: cyclic YAML lost a real value');
+      }
+    } catch (e) {
+      failures.push(`known-skills: cyclic YAML alias threw (${e.constructor.name}) instead of terminating`);
+    }
+
+    // Optional files: missing, unreadable, and not-a-file must all read as ''.
+    if (readOptionalText(join(CAREER_OPS, 'no-such-file-xyz.md')) !== '') {
+      failures.push('readOptionalText: a missing file should read as empty');
+    }
+    if (readOptionalText(CAREER_OPS) !== '') {
+      failures.push('readOptionalText: a DIRECTORY should read as empty, not throw EISDIR');
+    }
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (failures.length > 0) {
     console.error(`upskill self-test failed: ${failures.join('; ')}`);
     process.exit(1);
   }
-  console.log('upskill self-test OK (extraction, suppression guards, weighting, tiering, report parsing)');
+  console.log('upskill self-test OK (extraction, suppression guards, weighting, tiering, report parsing, known-skills comment handling)');
   process.exit(0);
 }
 
+<<<<<<< HEAD
 // The egress guard for --url-text (SSRF). It used to keep its own list, checked
 // on DNS answers only: `http://[::1]/` passed (the bracketed name resolves to
 // nothing, so no address was checked), and so did 0.0.0.0, IPv4-mapped IPv6 and
@@ -789,6 +1006,38 @@ export async function validateUrlSecurity(urlString) {
   const verdict = rejectPrivateOrInvalid(url.href);
   if (verdict) throw new Error(`Access denied: Egress guard refused ${verdict.reason}`);
   await validateResolvedAddresses(url.href);
+=======
+// Helper function to enforce egress guard against SSRF (Private/Loopback IPs)
+const dnsCache = new Map();
+
+async function validateUrlSecurity(urlString) {
+  const dns = await import('dns/promises');
+  const url = new URL(urlString.endsWith('.') ? urlString.slice(0, -1) : urlString);
+  const hostname = url.hostname;
+
+  if (hostname === 'localhost' || hostname.endsWith('.local')) {
+    throw new Error('Access denied: Localhost or internal domain target detected.');
+  }
+
+  let addresses;
+  if (dnsCache.has(hostname)) {
+    addresses = dnsCache.get(hostname);
+  } else {
+    addresses = await dns.resolve(hostname).catch(() => []);
+    const lookupRes = await dns.lookup(hostname).catch(() => null);
+    if (lookupRes) addresses.push(lookupRes.address);
+    dnsCache.set(hostname, addresses);
+  }
+
+  for (const ip of addresses) {
+    if (/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|169\.254\.)/.test(ip)) {
+      throw new Error(`Access denied: Egress guard blocked private target IP ${ip}`);
+    }
+    if (ip === '::1' || ip.startsWith('fe80:') || ip.startsWith('fc00:') || ip.startsWith('fd00:')) {
+      throw new Error(`Access denied: Egress guard blocked private target IPv6 ${ip}`);
+    }
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return url.toString();
 }
 
@@ -813,6 +1062,7 @@ export async function validateUrlSecurity(urlString) {
 //     rejects a discovered suite for.
 //
 // Same shape as the other CLIs in this repo (add-entry.mjs, detect-reposts.mjs,
+<<<<<<< HEAD
 // contacts.mjs, check-table-freshness.mjs, ...), and now literally the same code:
 // lib/is-main-module.mjs. The hand-rolled comparison this comment used to describe
 // accepted a real defect — reached through a SYMLINK the two sides never matched,
@@ -879,6 +1129,28 @@ if (isMain) {
     (async () => {
       let targetText = '';
       const inputSource = urlTextGiven ? flagValue(args, '--url-text') : directUrl;
+=======
+// contacts.mjs, check-table-freshness.mjs, ...): compare import.meta.url against
+// argv[1]. Node resolves the ESM entry through realpath while pathToFileURL does
+// not, so invoking this file through a SYMLINK reads as "not main" and prints
+// nothing — the same edge contacts.test.mjs documents on macOS. Every caller
+// (test-all.mjs, the modes, package scripts) uses the real path, and matching the
+// repo convention is worth more here than covering a path nothing takes.
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMain) {
+  const args = process.argv.slice(2);
+  if (args.includes('--self-test')) runSelfTest();
+
+  // ====== SECURE TARGETED MODE PHASE 2a IMPLEMENTATION ======
+  const urlTextIdx = args.indexOf('--url-text');
+  const directUrl = args.find(arg => arg.startsWith('http://') || arg.startsWith('https://'));
+
+  if (urlTextIdx !== -1 || directUrl) {
+    (async () => {
+      let targetText = '';
+      const inputSource = urlTextIdx !== -1 ? args[urlTextIdx + 1] : directUrl;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
       if (!inputSource) {
         console.error('Error: Please provide a valid URL or file path after --url-text');
@@ -889,18 +1161,27 @@ if (isMain) {
         let browser;
         try {
           const secureUrl = await validateUrlSecurity(inputSource);
+<<<<<<< HEAD
           const { chromium } = await import('./lib/hardened-chromium.mjs');
           browser = await chromium.launch(browserLaunchOptions({ headless: true }));
+=======
+          const { chromium } = await import('playwright');
+          browser = await chromium.launch({ headless: true });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           const page = await browser.newPage();
 
           await page.route('**/*', async (route) => {
             const requestUrl = route.request().url();
+<<<<<<< HEAD
             // data: and blob: never leave the browser.
             if (/^(?:data|blob):/i.test(requestUrl)) return route.continue();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
             try {
               await validateUrlSecurity(requestUrl);
               await route.continue();
             } catch (err) {
+<<<<<<< HEAD
               // A subresource host that does not exist, or that the user's DNS
               // filter sinkholes, is a dead tracker, not an attack: drop that
               // request and keep reading the page.
@@ -908,6 +1189,8 @@ if (isMain) {
                 && (err?.livenessCode === 'dns_no_addresses' || err?.livenessCode === 'dns_sinkhole')) {
                 return route.abort('blockedbyclient');
               }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
               console.error(`Security Violation on Redirect: ${err.message}`);
               await route.abort('blockedbyclient');
               process.exit(1);
@@ -924,10 +1207,15 @@ if (isMain) {
             // steer the fetch at an internal host (SSRF). The Playwright path
             // re-validates per hop, but this plain fetch must refuse redirects
             // outright — fail closed rather than follow an unvetted Location (#1851).
+<<<<<<< HEAD
             // Through providers/_http.mjs: its lookup-time guard checks the
             // address it actually dials, which a check made before fetch() cannot.
             const { fetchResponse } = await import('./providers/_http.mjs');
             const res = await fetchResponse(secureUrl, { redirect: 'error', timeoutMs: 30_000 });
+=======
+            const res = await fetch(secureUrl, { signal: AbortSignal.timeout(30000), redirect: 'error' });
+            if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
             targetText = await res.text();
           } catch (fetchErr) {
             console.error(`Fatal: Failed to fetch JD from URL: ${fetchErr.message}`);
@@ -1011,9 +1299,18 @@ if (isMain) {
     });
   } else {
     // ====== ORIGINAL AGGREGATE MODE PIPELINE ======
+<<<<<<< HEAD
     const minReportsRaw = flagValue(args, '--min-reports');
     // Validated as a positive integer at the top of the CLI.
     const MIN_REPORTS = minReportsRaw === undefined ? 5 : Number(minReportsRaw);
+=======
+    const minReportsIdx = args.indexOf('--min-reports');
+    const MIN_REPORTS = (() => {
+      if (minReportsIdx === -1 || args[minReportsIdx + 1] === undefined) return 5;
+      const n = parseInt(args[minReportsIdx + 1], 10);
+      return Number.isNaN(n) || n < 1 ? 5 : n;
+    })();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     const result = analyze(MIN_REPORTS);
     if (args.includes('--summary')) {

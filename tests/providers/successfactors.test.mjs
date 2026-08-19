@@ -76,6 +76,7 @@ try {
     fail(`resolveConfig jobs-endpoint-as-api wrong: base=${brandJobsEndpoint.base} jobsApi=${brandJobsEndpoint.jobsApi}`);
   }
 
+<<<<<<< HEAD
   // A /go/<Category>/<id>/ saved-search page copied from a careers site is not a
   // brand prefix: it must resolve to the tenant root, where the tile endpoint
   // answers, not to .../go/<Category>/<id>/tile-search-results/ (200, zero tiles).
@@ -109,6 +110,8 @@ try {
     fail(`resolveConfig over-stripped a non-category /go/ path: ${goBrand.base} | ${goDeep.base}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // detect() — literal SF hosts auto-claim; branded RMK hosts (jobs.zf.com) do
   // NOT (they carry no "successfactors" string and rely on explicit provider:).
   if (sf.detect({ name: 'X', careers_url: 'https://acme.successfactors.eu/careers' })) {
@@ -396,6 +399,7 @@ try {
       fail(`successfactors fetch() empty-RMK CSB-probe wrong: ${probeErr ? `threw "${probeErr.message}"` : JSON.stringify(probeJobs)} after ${probeCalls} jobs-API calls`);
     }
   }
+<<<<<<< HEAD
   // CSB paging against a server whose default sort reshuffles ties on every
   // request (BMW's live behavior): every posting must still come back.
   {
@@ -598,6 +602,8 @@ try {
       console.error = origErr;
     }
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (err) {
   fail(`successfactors provider test threw: ${err.message}`);
 }

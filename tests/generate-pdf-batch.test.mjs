@@ -18,13 +18,17 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+<<<<<<< HEAD
   realpathSync,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
+<<<<<<< HEAD
 import { pass, fail, linkRepoPackage, ownRootEnv, ROOT, NODE, SANDBOX_DATA_ROOT } from './helpers.mjs';
 
 // Under the suite's own data root, not the checkout's output/: that directory
@@ -38,6 +42,13 @@ mkdirSync(outputRoot, { recursive: true });
 // false and the spawned script exits 0 having done nothing at all -- assertions
 // then fail against empty output rather than against behaviour (#3165).
 const sandbox = realpathSync(mkdtempSync(join(outputRoot, 'batch-test-')));
+=======
+import { pass, fail, ROOT, NODE } from './helpers.mjs';
+
+const outputRoot = join(ROOT, 'output');
+mkdirSync(outputRoot, { recursive: true });
+const sandbox = mkdtempSync(join(outputRoot, 'batch-test-'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const script = join(sandbox, 'generate-pdf.mjs');
 const launchesFile = join(sandbox, '.launches');
 const pageClosesFile = join(sandbox, '.pagecloses');
@@ -47,6 +58,7 @@ writeFileSync(join(sandbox, 'data', 'pdf-index.tsv'), '', 'utf-8');
 
 copyFileSync(join(ROOT, 'generate-pdf.mjs'), script);
 copyFileSync(join(ROOT, 'theme-style.mjs'), join(sandbox, 'theme-style.mjs'));
+<<<<<<< HEAD
 copyFileSync(join(ROOT, 'cv-experience-order.mjs'), join(sandbox, 'cv-experience-order.mjs'));
 copyFileSync(join(ROOT, 'tracker-utils.mjs'), join(sandbox, 'tracker-utils.mjs'));
 copyFileSync(join(ROOT, 'tracker-parse.mjs'), join(sandbox, 'tracker-parse.mjs'));
@@ -85,6 +97,8 @@ copyFileSync(join(ROOT, 'lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-t
 // and every spawned generate-pdf dies before parsing argv (#3165). Link the
 // package in beside the playwright stub so the sandbox stands on its own.
 linkRepoPackage(sandbox, 'js-yaml');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const playwrightStub = join(sandbox, 'node_modules', 'playwright');
 mkdirSync(playwrightStub, { recursive: true });
@@ -180,7 +194,11 @@ function run(args, { env, cwd } = {}) {
     cwd: cwd || sandbox,
     encoding: 'utf-8',
     timeout: 30_000,
+<<<<<<< HEAD
     env: ownRootEnv(env),
+=======
+    env: env ? { ...process.env, ...env } : process.env,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   });
   return { ...result, output: `${result.stdout || ''}${result.stderr || ''}` };
 }
@@ -249,6 +267,7 @@ try {
     fail(`single vs batch render diverged: single=${single.status} batch=${singleBatch.status}\n${single.output.trim()}\n${singleBatch.output.trim()}`);
   }
 
+<<<<<<< HEAD
   // A terminal's working directory must not select the candidate's theme.
   // Capture the HTML passed to Chromium via the stub PDF's Marker field.
   const workspaceConfig = join(sandbox, 'config');
@@ -314,6 +333,8 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
   }
   rmSync(workspaceConfig, { recursive: true, force: true });
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // --- Test 3: an all-success batch exits 0 ---
   const okManifest = join(sandbox, 'ok-batch.json');
   writeFileSync(okManifest, JSON.stringify([
@@ -332,6 +353,7 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
     fail(`all-success batch did not exit clean: status=${okBatch.status}\n${okBatch.output.trim()}`);
   }
 
+<<<<<<< HEAD
   // --- Test 3b (#6325): cv.max_pages / cv.strict_pages reach batch CV entries,
   // the path batch workers use, and leave a cover letter on the default budget.
   // The stub renders every document at 2 pages.
@@ -407,6 +429,8 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
     fail(`an invalid profile page budget was not scoped to batch CV entries: status=${badBudgetBatch.status}\n${badBudgetBatch.output.trim()}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // --- Test 4: a shared-browser launch failure yields a complete failed
   // manifest and exit 1, never an uncaught throw that skips the manifest ---
   const failManifest = join(sandbox, 'launchfail.json');
@@ -449,7 +473,11 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
     escResults[2].ok === false && /output escapes/i.test(escResults[2].error || '') &&
     existsSync(join(sandbox, 'out', 'esc-ok.pdf'))
   ) {
+<<<<<<< HEAD
     pass('generate-pdf --batch rejects input/output paths that escape the tracker workspace');
+=======
+    pass('generate-pdf --batch rejects input/output paths that escape the project directory');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`containment guard regressed: status=${escape.status} results=${JSON.stringify(escResults)}\n${escape.output.trim()}`);
   }
@@ -476,7 +504,11 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
     fail(`manifest-relative path resolution regressed: status=${relRun.status}\n${relRun.output.trim()}`);
   }
 
+<<<<<<< HEAD
   // --- Test 7: a --batch manifest that lives OUTSIDE the workspace is rejected
+=======
+  // --- Test 7: a --batch manifest that lives OUTSIDE the project is rejected
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // before any filesystem access — the manifest is never read (error is the
   // containment error, not a parse/read error) and no .results.json is written
   // next to it (the write is gated too) ---
@@ -492,7 +524,11 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
     const extResults = `${externalManifest}.results.json`;
     if (
       ext.status === 1 &&
+<<<<<<< HEAD
       /batch manifest escapes the tracker workspace/i.test(ext.output) &&
+=======
+      /batch manifest escapes the project directory/i.test(ext.output) &&
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       !existsSync(extResults)
     ) {
       pass('generate-pdf --batch rejects an external manifest path before any filesystem access');
@@ -506,7 +542,11 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
   // --- Test 8: every entry renders, but writing the .results.json manifest
   // fails — the batch must still exit 1, never mask a manifest write failure
   // behind a clean exit. A directory pre-created at the results path forces
+<<<<<<< HEAD
   // writeFileSync to throw (EISDIR/EPERM) while the workspace guard passes. ---
+=======
+  // writeFileSync to throw (EISDIR/EPERM) while assertInsideProject passes. ---
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const wfManifest = join(sandbox, 'writefail.json');
   writeFileSync(wfManifest, JSON.stringify([
     { input: 'a.html', output: 'out/wf-a.pdf' },
@@ -526,6 +566,7 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
   } else {
     fail(`results-write failure did not fail the batch: status=${writeFail.status}\n${writeFail.output.trim()}`);
   }
+<<<<<<< HEAD
 
   // --- Test 9: the experience-order guard holds in batch mode too. A CV with
   // an older role above a newer one fails its own entry while the rest still
@@ -762,6 +803,8 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
   } else {
     fail(`control failed: a flagless batch did not run, so the rejections above prove nothing: status=${cleanBatch.status}\n${cleanBatch.output.trim()}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } finally {
   rmSync(sandbox, { recursive: true, force: true });
 }

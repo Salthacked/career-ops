@@ -34,7 +34,11 @@ Possible states: `Evaluated` → (`Speculative`) → `Applied` → `Responded` �
 - `Discarded` = discarded by candidate or offer closed
 - `SKIP` = doesn't fit, don't apply
 
+<<<<<<< HEAD
 If the user asks to update a state, use the canonical CLI — `node set-status.mjs --report <report#> <state>` — rather than hand-editing the row: it validates the state, holds the tracker lock, and appends the transition to `data/status-log.tsv` (the ledger `funnel-velocity.mjs` reads). A row with no report has no report id, so select it by company instead: `node set-status.mjs "<company>" <state>`, with `--role "..."` when several rows share the company. The same goes for `--note` below. When the user states the real event date ("they replied on Tuesday", "rejected me last week"), pass `--on YYYY-MM-DD` so the ledger records when it actually happened, not when it was typed in. If what they said does not pin down a day ("last week"), ask for the date instead of picking one. The other cells have writers too, so the table is never hand-edited: a note goes through `node set-status.mjs --report <report#> <current state> --note "..."` (passing the row's current state leaves it unchanged), the PDF flag through `node mark-pdf-ready.mjs <report#>`, and a changed company, role, score or report link through a tracker-addition TSV that carries the row's report link, merged by `node merge-tracker.mjs`.
+=======
+If the user asks to update a state, use the canonical CLI — `node set-status.mjs <report#|company> <state>` — rather than hand-editing the row: it validates the state, holds the tracker lock, and appends the transition to `data/status-log.tsv` (the ledger `funnel-velocity.mjs` reads). When the user states the real event date ("they replied on Tuesday", "rejected me last week"), pass `--on YYYY-MM-DD` so the ledger records when it actually happened, not when it was typed in. Hand-edit only what set-status can't express (non-status cells).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 **Closing silent applications in bulk:** when the user has many `Applied` rows that nobody will answer, do not loop `set-status.mjs`. Run `node close-stale.mjs --summary` (dry run, default cutoff 60 days), show the counts and sample, and only after they agree run `node close-stale.mjs --confirm`. Rows with an active interview, a later status-log transition or an open follow-up are skipped and listed with the reason; closed rows move to `Discarded` and carry the note tag `no response (auto-closed YYYY-MM-DD, Nd)`. See `docs/SCRIPTS.md` → close-stale.
 
@@ -66,5 +70,8 @@ coverage, follow-up compliance), run `node stats.mjs --summary` and present its
 output. Zero tokens — never recompute these numbers manually.
 
 If any company in the tracker shows a `silent-on-you` responsiveness label, also offer `node company-history.mjs --summary` — the per-company evidence cards (hygiene nudge first, then silent-first) give the user the underlying facts before they decide how to prioritize.
+<<<<<<< HEAD
 
 **After the candidate's evidence changes:** once `cv.md`, `article-digest.md`, `config/profile.yml` or `modes/_profile.md` has been updated (after `expand` or `add`, for example), run `node reeval-candidates.mjs --summary`. It lists the `Evaluated` rows whose last evaluation predates that change, with the file that changed after each one (`--status Evaluated,Applied` widens it). It is read-only and only points: offer to re-evaluate the rows the user picks, and let the merge update each row, rather than changing a score by hand.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

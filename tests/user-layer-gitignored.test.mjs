@@ -8,6 +8,7 @@
 // article-digest.md drifted off .gitignore while remaining on the AGENTS.md list.
 // This test compares the two lists directly so they cannot diverge again.
 
+<<<<<<< HEAD
 import { spawnSync } from 'child_process';
 import { copyFileSync, lstatSync, mkdtempSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
@@ -99,6 +100,12 @@ function checkIgnoreThroughSymlinks(probe) {
 
   return { ...checkIgnore(ancestor), via: ancestor };
 }
+=======
+import { execFileSync } from 'child_process';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { pass, fail, ROOT } from './helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 console.log('\n🔒 user-layer files are git-ignored');
 
@@ -120,6 +127,7 @@ if (!line) {
 
   for (const p of paths) {
     // A directory glob is satisfied by a probe file inside it; a bare filename
+<<<<<<< HEAD
     // is checked directly.
     const entry = p.endsWith('/') ? p.slice(0, -1) : p;
     const probe = p.endsWith('/') ? `${p}__gitignore_probe__.md` : p;
@@ -158,6 +166,18 @@ if (!line) {
     } else {
       fail(`${p}: git check-ignore could not answer for the link entry either — ${link.stderr}`);
     }
+=======
+    // is checked directly. check-ignore exits 1 when the path is NOT ignored.
+    const probe = p.endsWith('/') ? `${p}__gitignore_probe__.md` : p;
+    let ignored = true;
+    try {
+      execFileSync('git', ['check-ignore', '-q', '--no-index', probe], { cwd: ROOT });
+    } catch {
+      ignored = false;
+    }
+    if (ignored) pass(`${p} is git-ignored`);
+    else fail(`${p} is declared user-layer in AGENTS.md but is NOT git-ignored — personal data could be committed`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }
 
@@ -172,6 +192,7 @@ const timestampedBackupProbes = [
 ];
 
 for (const path of timestampedBackupProbes) {
+<<<<<<< HEAD
   const { verdict, stderr } = checkIgnore(path);
   if (verdict === 'ignored') pass(`${path} is git-ignored`);
   else if (verdict === 'not-ignored') fail(`${path} is NOT git-ignored — a timestamped backup could expose PII`);
@@ -369,6 +390,16 @@ try {
   fail(`exported-copy ignore probes crashed: ${err.stack || err.message}`);
 } finally {
   rmSync(rulesRepo, { recursive: true, force: true });
+=======
+  let ignored = true;
+  try {
+    execFileSync('git', ['check-ignore', '-q', '--no-index', path], { cwd: ROOT });
+  } catch {
+    ignored = false;
+  }
+  if (ignored) pass(`${path} is git-ignored`);
+  else fail(`${path} is NOT git-ignored — a timestamped backup could expose PII`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Not user-layer data, but the same mechanism: this one is about what a
@@ -384,8 +415,19 @@ const scratchProbes = [
 ];
 
 for (const path of scratchProbes) {
+<<<<<<< HEAD
   const { verdict, stderr } = checkIgnore(path);
   if (verdict === 'ignored') pass(`${path} is git-ignored`);
   else if (verdict === 'not-ignored') fail(`${path} is NOT git-ignored — an interrupted test run leaves it stageable`);
   else fail(`${path}: git check-ignore could not answer — ${stderr}`);
+=======
+  let ignored = true;
+  try {
+    execFileSync('git', ['check-ignore', '-q', '--no-index', path], { cwd: ROOT });
+  } catch {
+    ignored = false;
+  }
+  if (ignored) pass(`${path} is git-ignored`);
+  else fail(`${path} is NOT git-ignored — an interrupted test run leaves it stageable`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

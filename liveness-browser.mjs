@@ -5,6 +5,7 @@
  * Returns the same shape as classifyLiveness: { result, reason }.
  */
 
+<<<<<<< HEAD
 import { classifyLiveness, jobIdToken, JOB_ID_PATTERN } from './liveness-core.mjs';
 import { BROWSER_LIKE_USER_AGENT } from './user-agent.mjs';
 import { isIP } from 'node:net';
@@ -71,6 +72,17 @@ const BAMBOOHR_HOSTS = [/(^|\.)bamboohr\.com$/];
 function isBambooHrHost(hostname) {
   return BAMBOOHR_HOSTS.some((pattern) => pattern.test(hostname));
 }
+=======
+import { classifyLiveness } from './liveness-core.mjs';
+import { BROWSER_LIKE_USER_AGENT } from './user-agent.mjs';
+
+const NAVIGATE_TIMEOUT_MS = 15_000;
+const HYDRATION_WAIT_MS = 2_000;
+// Upper bound on the extra wait for a same-origin child frame to populate, and
+// the poll interval inside it. Only spent when such a frame exists at all.
+const FRAME_CONTENT_TIMEOUT_MS = 6_000;
+const FRAME_CONTENT_POLL_MS = 500;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * Same-origin test used to decide whether a child frame is part of the posting
@@ -211,10 +223,13 @@ export function rejectPrivateOrInvalid(url) {
 }
 
 const dnsCache = new Map();
+<<<<<<< HEAD
 // Hold failures for 30 s, the same TTL as providers/_dns-cache.mjs, so an outage
 // is not pinned for the whole process. Unlike that cache, this includes NXDOMAIN:
 // resolveViaDns turns all lookup failures into an empty answer.
 const DNS_NEGATIVE_TTL_MS = 30_000;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Real DNS: resolve4 + resolve6 + lookup, each tolerant of its own failure, so a
 // host that only answers on one of the three still yields an address list.
@@ -263,13 +278,19 @@ export function setHostResolver(resolver) {
 async function resolveDnsCached(hostname) {
   if (dnsCache.has(hostname)) {
     const cached = dnsCache.get(hostname);
+<<<<<<< HEAD
     if (Array.isArray(cached)) return cached;
     if (Date.now() < cached.expiresAt) throw cached.error;
     dnsCache.delete(hostname);
+=======
+    if (cached instanceof Error) throw cached;
+    return cached;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   try {
     const addresses = await hostResolver(hostname);
     if (addresses.length === 0) {
+<<<<<<< HEAD
       // Tagged so the route guard can tell "this host does not exist" apart from
       // "this host resolves into private space". The first is a dead third-party
       // script, the second is an egress-guard hit. Only the second says anything
@@ -277,13 +298,20 @@ async function resolveDnsCached(hostname) {
       const missing = new Error(`DNS resolution returned no addresses for ${hostname}`);
       missing.livenessCode = 'dns_no_addresses';
       throw missing;
+=======
+      throw new Error(`DNS resolution returned no addresses for ${hostname}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
     dnsCache.set(hostname, addresses);
     return addresses;
   } catch (err) {
+<<<<<<< HEAD
     if (!Array.isArray(dnsCache.get(hostname))) {
       dnsCache.set(hostname, { error: err, expiresAt: Date.now() + DNS_NEGATIVE_TTL_MS });
     }
+=======
+    dnsCache.set(hostname, err);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     throw err;
   }
 }
@@ -298,6 +326,7 @@ export async function validateUrlSecurity(urlString) {
   const hostname = url.hostname;
   const host = normalizeHost(hostname);
   const addresses = await resolveDnsCached(host);
+<<<<<<< HEAD
   // Every private address, not only the first: whether a DNS filter gave the
   // answer depends on all of them.
   const blocked = [];
@@ -569,6 +598,21 @@ export const postingIdentity = (address) => {
 };
 
 export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRetry = true, expectedTitle = '' } = {}) {
+=======
+  for (const ip of addresses) {
+    const norm = normalizeHost(ip);
+    const mapped = extractMappedIPv4(norm);
+    const candidates = mapped ? [norm, mapped] : [norm];
+    for (const candidate of candidates) {
+      if (PRIVATE_HOST_PATTERNS.some((pattern) => pattern.test(candidate))) {
+        throw new Error(`Access denied: Egress guard blocked private target IP ${ip}`);
+      }
+    }
+  }
+}
+
+export async function checkUrlLiveness(page, url, { extraSettleMs = 0 } = {}) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const guardError = rejectPrivateOrInvalid(url);
   if (guardError) {
     return { result: 'uncertain', code: guardError.code, reason: guardError.reason };
@@ -576,7 +620,30 @@ export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRe
   if (page) {
     page._blockedByGuard = null;
   }
+<<<<<<< HEAD
   await installLivenessRouteGuard(page);
+=======
+  if (page && typeof page.route === 'function' && !page._routeInterceptorRegistered) {
+    page._routeInterceptorRegistered = true;
+    await page.route('**/*', async (route) => {
+      const requestUrl = route.request().url();
+      const errGuard = rejectPrivateOrInvalid(requestUrl);
+      if (errGuard) {
+        console.warn(`Blocked request to restricted destination: ${requestUrl}`);
+        page._blockedByGuard = errGuard;
+        return route.abort('blockedbyclient');
+      }
+      try {
+        await validateUrlSecurity(requestUrl);
+        return route.continue();
+      } catch (err) {
+        console.warn(`Blocked request to restricted destination (DNS): ${requestUrl} - ${err.message}`);
+        page._blockedByGuard = { code: 'blocked_host', reason: err.message };
+        return route.abort('blockedbyclient');
+      }
+    });
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   try {
     const response = await gotoWithTimeoutRetry(page, url, timeoutRetry ? {} : { retryTimeoutMs: 0 });
     const status = response?.status() ?? 0;
@@ -585,11 +652,20 @@ export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRe
     // interstitial needs a moment to clear before the first read.
     if (extraSettleMs > 0) await page.waitForTimeout(extraSettleMs);
 
+<<<<<<< HEAD
     // Frame aggregation is an enhancement, never a requirement. Callers may pass
     // a lightweight page object that only implements goto/url/evaluate — the
     // test doubles in test-all.mjs do — and such a caller must keep getting the
     // top-level verdict rather than a navigation_error.
     const supportsFrames = typeof page?.frames === 'function' && typeof page?.mainFrame === 'function';
+=======
+    const finalUrl = page.url();
+    const bodyText = await page.evaluate(() => document.body?.innerText ?? '');
+    const extractApplyControls = () => {
+      const candidates = Array.from(
+        document.querySelectorAll('a, button, input[type="submit"], input[type="button"], [role="button"]')
+      );
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     const childFrames = (topUrl) =>
       !supportsFrames
@@ -632,6 +708,7 @@ export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRe
       return { finalUrl, bodyText, applyControls };
     };
 
+<<<<<<< HEAD
     // Read the page until the verdict is decisive, the request guard has
     // already decided it, or HYDRATION_MAX_POLLS waits have passed. A frame
     // appearing does not end the poll: it may be a sign-in, chat or consent
@@ -666,6 +743,16 @@ export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRe
       return reading;
     };
 
+=======
+          return label;
+        })
+        .filter(Boolean);
+    };
+
+    let applyControls = await page.evaluate(extractApplyControls);
+    let frameText = '';
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Some ATS render the whole posting inside a same-origin iframe and leave the
     // top-level document as an empty shell. iCIMS is the reference case: measured
     // 2026-08-14, the outer document of a LIVE posting held 13 characters and no
@@ -680,6 +767,7 @@ export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRe
     // before any content check, and its error frame carries zero apply controls.
     // The frame ATTACHES fast but FILLS late. Measured on iCIMS 2026-08-14: the
     // same-origin child frame is present at 2000ms with 0 characters and only
+<<<<<<< HEAD
     // populates between 3000 and 4000ms, so reading it as soon as it attaches
     // gets an empty document and changes nothing. The page poll reads the frame
     // on every pass, so a frame that fills within the poll is caught there; a
@@ -691,6 +779,45 @@ export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRe
     // A 404/410 is decided on the first read: classifyLiveness checks the status
     // before any content, so the poll stops there and no frame wait is paid.
     const waitForFramesToFill = async (topUrl) => {
+=======
+    // populates between 3000 and 4000ms, so reading it at HYDRATION_WAIT_MS gets
+    // an empty document and changes nothing. Poll until it has content, bounded.
+    // The cost is only paid on pages that actually have a same-origin child
+    // frame, so the ATS that render inline are unaffected.
+    // Frame aggregation is an enhancement, never a requirement. Callers may pass
+    // a lightweight page object that only implements goto/url/evaluate — the
+    // test doubles in test-all.mjs do — and such a caller must keep getting the
+    // top-level verdict rather than a navigation_error.
+    const supportsFrames = typeof page?.frames === 'function' && typeof page?.mainFrame === 'function';
+
+    const childFrames = () =>
+      !supportsFrames
+        ? []
+        : page.frames().filter((frame) => {
+            if (frame === page.mainFrame()) return false;
+            try {
+              return sameOrigin(frame.url() || '', finalUrl); // excludes about:blank, ads, tag managers
+            } catch {
+              return false;
+            }
+          });
+
+    // A 404/410 is decided by the status line alone, so no amount of frame
+    // content can change it. Without this, a dead posting whose error page also
+    // renders into an iframe pays the poll while that error page fills, purely
+    // to be told what the status already said. Measured on two dead iCIMS
+    // postings: 5822ms and 3314ms end to end, the spread being poll iterations.
+    //
+    // The status rule is NOT restated here. classifyLiveness owns it, so this
+    // asks it and keys off the code it returns; a duplicated `status === 410`
+    // would be a second copy of that rule waiting to drift.
+    const topLevelVerdict = classifyLiveness({ status, requestedUrl: url, finalUrl, bodyText, applyControls });
+    if (topLevelVerdict.code === 'http_gone') {
+      return topLevelVerdict;
+    }
+
+    if (childFrames().length > 0) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const deadline = Date.now() + FRAME_CONTENT_TIMEOUT_MS;
       // Wait for EVERY qualifying frame, not merely the first one to fill: with
       // two same-origin frames the posting could otherwise be read while still
@@ -698,7 +825,11 @@ export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRe
       // qualifying frame per page, so in practice this is the same loop.
       for (;;) {
         let anyEmpty = false;
+<<<<<<< HEAD
         for (const frame of childFrames(topUrl)) {
+=======
+        for (const frame of childFrames()) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           try {
             const probe = await frame.evaluate(() => document.body?.innerText ?? '');
             if (!probe.trim()) anyEmpty = true;
@@ -709,6 +840,7 @@ export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRe
         if (!anyEmpty || Date.now() >= deadline) break;
         await page.waitForTimeout(FRAME_CONTENT_POLL_MS);
       }
+<<<<<<< HEAD
     };
 
     const reading = await pollPage(status);
@@ -769,13 +901,35 @@ export async function checkUrlLiveness(page, url, { extraSettleMs = 0, timeoutRe
             code: 'empty_page',
             reason: 'page still empty when the poll ended — not trusted as evidence of removal',
           };
+=======
+    }
+
+    for (const frame of childFrames()) {
+      try {
+        const text = await frame.evaluate(() => document.body?.innerText ?? '');
+        if (text && text.trim()) frameText += '\n' + text;
+        applyControls = applyControls.concat(await frame.evaluate(extractApplyControls));
+      } catch {
+        // detached or cross-origin mid-read; the top-level reading still stands
+      }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
 
     if (page && page._blockedByGuard) {
       return { result: 'uncertain', code: page._blockedByGuard.code, reason: page._blockedByGuard.reason };
     }
 
+<<<<<<< HEAD
     return verdict;
+=======
+    return classifyLiveness({
+      status,
+      requestedUrl: url,
+      finalUrl,
+      bodyText: bodyText + frameText,
+      applyControls,
+    });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (err) {
     if (page && page._blockedByGuard) {
       return { result: 'uncertain', code: page._blockedByGuard.code, reason: page._blockedByGuard.reason };

@@ -9,6 +9,7 @@
  * data/, reports/, output/, and jds/).
  *
  * Usage:
+<<<<<<< HEAD
  *   node update-system.mjs check      # Check if a newer release is published
  *                                     # (merges to main between releases
  *                                     # never prompt; see checkStatus())
@@ -32,6 +33,14 @@
  *                                     # the default branch (#3846). Without it
  *                                     # the update is applied and staged there,
  *                                     # and the commit is left to you.
+=======
+ *   node update-system.mjs check      # Check if update available
+ *   node update-system.mjs apply      # Apply update (after user confirms)
+ *   node update-system.mjs apply --force
+ *                                     # …and overwrite system files this
+ *                                     # install edited locally (#2337). Without
+ *                                     # it those files are kept and listed.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *   node update-system.mjs rollback   # Rollback last update
  *   node update-system.mjs dismiss [--version X.Y.Z]
  *                                     # Don't ask again about this release;
@@ -45,11 +54,17 @@
  * See DATA_CONTRACT.md for the full system/user layer definitions.
  */
 
+<<<<<<< HEAD
 import { execFile, execFileSync, execSync, spawnSync } from 'child_process';
 import { copyFileSync, readFileSync, writeFileSync, existsSync, unlinkSync, rmSync, lstatSync, statSync, mkdtempSync, mkdirSync, readdirSync, realpathSync, writeSync, readlinkSync, symlinkSync, chmodSync, renameSync, openSync, closeSync, fstatSync, fchmodSync, constants as fsConstants } from 'fs';
 import { join, dirname, basename, resolve, posix as pathPosix } from 'path';
 import { tmpdir } from 'os';
 import { randomBytes, timingSafeEqual } from 'crypto';
+=======
+import { execFile, execFileSync, execSync } from 'child_process';
+import { copyFileSync, readFileSync, writeFileSync, existsSync, unlinkSync, rmSync, renameSync } from 'fs';
+import { join, dirname, posix as pathPosix } from 'path';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { fileURLToPath, pathToFileURL } from 'url';
 
 // NOTE: this file must stay *self-loading* — no static (top-level) relative
@@ -235,6 +250,7 @@ export const REEXEC_BUFFER_TIMEOUT_MS = parsePositiveInt(process.env.CAREER_OPS_
 // partway, which still needs the parent to put its updater files back.
 export const UPDATE_APPLIED_INSTALL_FAILED_EXIT = 3;
 
+<<<<<<< HEAD
 // The only byte-exact files the system deliberately owns inside user-layer
 // directories. Keep this escape hatch small and reviewable: aliases, parents,
 // children, and case/Unicode variants are not overlaps.
@@ -368,9 +384,324 @@ export function legacyParentManifest() {
   ];
   return SYSTEM_PATHS;
 }
+=======
+// System layer paths — ONLY these files get updated
+const SYSTEM_PATHS = [
+  // .gitattributes governs how every other path below is written to disk, and
+  // `apply` checks paths out one at a time in this order: if it landed later,
+  // everything before it would be written under the old core.autocrlf setting
+  // on an existing install, silently (once text=auto is live, git status stays
+  // clean and only a second update would repair it).
+  '.gitattributes',
+  'modes/README.md',
+  'modes/_shared.md',
+  'modes/_writing.md',
+  'modes/_profile.template.md',
+  'modes/_custom.template.md',
+  'modes/_brief.template.md',
+  'voice-dna.template.md',
+  'modes/oferta.md',
+  'modes/pdf.md',
+  'modes/pdf/',
+  'modes/cover.md',
+  'modes/email.md',
+  'modes/add.md',
+  'modes/expand.md',
+  'modes/scan.md',
+  'modes/discover.md',
+  'modes/batch.md',
+  'modes/apply.md',
+  'modes/auto-pipeline.md',
+  'modes/contacto.md',
+  'modes/deep.md',
+  'modes/ofertas.md',
+  'modes/pipeline.md',
+  'modes/triage.md',
+  'modes/project.md',
+  'modes/tracker.md',
+  'modes/training.md',
+  'modes/interview.md',
+  'modes/interview-redflag.md',
+  'modes/latex.md',
+  'modes/latex-tex.md',
+  'modes/followup.md',
+  'modes/offer-prep.md',
+  'modes/interview-prep.md',
+  'modes/interview/',
+  'interview-prep/sessions/.gitkeep',
+  'interview-prep/sessions/README.md',
+  'modes/patterns.md',
+  'modes/titles.md',
+  'modes/upskill.md',
+  'modes/intake.md',
+  'documents/.gitkeep',
+  'documents/README.md',
+  'modes/update.md',
+  'modes/agent-inbox.md',
+  'modes/reply-watch.md',
+  'modes/outcome.md',
+  'modes/ar/',
+  'modes/da/',
+  'modes/de/',
+  'modes/de/interview/',
+  'modes/fr/',
+  'modes/fr/interview/',
+  'modes/hi/',
+  'modes/es/',
+  'modes/es/interview/',
+  'modes/id/',
+  'modes/id/interview/',
+  'modes/it/',
+  'modes/it/interview/',
+  'modes/ja/',
+  'modes/ko/',
+  'modes/nl/',
+  'modes/pl/',
+  'modes/pt/',
+  'modes/pt/interview/',
+  'modes/ru/',
+  'modes/ru/interview/',
+  'modes/tr/',
+  'modes/ua/',
+  'modes/heuristics/',
+  'modes/regional/',
+  'modes/zh/',
+  'modes/zh/interview/',
+  'modes/zh-TW/',
+  'CLAUDE.md',
+  'CODEX.md',
+  'OPENCODE.md',
+  'AGENTS.md',
+  'GEMINI.md',
+  'KIMI.md',
+  'build-dashboard.mjs',
+  'generate-pdf.mjs',
+  'theme-style.mjs',
+  'generate-latex.mjs',
+  'extract-latex-content.mjs',
+  'patch-latex-content.mjs',
+  'lib/ascii-fold.mjs',
+  'lib/cli-flags.mjs',
+  'lib/gemini-node-floor.mjs',
+  'lib/local-today.mjs',
+  'lib/latex-escape.mjs',
+  'lib/latex-content.mjs',
+  'lib/context-budget.mjs',
+  'lib/context-budget.test.mjs',
+  'lib/golden-budget-analysis.mjs',
+  'img-to-pdf.mjs',
+  'archive-posting.mjs',
+  'jd-capture.mjs',
+  'application-answers.mjs',
+  'generate-cover-letter.mjs',
+  'merge-tracker.mjs',
+  'url-key.mjs',
+  'sync-pdf-flags.mjs',
+  'tracker-links.mjs',
+  'tracker.mjs',
+  'find.mjs',
+  'verify-pipeline.mjs',
+  'reconcile-pipeline.mjs',
+  'dedup-tracker.mjs',
+  'add-entry.mjs',
+  'role-matcher.mjs',
+  'tracker-utils.mjs',
+  'tracker-parse.mjs',
+  'tracker-aliases.json',
+  'set-status.mjs',
+  'set-status-tests.mjs',
+  'mark-pdf-ready.mjs',
+  'normalize-statuses.mjs',
+  'cv-sync-check.mjs',
+  'verify-cv-facts.mjs',
+  'update-system.mjs',
+  'reserve-report-num.mjs',
+  'scan.mjs',
+  'pipeline-lock.mjs',
+  'portal-health-lock.mjs',
+  'classify-tier.mjs',
+  'scan-ats-full.mjs',
+  'scan-interamt.mjs',
+  'company-funded.mjs',
+  'match-star.mjs',
+  'jd-skill-gap.mjs',
+  'prepare-application.mjs',
+  'application-artifacts.mjs',
+  'providers/',
+  'seeds/',
+  'tests/',
+  'user-agent.mjs',
+  'doctor.mjs',
+  // doctor.mjs imports this one: an install that receives the new doctor
+  // without it would crash on startup.
+  'jsonc-parse.mjs',
+  'check-liveness.mjs',
+  'liveness-core.mjs',
+  'liveness-api.mjs',
+  'liveness-browser.mjs',
+  'browser-extract.mjs',
+  'analyze-patterns.mjs',
+  'upskill.mjs',
+  'skill-extract.mjs',
+  'intake.mjs',
+  'stats.mjs',
+  'detect-reposts.mjs',
+  'rank-pipeline.mjs',
+  'discover-ats.mjs',
+  'discover-ats.test.mjs',
+  'check-table-freshness.mjs',
+  'fingerprint-core.mjs',
+  'process-quality.mjs',
+  'process-quality.test.mjs',
+  'company-history.mjs',
+  'company-history.test.mjs',
+  'rejection-latency.mjs',
+  'salary-gap.mjs',
+  'negotiation-roi.mjs',
+  'funnel-velocity.mjs',
+  'assessment-log.mjs',
+  'contacts.mjs',
+  'contacts.test.mjs',
+  'weekly-digest.mjs',
+  'tracker-sync-check.mjs',
+  'followup-cadence.mjs',
+  'followup-cadence.test.mjs',
+  'invite-match.mjs',
+  'invite-match.test.mjs',
+  'agent-inbox.mjs',
+  'followup-seed.mjs',
+  'followup-seed-tests.mjs',
+  'profile-language.mjs',
+  'gemini-eval.mjs',
+  'ollama-eval.mjs',
+  'openai-eval.mjs',
+  'openai-tailor.mjs',
+  'eval-golden.mjs',
+  'evals/',
+  'openrouter-runner.mjs',
+  'jd-similarity.mjs',
+  'jd-similarity.test.mjs',
+  'test-all.mjs',
+  'detect-reposts.test.mjs',
+  'test-salary-filter.mjs',
+  'test-trust-validator.mjs',
+  'tracker-columns-tests.mjs',
+  'tracker-writer-lock-tests.mjs',
+  'agent-inbox-tests.mjs',
+  'validate-portals.mjs',
+  'verify-portals.mjs',
+  'fix-slugs.mjs',
+  'updater-migration-tests.mjs',
+  'validate-system-paths-coverage.mjs',
+  'validate-untrusted-content-coverage.mjs',
+  'reply-matcher.mjs',
+  'reply-matcher.test.mjs',
+  'reply-watch.mjs',
+  'paste-reply.mjs',
+  'paste-reply-tests.mjs',
+  'outcome.mjs',
+  'tests/outcome.test.mjs',
+  'batch/batch-prompt.md',
+  'batch/batch-runner.sh',
+  'batch/aggregate-tokens.mjs',
+  'batch/README.md',
+  'utils/token-tracker.mjs',
+  'batch-tailor.mjs',
+  'dashboard/',
+  'templates/',
+  'config/cv-facts.example.json',
+  'fonts/',
+  'examples/',
+  'config/profile.example.yml',
+  'config/local-paths.example.txt',
+  '.env.example',
+  '.editorconfig',
+  '.agents/',
+  '.claude/skills/',
+  '.cursor/skills/',
+  '.opencode/skills/',
+  '.opencode/commands/',
+  '.claude-plugin/',
+  '.qwen/',
+  '.antigravitycli/skills/',
+  '.grok/skills/',
+  '.kimi/skills/',
+  'docs/',
+  'writing-samples/README.md',
+  'VERSION',
+  'DATA_CONTRACT.md',
+  'MANIFESTO.md',
+  'manifesto.mjs',
+  'SIGNATURES.md',
+  'CONTRIBUTING.md',
+  'MAINTAINERS.md',
+  'ARCHITECTURE.md',
+  'README.md',
+  'README.ar.md',
+  'README.cn.md',
+  'README.da.md',
+  'README.de.md',
+  'README.es.md',
+  'README.fr.md',
+  'README.hi.md',
+  'README.ja.md',
+  'README.ko-KR.md',
+  'README.pl.md',
+  'README.pt-BR.md',
+  'README.ru.md',
+  'README.ta.md',
+  'README.ua.md',
+  'README.zh-TW.md',
+  'README.tr.md',
+  'CHANGELOG.md',
+  'CODE_OF_CONDUCT.md',
+  'CONTRIBUTORS.md',
+  '.all-contributorsrc',
+  'GOVERNANCE.md',
+  'LEGAL_DISCLAIMER.md',
+  'SECURITY.md',
+  'SUPPORT.md',
+  'TRADEMARK.md',
+  'LICENSE',
+  'CITATION.cff',
+  '.editorconfig',
+  '.github/',
+  'package.json',
+  'build-cv-latex.mjs',
+  'build-cv-html.mjs',
+  'cv-sections-core.mjs',
+  'cv-templates.mjs',
+  'playwright.cv.config.mjs',
+  'test/cv-templates.test.mjs',
+  'test/cover-resolver.test.mjs',
+  'test/pipeline-lock.test.mjs',
+  'test/profile-photo.test.mjs',
+  'templates/cv-template.zh-minimal.html',
+  'test/zh-minimal-template.test.mjs',
+  'test/cv-visual/',
+  'scaffolder/',
+  'Dockerfile',
+  'docker-compose.yml',
+  '.dockerignore',
+  'cops',
+  'DOCKER.md',
+  'plugins/',
+  'plugins.mjs',
+  'plugins-registry/',
+  'plugin-install.mjs',
+  'plugin-audit.mjs',
+  'validate-plugin-registry.mjs',
+  'config/plugins.example.yml',
+  'opencode.example.json',
+  'seed-fixture.mjs',
+  'test-fixtures/',
+  'upgrade-tests.mjs',
+];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const BOOTSTRAP_PATHS = [
   '.agents/',
+  '.cursor/skills/',
   '.opencode/skills/',
   '.antigravitycli/skills/',
   '.grok/skills/',
@@ -397,6 +728,7 @@ const BOOTSTRAP_PATHS = [
   'tests/agent-inbox.test.mjs',
 ];
 
+<<<<<<< HEAD
 // User layer paths — never touch user-owned files under these paths (safety
 // check). Exact system-owned scaffold files are explicit SYSTEM_PATHS entries.
 /**
@@ -409,6 +741,17 @@ const BOOTSTRAP_PATHS = [
 export const USER_PATHS = [
   '.career-ops-web/',
   '.env',
+=======
+// User layer paths — NEVER touch these (safety check)
+/**
+ * Files and directories the updater must never touch — the USER layer of the
+ * data contract (DATA_CONTRACT.md). Exported so other tooling can derive the
+ * same boundary instead of re-listing it: a hardcoded second copy is how a
+ * fourth user file eventually gets policed by something that has no business
+ * having an opinion about it (#2480).
+ */
+export const USER_PATHS = [
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'cv.md',
   'config/profile.yml',
   'modes/_profile.md',
@@ -490,6 +833,7 @@ export function localUserPaths(root = ROOT) {
     if (path.split(/[\\/]/).includes('..')) {
       reject(path, 'paths must stay inside the repo');
     }
+<<<<<<< HEAD
     // Canonical spelling, required BEFORE the collision check below.
     //
     // That check compares canonical path segments, while
@@ -531,10 +875,16 @@ export function localUserPaths(root = ROOT) {
       const shared = Math.min(pathSegments.length, systemSegments.length);
       return pathSegments.slice(0, shared).every((segment, index) => segment === systemSegments[index]);
     });
+=======
+    const collision = SYSTEM_PATHS.find((sys) =>
+      sys.endsWith('/') ? path.startsWith(sys) : path === sys,
+    );
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (collision) {
       reject(
         path,
         `the system layer ships it (SYSTEM_PATHS entry "${collision}"). `
+<<<<<<< HEAD
         + 'Remove this line if USER_PATHS already protects it, or narrow it to a fork-owned path upstream does not ship.',
       );
     }
@@ -554,6 +904,13 @@ function userPathCoversDeclaration(userPath, declaration) {
   }
   return userSegments.length === declaredSegments.length
     && userSegments.every((segment, index) => segment === declaredSegments[index]);
+=======
+        + 'Declaring it would stop updates to it with no other signal',
+      );
+    }
+  }
+  return declared;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -561,12 +918,17 @@ function userPathCoversDeclaration(userPath, declaration) {
  * safety check compares against — the built-in list alone would report a
  * fork's own files as violations.
  * @param {string} [root=ROOT] - Repo root to read from.
+<<<<<<< HEAD
  * @returns {string[]} User-layer paths whose user-owned contents are protected.
+=======
+ * @returns {string[]} Every path the updater must never touch.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 export function effectiveUserPaths(root = ROOT) {
   return [...USER_PATHS, ...localUserPaths(root)];
 }
 
+<<<<<<< HEAD
 /** A path folded segment by segment the way manifest screening folds it. */
 function foldedPath(path) {
   return path.split('/').map((segment) =>
@@ -1467,6 +1829,8 @@ function assertCanonicalManifestPaths(paths, label) {
   return assertSafeManifestPaths(paths, [], label);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Which of the files an update touched belong to the user layer.
  *
@@ -1497,6 +1861,7 @@ export function userLayerViolations(changedFiles, updatePaths, userPaths) {
   return violations;
 }
 
+<<<<<<< HEAD
 /**
  * Does the ref ship files BENEATH this path, i.e. is the entry a directory?
  *
@@ -1737,6 +2102,8 @@ export function rejectUserLayerPaths(manifestPaths, userPaths, probes = {}) {
   return { kept, refused };
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function parseVersionFile(raw) {
   // VERSION may carry a release-please marker, e.g. "1.6.0 # x-release-please-version".
   // Take the first whitespace-delimited token so the marker doesn't break semver parsing.
@@ -2179,9 +2546,84 @@ function git(...args) {
   return gitIn(ROOT, ...args);
 }
 
+<<<<<<< HEAD
 function gitRaw(...args) {
   return gitRawIn(ROOT, ...args);
 }
+=======
+/**
+ * git(), but with the child's stderr piped instead of inherited.
+ *
+ * execFileSync inherits stderr by default, so a command whose failure is
+ * expected and handled still prints git's raw error to the console. Use this
+ * where a non-zero exit is a normal outcome the caller reports itself.
+ *
+ * @param {...string} args - git arguments.
+ * @returns {string} Trimmed stdout.
+ */
+function gitQuiet(...args) {
+  const timeout = gitTimeoutMs(args);
+  try {
+    return execFileSync('git', args, {
+      cwd: ROOT, encoding: 'utf-8', timeout, stdio: ['pipe', 'pipe', 'pipe'],
+    }).trim();
+  } catch (err) {
+    if (isTimeoutLikeError(err)) {
+      throw new Error(`${describeGitCommand(args)} timed out after ${timeoutSeconds(timeout)}s. If your network is slow, retry or set ${gitTimeoutEnvVar(args)} to a larger value.`);
+    }
+    throw err;
+  }
+}
+
+/**
+ * Paths the target manifest ships that did not materialize on disk.
+ *
+ * apply() reports success without checking that the checkout loop actually
+ * produced a coherent install, so a client whose local manifest predates the
+ * target's silently ends up missing every path added since — and only finds
+ * out when the next script crashes with ERR_MODULE_NOT_FOUND (#1998).
+ *
+ * @param {string[]} targetPaths - SYSTEM_PATHS read from the target updater.
+ * @returns {string[]} Entries present in FETCH_HEAD but absent locally.
+ */
+function missingFromTargetManifest(targetPaths) {
+  const missing = [];
+  for (const path of targetPaths) {
+    const spec = path.endsWith('/') ? path.slice(0, -1) : path;
+
+    // Directory entries need a RECURSIVE check: a pre-existing directory
+    // (`.gemini/commands/`, `docs/`) can still be missing files the target
+    // added under it, and `existsSync` on the directory would wrongly call it
+    // materialized — masking the very partial update this verification exists
+    // to catch. Compare the target tree's files beneath the entry against disk.
+    if (path.endsWith('/')) {
+      let treeFiles = [];
+      try {
+        treeFiles = gitQuiet('ls-tree', '-r', '--name-only', 'FETCH_HEAD', '--', spec)
+          .split('\n').map(s => s.trim()).filter(Boolean);
+      } catch {
+        continue; // FETCH_HEAD unreadable for this spec — treat as stale, not missing
+      }
+      // Empty tree ⇒ the target ships nothing here (stale manifest entry).
+      if (treeFiles.some(f => !existsSync(join(ROOT, f)))) missing.push(path);
+      continue;
+    }
+
+    if (existsSync(join(ROOT, spec))) continue;
+    // Only count it as missing when the target actually ships it — a manifest
+    // entry the target no longer carries is a stale entry, not a failed update.
+    try {
+      gitQuiet('cat-file', '-e', `FETCH_HEAD:${spec}`);
+      missing.push(path);
+    } catch { /* absent upstream too — nothing to materialize */ }
+  }
+  return missing;
+}
+
+function gitStatusEntries() {
+  const status = git('status', '--porcelain');
+  if (!status) return [];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * git(), but with the child's stderr piped instead of inherited.
@@ -3197,6 +3639,7 @@ export function prepareMaterializedSkillEntrypointsForStage(paths, root = ROOT) 
 }
 
 /**
+<<<<<<< HEAD
  * Does the COMMITTED system tree differ between `upstreamRef` and HEAD?
  *
  * check() needs this to tell two apart-shaped situations that both look like
@@ -3322,6 +3765,8 @@ export function stagedUpdateBaseline(runGit, paths) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * System-layer files this install changed locally that the update is about to
  * overwrite (#2337).
  *
@@ -3331,6 +3776,7 @@ export function stagedUpdateBaseline(runGit, paths) {
  * NOT a merge, by design); the point is telling people what they are about to
  * lose.
  *
+<<<<<<< HEAD
  * A file is reported only when it can be ATTRIBUTED to a local edit, which
  * takes two steps:
  *
@@ -3356,6 +3802,21 @@ export function stagedUpdateBaseline(runGit, paths) {
  *
  * @param {string[]} paths - manifest entries (files or `dir/` prefixes).
  * @param {string} upstreamRef - Ref being checked out; apply passes its pinned target commit.
+=======
+ * A file is at risk only when BOTH hold:
+ *
+ *   1. it differs from the merge-base — the last commit this install shares
+ *      with upstream, i.e. the baseline it was last synced to. Anything that
+ *      differs from it was changed HERE, whether committed or still in the
+ *      working tree (`git diff <ref> -- <path>` compares against the worktree);
+ *   2. it differs from the upstream ref. A local fix upstream has since adopted
+ *      independently is byte-identical there, so the checkout costs nothing and
+ *      warning about it would be noise — the exact case the #2337 reporter
+ *      isolated when one of their two fixes survived an update.
+ *
+ * @param {string[]} paths - manifest entries (files or `dir/` prefixes).
+ * @param {string} upstreamRef - ref being checked out, normally FETCH_HEAD.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * @param {{git?: Function}} [ctx] - injectable git runner, for tests.
  * @returns {string[]} repo-relative file paths, sorted.
  */
@@ -3391,6 +3852,7 @@ export function locallyModifiedSystemFiles(paths, upstreamRef = 'FETCH_HEAD', ct
     }
   };
 
+<<<<<<< HEAD
   // The baseline has to answer "did this install change the file", not "did
   // anything change since the last update". merge-base is the exact answer
   // while the two histories share commits. When they share nothing at all (a
@@ -3653,10 +4115,46 @@ export function locallyModifiedSystemFiles(paths, upstreamRef = 'FETCH_HEAD', ct
     for (const file of upstreamFiles) {
       if (!tracked.has(file)) atRisk.push(file);
     }
+=======
+  // Without a merge-base (unrelated histories, a shallow clone) fall back to
+  // HEAD: that still catches uncommitted local edits, which is the common case,
+  // and simply misses local edits already committed.
+  let baseline = null;
+  try {
+    baseline = runGit('merge-base', 'HEAD', upstreamRef) || null;
+  } catch {
+    baseline = null;
+  }
+
+  const changedLocally = new Set(diffNames(baseline || 'HEAD'));
+  const differsFromUpstream = new Set(diffNames(upstreamRef));
+  const atRisk = [...changedLocally].filter((file) => differsFromUpstream.has(file));
+
+  // `git diff` never lists untracked files, so a file created locally at a path
+  // the upstream ref DOES ship escapes both sets above — and the checkout
+  // overwrites it with no warning and no .bak, which is the very loss mode this
+  // exists to prevent. Only untracked files upstream actually ships can be
+  // clobbered, so the upstream existence check is the whole filter.
+  let untracked = [];
+  try {
+    untracked = runGit('ls-files', '--others', '--exclude-standard', '--', ...paths)
+      .split('\n').map((f) => f.trim()).filter(Boolean);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch {
     // Same degradation contract as diffNames: a warning we cannot compute must
     // never abort the update.
   }
+<<<<<<< HEAD
+=======
+  for (const file of untracked) {
+    try {
+      runGit('cat-file', '-e', `${upstreamRef}:${file}`);
+      atRisk.push(file);
+    } catch {
+      // Purely local file, absent upstream — the checkout cannot touch it.
+    }
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // A path that is not on disk cannot be overwritten, so it is not at risk.
   // `git diff --name-only` lists DELETIONS, so a system file the user removed
@@ -3667,6 +4165,7 @@ export function locallyModifiedSystemFiles(paths, upstreamRef = 'FETCH_HEAD', ct
   // re-running reproduces the same state, so the install stayed stuck. Filtering
   // here also gives the `.bak` failure branch back its single meaning: a backup
   // that genuinely could not be written (permissions, full disk).
+<<<<<<< HEAD
   //
   // A generated per-application CV/cover-letter under templates/ (#3636) has
   // no upstream counterpart by construction, so it always "differs from
@@ -4118,6 +4617,17 @@ export function revertPaths(paths, protectedPaths = new Set(), ctx = {}) {
   const runGit = ctx.git || git;
   const root = ctx.root || ROOT;
   const exclude = ctx.exclude || [];
+=======
+  const root = ctx.root || ROOT;
+  return [...new Set(atRisk)]
+    .filter((file) => existsSync(join(root, ...file.split('/'))))
+    .sort();
+}
+
+export function revertPaths(paths, protectedPaths = new Set(), ctx = {}) {
+  const runGit = ctx.git || git;
+  const root = ctx.root || ROOT;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (paths.length === 0) return;
   const stranded = [];
   const unchecked = [];
@@ -4130,6 +4640,7 @@ export function revertPaths(paths, protectedPaths = new Set(), ctx = {}) {
   // `git checkout HEAD -- <path>` resets both the index and the worktree
   // to the pre-update commit, which is the correct rollback target.
   for (const p of paths) {
+<<<<<<< HEAD
     const pathspec = p.endsWith('/') ? p.slice(0, -1) : p;
     // The update checked a directory out with `:(exclude)` for each preserved
     // file under it (#2337), so a preserved file with an uncommitted edit kept
@@ -4169,6 +4680,76 @@ export function revertPaths(paths, protectedPaths = new Set(), ctx = {}) {
           }
         }
       }
+=======
+    try {
+      runGit('checkout', 'HEAD', '--', p);
+    } catch (err) {
+      const pathspec = p.endsWith('/') ? p.slice(0, -1) : p;
+      // Only remove if the path genuinely doesn't exist in HEAD.
+      // Other errors (permissions, corrupt refs) should re-throw.
+      let existsInHead = true;
+      try { runGit('cat-file', '-e', `HEAD:${pathspec}`); } catch { existsInHead = false; }
+      if (existsInHead) throw err;
+      // Path was newly introduced by the update — remove it so the
+      // working tree is consistent with HEAD.
+      try { runGit('rm', '-r', '-f', '--ignore-unmatch', '--', pathspec); } catch { /* ignore */ }
+      try { rmSync(join(root, pathspec), { recursive: true, force: true }); } catch { /* already gone */ }
+    }
+    // A directory pathspec that exists in HEAD checks out cleanly above, so the
+    // catch never runs — but `git checkout HEAD -- docs/` only restores files
+    // HEAD already knows about. Files the update introduced *under* that
+    // directory are not in HEAD, so they survive the rollback as staged
+    // additions and the tree is left dirtier than before the update (#2015).
+    removeAdditionsNotInHead(p, protectedPaths, ctx);
+  }
+}
+
+/**
+ * Delete files staged as additions relative to HEAD under a pathspec.
+ *
+ * Complements `git checkout HEAD -- <path>`, which restores tracked content but
+ * never removes paths HEAD does not contain. Only additions are considered, so
+ * a user file that merely changed is untouched.
+ *
+ * @param {string} pathspec - SYSTEM_PATHS entry (file or directory).
+ * @param {Set<string>} protectedPaths - Paths already dirty/staged BEFORE the
+ *   update ran; never deleted, so a rollback cannot destroy the user's own
+ *   pre-existing staged work under a system pathspec (#2015).
+ * @param {{git?: typeof git, root?: string}} [ctx] - Testability seam: the git
+ *   runner (defaults to the module `git`, bound to ROOT) and the working-tree
+ *   root used for filesystem deletes. Production always uses the defaults; only
+ *   the behavioral rollback test overrides them to drive a throwaway repo.
+ */
+export function removeAdditionsNotInHead(pathspec, protectedPaths = new Set(), ctx = {}) {
+  const runGit = ctx.git || git;
+  const root = ctx.root || ROOT;
+  const spec = pathspec.endsWith('/') ? pathspec.slice(0, -1) : pathspec;
+  let added = '';
+  try {
+    // -z: NUL-delimited, unquoted output, so paths containing spaces or even
+    // newlines survive intact — `split('\n').trim()` would mangle them.
+    added = runGit('diff', '--cached', '-z', '--name-only', '--diff-filter=A', 'HEAD', '--', spec);
+  } catch {
+    // No HEAD yet, or an unreadable pathspec — nothing safe to clean up.
+    return;
+  }
+  for (const file of added.split('\0').filter(Boolean)) {
+    // Never touch something the user already had staged before the update —
+    // only additions THIS update introduced (#2015 review: no data loss).
+    if (protectedPaths.has(file)) continue;
+    let removed = false;
+    try {
+      runGit('rm', '-f', '--ignore-unmatch', '--', file);
+      removed = true;
+    } catch {
+      // Index removal failed (lock/permission). Leave both the index entry AND
+      // the worktree file in place and keep rolling back the rest — deleting
+      // the worktree copy now would strand a staged addition with no file.
+      console.error(`Rollback: could not unstage ${file}; leaving it untouched.`);
+    }
+    if (removed) {
+      try { rmSync(join(root, file), { force: true }); } catch { /* already gone */ }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
     // A directory pathspec that exists in HEAD checks out cleanly above, so the
     // catch never runs — but `git checkout HEAD -- docs/` only restores files
@@ -4246,6 +4827,7 @@ export function restoreAfterFailedUpdate(paths, protectedPaths, { what, ...ctx }
   }
 }
 
+<<<<<<< HEAD
 /**
  * Put a saved copy's bytes back at a worktree path without following a link.
  *
@@ -5021,11 +5603,14 @@ function rejectDirectories(paths, root) {
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Git's "exclude this from the pathspec" magic prefix. Preserved files are held
 // out of the checkout, the staging and the scoped commit with it, so the one
 // place that has to recognise such an entry again — the index-commit guard —
 // reads the prefix from here rather than re-spelling it.
 const EXCLUDE_PATHSPEC_PREFIX = ':(exclude)';
+<<<<<<< HEAD
 const LITERAL_EXCLUDE_PATHSPEC_PREFIX = ':(exclude,literal)';
 
 /**
@@ -5061,6 +5646,8 @@ export function stagingFileList(pathsToStage, preserved = [], ref = 'FETCH_HEAD'
   const positives = pathsToStage.filter((spec) => !spec.startsWith(EXCLUDE_PATHSPEC_PREFIX));
   return expandToShippedFiles(positives, ref, ctx).filter((path) => !preservedSet.has(path));
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * Staged paths that are NOT covered by `owned`.
@@ -5106,6 +5693,7 @@ export function stagedPathsOutside(owned, preserved = [], run = (...args) => git
   // work into the commit, which is the exact #915 bug 2 regression this guard
   // exists to prevent. NUL-delimited output is unambiguous and unquoted.
   const staged = run('diff', '--cached', '--name-only', '-z');
+<<<<<<< HEAD
   return pathsOutsideUpdate(staged, owned, preserved);
 }
 
@@ -5116,6 +5704,9 @@ export function unstagedPathsOutside(owned, preserved = [], run = (...args) => g
 
 function pathsOutsideUpdate(listed, owned, preserved) {
   if (!listed) return [];
+=======
+  if (!staged) return [];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const files = new Set();
   const dirs = [];
@@ -5129,12 +5720,17 @@ function pathsOutsideUpdate(listed, owned, preserved) {
   // `git diff --name-only` / `git ls-files`, which never emit directories.
   const preservedFiles = new Set(preserved);
 
+<<<<<<< HEAD
   return listed.split('\0')
+=======
+  return staged.split('\0')
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     .filter(path => path !== '')
     .filter(path => preservedFiles.has(path)
       || (!files.has(path) && !dirs.some(dir => path.startsWith(dir))));
 }
 
+<<<<<<< HEAD
 /**
  * Whether any of these paths is an input to the compiled dashboard: a Go
  * source, or the go.mod/go.sum that pin its dependencies. A dependency bump
@@ -5163,6 +5759,9 @@ export function dashboardBinaryName(platform = process.platform) {
 }
 
 function dashboardInputsChangedSinceHead() {
+=======
+function dashboardGoSourcesChanged() {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   try {
     const changed = git('diff', '--name-only', 'HEAD', '--', 'dashboard');
     return dashboardBuildInputsChanged(changed.split('\n'));
@@ -6407,8 +7006,160 @@ export function skippedBranchCommitNotice({
   ].join('\n');
 }
 
+// ── .gitignore RECONCILE ────────────────────────────────────────
+
+// The header the appended block is written under. Purely cosmetic: the
+// reconciler keys off pattern presence, never off this marker, so a user who
+// deletes or moves it loses nothing.
+const GITIGNORE_BLOCK_HEADER = [
+  '# Added by career-ops update-system.mjs.',
+  '# System-owned ignore rules that were missing from this file. Your own rules',
+  '# are never modified, reordered or removed: the updater only appends patterns',
+  '# it cannot already find somewhere in this file. Reordering these lines, or',
+  '# moving them elsewhere in the file, is safe and will not bring them back.',
+  '# Deleting or commenting one out is not: they are system-owned, several of',
+  '# them guard files holding personal data, and the next update re-adds any',
+  '# that is no longer present as a live pattern.',
+];
+
+/**
+ * Read a blob from a git ref verbatim, with no trimming.
+ *
+ * `gitQuiet()` calls `.trim()` on stdout, which is right for the SHAs and
+ * pathspecs every other caller reads and wrong for file CONTENT: it strips a
+ * significant backslash-escaped trailing space from the blob's final line, and
+ * the final newline with it. For .gitignore that silently defeats the verbatim
+ * guarantee reconcileGitignore() is built on, at the one line most likely to be
+ * a freshly appended rule.
+ *
+ * @param {string} spec - A `<ref>:<path>` blob spec, e.g. `FETCH_HEAD:.gitignore`.
+ * @returns {string} The blob's exact bytes as UTF-8, untrimmed.
+ */
+function gitShowRaw(spec) {
+  const args = ['show', spec];
+  const timeout = gitTimeoutMs(args);
+  try {
+    return execFileSync('git', args, {
+      cwd: ROOT, encoding: 'utf-8', timeout, stdio: ['pipe', 'pipe', 'pipe'],
+    });
+  } catch (err) {
+    if (isTimeoutLikeError(err)) {
+      throw new Error(`${describeGitCommand(args)} timed out after ${timeoutSeconds(timeout)}s. If your network is slow, retry or set ${gitTimeoutEnvVar(args)} to a larger value.`);
+    }
+    throw err;
+  }
+}
+
+/**
+ * Write .gitignore atomically: temp file on the same filesystem, then rename.
+ *
+ * writeFileSync opens with O_TRUNC, so a crash or I/O error partway through
+ * leaves the file empty or half-written. For most files that is an annoyance.
+ * For this one it un-ignores everything the truncated portion covered, turning
+ * a failed update into exactly the exposure the file exists to prevent, and
+ * doing it silently. Mirrors discover-ats.mjs and followup-seed.mjs.
+ *
+ * @param {string} filePath - Absolute path to write.
+ * @param {string} content - Full file content.
+ * @returns {void}
+ */
+function writeGitignoreAtomic(filePath, content) {
+  const tmpPath = `${filePath}.tmp-${process.pid}`;
+  try {
+    writeFileSync(tmpPath, content);
+    renameSync(tmpPath, filePath);
+  } catch (err) {
+    // The original is still intact: the rename either happened or it did not.
+    try { rmSync(tmpPath, { force: true }); } catch { /* already gone */ }
+    throw err;
+  }
+}
+
+/**
+ * Reconcile a local .gitignore against the upstream one by appending only the
+ * system-owned patterns it is missing.
+ *
+ * .gitignore cannot join SYSTEM_PATHS: unlike every other system file it is
+ * co-owned. Users add their own rules to it, and the raw `git checkout` the
+ * update stage performs would delete those silently, which is a worse bug than
+ * the one this fixes. So it gets the append-if-missing treatment
+ * agent-inbox.mjs:ensureGitignored() already applies to its own single rule,
+ * generalized to the whole upstream rule set.
+ *
+ * Deliberately append-only. An upstream rule that was REMOVED or REWRITTEN
+ * (e.g. `*.bak` becoming `*.bak*`) leaves the superseded line in place, because
+ * there is no way to tell a stale system rule from a user rule the same shape.
+ * A redundant ignore rule is harmless; deleting a user's is not.
+ *
+ * Ordering caveat: missing patterns are appended at the end in upstream order,
+ * which preserves each negation's position relative to the pattern it negates
+ * *within the appended block*. A user-authored negation earlier in the file can
+ * still be overridden by a newly appended pattern, since later lines win in
+ * .gitignore. That is the correct precedence for a system rule, and it is the
+ * only ordering that does not require rewriting lines we do not own.
+ *
+ * @param {string} localText - Current .gitignore content.
+ * @param {string} upstreamText - Upstream .gitignore content (FETCH_HEAD).
+ * @returns {{ text: string, added: string[] }} Reconciled content and the
+ *   patterns appended. `added` is empty and `text` is byte-identical to
+ *   `localText` when nothing was missing, which is what makes repeated runs
+ *   idempotent and keeps a no-op update out of the commit.
+ */
+export function reconcileGitignore(localText, upstreamText) {
+  // One set for both patterns and comments. A comment can never collide with a
+  // pattern (only comments start with '#'), so membership answers both "does
+  // this install already have this rule?" and "has this rationale block already
+  // been copied by an earlier update?" with no second structure to keep in sync.
+  const seen = new Set(localText.split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== ''));
+
+  const block = [];
+  const added = [];
+  let pendingComments = [];
+  for (const raw of upstreamText.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line === '') { pendingComments = []; continue; }
+    if (line.startsWith('#')) { pendingComments.push([raw, line]); continue; }
+    if (seen.has(line)) { pendingComments = []; continue; }
+    // Carry the rule's own rationale across with it. Several of these comments
+    // are the only record of WHY a path is ignored (which ones hold PII, why a
+    // glob has a trailing `*`), and an install that gets the pattern without
+    // the reason is one edit away from removing it as noise.
+    for (const [rawComment, comment] of pendingComments) {
+      if (!seen.has(comment)) { block.push(rawComment); seen.add(comment); }
+    }
+    pendingComments = [];
+    // Emitted verbatim, compared normalized. A pattern whose trailing space is
+    // backslash-escaped (`secret\ `) is significant in .gitignore and would be
+    // corrupted by writing back the trimmed form used for matching.
+    block.push(raw);
+    added.push(line);
+    // Guard against an upstream file that lists the same pattern twice.
+    seen.add(line);
+  }
+
+  if (added.length === 0) return { text: localText, added };
+
+  // Match the local file's dominant line ending. A checkout on Windows under
+  // `core.autocrlf=true` leaves CRLF on disk, and appending LF-only lines to it
+  // makes `git diff` show the whole file as changed.
+  const crlfCount = (localText.match(/\r\n/g) || []).length;
+  const lfCount = (localText.match(/\n/g) || []).length - crlfCount;
+  const eol = crlfCount > lfCount ? '\r\n' : '\n';
+  const body = [...GITIGNORE_BLOCK_HEADER, ...block].join(eol);
+  // localText is concatenated verbatim, never trimmed. A local rule whose
+  // trailing space is backslash-escaped is significant, and stripping it would
+  // MODIFY a user's line, which is the one thing this function promises not to
+  // do. Only the separator varies: none for an empty file, one EOL when the
+  // file already ends in a newline, two when it does not.
+  const separator = localText === ''
+    ? ''
+    : (/\r?\n$/.test(localText) ? eol : `${eol}${eol}`);
+  return { text: `${localText}${separator}${body}${eol}`, added };
+}
+
 // ── APPLY ───────────────────────────────────────────────────────
 
+<<<<<<< HEAD
 /**
  * Whether apply() should trust CAREER_OPS_UPDATE_TARGET_REF from the
  * environment for this invocation, rather than resolving a fresh ref via
@@ -6439,6 +7190,16 @@ export function skippedBranchCommitNotice({
 export function trustsEnvTargetRef(authenticatedReexec, legacyReexec) {
   return authenticatedReexec || legacyReexec;
 }
+=======
+async function apply() {
+  const local = localVersion();
+  // --force overwrites system files this install edited locally (#2337). The
+  // env var carries the flag across the self-reexec, which re-invokes the
+  // TARGET updater as `update-system.mjs apply` with a fixed argv.
+  const updateForce = process.argv.includes('--force') || process.env.CAREER_OPS_UPDATE_FORCE === '1';
+  const initialStatusPaths = new Set(gitStatusEntries().map(entry => entry.path));
+  const isReexec = process.env.CAREER_OPS_UPDATE_REEXEC === '1';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 async function apply() {
   assertOwnGitToplevel();
@@ -6822,6 +7583,7 @@ async function apply() {
             // marker was introduced; only the authenticated child receives it.
             CAREER_OPS_UPDATE_REEXEC: '1',
             CAREER_OPS_UPDATE_BACKUP_BRANCH: backupBranch,
+<<<<<<< HEAD
             CAREER_OPS_UPDATE_TARGET_REF: targetRef,
             // The child must install the tree this parent pinned and verified,
             // not whatever its own fetch of targetRef happens to resolve.
@@ -6832,6 +7594,9 @@ async function apply() {
             // Keep the legacy confirmation channel for older target updaters;
             // this process still requires the authenticated marker above.
             CAREER_OPS_UPDATE_CONFIRM: '1',
+=======
+            ...(updateForce ? { CAREER_OPS_UPDATE_FORCE: '1' } : {}),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           },
         });
         return;
@@ -6879,6 +7644,7 @@ async function apply() {
     const updated = [];
 
     // 3a. Keep bootstrap paths as a fallback for very old targets, but the
+<<<<<<< HEAD
     // target's SYSTEM_PATHS is now the source of truth for new files.
     // Being the source of truth stops at the user layer. The filter runs over the
     // MERGED list, not just remoteSystemPaths: by the time this code executes it is
@@ -6911,8 +7677,99 @@ async function apply() {
       for (const path of refused) console.log(`  ${path}`);
       console.log('Your files were NOT touched. Please report this — it is a manifest error.');
       console.log('');
+=======
+    // target updater's SYSTEM_PATHS is now the source of truth for new files.
+    const updatePaths = mergePathLists(SYSTEM_PATHS, remoteSystemPaths, BOOTSTRAP_PATHS);
+
+    // 3b. Local edits to system files (#2337). The checkout is a raw overwrite,
+    // so anything this install fixed locally and upstream has not adopted is
+    // about to vanish silently. Default is to KEEP the local version and say
+    // so; `--force` overwrites. Either way a .bak of the local content is
+    // written first, so the fix is recoverable even from the forced path.
+    const preservedPaths = [];
+    const atRisk = locallyModifiedSystemFiles(updatePaths, 'FETCH_HEAD');
+    if (atRisk.length > 0) {
+      console.log('');
+      console.log(`${atRisk.length} system file(s) differ from upstream because THIS install changed them:`);
+      for (const file of atRisk) {
+        const backup = `${join(ROOT, ...file.split('/'))}.bak`;
+        try {
+          copyFileSync(join(ROOT, ...file.split('/')), backup);
+          console.log(`  ${file}  (local copy saved: ${file}.bak)`);
+        } catch (err) {
+          // A .bak we could not write is worth saying out loud, but it must not
+          // abort the update — the file itself is still listed either way.
+          console.log(`  ${file}  (could not write ${file}.bak: ${err.message})`);
+        }
+      }
+      if (updateForce) {
+        console.log('--force: overwriting them with the upstream version.');
+      } else {
+        preservedPaths.push(...atRisk);
+        console.log('Keeping your versions. They will NOT receive upstream changes.');
+        console.log('Re-run with `node update-system.mjs apply --force` to take the upstream version instead.');
+      }
+      console.log('');
+    }
+    // Excluding by pathspec keeps the index and the working tree in agreement:
+    // checking out and restoring afterwards would leave the index holding the
+    // upstream blob, so the scoped commit below would record the very content
+    // the user asked to keep out.
+    const preserveSpecs = preservedPaths.map((file) => `${EXCLUDE_PATHSPEC_PREFIX}${file}`);
+
+    const preservedSet = new Set(preservedPaths);
+
+    const skippedPaths = [];
+    for (const path of updatePaths) {
+      // `git checkout <ref> -- <path> :(exclude)<path>` errors with "did not
+      // match any file(s)" when the exclusions cancel the whole pathspec — and
+      // that error is indistinguishable from a genuine failure at the catch
+      // below, so it would abort the entire update. Skip the entry instead when
+      // nothing would be left to check out. Only entries that actually contain
+      // a preserved file pay for the extra ls-tree, normally none.
+      if (preservedSet.size > 0) {
+        const preservedHere = preservedPaths.filter((f) => (path.endsWith('/') ? f.startsWith(path) : f === path));
+        if (preservedHere.length > 0) {
+          let upstreamFiles = [];
+          try {
+            upstreamFiles = gitQuiet('ls-tree', '-r', '--name-only', 'FETCH_HEAD', '--', path)
+              .split('\n').map((f) => f.trim()).filter(Boolean);
+          } catch {
+            // Unreadable entry — fall through to the normal checkout, which
+            // reports the real failure with its own diagnostics.
+          }
+          if (upstreamFiles.length > 0 && upstreamFiles.every((f) => preservedSet.has(f))) continue;
+        }
+      }
+      try {
+        // stderr is piped rather than inherited here. A path absent upstream is
+        // an EXPECTED skip (a stale manifest entry such as `.gemini/commands/`),
+        // but execFileSync inherits stderr by default, so git printed
+        // `error: pathspec '...' did not match any file(s) known to git`
+        // immediately before the success banner — which reads as a failed
+        // update and sends people chasing the wrong root cause (#1998).
+        gitQuiet('checkout', 'FETCH_HEAD', '--', path, ...preserveSpecs);
+        updated.push(path);
+      } catch (err) {
+        // A path genuinely absent upstream is the expected skip. But the catch
+        // also caught timeouts, permission errors, and repo corruption and
+        // reported them as skips too — letting a partial update reach the
+        // success banner (#1998). Confirm the path is actually absent from
+        // FETCH_HEAD before treating the failure as benign; otherwise rethrow.
+        const spec = path.endsWith('/') ? path.slice(0, -1) : path;
+        let absentUpstream = false;
+        try { gitQuiet('cat-file', '-e', `FETCH_HEAD:${spec}`); }
+        catch { absentUpstream = true; }
+        if (!absentUpstream) throw err;
+        skippedPaths.push(path);
+      }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+    }
+    if (skippedPaths.length > 0) {
+      console.log(`Skipped ${skippedPaths.length} path(s) absent upstream: ${skippedPaths.join(', ')}`);
     }
 
+<<<<<<< HEAD
     // Read the active template defaults BEFORE checkout. A configured variant
     // can be present upstream under the same filename; in that case the
     // generic locallyModifiedSystemFiles() baseline check may no longer flag
@@ -7308,10 +8165,112 @@ async function apply() {
             console.log(`Pruned stale system file: ${f}`);
           } catch (err) {
             console.error(`Failed to prune stale system file ${f}: ${err.message}`);
+=======
+    // tests/ and test-fixtures/ are both auto-discovered and EXECUTED
+    // (tests/**/*.test.mjs run directly; test-fixtures/upgrade/<state>/ dirs are
+    // enumerated by seed-fixture.mjs's listStates() and exercised by its
+    // --self-test, which fails if a stale state lacks expected.json/required
+    // files). Stale files left behind by upstream renames would run twice,
+    // crash the suite, or make the self-test iterate a state that no longer
+    // ships upstream. `git checkout` never deletes upstream-removed files (see
+    // the limitation note in rollback below) — prune tracked extras against
+    // FETCH_HEAD. Only git-tracked files are removed: a user's untracked local
+    // experiments in these dirs are never touched.
+    for (const prunePrefix of ['tests/', 'test-fixtures/']) {
+      try {
+        let remoteFiles = new Set();
+        try {
+          remoteFiles = new Set(
+            git('ls-tree', '-r', '--name-only', 'FETCH_HEAD', '--', prunePrefix)
+              .split('\n').filter(Boolean).map((p) => p.replace(/\\/g, '/'))
+          );
+        } catch {
+          // The dir may not exist in older targets (ls-tree throws) — nothing
+          // to prune. This is the only expected-and-silent failure here.
+        }
+        // An empty set means FETCH_HEAD has no such dir at all (older target, or
+        // ls-tree quietly returning nothing) — pruning against it would delete
+        // every local file under the prefix. Only prune when the remote actually
+        // ships the directory.
+        if (remoteFiles.size > 0) {
+          const localFiles = git('ls-files', '--', prunePrefix).split('\n').filter(Boolean);
+          for (const f of localFiles) {
+            if (!remoteFiles.has(f.replace(/\\/g, '/'))) {
+              // Per-file isolation: one failed unlink (locked file, permissions)
+              // must not abort pruning the rest.
+              try {
+                unlinkSync(join(ROOT, f));
+                // Raw path only: `updated` entries are reused as git pathspecs by
+                // revertPaths() and the scoped commit below. Pushed only after a
+                // successful unlink so failed deletions never enter `updated`.
+                updated.push(f);
+                console.log(`Pruned stale file: ${f}`);
+              } catch (err) {
+                console.error(`Failed to prune stale file ${f}: ${err.message}`);
+              }
+            }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           }
+        }
+      } catch (err) {
+        // Unexpected failure (e.g. ls-files threw) — surface it instead of
+        // silently skipping the prune step.
+        console.error(`Stale-file prune step failed for ${prunePrefix}: ${err.message}`);
+      }
+    }
+
+    // 3c. Reconcile .gitignore (#2756). Every other system file is checked out
+    // above; this one cannot be, because it is the one system file users also
+    // write to. A raw checkout would delete their rules silently — the same
+    // failure shape as the bug being fixed. Append what is missing, touch
+    // nothing else. The consequence of skipping it entirely for 43 releases was
+    // that new ignore rules never reached an existing install, so a candidate's
+    // CV or tracker could sit unignored in a fork after a reflexive `git add .`
+    // — exactly what tests/user-layer-gitignored.test.mjs exists to prevent,
+    // and what it could only prevent inside this repository.
+    try {
+      const gitignorePath = join(ROOT, '.gitignore');
+      const upstreamGitignore = gitShowRaw('FETCH_HEAD:.gitignore');
+      // Uncommitted local edits to .gitignore are the user's, and that is a
+      // routine state rather than an exotic one: agent-inbox.mjs's own
+      // ensureGitignored() appends a rule without committing it. Such a file
+      // must stay OUT of `updated`, for the two reasons #2337 established for
+      // system files. `updated` is the rollback pathspec, and revertPaths()
+      // runs a bare `git checkout HEAD -- <path>` whose protectedPaths guard
+      // covers only newly ADDED files, so a tracked .gitignore would be hard
+      // reset and the user's uncommitted rules destroyed. `updated` is also the
+      // commit pathspec, so their edit would be swept in under an "auto-update
+      // system files" message. The reconciled rules are live on disk either
+      // way, which is all that ignoring actually requires.
+      const gitignoreWasDirty = initialStatusPaths.has('.gitignore');
+      const trackGitignore = () => {
+        if (!gitignoreWasDirty) {
+          updated.push('.gitignore');
+          return;
+        }
+        console.log('.gitignore had uncommitted local changes. The new rules are applied but left');
+        console.log('  unstaged, so they land in your own commit rather than in this update.');
+      };
+      if (!existsSync(gitignorePath)) {
+        // No local file at all (deleted by hand, or a checkout predating it).
+        // Nothing is co-owned yet, so the upstream copy can be written whole.
+        // Written exactly as upstream has it. The read is untrimmed, so the blob
+        // already carries its own final newline; the guard is only for a blob that
+        // somehow lacks one.
+        const seed = upstreamGitignore.endsWith('\n') ? upstreamGitignore : `${upstreamGitignore}\n`;
+        writeGitignoreAtomic(gitignorePath, seed);
+        trackGitignore();
+        console.log('Restored .gitignore (it was missing).');
+      } else {
+        const { text, added } = reconcileGitignore(readFileSync(gitignorePath, 'utf-8'), upstreamGitignore);
+        if (added.length > 0) {
+          writeGitignoreAtomic(gitignorePath, text);
+          trackGitignore();
+          console.log(`.gitignore: appended ${added.length} missing rule(s): ${added.join(', ')}`);
         }
       }
     } catch (err) {
+<<<<<<< HEAD
       console.error(`Stale system-file prune step failed: ${err.message}`);
     }
 
@@ -7370,6 +8329,12 @@ async function apply() {
       // skip here is precisely how the original bug stayed invisible.
       console.error(`Could not reconcile .gitignore: ${err.message}`);
       console.error(`Your own rules were left untouched. Compare manually with: git diff ${targetCommit} -- .gitignore`);
+=======
+      // Never abort an update over this, but never swallow it either: a silent
+      // skip here is precisely how the original bug stayed invisible.
+      console.error(`Could not reconcile .gitignore: ${err.message}`);
+      console.error('Your own rules were left untouched. Compare manually with: git diff FETCH_HEAD -- .gitignore');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
 
     // Lazy import: keep update-system.mjs self-loading (see the top-of-file
@@ -7396,8 +8361,13 @@ async function apply() {
       // (e.g. writing-samples/README.md is system-owned doc inside a user dir).
       const changed = gitStatusEntries()
         .map((entry) => entry.path)
+<<<<<<< HEAD
         .filter((file) => !initialStatusPaths.has(file) && !generatedBackupPaths.has(file));
       for (const file of userLayerViolations(changed, updatePaths, manifestUserPaths)) {
+=======
+        .filter((file) => !initialStatusPaths.has(file));
+      for (const file of userLayerViolations(changed, updatePaths, effectiveUserPaths())) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         console.error(`SAFETY VIOLATION: User file was modified: ${file}`);
         violatedUserPaths.add(file);
       }
@@ -7411,7 +8381,11 @@ async function apply() {
       // index entry back (restoreWrittenDirtyState reports its own failures).
       const revertFailures = [];
       try {
+<<<<<<< HEAD
         revertPaths(updated, initialStatusPaths, { exclude: restoreExclusions });
+=======
+        revertPaths(updated, initialStatusPaths);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       } catch (revertErr) {
         revertFailures.push(revertErr.message);
       }
@@ -7449,7 +8423,11 @@ async function apply() {
       const violation = new Error('Update aborted: user files were touched.');
       const revertFailures = [];
       try {
+<<<<<<< HEAD
         revertPaths([...updated], initialStatusPaths, { exclude: restoreExclusions });
+=======
+        revertPaths([...updated], initialStatusPaths);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       } catch (revertErr) {
         revertFailures.push(revertErr.message);
       }
@@ -7484,6 +8462,7 @@ async function apply() {
     rebuildDashboardBinaryIfNeeded();
 
     // 7. Commit the update
+<<<<<<< HEAD
     // The version this run VERIFIED and installed, not whatever VERSION happens
     // to say now. Re-reading disk reports the target only when the checkout
     // reached VERSION at all: a VERSION this install had edited locally is a
@@ -7491,12 +8470,16 @@ async function apply() {
     // `v1.26.0 → v1.26.0` — the very line #3052 reports as the symptom, from
     // the succeeding path rather than the failing one.
     const remote = targetVersion;
+=======
+    const remote = localVersion(); // Re-read after checkout updated VERSION
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Files deliberately left untouched are excluded from the staging pathspec
     // too: this update did not change them, so an "auto-update system files"
     // commit must not sweep the user's local edit in under its message (#2337).
     const pathsToStage = [...updated, ...preserveSpecs];
     const dismissFile = join(ROOT, '.update-dismissed');
     if (existsSync(dismissFile)) {
+<<<<<<< HEAD
       // Only stage the marker when git actually tracks it. It is gitignored by
       // default, so on a stock checkout it is not in the index — and `git add`
       // on a deleted, never-tracked path is a fatal "pathspec did not match any
@@ -7515,11 +8498,16 @@ async function apply() {
       const dismissMarkerTracked = isTracked('.update-dismissed');
       unlinkSync(dismissFile);
       if (dismissMarkerTracked) pathsToStage.push('.update-dismissed');
+=======
+      unlinkSync(dismissFile);
+      pathsToStage.push('.update-dismissed');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
 
     // Which commit form was used, so the failure path can suggest the matching
     // recovery command. Declared outside the try because the catch reads it.
     let usedIndexCommit = false;
+<<<<<<< HEAD
     // Keep the closing summary consistent with a withheld commit.
     let skippedBranchCommit = false;
 
@@ -7534,6 +8522,8 @@ async function apply() {
     // staged. preservedSet is the same Set built at the top of apply(), and the
     // expansion reads the pinned target rather than re-resolving FETCH_HEAD.
     const expandedPathsToStage = stagingFileList(pathsToStage, preservedSet, targetCommit);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     try {
       prepareMaterializedSkillEntrypointsForStage(materializedSkillEntrypoints);
@@ -7549,7 +8539,11 @@ async function apply() {
       // …but the pathspec form builds the commit from the WORKING TREE for those
       // paths rather than from the index. Where `core.fileMode` is false — the
       // default on Windows — the working tree cannot express the executable bit,
+<<<<<<< HEAD
       // so a mode change that `git checkout <target> -- <path>` just staged is
+=======
+      // so a mode change that `git checkout FETCH_HEAD -- <path>` just staged is
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       // dropped from the commit and left sitting in the index. The install is
       // dirty the instant a "clean" update finishes, and stays dirty, because
       // every later update re-stages the same mode and drops it again.
@@ -7561,6 +8555,7 @@ async function apply() {
       // staged. Content is committed identically either way; only the mode bits
       // ride on the index-based path.
       //
+<<<<<<< HEAD
       // Ownership is judged on the EXPANDED list, not the manifest spelling:
       // staging expands a slashless directory entry to its concrete shipped
       // files, and git's name-only output reports those files — the original
@@ -7599,27 +8594,60 @@ async function apply() {
       } else if (branchDecision.commit) {
         commitPathspecs(updateCommitMessage(remote, overlayMerges.map((r) => r.file)), expandedPathsToStage, { literal: true });
         clearStagedUpdate();
+=======
+      // `pathsToStage` is a git PATHSPEC list, not a path list: the preserved
+      // entries in it are `:(exclude)<path>`, which match no staged path at all.
+      // Handing them to the guard as owned paths would leave a preserved file
+      // claimed by its enclosing owned directory (`providers/` covering
+      // `providers/acme.mjs`) — so strip the exclusions out and pass the
+      // preserved list separately, where preservation outranks ownership.
+      const ownedPaths = pathsToStage.filter((spec) => !spec.startsWith(EXCLUDE_PATHSPEC_PREFIX));
+      const unrelated = stagedPathsOutside(
+        [...ownedPaths, ...materializedSkillEntrypoints],
+        preservedPaths,
+      );
+      usedIndexCommit = unrelated.length === 0;
+      if (usedIndexCommit) {
+        git('commit', '-m', `chore: auto-update system files to v${remote}`);
+      } else {
+        git('commit', '-m', `chore: auto-update system files to v${remote}`, '--', ...pathsToStage);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       }
     } catch (e) {
       let commitFailed = false;
       try {
         const entries = gitStatusEntries();
         const changedPaths = new Set(entries.map(entry => entry.path));
+<<<<<<< HEAD
         const allTargetPaths = [
           ...expandedPathsToStage.filter((spec) => !spec.startsWith(EXCLUDE_PATHSPEC_PREFIX)),
           ...materializedSkillEntrypoints,
         ];
+=======
+        const allTargetPaths = [...pathsToStage, ...materializedSkillEntrypoints];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         commitFailed = allTargetPaths.some(p => changedPaths.has(p));
       } catch (err) {
         commitFailed = true;
       }
 
       if (commitFailed) {
+<<<<<<< HEAD
+=======
+        const allTargetPaths = [...pathsToStage, ...materializedSkillEntrypoints];
+        const pathspec = allTargetPaths.map(p => `'${p.replace(/'/g, "'\\''")}'`).join(' ');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         // Print the command matching the path actually taken. Suggesting the
         // pathspec form after the index form was selected would tell the user to
         // run the very thing that drops the staged mode bits — a recovery step
         // that quietly reintroduces the bug it is recovering from.
+<<<<<<< HEAD
         const recovery = updateCommitCommand(remote, usedIndexCommit, expandedPathsToStage, { pathspecFile: e.pathspecFile });
+=======
+        const recovery = usedIndexCommit
+          ? `git commit -m "chore: auto-update system files to v${remote}"`
+          : `git commit -m "chore: auto-update system files to v${remote}" -- ${pathspec}`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         throw new Error(
           `Update commit failed (files may be staged but not committed).\n` +
           `    Error: ${e.message.split('\n')[0]}\n` +
@@ -7628,6 +8656,27 @@ async function apply() {
         );
       }
       // Otherwise, genuinely nothing to commit (already up to date)
+<<<<<<< HEAD
+=======
+    }
+
+    // Verify the update actually produced a coherent install before claiming
+    // success. A client whose local manifest predates the target checks out
+    // only the paths ITS OWN manifest lists, so everything added upstream since
+    // is silently absent and the next script dies with ERR_MODULE_NOT_FOUND.
+    // Re-running apply fixes it (the first pass did update update-system.mjs
+    // itself, so the second pass uses the target manifest) — but only if the
+    // user is told, instead of being shown "Update complete" (#1998).
+    const unmaterialized = missingFromTargetManifest(remoteSystemPaths);
+    if (unmaterialized.length > 0) {
+      console.error(`\nUpdate incomplete: v${local} → v${remote}`);
+      console.error(`${unmaterialized.length} path(s) from the target manifest were not checked out:`);
+      for (const path of unmaterialized) console.error(`  ${path}`);
+      console.error('\nThis happens when the installed updater predates the paths the target adds.');
+      console.error('Run `node update-system.mjs apply` again — the updater itself is now current,');
+      console.error('so the second pass uses the target manifest and picks up what this one missed.');
+      process.exit(1);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
 
     // Record each overlaid file's next merge ancestor (#4326): the target's
@@ -7702,6 +8751,11 @@ async function apply() {
       // Retention housekeeping must not turn a finished update into a failed one.
       console.error(`Updater warning: could not remove old backup branches (${err.message}).`);
     }
+
+    console.log('\n-- The CareerOps Manifesto ------------------------------');
+    console.log('A new way of job searching is taking shape. You are');
+    console.log('already practicing it. Read it, sign it if you want to help:');
+    console.log('    npm run manifesto  ·  https://career-ops.org/manifesto?utm_source=updater');
 
   } finally {
     // Remove lock
@@ -8270,7 +9324,11 @@ if (isCli) {
       case 'rollback': rollback(); break;
       case 'dismiss': await dismiss(); break;
       default:
+<<<<<<< HEAD
         console.log('Usage: node update-system.mjs [check [--force] [--channel main]|status|apply --confirm [--force] [--channel main] [--commit-on-branch]|rollback|dismiss [--version X.Y.Z]]');
+=======
+        console.log('Usage: node update-system.mjs [check|apply [--force]|rollback|dismiss]');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         process.exit(1);
     }
   } catch (err) {

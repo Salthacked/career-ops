@@ -2,7 +2,11 @@
 // (#1837): token parsing, style-block building/sanitizing, HTML injection, and a
 // guard that the shipped templates actually read the variables with defaults.
 import { pass, fail, ROOT } from './helpers.mjs';
+<<<<<<< HEAD
 import { join, relative, isAbsolute } from 'path';
+=======
+import { join } from 'path';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { pathToFileURL } from 'url';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
@@ -11,6 +15,7 @@ console.log('\ntheme-style.mjs (dynamic PDF theming, #1837)');
 
 try {
   const {
+<<<<<<< HEAD
     styleTokensFrom, readStyleTokens, readLockedSections, buildThemeStyleBlock, injectThemeStyle,
   } = await import(pathToFileURL(join(ROOT, 'theme-style.mjs')).href);
 
@@ -22,6 +27,16 @@ try {
       && t['--job-break-inside'] === 'avoid' && t['--project-break-inside'] === 'avoid'
       && !('--font-weight' in t) && Object.keys(t).length === 10) {
     pass('styleTokensFrom maps the 10 recognized keys and ignores unknown/non-string');
+=======
+    styleTokensFrom, readStyleTokens, buildThemeStyleBlock, injectThemeStyle,
+  } = await import(pathToFileURL(join(ROOT, 'theme-style.mjs')).href);
+
+  // styleTokensFrom: recognized keys → css vars; ignore unknown/non-string/missing
+  const t = styleTokensFrom({ accent_color: '#2563eb', font_family: 'Outfit, sans-serif', font_size: '10pt', margin: '0.5in', nope: 'x', font_weight: 700 });
+  if (t['--accent-color'] === '#2563eb' && t['--font-family'] === 'Outfit, sans-serif' && t['--font-size'] === '10pt' && t['--page-margin'] === '0.5in'
+      && !('--font-weight' in t) && Object.keys(t).length === 4) {
+    pass('styleTokensFrom maps the 4 recognized keys and ignores unknown/non-string');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`styleTokensFrom => ${JSON.stringify(t)}`);
   }
@@ -31,7 +46,11 @@ try {
     fail('styleTokensFrom should return {} for null/non-object/array');
   }
 
+<<<<<<< HEAD
   // readStyleTokens & readLockedSections: from a profile file; missing file handling
+=======
+  // readStyleTokens: from a profile file; missing file → {}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-theme-'));
   try {
     const p = join(dir, 'profile.yml');
@@ -45,6 +64,7 @@ try {
     const p2 = join(dir, 'nostyle.yml'); writeFileSync(p2, 'candidate:\n  full_name: X\n');
     if (Object.keys(readStyleTokens(p2)).length === 0) pass('readStyleTokens returns {} when there is no style block');
     else fail('readStyleTokens should return {} without a style block');
+<<<<<<< HEAD
     // secondary_color round-trips through readStyleTokens the same way accent_color does
     const p3 = join(dir, 'secondary.yml');
     writeFileSync(p3, 'candidate:\n  full_name: X\nstyle:\n  secondary_color: "#111827"\n');
@@ -95,6 +115,8 @@ try {
     try { readLockedSections(pBadType); } catch (e) { if (e instanceof TypeError) threwArrNonStr = true; }
     if (threwArrNonStr) pass('readLockedSections rejects non-string array items with TypeError');
     else fail('readLockedSections should throw TypeError for non-string item in cv.locked_sections');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -130,6 +152,7 @@ try {
   if (noHead.startsWith('<style id="career-ops-dynamic-theme"')) pass('injectThemeStyle prepends the block when there is no </head>');
   else fail(`injectThemeStyle no-head => ${noHead}`);
 
+<<<<<<< HEAD
   // secondary_color round-trips through buildThemeStyleBlock/injectThemeStyle
   // the same way accent_color does (the CV template's second, previously
   // un-themed hardcoded color — see issue for the "purple can't be
@@ -147,6 +170,8 @@ try {
     fail(`injectThemeStyle secondary_color => ${secondaryInjected}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Template guard: shipped templates read the vars with :root defaults, no circular refs
   for (const tpl of ['templates/cv-template.html', 'templates/cover-letter-template.html']) {
     const src = readFileSync(join(ROOT, tpl), 'utf-8');
@@ -157,6 +182,7 @@ try {
     else fail(`${tpl}: hasRoot=${hasRoot} usesVars=${usesVars} circular=${circular}`);
   }
 
+<<<<<<< HEAD
   // Template guard (this fix): cv-template.html's second, previously hardcoded
   // color (hsl(270, 70%, 45%), used for company/institution names and the
   // header gradient's second stop) is now themeable via --secondary-color,
@@ -468,6 +494,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Regression (post-review, #1837): injectPrintPageCss's @page rule used to
   // hardcode `margin: 0.6in`, which — injected last, right before </head> — won
   // the CSS cascade over the template's own `@page { margin: var(--page-margin) }`
@@ -489,6 +517,7 @@ try {
       fail(`page-margin cascade order/value wrong: root=${rootDefaultIdx} override=${overrideIdx} pageSetup=${pageSetupIdx} usesVar=${pageSetupUsesVar}`);
     }
   }
+<<<<<<< HEAD
   // The competency-tag palette was three hardcoded literals, so a profile could
   // recolor the accents and then had nowhere to go for the tags — and a template
   // edit is reverted by every `update-system.mjs apply`. Two things must hold: the
@@ -519,6 +548,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`theme-style tests crashed: ${e.message}`);
 }

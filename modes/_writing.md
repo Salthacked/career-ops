@@ -99,7 +99,11 @@ These rules apply to ALL generated text that ends up in candidate-facing documen
 For recruiter-side risk mapping, six-second clarity, business-value bullets, and ATS reality checks, read `modes/heuristics/recruiter-side.md`.
 
 ### Avoid cliché phrases
+<<<<<<< HEAD
 _The lines below are writing guidance. `cv-voice.mjs` blocks its fixed list, `BANNED_PHRASES`. A word that appears only in §3 or §4 of `voice-dna.md` is not treated as the candidate's wording, and it is not blocked unless it is also in that fixed list._
+=======
+_If `voice-dna.md` exists, its §3 Banned List is the canonical, fuller version of this list and takes precedence. The list below is the fallback for users without that file._
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 - "passionate about" / "results-oriented" / "proven track record"
 - "leveraged" (use "used" or name the tool)
 - "spearheaded" (use "led" or "ran")
@@ -108,8 +112,11 @@ _The lines below are writing guidance. `cv-voice.mjs` blocks its fixed list, `BA
 - "in today's fast-paced world"
 - "demonstrated ability to" / "best practices" (name the practice)
 
+<<<<<<< HEAD
 PDF render, LaTeX compile, and CV Studio reject a phrase from the fixed list in `cv-voice.mjs` when it is not already in your CV, in `voice-dna.md` outside its banned list and its patterns-to-avoid section, or in the allow lists of `config/cv-facts.json`. That file is the check. A long dash is a warning. The PDF path normalizes it. LaTeX and CV Studio leave it in the text.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ### Unicode normalization for ATS
 `generate-pdf.mjs` automatically normalizes em-dashes, smart quotes, and zero-width characters to ASCII equivalents for maximum ATS compatibility. But avoid generating them in the first place.
 
@@ -122,6 +129,7 @@ PDF render, LaTeX compile, and CV Studio reject a phrase from the fixed list in 
 - "Cut p95 latency from 2.1s to 380ms" beats "improved performance"
 - "Postgres + pgvector for retrieval over 12k docs" beats "designed scalable RAG architecture"
 - Name tools, projects, and customers when allowed
+<<<<<<< HEAD
 
 ## AI-use disclosure
 
@@ -153,3 +161,5 @@ When opted in, link to `https://github.com/career-ops-hq/career-ops` if the
 channel preserves URLs. When the setting is missing or false, omit both the
 tool name and repository link, including in custom wording. Preserve the rest
 of the disclosure. Never imply the candidate authored the tool.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

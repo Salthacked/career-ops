@@ -1,7 +1,10 @@
 import { pass, fail, ROOT } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
+<<<<<<< HEAD
 import { localToday } from '../lib/local-today.mjs';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 console.log('\nUtility - company-funded');
 
@@ -353,18 +356,27 @@ try {
     return res;
   };
   try {
+<<<<<<< HEAD
     const now = new Date('2026-07-20T00:00:00Z');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const result = await mod.discoverFundedCompanies({
       dryRun: true,
       sources: ['techcrunch'],
       months: 3,
       limit: 5,
+<<<<<<< HEAD
       now,
     });
     if (
       result.companies[0]?.company === 'Acme' &&
       // Dated with the day where the user is; local-time-stamps.test.mjs pins it.
       result.generated_at === localToday(now) &&
+=======
+    });
+    if (
+      result.companies[0]?.company === 'Acme' &&
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       seenFetchOptions.every((call) => call.options?.redirect === 'manual') &&
       String(seenFetchOptions[0]?.url) === 'https://techcrunch.com/feed/' &&
       seenFetchOptions.some((call) => String(call.url) === 'https://techcrunch.com/final-feed/')
@@ -377,6 +389,7 @@ try {
     globalThis.fetch = originalFetch;
   }
 
+<<<<<<< HEAD
   // Opt-in source: siliconangle is accepted by --sources, is fetched only when
   // requested, and is not part of the default set.
   {
@@ -410,6 +423,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   globalThis.fetch = async (url, options) => {
     const res = new Response('', {
       status: 302,
@@ -467,6 +482,7 @@ try {
     globalThis.fetch = originalFetch;
   }
 
+<<<<<<< HEAD
   // A fixed `now`: the Hacker News query cutoff and the candidate window are
   // both measured back from it.
   const hnNow = new Date('2026-07-20T00:00:00Z');
@@ -474,20 +490,33 @@ try {
   const hnRequestUrls = [];
   globalThis.fetch = async (url, options) => {
     hnRequestUrls.push(String(url));
+=======
+  const recentAcme = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+  const recentBeta = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString();
+  globalThis.fetch = async (url, options) => {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const res = new Response(JSON.stringify({
       hits: [
         {
           title: 'Acme raises $25M Series A',
           url: '',
           objectID: '123',
+<<<<<<< HEAD
           created_at: '2026-07-18T10:00:00.000Z',
+=======
+          created_at: recentAcme,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           story_text: 'Acme raises funding.',
         },
         {
           title: 'Beta raises $30M Series B',
           url: 'https://techcrunch.com/beta',
           objectID: '124',
+<<<<<<< HEAD
           created_at: '2026-07-19T10:00:00.000Z',
+=======
+          created_at: recentBeta,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           story_text: 'Beta raises funding.',
         },
       ],
@@ -504,6 +533,7 @@ try {
       sources: ['hn'],
       months: 3,
       limit: 5,
+<<<<<<< HEAD
       now: hnNow,
     });
     if (hnRequestUrls.length > 0 && hnRequestUrls.every((url) => url.includes(`numericFilters=created_at_i>${hnCutoff}`))) {
@@ -511,6 +541,9 @@ try {
     } else {
       fail(`Hacker News cutoff not taken from opts.now (expected ${hnCutoff}): ${JSON.stringify(hnRequestUrls)}`);
     }
+=======
+    });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const acme = result.companies.find((c) => c.company === 'Acme');
     const beta = result.companies.find((c) => c.company === 'Beta');
     const acmeEvidence = acme?.funding.sources[0];

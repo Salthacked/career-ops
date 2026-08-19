@@ -26,7 +26,10 @@ If it returns a `.md`/`.txt`/`.html` capture with real JD text, read it with the
 
 1. **Playwright (preferred):** Most job portals (Lever, Ashby, Greenhouse, Workday) are SPAs. Use `browser_navigate` + `browser_snapshot` to render and read the JD.
    - **Opt-in — CLI extractor (`scan.extractor: cli` in `config/profile.yml`):** run `node browser-extract.mjs <url>` (default `--mode jd`) instead; it returns compact `{ "url", "title", "text" }` — just the distilled JD main text rather than the full page a11y tree, so the model processes fewer tokens (board-dependent — modest on clean boards, larger on chrome-heavy SPAs). Use its `text` as the JD. **Fall back silently** to `browser_navigate` + `browser_snapshot` if it errors or is missing. Read-only (navigate + read, no clicks/fills), so it never applies to the apply-form step below.
+<<<<<<< HEAD
    - The CLI extractor reads only the outer document. If its output lacks a real JD or apply path, use Playwright to check for an embedded iframe before making any closure decision, even when the extractor returned successfully.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 2. **WebFetch (fallback):** For static pages (ZipRecruiter, WeLoveProduct, company career pages).
 3. **WebSearch (last resort):** Search for the role title + company in secondary portals that index the JD in static HTML.
 
@@ -50,6 +53,7 @@ Before running any evaluation, confirm the posting is still live. The Step 0 Pla
 
 Do not continue to Step 1 until this gate is resolved.
 
+<<<<<<< HEAD
 **Aggregator URL (#6166):** when the URL is an aggregator listing (LinkedIn, Indeed, Wellfound and the like, see AGENTS.md → **Aggregator Listings -- Confirm at the Employer**), run its zero-token first pass before Block A: write `{"url", "company", "title"}` from the posting (plus `"origin"` when the posting links to the employer, e.g. an "apply on company site" link) to a JSON file with your file tool and run `node confirm-at-employer.mjs --input <file> --json`, then act on the verdict as that section says. With an employer URL in hand (`employer_url`, or a `found` you confirmed as AGENTS.md says), that URL is the report's canonical `**URL:**` and the gate above applies to it.
 
 ## Step 0.6 — Blacklist gate (#1742)
@@ -62,14 +66,25 @@ On a hit, **stop before Step 1** and surface the candidate's own recorded decisi
 
 Apply `modes/oferta.md` → **Dealbreaker gate** before Step 1. On a hit, stop before Step 1 and write no report or PDF unless the candidate answers yes. With the candidate present, ask. In a headless run, write the gate's SKIP tracker row and end on its `needs_confirmation` line, unless the posting is agency-mediated, in which case the agency handoff below comes first and nothing is written.
 
+=======
+## Step 0.6 — Blacklist gate (#1742)
+
+If `data/blacklist.md` exists, check the posting's company against it before running any evaluation — the file is the candidate's own do-not-apply list (user layer, opt-in; absent file = skip this gate). Match case- and punctuation-insensitively.
+
+On a hit, **stop before Step 1** and surface the candidate's own recorded decision: tell them which entry matched and quote their recorded reason ("{Company} is on your blacklist (since {Since}): *{Reason}*. Do you still want me to evaluate it?"). Wait for an explicit answer — never silently refuse, never silently proceed. The candidate's call always wins (same HITL spirit as the score < 4.0 rule): an explicit yes continues to Step 1 as normal; anything else stops the pipeline here, and if the entry came from `data/pipeline.md`, mark it `- [x] ~~Company | Role~~ — blacklisted`. A blacklist entry never changes any score.
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## Step 1 — A-G Evaluation
 
 Execute the same as the `oferta` mode (read `modes/oferta.md` for all A-F blocks + Block G Posting Legitimacy). Read `modes/_custom.md` → Evaluation Rules, if it exists, and apply its override here. Default (if absent or silent): standard A-G evaluation.
 
 **Agency-mediated postings (#1596, #4359):** before evaluation or any tracker, report, or CV write, apply `modes/_shared.md` → **Agency confirmation handoff**. Ask which agency this posting came through and wait for an explicit answer. A delegated/headless worker instead returns `needs_confirmation` to the parent and stops without artifacts; the parent asks and resumes only with the user's explicit answer for this posting. This is a gate, not a failed step to continue past. After confirmation, record an unknown end employer as `?` (never "Confidential"), the confirmed agency in Via / `via=`, and a distinguishing descriptor in Notes — see `modes/tracker.md` for the reveal workflow.
 
+<<<<<<< HEAD
 **GitHub evidence freshness:** once the gates above and the agency confirmation are resolved, run `modes/oferta.md` → **GitHub evidence freshness** once, before Block A. When it reports stale, its notice, translated into `language.output`, is the first line of the reply, followed by a localized equivalent of "Run `expand`, then re-evaluate?", and the pipeline continues through Step 5 without waiting; in an unattended run, do not ask. It never stops the pipeline, never runs `expand`, and never changes a score; the report records it (Machine Summary `evidence_freshness`, plus the `**GitHub evidence:**` header line when stale).
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 The evaluation inherits `oferta`'s bounded research budget. Company, compensation, and hiring-signal lookup must not invoke `deep-research`, must not spawn subagents, and must stop at the shared query cap instead of escalating into open-ended research.
 
 ## Step 2 — Save Report .md

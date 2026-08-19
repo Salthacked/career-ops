@@ -55,7 +55,11 @@ import {
 import { randomUUID } from 'crypto';
 import { fileURLToPath } from 'url';
 import path from 'path';
+<<<<<<< HEAD
 import { loadYaml } from './lib/yaml-document.mjs';
+=======
+import * as yaml from 'js-yaml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 import { makeHttpCtx } from './providers/_http.mjs';
 import { configureHostPacing, hostPacingStats } from './providers/_host-pacing.mjs';
@@ -69,6 +73,7 @@ import { mergeProviderPlugins } from './plugins/_engine.mjs';
 import { classifyFetchError } from './verify-portals.mjs';
 import { portalTopLevelTypos } from './validate-portals.mjs';
 import { fingerprintText, findCrossListings } from './fingerprint-core.mjs';
+<<<<<<< HEAD
 import { computeListingFingerprint } from './listing-fingerprint.mjs';
 import { resolveColumns, parseTrackerRow, normalizeTextKey, extractReqNumber, REQ_NUMBER_RE } from './tracker-parse.mjs';
 import { workdayDedupKey, stripWorkdayRepostSuffix, isWorkdayJobUrl } from './providers/workday.mjs';
@@ -104,14 +109,27 @@ export const DATA_ROOT = getCareerOpsRoot();
 // helper also retains Windows' case-insensitive environment lookup when the
 // result becomes an ordinary object.
 export const BROWSER_PROCESS_ENV = snapshotBrowserProcessEnv();
+=======
+import { resolveColumns, parseTrackerRow, normalizeTextKey } from './tracker-parse.mjs';
+import { normalizeCompany } from './tracker-utils.mjs';
+import { normalizeCompanyName } from './invite-match.mjs';
+import { withPipelineLock } from './pipeline-lock.mjs';
+import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
+import { withPortalHealthLock } from './portal-health-lock.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 try {
   const { config } = await import('dotenv');
   // quiet: dotenv's startup banner goes to stdout, which --json reserves for a
+<<<<<<< HEAD
   // single JSON object (#1906). Secrets are user-layer data, so a split
   // checkout reads them beside the configured data root rather than from the
   // caller's cwd (which may be the code checkout or an unrelated directory).
   config({ path: path.join(DATA_ROOT, '.env'), quiet: true });
+=======
+  // single JSON object (#1906).
+  config({ quiet: true });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch {
   // dotenv is optional — fall back to process.env if not installed
 }
@@ -127,16 +145,22 @@ export { applyEntryResponseCap };
 import { boardTruncation, describeTruncation, partialBoardsNote, partialRepeatHints } from './lib/board-truncation.mjs';
 import { playwrightInstallHint } from './lib/playwright-install-hint.mjs';
 
+<<<<<<< HEAD
 export const PORTALS_PATH = process.env.CAREER_OPS_PORTALS || path.join(DATA_ROOT, 'portals.yml');
 // An explicit override wins; otherwise the root fixed above, since the .env just
 // loaded may name another CAREER_OPS_ROOT that getProfilePath() would follow.
 const PROFILE_PATH = hasProfileOverride() ? getProfilePath() : getProfilePath(DATA_ROOT);
+=======
+const PORTALS_PATH = process.env.CAREER_OPS_PORTALS || 'portals.yml';
+const PROFILE_PATH = process.env.CAREER_OPS_PROFILE || 'config/profile.yml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Overridable for the same reason the two inputs above are (#2271). A second
 // search lane - a bridge/income track, a career-change track, a partner sharing
 // the checkout - already gets its own portals.yml and profile, but without these
 // two it still writes into the one inbox and the one dedup history. That is not
 // just untidy: scan-history.tsv IS the dedup source, so a posting surfaced in
 // lane A is silently counted as a duplicate in lane B and never shown at all.
+<<<<<<< HEAD
 // Exported because scan-ats-full.mjs, scan-interamt.mjs and scan-hn.mjs write to
 // these same files through appendToPipeline/appendToScanHistory. They each used
 // to carry their own bare-relative copy, so a sibling could check existence and
@@ -155,6 +179,20 @@ export function pipelineRunHint(lane = process.env.CAREER_OPS_PIPELINE) {
     ? `→ Run /career-ops pipeline ${file} to evaluate new offers (this lane's inbox, not data/pipeline.md).`
     : '→ Run /career-ops pipeline to evaluate new offers.';
 }
+=======
+const SCAN_HISTORY_PATH = process.env.CAREER_OPS_SCAN_HISTORY || 'data/scan-history.tsv';
+const PIPELINE_PATH = process.env.CAREER_OPS_PIPELINE || 'data/pipeline.md';
+const APPLICATIONS_PATH = 'data/applications.md';
+const PROVIDERS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'providers');
+
+// Ensure required directories exist (fresh setup). Stays literal: the paths that
+// are NOT overridable still live here. The two that are need no equivalent -
+// scan-history creates its own parent before writing, and the pipeline's parent
+// is created by acquirePipelineLock, which runs before the first pipeline write.
+// tests/scan-output-paths.test.mjs pins that, so an override into a directory
+// that does not exist yet keeps working if either of those changes.
+mkdirSync('data', { recursive: true });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 export const APPLICATIONS_PATH = resolveTrackerPath(DATA_ROOT);
 const PROVIDERS_DIR = path.resolve(CODE_ROOT, 'providers');
@@ -323,12 +361,68 @@ export function normalizeFilterOn(value) {
   return list.length > 0 ? [...new Set(list)] : ['title'];
 }
 
+<<<<<<< HEAD
 // Key for the per-(target, field) presence counters. Keyed by the target's
 // index in `targets`, not its name: two enabled targets may share a name
 // (validate-portals only warns), and their counters must stay apart.
 export function declaredFieldKey(targetId, field) {
   return JSON.stringify([targetId, field]);
 }
+=======
+// An AND-group: " + " (whitespace-delimited) between terms means EVERY term
+// must appear in the title, in any order. `title_filter.positive` is otherwise
+// matched by compileKeyword — a plain substring, EXCEPT for a 2-3 letter
+// keyword ("AI", "ML", "VP"), which is anchored on word boundaries so it
+// cannot hit inside another word. Either way an entry expresses one exact
+// spelling and nothing else, and real titles vary in separator and word order:
+//
+//   "Director of Engineering" misses  Director - Software Engineering
+//                                     Director Engineering (Mobile Platform)
+//                                     Senior Director, Platform Engineering
+//
+// The combinations are {level} x {, - of none} x {optional domain word}: no
+// hand-maintained list of literal spellings converges, and every miss is
+// silent — the summary reports one "filtered by title" count that cannot tell
+// a well-tuned filter from a leaking one (#2544).
+//
+// The separator REQUIRES surrounding whitespace on purpose. A bare split('+')
+// would turn the perfectly ordinary keyword "C++" into "c", which matches
+// almost every title — trading a silent drop for a silent flood.
+const AND_SEPARATOR = /\s+\+\s+/;
+
+/**
+ * Compile one `positive` entry into a matcher.
+ *
+ * Entries without " + " keep their exact previous behaviour, so existing
+ * configs are unaffected.
+ *
+ * @param {string} keyword - already trimmed and lowercased.
+ * @returns {(lower: string) => boolean}
+ */
+export function compilePositiveKeyword(keyword) {
+  if (!AND_SEPARATOR.test(keyword)) return compileKeyword(keyword);
+  const terms = keyword.split(AND_SEPARATOR).map(t => t.trim()).filter(Boolean);
+  if (terms.length === 0) return compileKeyword(keyword);
+  // Each term keeps compileKeyword's own rule, so a short term like "vp" is
+  // still matched on a word boundary and cannot hit "vp" inside another word.
+  const matchers = terms.map(compileKeyword);
+  return (lower) => matchers.every(m => m(lower));
+}
+
+export function buildTitleFilter(titleFilter) {
+  // Normalize defensively: a malformed title_filter (a null, numeric, or otherwise
+  // non-string entry in the YAML) must not crash the scan via k.toLowerCase().
+  const normalize = (arr, compile) => (Array.isArray(arr) ? arr : [])
+    .filter(k => typeof k === 'string')
+    .map(k => k.trim().toLowerCase())
+    .filter(k => k.length > 0)
+    .map(compile);
+  // AND-groups are a POSITIVE-side feature only. On the negative side an entry
+  // is a veto, and " + " there would read as "reject when both appear", which
+  // is a different and much easier thing to write as two entries.
+  const positive = normalize(titleFilter?.positive, compilePositiveKeyword);
+  const negative = normalize(titleFilter?.negative, compileKeyword);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * Whether a posting lacks a declared field. The gate cannot judge such a
@@ -428,7 +522,11 @@ function compiledPositiveMatchers(positiveList) {
   if (compiledPositiveCache.has(positiveList)) return compiledPositiveCache.get(positiveList);
   const compiled = positiveList
     .filter(k => typeof k === 'string' && k.trim().length > 0)
+<<<<<<< HEAD
     .map(k => ({ raw: k, match: compilePositiveKeyword(foldTitle(k).trim()) }));
+=======
+    .map(k => ({ raw: k, match: compilePositiveKeyword(k.trim().toLowerCase()) }));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   compiledPositiveCache.set(positiveList, compiled);
   return compiled;
 }
@@ -466,6 +564,7 @@ export function matchedTitleKeywords(title, titleFilter) {
 //     matches, so block: [Dublin] does not drop "Dublin, OH".
 //   - `block` matches → reject
 //   - `allow` empty → pass (already cleared block)
+<<<<<<< HEAD
 //   - an `always_allow` or `allow` keyword matches the METRO of a US suburb
 //     ("Round Rock, TX" is in "Austin, TX") → pass. Checked after both block
 //     tiers, which never read the metro, and a keyword that also names the
@@ -474,6 +573,10 @@ export function matchedTitleKeywords(title, titleFilter) {
 //     non-strict and both allow-lists contain only countries (#6413), OR the
 //     TITLE carries an explicit remote marker (see titleSignalsRemote below),
 //     unless `remote_title_fallback: false` disables that final title rescue.
+=======
+//   - `allow` non-empty → must match at least one keyword, OR the TITLE carries
+//     an explicit remote marker (see titleSignalsRemote below)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Normalize a keyword list from portals.yml: tolerates a bare string
 // (wrapped to a 1-item array), null/undefined (→ []), and non-string
@@ -501,12 +604,16 @@ function normalizeKeywordList(value) {
 // Lookarounds rather than \b so keywords that begin or end with punctuation
 // (", IND", "UK -") still anchor correctly — \b is defined relative to word
 // characters and behaves surprisingly at a punctuation edge.
+<<<<<<< HEAD
 // Letters, combining marks and numbers form words in every script; ASCII-only
 // boundaries let "al," match inside "Montréal," (including decomposed accents).
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Note: distinct from compileKeyword() above, which serves the *title* filter and
 // only boundary-anchors 2-3 letter acronyms. Location keywords need boundaries on
 // every keyword, so they get their own compiler rather than changing title-matching
 // behaviour. Returns a predicate, mirroring compileKeyword()'s shape.
+<<<<<<< HEAD
 // Edges are tested one code point at a time against a fully anchored class:
 // V8 in Node 26 returns false for /[\p{L}]$/u against an astral letter at
 // end-of-string (#4478), so "𐐀" lost its trailing boundary and matched "𐐀x".
@@ -664,6 +771,22 @@ const US_STATE_ALWAYS_ALLOW_MATCHERS = USPS_STATES.flatMap(([name, abbr]) => [
 
 const US_STATE_ALLOW_MATCHERS = [...US_STATE_NAMES_ALSO_COUNTRIES].map(compileLocationKeyword);
 
+=======
+function compileLocationKeyword(keyword) {
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const startsWord = /[a-z0-9]/.test(keyword[0]);
+  const endsWord = /[a-z0-9]/.test(keyword[keyword.length - 1]);
+  const prefix = startsWord ? '(?<![a-z0-9])' : '';
+  const suffix = endsWord ? '(?![a-z0-9])' : '';
+  const re = new RegExp(`${prefix}${escaped}${suffix}`);
+  return (lower) => re.test(lower);
+}
+
+function compileLocationKeywordList(value) {
+  return normalizeKeywordList(value).map(compileLocationKeyword);
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Some providers report a rolled-up display string ("5 Locations", "2 Locations")
 // while the canonical URL still names the real primary location. Workday is the
 // common case: .../job/Hyderabad-Telangana-India/Network-Engineer_R-65193-1 shows
@@ -673,6 +796,7 @@ const US_STATE_ALLOW_MATCHERS = [...US_STATE_NAMES_ALSO_COUNTRIES].map(compileLo
 // Deliberately narrow: only the post-`/job/` segment is inspected, never the whole
 // URL. Scanning the full URL would match company slugs and ATS subdomains by
 // accident (a "china" or "india" substring inside an unrelated path). Providers
+<<<<<<< HEAD
 // without the Workday hostname convention yield no hint and keep their previous
 // behaviour exactly, even if their own routes also contain `/job/{id}`.
 export function locationHintFromUrl(url) {
@@ -691,6 +815,21 @@ export function locationHintFromUrl(url) {
   const jobIdx = segments.lastIndexOf('job');
   // Workday also emits /job/{Title}_{ReqId}; a location needs a title after it.
   if (jobIdx === -1 || segments.length - jobIdx - 1 < 2) return '';
+=======
+// without the `/job/{location}/` convention (Greenhouse, Lever, Ashby) yield no
+// hint and keep their previous behaviour exactly.
+export function locationHintFromUrl(url) {
+  if (typeof url !== 'string' || url.trim() === '') return '';
+  let pathname;
+  try {
+    pathname = new URL(url).pathname;
+  } catch {
+    return '';
+  }
+  const segments = pathname.split('/').filter(Boolean);
+  const jobIdx = segments.lastIndexOf('job');
+  if (jobIdx === -1 || jobIdx === segments.length - 1) return '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let segment = segments[jobIdx + 1];
   try {
     segment = decodeURIComponent(segment);
@@ -747,6 +886,7 @@ export function titleSignalsRemote(title) {
   return REMOTE_TITLE_RE.test(lower);
 }
 
+<<<<<<< HEAD
 // Whole labels only: a substring must not promote qualified or negated
 // geography ("Worldwide except Canada", "Not worldwide") to worldwide.
 const WORLDWIDE_LOCATION_LABELS = new Set([
@@ -776,10 +916,13 @@ function matchesMetro(original, matchers) {
   });
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // `url` and `title` are optional. Callers that omit them get the original
 // location-only semantics, which is what the existing unit tests exercise.
 export function buildLocationFilter(locationFilter) {
   if (!locationFilter) return () => true;
+<<<<<<< HEAD
   const workplacePolicy = buildWorkplacePolicy(locationFilter.workplace_policy);
   const alwaysAllowKeywords = normalizeKeywordList(locationFilter.always_allow).map(foldLocationWhitespace);
   const alwaysAllow = compileLocationKeywordList(locationFilter.always_allow, { stateNameSkipsDc: true });
@@ -844,12 +987,25 @@ export function buildLocationFilter(locationFilter) {
     // that are country-level and therefore never a false rejection. Opt-in and
     // additive: a config without `block_hard` behaves exactly as before.
     if (blockHard.length > 0 && blockHard.some(matches)) return false;
+=======
+  const alwaysAllow = compileLocationKeywordList(locationFilter.always_allow);
+  const allow = compileLocationKeywordList(locationFilter.allow);
+  const block = compileLocationKeywordList(locationFilter.block);
+
+  return (location, url, title) => {
+    const lower = typeof location === 'string' ? location.trim().toLowerCase() : '';
+    const hint = locationHintFromUrl(url);
+    // Nothing to judge on either field → pass (don't penalize missing data).
+    if (lower === '' && hint === '') return true;
+    const matches = (m) => (lower !== '' && m(lower)) || (hint !== '' && m(hint));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // always_allow still wins over block, and may be satisfied by either field:
     // a genuinely US role whose display string says "United States" is never
     // rejected because of what its URL happens to contain.
     if (alwaysAllow.length > 0 && alwaysAllow.some(matches)) return true;
     if (block.length > 0 && block.some(matches)) return false;
     if (allow.length === 0) return true;
+<<<<<<< HEAD
     const allowHits = allow.filter(matches);
     if (allowHits.some(m => !genericRemoteAllow.has(m))) return true;
     if (matchesMetro(original, [...alwaysAllow, ...allow])) return true;
@@ -861,6 +1017,13 @@ export function buildLocationFilter(locationFilter) {
     // Nor can a remote title admit a place outside the home countries.
     if (outsideHome(original, hint)) return false;
     return locationFilter.remote_title_fallback !== false && titleSignalsRemote(title);
+=======
+    if (allow.some(matches)) return true;
+    // Last resort only. Deliberately placed AFTER `block` so a remote title can
+    // never rescue a blocked location — "Program Manager - Remote" in Bengaluru
+    // stays rejected. This widens `allow`, never `block`.
+    return titleSignalsRemote(title);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   };
   // Detail readers may recheck this opt-in policy without repeating legacy
   // location tiers. Arbitrary caller-provided filters have no such capability.
@@ -992,15 +1155,22 @@ export function resolveEarlyStopMs(effectiveAfter, maxAgeDays, now = Date.now())
 // ── Absolute posted-date filter ─────────────────────────────────────
 // CLI-only (--posted-after / --posted-before), unlike the config-driven
 // relative max_posting_age_days above. Both bounds optional and inclusive
+<<<<<<< HEAD
 // (before is treated as end-of-day). A job with no postedAt passes — same
 // "don't penalize missing data" convention as buildPostingAgeFilter — unless
 // its `minAgeDays` lower bound means it was posted before the after-bound.
 export function buildPostedDateFilter(afterIso, beforeIso, now) {
+=======
+// (before is treated as end-of-day). A job with no postedAt always passes —
+// same "don't penalize missing data" convention as buildPostingAgeFilter.
+export function buildPostedDateFilter(afterIso, beforeIso) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const afterMs = afterIso ? Date.parse(afterIso) : NaN;
   const beforeMs = beforeIso ? Date.parse(`${beforeIso}T23:59:59.999Z`) : NaN;
   const hasAfter = Number.isFinite(afterMs);
   const hasBefore = Number.isFinite(beforeMs);
   if (!hasAfter && !hasBefore) return () => true;
+<<<<<<< HEAD
   return (postedAt, minAgeDays) => {
     if (typeof postedAt !== 'number' || !Number.isFinite(postedAt)) {
       // Use the filtering time by default, after the board was read, so the
@@ -1008,6 +1178,10 @@ export function buildPostedDateFilter(afterIso, beforeIso, now) {
       const latest = Number.isFinite(minAgeDays) ? (now ?? Date.now()) - minAgeDays * 86_400_000 : Infinity;
       return !(hasAfter && latest < afterMs);
     }
+=======
+  return (postedAt) => {
+    if (typeof postedAt !== 'number' || !Number.isFinite(postedAt)) return true;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (hasAfter && postedAt < afterMs) return false;
     if (hasBefore && postedAt > beforeMs) return false;
     return true;
@@ -1525,6 +1699,7 @@ export function buildVisaFilter(visaFilter) {
   };
 }
 
+<<<<<<< HEAD
 // ── Employment-type filter ──────────────────────────────────────────
 // Optional. If `employment_type_filter` is absent from portals.yml, all jobs
 // pass, byte-identical to before the filter existed.
@@ -1558,6 +1733,152 @@ export function buildEmploymentTypeFilter(block) {
   return (employmentType) => {
     const type = normalizeEmploymentType(employmentType);
     return type ? cfg.allow.has(type) : cfg.includeUnknown;
+=======
+// ── Country-eligibility filter (#2093) ──────────────────────────────
+// Optional, opt-in. If `country_eligibility_filter` is absent from
+// portals.yml, all jobs pass — byte-identical to pre-#2093 behavior.
+//
+// Problem it solves: `location_filter` only reads the ATS provider's
+// STRUCTURED location field (e.g. "Remote"), which many US companies use
+// identically regardless of actual country eligibility. The real
+// restriction — "US-based candidates only" vs. "US or Canada eligible" —
+// often lives only in the JD DESCRIPTION body text, which this filter reads
+// (same field `content_filter` already reads — `job.description`).
+//
+// Semantics (case-insensitive substring), mirroring location_filter's
+// "don't penalize missing data" discipline exactly:
+//   - Candidate's own `location.country` (config/profile.yml) is "United
+//     States" → always pass, unconditionally. An exclusionary "US only"
+//     phrase can never legitimately block a US-based candidate, so the
+//     filter no-ops entirely rather than special-casing every keyword check.
+//   - Empty / whitespace-only / non-string description → pass (no signal).
+//   - No `exclusionary` phrase matched → pass (ambiguous stays ambiguous,
+//     never guessed — this also means an `inclusive`-only match with no
+//     exclusionary wording present is a no-op pass, same as having no
+//     signal at all).
+//   - `exclusionary` phrase matched AND an `inclusive` phrase is also
+//     present → pass (the posting explicitly widens eligibility).
+//   - `exclusionary` phrase matched AND the candidate's own country is
+//     literally named in the JD text (e.g. a Canadian candidate scanning a
+//     posting that separately mentions "Canada" elsewhere) → pass.
+//   - `exclusionary` phrase matched, no `inclusive` phrase, and the
+//     candidate's own country isn't named → reject.
+//
+// Config shape (portals.yml):
+//   country_eligibility_filter:
+//     exclusionary: ["must be located in the united states", ...]
+//     inclusive: ["united states or canada", "north america", ...]
+//
+// Kept as a sibling block to `content_filter` rather than folded into its
+// positive/negative shape: this filter cross-references
+// `config/profile.yml`'s `location.country` and has its own three-way
+// exclusionary/inclusive/candidate-country-named semantics, which doesn't
+// fit content_filter's simpler two-list reject/require shape.
+
+export function buildCountryEligibilityFilter(countryEligibilityFilter, candidateCountry) {
+  if (!countryEligibilityFilter) return () => true;
+
+  const candidateCountryLower = typeof candidateCountry === 'string'
+    ? candidateCountry.toLowerCase().trim()
+    : '';
+
+  // A "US-based candidates only" restriction can never legitimately exclude
+  // a candidate who is themselves US-based — no-op the whole filter rather
+  // than relying on the literal-country-name check below (which would miss
+  // phrasing like "US-based candidates only" that never spells out "united
+  // states").
+  if (candidateCountryLower === 'united states') return () => true;
+
+  const exclusionary = normalizeKeywordList(countryEligibilityFilter.exclusionary);
+  const inclusive = normalizeKeywordList(countryEligibilityFilter.inclusive);
+
+  return (description) => {
+    if (typeof description !== 'string' || description.trim() === '') return true;
+    const lower = description.toLowerCase();
+
+    if (exclusionary.length === 0) return true;
+    if (!exclusionary.some(k => lower.includes(k))) return true;
+    if (inclusive.length > 0 && inclusive.some(k => lower.includes(k))) return true;
+    if (candidateCountryLower && lower.includes(candidateCountryLower)) return true;
+
+    return false;
+  };
+}
+
+// ── Visa / work-authorization filter ────────────────────────────────
+// Optional. If `visa_filter` is absent (or `enabled: false`), all jobs pass.
+// Surfaces roles that sponsor a work visa (H-1B / H-1B1 / O-1 for the US, plus
+// the generic "visa sponsorship" wording) and drops roles that explicitly
+// refuse sponsorship. Like content_filter it reads the job DESCRIPTION text, so
+// it only has signal for providers whose list API ships a description (Lever
+// today); jobs without one fall back to the require_mention rule below.
+//
+// Semantics (case-insensitive substring):
+//   - any `negative` keyword present → reject (an explicit "no sponsorship")
+//   - require_mention: false (default) → after clearing negatives, PASS —
+//     including jobs with no description. Use this to only weed out the
+//     explicit rejections while keeping everything unstated.
+//   - require_mention: true → keep only jobs whose description contains at least
+//     one `positive` keyword; a missing/empty description is rejected. Use this
+//     to surface *only* postings that actively advertise sponsorship.
+//
+// `positive` / `negative` default to a curated US-sponsorship vocabulary when
+// omitted, so `visa_filter: { enabled: true }` works out of the box; supplying
+// either list overrides that default.
+
+export const DEFAULT_VISA_POSITIVE = [
+  'visa sponsorship',
+  'sponsor a visa',
+  'sponsor visas',
+  'will sponsor',
+  'sponsorship available',
+  'sponsorship is available',
+  'eligible for sponsorship',
+  'provide sponsorship',
+  'offer sponsorship',
+  'immigration support',
+  'h-1b',
+  'h1b',
+  'h-1b1',
+  'h1b1',
+  'o-1 visa',
+];
+
+export const DEFAULT_VISA_NEGATIVE = [
+  'no visa sponsorship',
+  'no sponsorship',
+  'without sponsorship',
+  'unable to sponsor',
+  'not able to sponsor',
+  'cannot sponsor',
+  'do not sponsor',
+  'does not sponsor',
+  'not offer sponsorship',
+  'not provide sponsorship',
+  'sponsorship is not available',
+  'sponsorship not available',
+  'not offer visa sponsorship',
+];
+
+export function buildVisaFilter(visaFilter) {
+  if (!visaFilter || visaFilter.enabled === false) return () => true;
+  const positive = visaFilter.positive != null
+    ? normalizeKeywordList(visaFilter.positive)
+    : DEFAULT_VISA_POSITIVE.slice();
+  const negative = visaFilter.negative != null
+    ? normalizeKeywordList(visaFilter.negative)
+    : DEFAULT_VISA_NEGATIVE.slice();
+  const requireMention = visaFilter.require_mention === true;
+
+  return (description) => {
+    const hasText = typeof description === 'string' && description.trim() !== '';
+    if (!hasText) return !requireMention;
+    const lower = description.toLowerCase();
+    if (negative.length > 0 && negative.some(k => lower.includes(k))) return false;
+    if (!requireMention) return true;
+    if (positive.length === 0) return true;
+    return positive.some(k => lower.includes(k));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   };
 }
 
@@ -1660,6 +1981,7 @@ export function buildSalaryFilter(salaryFilter) {
   };
 }
 
+<<<<<<< HEAD
 // ── Workplace filter ────────────────────────────────────────────────
 // Optional. If `workplace_filter` is absent from portals.yml, all pass.
 // Semantics:
@@ -1805,6 +2127,20 @@ export function companyMatch(jobCompany, windowCompany) {
   );
   if (!withSpaces) return false;
   const [c1WithSpaces, c2WithSpaces] = withSpaces;
+=======
+export function companyMatch(jobCompany, windowCompany) {
+  // Unicode-aware (#2393 family): the [a-z0-9] strip this used to carry erased
+  // non-Latin scripts outright, so 株式会社アカネ and 合同会社ゾロ both cleaned
+  // to '' and the equality check below reported two unrelated companies as the
+  // same one. The empty guard is part of the fix, not decoration — "no usable
+  // signal on either side" must never read as "identical".
+  const c1NoSpaces = normalizeTextKey(jobCompany);
+  const c2NoSpaces = normalizeTextKey(windowCompany);
+  if (c1NoSpaces && c1NoSpaces === c2NoSpaces) return true;
+
+  const c1WithSpaces = normalizeTextKey(jobCompany, ' ');
+  const c2WithSpaces = normalizeTextKey(windowCompany, ' ');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!c1WithSpaces || !c2WithSpaces) return false;
 
   // Containment: a short window name should still match a longer official one
@@ -1822,11 +2158,20 @@ export function companyMatch(jobCompany, windowCompany) {
   // कंपनी mid-word — the key and its boundaries have to agree on what a letter
   // is, or they drift the way #2397 and #2445 fixed elsewhere.
   //
+<<<<<<< HEAD
   // 株式会社メルカリ vs メルカリ never reaches this containment fallback at
   // all now (#2570): the corporate-form strip above already resolves it via
   // the equality check, since 社 being a letter still means no anchor rule
   // here could have matched it directly — Japanese isn't space-delimited, so
   // no boundary exists for the lookbehind to find.
+=======
+  // Non-Latin containment does not fire here (株式会社メルカリ vs メルカリ): the
+  // lookbehind sees 社, a letter, so there is no boundary to assert, and
+  // Japanese is not space-delimited so no anchor rule recovers it. Note this
+  // pair DID match before this change, but only via the '' === '' collision
+  // that erased both names — not through this path. Making it match on purpose
+  // needs corporate-form normalisation, tracked separately in #2570.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   //
   // compileLocationKeyword() above reached for lookarounds too, for a related
   // reason ("\b behaves surprisingly at a punctuation edge"); its escape set is
@@ -1857,7 +2202,11 @@ export function addDays(dateStr, days) {
 export function loadCandidateCountry(profilePath = PROFILE_PATH) {
   if (!existsSync(profilePath)) return '';
   try {
+<<<<<<< HEAD
     const raw = loadYaml(readFileSync(profilePath, 'utf-8')) || {};
+=======
+    const raw = yaml.load(readFileSync(profilePath, 'utf-8')) || {};
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const country = raw?.location?.country;
     return typeof country === 'string' ? country.trim() : '';
   } catch {
@@ -1865,6 +2214,7 @@ export function loadCandidateCountry(profilePath = PROFILE_PATH) {
   }
 }
 
+<<<<<<< HEAD
 // config/profile.yml `candidate.years_of_experience`, the candidate's side of
 // experience_filter. Unset reads as undefined, and resolveExperienceFilter then
 // keeps the filter off and says why. A value that is set but not a number, or
@@ -1886,6 +2236,8 @@ export function loadCandidateYears(profilePath = PROFILE_PATH) {
   return undefined;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export function loadReApplyWindows(profilePath = PROFILE_PATH) {
   if (!existsSync(profilePath)) return {};
   try {
@@ -2206,6 +2558,7 @@ export function scanHistoryPolicy(config = {}) {
   };
 }
 
+<<<<<<< HEAD
 function historyPolicyFromPortals() {
   try {
     if (!PORTALS_PATH || !existsSync(PORTALS_PATH)) return {};
@@ -2326,12 +2679,21 @@ const DEDUP_STRIP_PARAMS = new Set([
   // The language a page renders in: the language versions of one posting
   // share a key, and languageFormsFromUrl reads the param back to tell them apart.
   ...LANGUAGE_PARAMS,
+=======
+// Query params that carry no identity information for a job posting — safe to
+// strip when computing the dedup key. Deliberately an allowlist rather than
+// "strip everything": several ATSes key the posting off a query param (e.g.
+// Greenhouse's `gh_jid`), so a blanket strip would collapse distinct roles.
+const DEDUP_STRIP_PARAMS = new Set([
+  'language', 'lang', 'locale',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
   'ref', 'src', 'source', 'gh_src', 'lever-origin', 'lever-source',
   'rltr', // StepStone: regenerated per request, so one posting returns as new every scan
 ]);
 
 /**
+<<<<<<< HEAD
  * Normalize a job posting URL into a stable, URL-shaped comparison key.
  *
  * Strips cosmetic query params (locale/tracking), promotes recognized
@@ -2344,6 +2706,30 @@ const DEDUP_STRIP_PARAMS = new Set([
  * question is {@link seenJobKey}.
  *
  * Falls back to the raw string when the URL is malformed.
+=======
+ * Normalize a job posting URL into a stable dedup key.
+ *
+ * Strips cosmetic query params (locale/tracking), drops a trailing slash,
+ * and lowercases scheme, host, and path. Only used to compute the
+ * *comparison* key — callers keep writing/displaying the original URL so
+ * links stay clickable and scan-history/pipeline.md stay faithful to what
+ * the provider returned.
+ *
+ * The path is lowercased because scan.mjs and scan-ats-full.mjs run as
+ * separate processes and can independently produce different casing for the
+ * identical posting — a Workday tenant/site path segment reached via the
+ * curated portals.yml entry vs. the reverse-ATS dataset, for instance. A
+ * case-sensitive key silently treats those as two distinct URLs, so the same
+ * role lands in pipeline.md twice. Path casing is not meaningfully distinct
+ * for any provider these scanners target.
+ *
+ * Query *values* keep their original casing — those can be identity-bearing
+ * (Greenhouse's `gh_jid`), which is also why DEDUP_STRIP_PARAMS is an
+ * allowlist rather than a blanket strip.
+ *
+ * Falls back to the raw string when the URL is malformed, preserving the
+ * old byte-for-byte behavior for unparsable history rows.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * @param {string} url
  * @returns {string}
@@ -2361,13 +2747,17 @@ export function normalizeUrlForDedup(url) {
       parsed.searchParams.delete(param);
     }
   }
+<<<<<<< HEAD
   promoteKnownFragmentIdentity(parsed);
   canonicalizeKnownPostingUrl(parsed);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   parsed.hash = '';
   parsed.pathname = parsed.pathname.replace(/\/+$/, '').toLowerCase() || '/';
   return parsed.toString();
 }
 
+<<<<<<< HEAD
 /** Same-job key for a seen-set. Short ATS ids win; otherwise the URL-shaped key. */
 export function seenJobKey(url) {
   if (typeof url !== 'string' || !url) return url;
@@ -2464,6 +2854,14 @@ export function isUnseenLanguageVersion(seenRows, candidate, siblings = []) {
  *
  * Only ` `, `x`, and `X` are recognized. `- [!]` marks a URL that could not
  * be fetched, which is not evidence a posting was surfaced.
+=======
+/**
+ * The leading checkbox marker of a `data/pipeline.md` entry.
+ *
+ * Only ` ` and `x` are recognized, matching the pre-existing gates: `- [!]`
+ * marks a URL that could not be fetched, which is not evidence a posting was
+ * surfaced.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Anchored, because the URL it guards is then matched anywhere in the entry: a
  * hand-written note that happens to contain checkbox syntax mid-sentence and a
@@ -2471,7 +2869,11 @@ export function isUnseenLanguageVersion(seenRows, candidate, siblings = []) {
  * whitespace is tolerated so an indented entry still dedupes, as it did when the
  * URL had to sit immediately after the checkbox.
  */
+<<<<<<< HEAD
 const PIPELINE_CHECKBOX_RE = /^\s*- \[[ xX]\]\s+/;
+=======
+const PIPELINE_CHECKBOX_RE = /^\s*- \[[ x]\]\s+/;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * As `PIPELINE_CHECKBOX_RE`, but rejecting indentation.
@@ -2480,6 +2882,7 @@ const PIPELINE_CHECKBOX_RE = /^\s*- \[[ xX]\]\s+/;
  * replaces: widening it would seed *more* role keys, and one role key suppresses
  * every other posting that shares it.
  */
+<<<<<<< HEAD
 const PIPELINE_CHECKBOX_STRICT_RE = /^- \[[ xX]\]\s+/;
 
 /**
@@ -2512,6 +2915,9 @@ const PIPELINE_CHECKBOX_STRICT_RE = /^- \[[ xX]\]\s+/;
  * location beginning `Posted: ` / `Rank: ` does not occur.
  */
 const PIPELINE_LABELED_SEGMENT_RE = /^(?:posted|trust|yrs|note|rank):\s/iu;
+=======
+const PIPELINE_CHECKBOX_STRICT_RE = /^- \[[ x]\]\s+/;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * The `~~…~~` wrapper an expired entry is written with.
@@ -2604,6 +3010,7 @@ function extractPipelineUrl(line) {
  * - **Pre-screen discards** (`#-- | {url} | skipped (…)`). The cell after the
  *   URL is a discard reason, not a company.
  *
+<<<<<<< HEAD
  * The third cell after the URL is reported as `location` only where it really is
  * one, because that column is positional and means different things per shape:
  *
@@ -2624,12 +3031,20 @@ function extractPipelineUrl(line) {
  *   its location (`''` when unknown), or null when the line has none to contribute.
  */
 export function extractPipelineCompanyRole(line) {
+=======
+ * @param {string} line - One raw line of `data/pipeline.md`.
+ * @returns {{company: string, role: string}|null} The pair, or null when the
+ *   line has none to contribute.
+ */
+function extractPipelineCompanyRole(line) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const entry = pipelineEntry(line, PIPELINE_CHECKBOX_STRICT_RE);
   if (!entry || entry.expired) return null;
 
   const cells = entry.body.split('|').map(cell => cell.trim());
   if (cells[0].startsWith('#--')) return null;
 
+<<<<<<< HEAD
   // A cached-JD row leads with its local reference instead of an http(s) url.
   const urlIndex = cells.findIndex(cell => PIPELINE_URL_RE.test(cell) || LOCAL_JD_REF.test(cell));
   if (urlIndex === -1) return null;
@@ -2637,12 +3052,20 @@ export function extractPipelineCompanyRole(line) {
   const [company = '', role = '', third = ''] = cells.slice(urlIndex + 1);
   const location = urlIndex === 0 && !PIPELINE_LABELED_SEGMENT_RE.test(third) ? third : '';
   return { company, role, location, url: cells[urlIndex] };
+=======
+  const urlIndex = cells.findIndex(cell => PIPELINE_URL_RE.test(cell));
+  if (urlIndex === -1) return null;
+
+  const [company = '', role = ''] = cells.slice(urlIndex + 1);
+  return { company, role };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
  * Build the seen-URL set from already-read source texts. An absent file is
  * passed as '' (the readIfExists convention shared with
  * `collectSeenCompanyRoles`) — every parse below yields nothing on ''.
+<<<<<<< HEAD
  *
  * `extraTokensFor(url, portal)` (optional) lets a caller add provider-scoped
  * dedup tokens alongside the plain normalized-URL one — e.g. a Workday
@@ -2677,6 +3100,11 @@ function pipelineRowIsFinished(line, inProcessed) {
 
 export function collectSeenUrls(sources = {}, policy = {}, { extraTokensFor, resolveLocalRef = null } = {}) {
   const { scanHistoryText = '', pipelineText = '', applicationsText = '', historyRows = null } = sources;
+=======
+ */
+export function collectSeenUrls(sources = {}, policy = {}) {
+  const { scanHistoryText = '', pipelineText = '', applicationsText = '' } = sources;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const seen = new Set();
   // Which language versions each seen URL key stands for — read by
   // isUnseenLanguageVersion under scan_history.dedup_include_language.
@@ -2701,6 +3129,7 @@ export function collectSeenUrls(sources = {}, policy = {}, { extraTokensFor, res
   const agedOrphanDups = new Set();
 
   // scan-history.tsv
+<<<<<<< HEAD
   // Line 0 only when it is the header; a headerless legacy file starts with a data row.
   // `historyRows` is that parse already done, so a snapshot does not repeat it.
   for (const row of scanHistoryRows(scanHistoryText, historyRows)) {
@@ -2822,13 +3251,32 @@ export function collectSeenUrls(sources = {}, policy = {}, { extraTokensFor, res
       seen.add(listingToken);
       addIdentityPromotableUrl(key, recheckListingTokens.get(key)?.slice('listing:'.length));
     }
+=======
+  for (const line of scanHistoryText.split('\n').slice(1)) { // skip header
+    const [url, firstSeen, , , , status = 'added'] = line.split('\t');
+    if (!url) continue;
+    if (shouldDedupScanHistoryRow({ firstSeen, status }, policy)) seen.add(normalizeUrlForDedup(url));
+    else recheckEligible++;
+  }
+
+  // pipeline.md — extract URLs from checkbox lines, wherever the URL sits in the
+  // line (see extractPipelineUrl: five of the six documented shapes lead with a
+  // report number, a report link, or a strikethrough rather than the URL).
+  for (const line of pipelineText.split('\n')) {
+    const url = extractPipelineUrl(line);
+    if (url) seen.add(normalizeUrlForDedup(url));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   // applications.md — extract URLs from report links and any inline URLs
   for (const match of applicationsText.matchAll(/https?:\/\/[^\s|)]+/g)) {
+<<<<<<< HEAD
     const key = seenJobKey(match[0]);
     seen.add(key);
     recordUrlVariant(variants, key, languageFormsFromUrl(match[0]));
+=======
+    seen.add(normalizeUrlForDedup(match[0]));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   // Counted against the finished set: a released row that applications.md or an
@@ -2860,6 +3308,14 @@ export function loadSeenUrls(policy = {}, {
     pipelineText: readIfExists(pipelinePath),
     applicationsText: readIfExists(applicationsPath),
   }, policy, { extraTokensFor, resolveLocalRef });
+}
+
+export function loadSeenUrls(policy = {}) {
+  return collectSeenUrls({
+    scanHistoryText: readIfExists(SCAN_HISTORY_PATH),
+    pipelineText: readIfExists(PIPELINE_PATH),
+    applicationsText: readIfExists(APPLICATIONS_PATH),
+  }, policy);
 }
 
 /**
@@ -3228,6 +3684,7 @@ export function normalizeRoleForDedup(role) {
   // エンジニア at one company shared a dedupe key and the scan dropped the
   // second as already-seen. Space separator keeps the word-collapsing shape.
   return normalizeTextKey(title, ' ');
+<<<<<<< HEAD
 }
 
 /**
@@ -3288,6 +3745,8 @@ export function normalizeLocationForDedup(location) {
   // marks and digits, so the join is unambiguous and two different sets can
   // never render as one string.
   return [...places].sort().join('+');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -3330,6 +3789,7 @@ export function companyRoleDedupKey(company, role, canonicalize = defaultCompany
 }
 
 /**
+<<<<<<< HEAD
  * Marker for a seeded company+role row whose requisition is unknown (in the
  * language sets: whose language is unknown). It means this row named none, not
  * that every id was seen. A later posting that names an id is a different
@@ -3866,8 +4326,37 @@ function readIfExists(filePath) {
  * module-level paths are relative to `process.cwd()`, so a test that passes only a
  * sandbox tracker would otherwise pick up the developer's real scan-history and
  * pipeline (CI only avoids this because those files are gitignored).
+=======
+ * Build the seen-role set from the same three sources as `loadSeenUrls`.
  *
- * @param {string} [appsPath=APPLICATIONS_PATH] - Applications tracker path.
+ * Existing rows are canonicalized with the same company aliasing and role-title
+ * normalization used for freshly scanned jobs. That lets URL-new duplicates match
+ * older entries instead of being evaluated again.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+ *
+ * Seeding from applications.md alone made the key effectively intra-run: a role
+ * added by a prior scan lives in scan-history and pipeline, and does not reach
+ * applications.md until the user evaluates and applies. Companies that open one req
+ * per city therefore leaked one city variant per scan — run 1 added the SF req
+ * (marking the key in memory only), run 2 re-seeded from applications.md, found the
+ * key absent, and the NY req cleared both the URL check and the role check.
+ *
+ * Two deliberate semantics on the scan-history source:
+ *
+ * - Only `added` rows seed a key. `skipped_expired` / `skipped_invalid_url` /
+ *   `skipped_blocked_host` are URL-level failures, not evidence the role was
+ *   surfaced; seeding from them would let a dead SF URL bury a live NY req. Because
+ *   an expired posting is recorded as `skipped_expired` rather than `added`, this
+ *   self-heals: when the canonical posting dies, its city variants become eligible
+ *   again on the next scan.
+ * - Seeding honours `scan_history.recheck_after_days` via the existing
+ *   `shouldDedupScanHistoryRow` predicate, so the role key cannot outlive the URL
+ *   key it mirrors.
+ *
+ * @param {{applicationsText?: string, scanHistoryText?: string, pipelineText?: string}} sources
+ *   Raw text of each dedupe source; absent sources default to empty.
+ * @param {{recheckAfterDays?: number|null, today?: string}} [policy] - Scan-history
+ *   recheck policy, shared with `loadSeenUrls`.
  * @param {(name: unknown) => string} [canonicalize=defaultCompanyNormalizer] -
  *   Company canonicalizer shared with scan-side dedupe.
  * @param {object} [options] - Additional sources and policy.
@@ -3882,6 +4371,7 @@ function readIfExists(filePath) {
  *   cannot drift.
  * @returns {Set<string>} Existing company+role dedupe keys.
  */
+<<<<<<< HEAD
 export function loadSeenCompanyRoles(
   appsPath = APPLICATIONS_PATH,
   canonicalize = defaultCompanyNormalizer,
@@ -3895,6 +4385,93 @@ export function loadSeenCompanyRoles(
   );
   return collectSeenCompanyRoles({ applicationsText, pipelineText, historyRows },
     policy, canonicalize, { includeLocation, locatedBases, postingAttributes });
+=======
+export function collectSeenCompanyRoles(sources = {}, policy = {}, canonicalize = defaultCompanyNormalizer) {
+  const { applicationsText = '', scanHistoryText = '', pipelineText = '' } = sources;
+  const seen = new Set();
+  const add = (company, role) => {
+    const c = String(company ?? '').trim();
+    const r = String(role ?? '').trim();
+    if (!c || !r) return;
+    // Header and markdown-separator cells are not roles.
+    if (c.toLowerCase() === 'company') return;
+    if (/^[-:]+$/.test(c) || /^[-:]+$/.test(r)) return;
+    seen.add(companyRoleDedupKey(c, r, canonicalize));
+  };
+
+  // applications.md — header-aware parse (tracker-parse.mjs, #954). The old
+  // positional regex captured the wrong cells on customized layouts (e.g. with a
+  // Location column), so the seen-set keyed on garbage and dedup misfired.
+  if (applicationsText) {
+    const lines = applicationsText.split('\n');
+    const colmap = resolveColumns(lines);
+    for (const line of lines) {
+      const row = parseTrackerRow(line, colmap);
+      if (!row) continue;
+      add(row.company, row.role);
+    }
+  }
+
+  // scan-history.tsv — url, first_seen, portal, title, company, status, location
+  for (const line of scanHistoryText.split('\n').slice(1)) { // skip header
+    const [url, firstSeen, , title, company, status = 'added'] = line.split('\t');
+    if (!url) continue;
+    if (status !== 'added') continue;
+    if (!shouldDedupScanHistoryRow({ firstSeen, status }, policy)) continue;
+    add(company, title);
+  }
+
+  // pipeline.md — company/title are the two cells after the URL cell, plus
+  // optional trailing columns (location, compensation, posted:/trust:/note:
+  // segments). The URL is not always first, and expired/pre-screen shapes
+  // contribute no pair at all — see extractPipelineCompanyRole. Same failure the
+  // applications.md branch above fixed in #954: a positional regex read the
+  // wrong cells, so the seen-set keyed on garbage.
+  for (const line of pipelineText.split('\n')) {
+    const pair = extractPipelineCompanyRole(line);
+    if (pair) add(pair.company, pair.role);
+  }
+
+  return seen;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+}
+
+function readIfExists(filePath) {
+  return existsSync(filePath) ? readFileSync(filePath, 'utf-8') : '';
+}
+
+/**
+ * Load company+role keys already surfaced by a prior scan or tracked by the user.
+ *
+ * Thin filesystem wrapper over {@link collectSeenCompanyRoles}, mirroring the
+ * source list `loadSeenUrls` already reads.
+ *
+ * The two leading positional parameters are unchanged, so existing callers keep
+ * working. The extra sources are injectable via the trailing options object: the
+ * module-level paths are relative to `process.cwd()`, so a test that passes only a
+ * sandbox tracker would otherwise pick up the developer's real scan-history and
+ * pipeline (CI only avoids this because those files are gitignored).
+ *
+ * @param {string} [appsPath=APPLICATIONS_PATH] - Applications tracker path.
+ * @param {(name: unknown) => string} [canonicalize=defaultCompanyNormalizer] -
+ *   Company canonicalizer shared with scan-side dedupe.
+ * @param {object} [options] - Additional sources and policy.
+ * @param {{recheckAfterDays?: number|null, today?: string}} [options.policy] -
+ *   Scan-history recheck policy, shared with `loadSeenUrls`.
+ * @param {string} [options.scanHistoryPath=SCAN_HISTORY_PATH] - Scan-history path.
+ * @param {string} [options.pipelinePath=PIPELINE_PATH] - Pipeline inbox path.
+ * @returns {Set<string>} Existing company+role dedupe keys.
+ */
+export function loadSeenCompanyRoles(
+  appsPath = APPLICATIONS_PATH,
+  canonicalize = defaultCompanyNormalizer,
+  { policy = {}, scanHistoryPath = SCAN_HISTORY_PATH, pipelinePath = PIPELINE_PATH } = {},
+) {
+  return collectSeenCompanyRoles({
+    applicationsText: readIfExists(appsPath),
+    scanHistoryText: readIfExists(scanHistoryPath),
+    pipelineText: readIfExists(pipelinePath),
+  }, policy, canonicalize);
 }
 
 // ── Pipeline writer ─────────────────────────────────────────────────
@@ -4033,11 +4610,14 @@ export function formatPipelineOffer(offer) {
   // posted:, before note:, for a stable serialization.
   const trust = formatTrustSegment(offer);
   if (trust) line = `${line} | ${trust}`;
+<<<<<<< HEAD
   // Labeled years-of-experience segment (experience_filter): the JD's stated
   // requirement ("5+", "3-5", "none stated", "unread"). Absent when the filter
   // is off, so such a row stays byte-identical. After trust:, before note:.
   const yrs = typeof offer.years?.label === 'string' ? sanitizeMarkdownField(offer.years.label) : '';
   if (yrs) line = `${line} | yrs: ${yrs}`;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Optional free-text ranking signal (e.g. a curated-list flag an importer
   // attaches). Labeled — not positional like location/compensation — so it can
   // ride on any row shape (bare URL, 3-, 4-, or 5-column) without a reader
@@ -4065,6 +4645,7 @@ export function formatScanHistoryRow(offer, date, status = 'added') {
     // JD-content fingerprint (#1597): 16 hex chars when the provider's list
     // API shipped a usable description, '' otherwise. Lets later scans flag
     // the same body re-posted under a different company (agency cross-listing)
+<<<<<<< HEAD
     // without storing the body.
     fingerprint: offer.fingerprint ?? fingerprintText(offer.description),
     posted_at: postedAtIsoDate(offer.postedAt),
@@ -4073,11 +4654,25 @@ export function formatScanHistoryRow(offer, date, status = 'added') {
     // without trust_filter leaves both empty.
     trust_score: trustIsFlagged(offer) ? String(offer.trustScore) : '',
     trust_flags: trustIsFlagged(offer) ? trustFlagList(offer).join(',') : '',
+=======
+    // without storing the body. All readers tolerate the extra column.
+    offer.fingerprint ?? fingerprintText(offer.description),
+    // New trailing column: posting date. Existing readers index by position up to
+    // col 7, so appending col 8 is backward-compatible.
+    postedAtIsoDate(offer.postedAt),
+    // Trust/legitimacy signal (#1743): score (only when the scanner flagged the
+    // posting, i.e. < 100) + comma-joined flags. Trailing cols 9-10, so existing
+    // index-based readers (fingerprint@7, postedAt@8) are unaffected; a clean
+    // posting or a scan without trust_filter leaves both empty.
+    trustIsFlagged(offer) ? String(offer.trustScore) : '',
+    trustIsFlagged(offer) ? trustFlagList(offer).join(',') : '',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // Normalized company key (#2093): the canonical company form shared across
     // the tracker (normalizeCompanyName — lowercased, punctuation/whitespace
     // folded, trailing legal-entity suffixes stripped) so "Acme Inc.",
     // "Acme, Inc." and "ACME  Inc" all key to `acme`. Stored at write time so
     // repost/name-matching never has to route through executing a script, and
+<<<<<<< HEAD
     // the raw display `company` stays faithful to what the provider returned.
     normalized_company: normalizeCompanyName(offer.company || ''),
     // Requisition id and posting language, as the provider reported them
@@ -4200,11 +4795,24 @@ export function migrateOfferToUrl(offer, url) {
 }
 
 /**
+=======
+    // the raw display company in col 5 stays faithful to what the provider
+    // returned. Trailing col 12 — purely additive: index-based readers
+    // (fingerprint@7, postedAt@8, trust@9-10, and the web parser's first 7
+    // cols) are unaffected, and older rows that lack it are tolerated by
+    // consumers normalizing the raw name on the fly.
+    normalizeCompanyName(offer.company || ''),
+  ].map(sanitizeTsvField).join('\t');
+}
+
+/**
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Parse scan-history.tsv rows that carry a fingerprint, for the cross-listing
  * check. Older rows without the 8th column simply never match. Takes the file
  * text ('' for an absent file), like its `collect*` siblings.
  *
  * @param {string} [scanHistoryText] - Full scan-history.tsv contents.
+<<<<<<< HEAD
  * @param {Array<Record<string, string>>|null} [historyRows] - Rows from
  *   {@link parsedScanHistory} when the caller already parsed the file.
  * @returns {Array<{url: string, dateStr: string, company: string, title: string, fingerprint: string}>}
@@ -4214,10 +4822,32 @@ export function collectFingerprintHistory(scanHistoryText = '', historyRows = nu
   for (const row of scanHistoryRows(scanHistoryText, historyRows)) {
     const record = fingerprintRecordOf(row);
     if (record) rows.push(record);
+=======
+ * @returns {Array<{url: string, dateStr: string, company: string, title: string, fingerprint: string}>}
+ */
+export function collectFingerprintHistory(scanHistoryText = '') {
+  const rows = [];
+  for (const line of scanHistoryText.split('\n')) {
+    const cols = line.split('\t');
+    // Skip the header row. Older 7-col headers fall out of the `cols.length < 8`
+    // guard below on their own, but the 12-col header names col 7 `fingerprint`
+    // (non-empty), so it would otherwise pass that guard and be read as data.
+    // Real rows always carry a URL in col 0, never the literal `url`.
+    if (cols[0] === 'url') continue;
+    if (cols.length < 8 || !cols[7].trim()) continue;
+    rows.push({
+      url: (cols[0] || '').trim(),
+      dateStr: (cols[1] || '').trim(),
+      title: (cols[3] || '').trim(),
+      company: (cols[4] || '').trim(),
+      fingerprint: cols[7].trim(),
+    });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return rows;
 }
 
+<<<<<<< HEAD
 function fingerprintRecordOf(row) {
   // The header's url cell is the word "url". A real row never is.
   if (row.url === 'url') return null;
@@ -4234,10 +4864,15 @@ function fingerprintRecordOf(row) {
 /**
  * Filesystem wrapper over {@link collectFingerprintHistory}. Streams the file
  * and keeps only the rows that carry a fingerprint.
+=======
+/**
+ * Filesystem wrapper over {@link collectFingerprintHistory}.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * @param {string} [historyPath] - Override for tests.
  */
 export function loadFingerprintHistory(historyPath = SCAN_HISTORY_PATH) {
+<<<<<<< HEAD
   return readDedupHistory((fn) => forEachScanHistoryLine(historyPath, fn), { fingerprints: true }).fingerprintHistory;
 }
 
@@ -4281,6 +4916,9 @@ function readDedupHistory(eachLine, { attributeKeys = null, fingerprints = false
     }
   });
   return { historyRows, postingAttributes, fingerprintHistory };
+=======
+  return collectFingerprintHistory(readIfExists(historyPath));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 /**
@@ -4300,6 +4938,7 @@ function readDedupHistory(eachLine, { attributeKeys = null, fingerprints = false
  *   Scan-history recheck policy, shared by the URL and company+role sets.
  * @param {(name: unknown) => string} [canonicalize=defaultCompanyNormalizer] -
  *   Company canonicalizer for the role keys.
+<<<<<<< HEAD
  * @returns {{seen: Set<string>, recheckEligible: number, seenCompanyRoles: Set<string>, seenCompanyRoleBases: Set<string>, seenCompanyRoleRequisitions: Map<string, Set<string>>, locatedRequisitionsByBase: Map<string, Set<string>>, seenCompanyRoleLanguages: Map<string, Set<string>>, locatedLanguagesByBase: Map<string, Set<string>>, fingerprintHistory: Array<{url: string, dateStr: string, company: string, title: string, fingerprint: string}>}}
  */
 // Same path seam as loadSeenUrls/appendToPipeline: anchored defaults, explicit
@@ -4344,6 +4983,18 @@ export function loadDedupSnapshot(policy = {}, canonicalize = defaultCompanyNorm
     postingAttributes,
   });
   return { seen, identityPromotableUrls, recheckEligible, seenUrlVariants, seenCompanyRoles, seenCompanyRoleBases, seenCompanyRoleRequisitions, locatedRequisitionsByBase, seenCompanyRoleLanguages, locatedLanguagesByBase, fingerprintHistory };
+=======
+ * @returns {{seen: Set<string>, recheckEligible: number, seenCompanyRoles: Set<string>, fingerprintHistory: Array<{url: string, dateStr: string, company: string, title: string, fingerprint: string}>}}
+ */
+export function loadDedupSnapshot(policy = {}, canonicalize = defaultCompanyNormalizer) {
+  const scanHistoryText = readIfExists(SCAN_HISTORY_PATH);
+  const pipelineText = readIfExists(PIPELINE_PATH);
+  const applicationsText = readIfExists(APPLICATIONS_PATH);
+  const { seen, recheckEligible } = collectSeenUrls({ scanHistoryText, pipelineText, applicationsText }, policy);
+  const seenCompanyRoles = collectSeenCompanyRoles({ applicationsText, scanHistoryText, pipelineText }, policy, canonicalize);
+  const fingerprintHistory = collectFingerprintHistory(scanHistoryText);
+  return { seen, recheckEligible, seenCompanyRoles, fingerprintHistory };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Standard skeleton created on fresh install — matches the format documented
@@ -4357,6 +5008,7 @@ Paste job URLs below as \`- [ ] {url}\` then run \`/career-ops pipeline\`.
 ## Processed
 `;
 
+<<<<<<< HEAD
 function sameJobWriteKey(url) {
   if (typeof url !== 'string' || !url) return '';
   // No fallback to the raw string: a URL that is not an http(s) posting has no
@@ -4596,6 +5248,53 @@ export async function appendToPipeline(offers, {
   });
 }
 
+=======
+// Current section names (English). Legacy Spanish names are checked as fallback
+// so existing pipeline.md files created before this change keep working.
+const PENDING_MARKERS = ['## Pending', '## Pendientes'];
+const PROCESSED_MARKERS = ['## Processed', '## Procesadas'];
+
+// Locked (pipeline-lock.mjs) so scan.mjs, scan-ats-full.mjs, and plugins.mjs
+// (pipeline mode) — the three current callers — can never interleave their
+// read-modify-write and silently drop each other's offers.
+export async function appendToPipeline(offers) {
+  if (offers.length === 0) return;
+
+  await withPipelineLock(PIPELINE_PATH, async () => {
+    // Auto-create with standard skeleton if missing (fresh-install guard).
+    if (!existsSync(PIPELINE_PATH)) {
+      writeFileSync(PIPELINE_PATH, PIPELINE_SKELETON, 'utf-8');
+    }
+
+    let text = readFileSync(PIPELINE_PATH, 'utf-8');
+
+    const marker = PENDING_MARKERS.find(m => text.includes(m)) ?? null;
+    const idx = marker !== null ? text.indexOf(marker) : -1;
+
+    if (idx === -1) {
+      // No Pending section found — insert one before Processed (or at end)
+      const procIdx = PROCESSED_MARKERS.reduce((found, m) => {
+        const i = text.indexOf(m);
+        return (found === -1 || (i !== -1 && i < found)) ? i : found;
+      }, -1);
+      const insertAt = procIdx === -1 ? text.length : procIdx;
+      const block = `\n## Pending\n\n` + offers.map(formatPipelineOffer).join('\n') + '\n\n';
+      text = text.slice(0, insertAt) + block + text.slice(insertAt);
+    } else {
+      // Find the end of existing Pending content (next ## or end)
+      const afterMarker = idx + marker.length;
+      const nextSection = text.indexOf('\n## ', afterMarker);
+      const insertAt = nextSection === -1 ? text.length : nextSection;
+
+      const block = '\n' + offers.map(formatPipelineOffer).join('\n') + '\n';
+      text = text.slice(0, insertAt) + block + text.slice(insertAt);
+    }
+
+    writeFileSync(PIPELINE_PATH, text, 'utf-8');
+  });
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // data/scan-history.tsv has exactly the same set of concurrent writers as
 // data/pipeline.md — scan.mjs, scan-ats-full.mjs, scan-interamt.mjs and
 // plugins.mjs — so it takes the same lock appendToPipeline does, on its own
@@ -4605,6 +5304,7 @@ export async function appendToPipeline(offers, {
 // appendFileSync is not atomic, so a concurrent append can interleave mid-line.
 // Both surface as rows that silently stop counting, because every reader skips
 // a malformed line quietly.
+<<<<<<< HEAD
 //
 // `alreadyLocked` is for the callers whose APPEND is decided by a READ of this
 // same file — check-liveness's expired-verdict recorder and
@@ -4675,11 +5375,34 @@ export async function appendUnrecordedToScanHistory(offers, date, status) {
     // The inner write re-reads under this same lock and may drop an alias the
     // pre-check still treated as new. The count is rows that landed.
     return appendToScanHistory(fresh, date, status, { alreadyLocked: true });
+=======
+export async function appendToScanHistory(offers, date, status = 'added') {
+  await withPipelineLock(SCAN_HISTORY_PATH, () => {
+    // Ensure file + header exist. The header names every column the row writer
+    // (formatScanHistoryRow) emits, in the same order: the original 7 positional
+    // cols (url…location) plus the append-only trailing cols added since —
+    // fingerprint (7), posted_at (8), trust_score (9), trust_flags (10),
+    // normalized_company (11). Written ONLY on fresh-file creation; existing files
+    // (including headerless legacy files and older 7-col-header files) are never
+    // rewritten. All readers either skip line 0 unconditionally, detect the header
+    // by its `url\t` prefix, or skip non-URL col-0 rows, so widening it stays
+    // backward-compatible. `status` is parameterized so callers can record verify
+    // outcomes (`skipped_expired`, etc.) without the legacy `(expired)` suffix.
+    if (!existsSync(SCAN_HISTORY_PATH)) {
+      mkdirSync(path.dirname(SCAN_HISTORY_PATH), { recursive: true });
+      writeFileSync(SCAN_HISTORY_PATH, 'url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\tfingerprint\tposted_at\ttrust_score\ttrust_flags\tnormalized_company\n', 'utf-8');
+    }
+
+    const lines = offers.map(o => formatScanHistoryRow(o, date, status)).join('\n') + '\n';
+
+    appendFileSync(SCAN_HISTORY_PATH, lines, 'utf-8');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   });
 }
 
 // ── Company blacklist (#1742) ───────────────────────────────────────
 
+<<<<<<< HEAD
 // User Layer, so it follows the data root like every other input this file reads
 // (#3510). It was a bare relative string, i.e. resolved against process.cwd(),
 // which meant a user with a data root configured got whatever blacklist happened
@@ -4690,6 +5413,9 @@ const BLACKLIST_PATH = path.join(DATA_ROOT, 'data/blacklist.md');
 function normalizeBlacklistDomain(domain) {
   return String(domain || '').trim().toLowerCase().replace(/\.$/, '');
 }
+=======
+const BLACKLIST_PATH = 'data/blacklist.md';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 /**
  * Parse the user's do-not-apply list (data/blacklist.md, user layer, opt-in).
@@ -4701,8 +5427,13 @@ function normalizeBlacklistDomain(domain) {
  * blacklist row "Acme Corp." still catches an ATS feed that says "acme corp".
  *
  * @param {string} text - Raw data/blacklist.md content.
+<<<<<<< HEAD
  * @returns {Map<string, {company: string, since: string, scope: 'company'|'domain', reason: string}>}
  *          Normalized company key or domain:<hostname> → entry. First row wins on duplicate keys.
+=======
+ * @returns {Map<string, {company: string, since: string, scope: string, reason: string}>}
+ *          Normalized company key → entry. First row wins on duplicate keys.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  */
 export function parseBlacklist(text) {
   const entries = new Map();
@@ -4712,6 +5443,7 @@ export function parseBlacklist(text) {
     const company = cells[1] || '';
     if (!company || /^[-: ]+$/.test(company)) continue; // separator row
     if (company.toLowerCase() === 'company') continue;  // header row
+<<<<<<< HEAD
     const scope = (cells[3] || 'company').toLowerCase();
     const value = scope === 'domain' ? normalizeBlacklistDomain(company) : normalizeCompany(company);
     const key = scope === 'domain' ? `domain:${value}` : value;
@@ -4752,8 +5484,21 @@ export function findBlacklistEntry(blacklist, company, url) {
     hostname = normalizeBlacklistDomain(new URL(url).hostname);
   } catch {
     return null;
+=======
+    const key = normalizeCompany(company);
+    if (!key || entries.has(key)) continue;
+    entries.set(key, {
+      company,
+      since: cells[2] || '',
+      scope: cells[3] || '',
+      reason: cells[4] || '',
+    });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
+  return entries;
+}
 
+<<<<<<< HEAD
   for (const entry of blacklist.values()) {
     if (entry.scope !== 'domain') continue;
     const suffix = normalizeBlacklistDomain(entry.company);
@@ -4762,6 +5507,8 @@ export function findBlacklistEntry(blacklist, company, url) {
   return null;
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
  * Load data/blacklist.md if the user opted in. Absent file = empty Map = no
  * filtering anywhere — the scan stays byte-identical to a pre-#1742 run.
@@ -4772,6 +5519,7 @@ export function findBlacklistEntry(blacklist, company, url) {
 export function loadBlacklist(filePath = BLACKLIST_PATH) {
   if (!existsSync(filePath)) return new Map();
   return parseBlacklist(readFileSync(filePath, 'utf-8'));
+<<<<<<< HEAD
 }
 
 /**
@@ -4841,6 +5589,8 @@ export function checkAggregatorRepost(offer, domainsMap = loadAggregatorDomains(
     }
   }
   return null;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // ── Scan-run persistence (#1604) ────────────────────────────────────
@@ -4858,7 +5608,11 @@ const SCAN_RUNS_PATH = path.join(DATA_ROOT, 'data/scan-runs.tsv');
 // writeRunFailureRow (#2643) so trend stats can exclude survivorship bias.
 // Consumers MUST parse by header name, never by position — columns may be
 // appended in later versions.
+<<<<<<< HEAD
 export const SCAN_RUNS_HEADER = 'timestamp\tstatus\tcompanies\tboards\tfound\tfiltered_title\tfiltered_tier\tfiltered_location\tfiltered_posting_age\tfiltered_salary\tfiltered_content\tfiltered_cooldown\tdupes\tnew_added\terrors\tfiltered_blacklist\tfiltered_visa\tfiltered_posted_date\tfiltered_country_eligibility\tboards_failed\tboards_recovered\n';
+=======
+export const SCAN_RUNS_HEADER = 'timestamp\tstatus\tcompanies\tboards\tfound\tfiltered_title\tfiltered_tier\tfiltered_location\tfiltered_posting_age\tfiltered_salary\tfiltered_content\tfiltered_cooldown\tdupes\tnew_added\terrors\tfiltered_blacklist\tfiltered_visa\tfiltered_posted_date\tfiltered_country_eligibility\n';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Failure-path writes (#2643). main() registers a snapshot closure once the
 // sweep's counters exist (never on --dry-run, never before the sweep starts —
@@ -4872,6 +5626,7 @@ export function registerRunFailureSnapshot(fn) {
   runFailureSnapshot = typeof fn === 'function' ? fn : null;
 }
 
+<<<<<<< HEAD
 // NOT locked, deliberately. This runs from the SIGINT handler and the fatal
 // path, which call process.exit() with nothing able to await first, and every
 // lock entry point in pipeline-lock.mjs is async. It is already best-effort and
@@ -4879,6 +5634,8 @@ export function registerRunFailureSnapshot(fn) {
 // swapping the file can still be lost; the completed-run path above is the one
 // that is covered. Stated rather than implied, because the alternative is a
 // comment claiming a guarantee this function does not provide.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export function writeRunFailureRow(status = 'failed', filePath = SCAN_RUNS_PATH) {
   const snapshot = runFailureSnapshot;
   runFailureSnapshot = null;
@@ -4926,10 +5683,13 @@ export function appendScanRunSummary(c, filePath = SCAN_RUNS_PATH) {
     c.filteredPostedDate ?? 0,
     // filtered_country_eligibility (#2093) appended at the END for the same reason.
     c.filteredCountryEligibility ?? 0,
+<<<<<<< HEAD
     // boards_failed / boards_recovered appended at the END for the same
     // reason: boards never read this run, and boards read only on a retry.
     c.boardsFailed ?? 0,
     c.boardsRecovered ?? 0,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   ].join('\t') + '\n';
   appendLedgerRows(filePath, row);
 }
@@ -5013,6 +5773,57 @@ export function emptyTargetStatus(observation) {
   // gives no transport evidence. Preserve its previous empty classification.
   return observation.requests > 0 && observation.successfulResponses === 0
     ? 'unverified_zero' : 'empty';
+}
+
+// ── Portal health persistence (#1744) ───────────────────────────────
+
+const PORTAL_HEALTH_PATH = 'data/portal-health.tsv';
+export const PORTAL_HEALTH_HEADER = 'timestamp\tcompany\tstatus\n';
+
+// Locked (portal-health-lock.mjs) so a concurrent read-modify-write of this
+// same file — e.g. tests/portal-health-guard.mjs's regression-cleanup path —
+// can never interleave with this append and silently discard one side.
+export async function appendPortalHealth(healthRecords, filePath = PORTAL_HEALTH_PATH) {
+  await withPortalHealthLock(filePath, async () => {
+    mkdirSync(path.dirname(filePath), { recursive: true });
+    if (!existsSync(filePath)) writeFileSync(filePath, PORTAL_HEALTH_HEADER, 'utf-8');
+    let lines = '';
+    for (const r of healthRecords) {
+      lines += [r.timestamp, r.company, r.status].join('\t') + '\n';
+    }
+    if (lines) appendFileSync(filePath, lines, 'utf-8');
+  });
+}
+
+export function loadPortalHealth(filePath = PORTAL_HEALTH_PATH) {
+  if (!existsSync(filePath)) return [];
+  const lines = readFileSync(filePath, 'utf-8').split('\n');
+  const records = [];
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const parts = line.split('\t');
+    if (parts.length >= 3) {
+      records.push({ timestamp: parts[0], company: parts[1], status: parts[2] });
+    }
+  }
+  return records;
+}
+
+export function computeConsecutiveFailures(healthRecords) {
+  const streaks = new Map();
+  for (const r of healthRecords) {
+    // Healthy statuses reset the streak; every other status counts toward it.
+    // Inverted (vs. listing failure statuses) so the newer error kinds
+    // (auth/server/unknown) can't silently fall outside the streak again.
+    // 'empty' is deliberately healthy: a live board with 0 jobs is reachable.
+    if (r.status === 'reachable' || r.status === 'empty') {
+      streaks.set(r.company, 0);
+    } else {
+      streaks.set(r.company, (streaks.get(r.company) || 0) + 1);
+    }
+  }
+  return streaks;
 }
 
 // ── Parallel fetch with concurrency limit ───────────────────────────
@@ -5321,13 +6132,18 @@ function guardStatusFor(code) {
 const KNOWN_FLAGS = [
   '--dry-run', '--verify', '--headed-fallback', '--throttle', '--rediscover-404',
   '--include-blacklisted', '--company', '--posted-after', '--posted-before',
+<<<<<<< HEAD
   '--since', '--quiet', '--json', '--help', '-h',
+=======
+  '--since', '--quiet', '--help', '-h',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ];
 
 // Flags whose space-separated value is the NEXT argv token (the `--flag=value`
 // form is self-contained and never needs this). --throttle is deliberately
 // excluded: only its bare and `--throttle=<ms>` forms are read below, so a
 // following token is never its value.
+<<<<<<< HEAD
 const TRACKED_COMPANIES_ROW = '(tracked companies)';
 
 function newBoardStat() {
@@ -5366,22 +6182,32 @@ export function printBoardStats(stats, { verify = false } = {}) {
   console.log('  other = tier, declared field, salary, employment type, content, country, visa, cooldown and blacklist; seen = already in your history');
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const VALUE_FLAGS = ['--company', '--posted-after', '--posted-before', '--since'];
 
 const USAGE = `Usage:
   node scan.mjs                              # scan all enabled companies
   node scan.mjs --dry-run                    # preview without writing files
   node scan.mjs --company Cohere             # scan a single company
+<<<<<<< HEAD
   node scan.mjs --verify                     # API-first liveness check; use Playwright when inconclusive
   node scan.mjs --verify --headed-fallback   # retry anti-bot-blocked URLs in a headed browser (needs a display)
   node scan.mjs --verify --throttle          # jittered ~5-10s gap between browser checks
   node scan.mjs --verify --throttle=8000     # custom base gap in ms (waits base..2*base)
   node scan.mjs --verify --throttle 8000     # same gap, value as the next argument
+=======
+  node scan.mjs --verify                     # Playwright-check each new URL; drop expired postings
+  node scan.mjs --verify --headed-fallback   # retry anti-bot-blocked URLs in a headed browser (needs a display)
+  node scan.mjs --verify --throttle          # jittered ~5-10s gap between checks (stay under rate limits)
+  node scan.mjs --verify --throttle=8000     # custom base gap in ms (waits base..2*base)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   node scan.mjs --rediscover-404             # re-verify tracked URLs that 404/410 (rides on --verify)
   node scan.mjs --include-blacklisted        # let data/blacklist.md matches through (annotated)
   node scan.mjs --since 7                    # postings from the last 7 days
   node scan.mjs --posted-after 2026-07-01    # absolute lower bound on posting date
   node scan.mjs --posted-before 2026-08-01   # absolute upper bound on posting date
+<<<<<<< HEAD
   node scan.mjs --json                       # emit one machine-readable receipt on stdout
   node scan.mjs --quiet                      # suppress the manifesto footer
   node scan.mjs --help                       # print this usage block and exit
@@ -5422,6 +6248,14 @@ async function main() {
   // here: a positive number passes as the bare flag, anything else stays refused.
   const flagsToValidate = args.map((a) => (/^--throttle=0*[1-9]\d*$/.test(a) ? '--throttle' : a));
   validateFlags(flagsToValidate, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
+=======
+  node scan.mjs --quiet                      # suppress the manifesto footer
+  node scan.mjs --help                       # print this usage block and exit`;
+
+async function main() {
+  const args = process.argv.slice(2);
+  validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const dryRun = args.includes('--dry-run');
   const jsonMode = args.includes('--json');
   if (jsonMode) console.log = console.error.bind(console);
@@ -5474,10 +6308,14 @@ async function main() {
     }
     return value;
   };
+<<<<<<< HEAD
   const filterCompanyRaw = requireValue('--company');
   const filterCompany = filterCompanyRaw?.toLowerCase() ?? null;
   // --company may ignore a legal suffix. It must not ignore a place name.
   const legalSuffixes = new Set(LEGAL_SUFFIXES);
+=======
+  const filterCompany = requireValue('--company')?.toLowerCase() ?? null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // --posted-after / --posted-before <YYYY-MM-DD>: absolute-date bounds on the
   // employer's real posting date (job.postedAt), gated against a typo since a
   // silently-ignored bound would look like "no jobs matched" instead of an error.
@@ -5519,6 +6357,7 @@ async function main() {
   const sinceDays = since.days;
 
   const effectiveAfter = resolveEffectiveAfter(postedAfter, sinceDays);
+<<<<<<< HEAD
   // Each bound is a valid date on its own, but a lower bound past the upper
   // one leaves an empty window: every dated posting is filtered out and the
   // run reports it as an ordinary "Filtered by posted date" count. Swapped
@@ -5528,6 +6367,8 @@ async function main() {
     console.error(`Error: ${lower} is later than --posted-before ${postedBefore}, so no dated posting can match`);
     process.exit(1);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // 1. Load providers
   const providers = await loadProviders(PROVIDERS_DIR);
@@ -5614,6 +6455,7 @@ async function main() {
   }
   const workplaceFilter = buildWorkplaceFilter(config.workplace_filter);
   const trustValidator = buildTrustValidator(config.trust_filter);
+<<<<<<< HEAD
   const contentFilter = buildContentFilterOrExit(config.content_filter);
   // #6020. Postings that title_filter.positive missed (and no title_filter
   // negative vetoed) still reach the content check, and pass it only on their
@@ -5648,10 +6490,14 @@ async function main() {
     entryTitleGates.set(entryFilter, compiled);
     return compiled;
   };
+=======
+  const contentFilter = buildContentFilter(config.content_filter);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const candidateCountry = loadCandidateCountry();
   const countryEligibilityFilter = buildCountryEligibilityFilter(config.country_eligibility_filter, candidateCountry);
   const visaFilter = buildVisaFilter(config.visa_filter);
   const visaEnabled = Boolean(config.visa_filter) && config.visa_filter.enabled !== false;
+<<<<<<< HEAD
   // Stated years of experience (jd-years.mjs). Runs on the new offers only,
   // after every other cut, so it costs at most one JD request per posting
   // that would otherwise reach pipeline.md. Independent of skip_tiers: that
@@ -5664,6 +6510,8 @@ async function main() {
     && experienceBlock.years == null;
   const experienceFilter = resolveExperienceFilter(experienceBlock, needsProfileYears ? loadCandidateYears() : undefined);
   if (!experienceFilter.enabled && experienceFilter.reason) console.warn(`⚠️  ${experienceFilter.reason}`);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // 3. Resolve a provider for each enabled company / board
   const targets = [];
@@ -5864,6 +6712,7 @@ async function main() {
   // 4. Load dedup sets — one read per source file for the whole run (#2382).
   const historyPolicy = scanHistoryPolicy(config);
   const canonicalizeCompany = buildCompanyCanonicalizer(config.company_aliases);
+<<<<<<< HEAD
   const dedupIncludeLocation = resolveDedupIncludeLocation(config);
   const dedupIncludeLanguage = resolveDedupIncludeLanguage(config);
   const preferredLanguages = resolvePreferredLanguages(config);
@@ -5876,6 +6725,11 @@ async function main() {
   const locatedRequisitionsByBase = dedupSnapshot.locatedRequisitionsByBase ?? new Map();
   const seenCompanyRoleLanguages = dedupSnapshot.seenCompanyRoleLanguages ?? new Map();
   const locatedLanguagesByBase = dedupSnapshot.locatedLanguagesByBase ?? new Map();
+=======
+  const dedupSnapshot = loadDedupSnapshot(historyPolicy, canonicalizeCompany);
+  const seenUrls = dedupSnapshot.seen;
+  const seenCompanyRoles = dedupSnapshot.seenCompanyRoles;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // 5. Fetch from each target
   // LOCAL day. This one value does two things that both care which day it is:
@@ -5917,9 +6771,12 @@ async function main() {
   let totalFlaggedAgency = 0;
   let totalFilteredWorkplace = 0;
   let totalFilteredContent = 0;
+<<<<<<< HEAD
   // #6020. Title misses that content_filter.rescue_title_misses kept on their
   // description. Summary line only: the receipt and scan-runs.tsv are unchanged.
   let totalRescuedByContent = 0;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   let totalFilteredCountryEligibility = 0;
   let totalFilteredBlacklist = 0;
   let annotatedBlacklisted = 0;
@@ -5962,11 +6819,17 @@ async function main() {
       boards: targets.filter(t => t._isBoard).length,
       found: totalFound, filteredTitle: totalFilteredTitle, filteredTier: totalFilteredTier,
       filteredLocation: totalFilteredLocation, filteredPostingAge: totalFilteredPostingAge,
+<<<<<<< HEAD
       filteredSalary: totalFilteredSalary, filteredWorkplace: totalFilteredWorkplace,
       filteredContent: totalFilteredContent,
       filteredCooldown: totalFilteredCooldown, dupes: totalDupes, newAdded: 0,
       errors: errors.length, filteredBlacklist: totalFilteredBlacklist,
       boardsFailed: failedBoards.size, boardsRecovered: recoveredBoards.size,
+=======
+      filteredSalary: totalFilteredSalary, filteredContent: totalFilteredContent,
+      filteredCooldown: totalFilteredCooldown, dupes: totalDupes, newAdded: 0,
+      errors: errors.length, filteredBlacklist: totalFilteredBlacklist,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       filteredVisa: totalFilteredVisa, filteredPostedDate: totalFilteredPostedDate,
       filteredCountryEligibility: totalFilteredCountryEligibility,
     }));
@@ -5978,6 +6841,7 @@ async function main() {
     });
   }
 
+<<<<<<< HEAD
   // Per-source funnel for the run summary: where each source's jobs went.
   // Every job board gets its own row; tracked companies share one.
   const boardStats = new Map();
@@ -6025,6 +6889,10 @@ async function main() {
     let provider = company._provider;
     const st = boardStat(company);
     const observation = { requests: 0, successfulResponses: 0, lastStatus: null };
+=======
+  const tasks = targets.map(company => async () => {
+    let provider = company._provider;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     // includeUndated is deliberately ALWAYS true, independent of the window.
     // It does not mean "include undated postings in the results" — scan.mjs
     // already decides that downstream, where buildPostedDateFilter passes a
@@ -6039,6 +6907,7 @@ async function main() {
     // postings on later pages go unfetched. Documented in modes/scan.md; the
     // fix belongs in workday.mjs, where closing it costs the optimisation on
     // every tenant that mixes.
+<<<<<<< HEAD
     const ctx = {
       ...makeHttpCtx({
         onRequest: () => { observation.requests++; },
@@ -6065,6 +6934,9 @@ async function main() {
     };
     applyEntryResponseCap(ctx, company);
     applyEntryTimeout(ctx, company);
+=======
+    const ctx = { ...makeHttpCtx(), sinceMs: earlyStopSinceMs, includeUndated: true };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     let sourceName = provider.id === 'local-parser' ? 'local-parser' : `${provider.id}-api`;
     const recordError = (err, { retryable = false } = {}) => {
       failedTargets++;
@@ -6176,11 +7048,18 @@ async function main() {
         // silent: skips are counted and reported in the run summary, and
         // --include-blacklisted lets the posting through annotated instead.
         if (blacklist.size > 0) {
+<<<<<<< HEAD
           const blEntry = findBlacklistEntry(blacklist, job.company || company.name || '', job.url);
           if (blEntry) {
             if (!includeBlacklisted) {
               totalFilteredBlacklist++;
               st.other++;
+=======
+          const blEntry = blacklist.get(normalizeCompany(job.company || company.name || ''));
+          if (blEntry) {
+            if (!includeBlacklisted) {
+              totalFilteredBlacklist++;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
               continue;
             }
             annotatedBlacklisted++;
@@ -6192,6 +7071,7 @@ async function main() {
           }
         }
 
+<<<<<<< HEAD
         // #3438. Absent filter_on → normalizeFilterOn returns ["title"] and
         // this is the same titleFilter(job.title) call as before, against the
         // same compiled object. Declared fields are ANDed, and a rejection is
@@ -6218,6 +7098,9 @@ async function main() {
           }
         }
         if (failedField === 'title') {
+=======
+        if (!titleFilter(job.title)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           totalFilteredTitle++;
           st.title++;
           if (!dryRun) titleFilteredOffers.push({ ...job, source: sourceName });
@@ -6236,11 +7119,15 @@ async function main() {
         }
         // job.title is passed so a role whose remoteness is stated in the title
         // ("Program Manager - Remote") isn't rejected for a city-only location.
+<<<<<<< HEAD
         const locationUrl = normalizeUrlForDedup(job.url);
         const employerRejected = company._isBoard && employerLocationRejected.has(locationUrl)
           && !employerLocationAccepted.has(locationUrl);
         if (employerRejected || !locationFilter(job.location, job.url, job.title, job)) {
           if (!company._isBoard) employerLocationRejected.add(locationUrl);
+=======
+        if (!locationFilter(job.location, job.url, job.title)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           totalFilteredLocation++;
           st.location++;
           if (!dryRun) locationFilteredOffers.push({ ...job, source: sourceName });
@@ -6256,6 +7143,10 @@ async function main() {
         if (!postedDateFilter(job.postedAt, job.minAgeDays)) {
           totalFilteredPostedDate++;
           st.age++;
+          continue;
+        }
+        if (!postedDateFilter(job.postedAt)) {
+          totalFilteredPostedDate++;
           continue;
         }
         if (!salaryFilter(job.salary)) {
@@ -6295,9 +7186,23 @@ async function main() {
           st.other++;
           continue;
         }
+<<<<<<< HEAD
         if (!countryEligibilityFilter(countryEligibilityText(job))) {
           totalFilteredCountryEligibility++;
           st.other++;
+=======
+        if (!countryEligibilityFilter(job.description)) {
+          totalFilteredCountryEligibility++;
+          continue;
+        }
+        if (!visaFilter(job.description)) {
+          totalFilteredVisa++;
+          continue;
+        }
+        const dedupUrl = normalizeUrlForDedup(job.url);
+        if (seenUrls.has(dedupUrl)) {
+          totalDupes++;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           continue;
         }
         if (!visaFilter(visaFilterText(job))) {
@@ -6364,6 +7269,7 @@ async function main() {
           });
           continue;
         }
+<<<<<<< HEAD
         // Mark as seen to avoid intra-scan dupes. The index is maintained in the
         // same breath as the set it indexes, so a role first surfaced with a
         // city THIS run also suppresses a locationless twin later in the run —
@@ -6382,6 +7288,11 @@ async function main() {
             recordLanguages(locatedLanguagesByBase, baseKey, requisition, language);
           }
         }
+=======
+        // Mark as seen to avoid intra-scan dupes
+        seenUrls.add(dedupUrl);
+        seenCompanyRoles.add(key);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         // Tag with the company's careers domain so verify can offer a 404/410
         // rediscovery fallback. A null domain (no careers_url) marks the offer
         // as broad-discovery — ineligible for the fallback, per the issue scope.
@@ -6616,6 +7527,7 @@ async function main() {
   // 6. Write results
   let pipelined = 0;
   if (!dryRun && verifiedOffers.length > 0) {
+<<<<<<< HEAD
     pipelined = await appendToPipeline(verifiedOffers);
     await appendToScanHistory(verifiedOffers, date);
   }
@@ -6625,6 +7537,10 @@ async function main() {
   if (!dryRun && experienceDropped.length > 0) {
     const [newRows] = unrecordedOffersInHistory([['skipped_experience', experienceDropped]]);
     if (newRows.length > 0) await appendToScanHistory(newRows, date, 'skipped_experience');
+=======
+    await appendToPipeline(verifiedOffers);
+    await appendToScanHistory(verifiedOffers, date);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   if (!dryRun && cooldownOffers.length > 0) {
     const cooldownGroups = {};
@@ -6671,8 +7587,12 @@ async function main() {
   // is not proof the posting is closed; the next scan verifies it again.
   // Each posting is recorded once, not once per scan.
   if (!dryRun && droppedOffers.length > 0) {
+<<<<<<< HEAD
     const [newDroppedRows] = unrecordedOffersInHistory([['skipped_no_apply_control', droppedOffers]]);
     if (newDroppedRows.length > 0) await appendToScanHistory(newDroppedRows, date, 'skipped_no_apply_control');
+=======
+    await appendToScanHistory(droppedOffers, date, 'skipped_no_apply_control');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   // Guard-rejected URLs (invalid / unsupported protocol / blocked host) are
   // recorded with a precise status so subsequent scans dedup-skip them via
@@ -6697,6 +7617,7 @@ async function main() {
   console.log(`Companies scanned:     ${summaryCompanies}`);
   if (summaryBoards > 0) console.log(`Job boards scanned:    ${summaryBoards}`);
   console.log(`Total jobs found:      ${totalFound}`);
+<<<<<<< HEAD
   if (failedBoards.size > 0 || recoveredBoards.size > 0) {
     console.log(`Boards failed:         ${failedBoards.size} (not read; listed below)`);
     console.log(`Boards recovered:      ${recoveredBoards.size} (failed in the sweep, read on retry)`);
@@ -6709,6 +7630,12 @@ async function main() {
     console.log(`Passed, field absent:  ${totalPassedFieldAbsent} ungated`);
   }
   if (tierFilterActive) {
+=======
+  if (config.title_filter || totalFilteredTitle > 0) {
+    console.log(`Filtered by title:     ${totalFilteredTitle} removed`);
+  }
+  if (skipTiers.length > 0) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     console.log(`Filtered by tier:      ${totalFilteredTier} removed`);
   }
   if (config.location_filter || totalFilteredLocation > 0) {
@@ -6725,6 +7652,7 @@ async function main() {
   if (config.salary_filter || totalFilteredSalary > 0) {
     console.log(`Filtered by salary:    ${totalFilteredSalary} removed`);
   }
+<<<<<<< HEAD
   if (config.employment_type_filter) {
     console.log(`Filtered by employment type: ${totalFilteredEmploymentType} removed`);
   }
@@ -6742,6 +7670,11 @@ async function main() {
   if (rescueTitleMisses) {
     console.log(`Title misses kept by content: ${totalRescuedByContent}`);
   }
+=======
+  if (config.content_filter || totalFilteredContent > 0) {
+    console.log(`Filtered by content:   ${totalFilteredContent} removed`);
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (config.country_eligibility_filter || totalFilteredCountryEligibility > 0) {
     console.log(`Filtered by country eligibility: ${totalFilteredCountryEligibility} removed`);
   }
@@ -6765,6 +7698,7 @@ async function main() {
       console.log(`Blacklisted:           ${totalFilteredBlacklist} skipped (blacklist)`);
     }
   }
+<<<<<<< HEAD
   for (const offer of verifiedOffers) {
     const owner = statOf(offer);
     if (owner) owner.new++;
@@ -6785,6 +7719,8 @@ async function main() {
     const unread = verifiedOffers.filter(o => o.years && !o.years.req).length;
     console.log(`Stated years (kept):   ${counts.in} in band, ${counts.unknown} unknown (${unread} unread)${counts.out ? `, ${counts.out} above band (labelled)` : ''}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (crossListings.length > 0) {
     console.log(`\n⚠️  Possible cross-listings (same JD text, different company) — warn only, nothing was dropped:`);
     for (const { offer, row, score } of crossListings) {
@@ -6885,7 +7821,24 @@ async function main() {
   const unreachableTargets = errors.filter((e) => e.kind === 'slug_gone');
   const networkTargets = errors.filter((e) => e.kind === 'network');
   const otherErrors = errors.filter((e) => e.kind !== 'slug_gone' && e.kind !== 'network');
+  
+  const STREAK_THRESHOLD = config.portal_health_threshold || 3;
+  const nowStr = new Date().toISOString();
+  const healthRecords = [];
+  
+  // Record each errored target under its real classifyFetchError kind. Before
+  // this, only slug_gone/network were recorded and auth (401/403), server
+  // (5xx), and unknown fell through to 'reachable' — so a portal WAF-403ing
+  // every run was logged as healthy forever and never reached the 🚨 streak
+  // escalation. The TSV status vocabulary is additive: auth/server/unknown
+  // join the existing reachable|slug_gone|network|empty.
+  const errorKindByCompany = new Map(
+    errors.filter((e) => e.kind).map((e) => [e.company, e.kind])
+  );
+  for (const t of targets) {
+    const isEmpty = emptyTargets.includes(t.name);
 
+<<<<<<< HEAD
   const STREAK_THRESHOLD = config.portal_health_threshold || 3;
   const nowStr = new Date().toISOString();
   const healthRecords = [];
@@ -6911,24 +7864,39 @@ async function main() {
     if (status === 'reachable' && partialTargets.has(t.name)) status = 'partial';
     if (status === 'reachable' && isEmpty) status = 'empty';
     if (status === 'reachable' && isUnverifiedZero) status = 'unverified_zero';
+=======
+    let status = errorKindByCompany.get(t.name) || 'reachable';
+    if (status === 'reachable' && isEmpty) status = 'empty';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
     healthRecords.push({ timestamp: nowStr, company: t.name, status });
   }
 
   const pastHealth = loadPortalHealth();
   const currentStreaks = computeConsecutiveFailures([...pastHealth, ...healthRecords]);
+<<<<<<< HEAD
   const partialStreaks = computePartialStreaks([...pastHealth, ...healthRecords]);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   const persistentlyDead = [];
   const newlyDeadSlug = [];
   const newlyDeadNetwork = [];
+<<<<<<< HEAD
 
+=======
+  
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // All error kinds can reach the 🚨 persistent list (auth/server/unknown
   // included — a WAF that 403s the scanner every run is coverage decay too).
   // Below threshold, only slug_gone/network keep their dedicated warnings;
   // auth/server/unknown stay in the one-off `Errors (N):` print below.
+<<<<<<< HEAD
   for (const e of [...unreachableTargets, ...networkTargets, ...otherErrors.filter((x) => x.kind),
     ...unverifiedZeroTargets.map(company => ({ company, kind: 'unverified_zero' }))]) {
+=======
+  for (const e of [...unreachableTargets, ...networkTargets, ...otherErrors.filter((x) => x.kind)]) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const streak = currentStreaks.get(e.company) || 1;
     if (streak >= STREAK_THRESHOLD) {
       if (!persistentlyDead.includes(e.company)) persistentlyDead.push(e.company);
@@ -6951,6 +7919,7 @@ async function main() {
   if (emptyTargets.length > 0) {
     console.log(`🟡 ${emptyTargets.length} target(s) live but empty: ${emptyTargets.join(', ')}`);
   }
+<<<<<<< HEAD
   if (partialTargets.size > 0) {
     const listed = [...partialTargets.values()];
     const parts = [...partialTargets].map(([company, t]) => describeTruncation(company, t));
@@ -6976,6 +7945,8 @@ async function main() {
   if (unverifiedZeroTargets.length > 0) {
     console.log(`⚠️  ${unverifiedZeroTargets.length} target(s) returned zero jobs without a successful HTTP response: ${unverifiedZeroTargets.join(', ')}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (newlyDeadNetwork.length > 0) {
     console.log(`\nNetwork errors (${newlyDeadNetwork.length}):`);
     for (const e of newlyDeadNetwork) {
@@ -7027,6 +7998,7 @@ async function main() {
   // writes; a --dry-run must leave no trace.
   if (!dryRun) {
     await appendPortalHealth(healthRecords);
+<<<<<<< HEAD
     // Locked on the same file the migration locks, for the reason the sibling
     // append at appendToScanHistory already gives: two writers interleaving a
     // read-modify-write on an append-only TSV silently drop each other's rows.
@@ -7035,18 +8007,26 @@ async function main() {
     // by a snapshot taken before it, and the row is gone from the live file and
     // from the .bak. Measured at ~9ms of exposure, and reproduced.
     await withPipelineLock(SCAN_RUNS_PATH, () => appendScanRunSummary({
+=======
+    appendScanRunSummary({
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       timestamp: new Date().toISOString(), status: 'completed',
       companies: summaryCompanies, boards: summaryBoards, found: totalFound,
       filteredTitle: totalFilteredTitle, filteredTier: totalFilteredTier,
       filteredLocation: totalFilteredLocation, filteredPostingAge: totalFilteredPostingAge,
       filteredSalary: totalFilteredSalary, filteredWorkplace: totalFilteredWorkplace,
       filteredContent: totalFilteredContent, filteredCooldown: totalFilteredCooldown,
+<<<<<<< HEAD
       dupes: totalDupes, newAdded: pipelined, errors: errors.length,
       boardsFailed: failedBoards.size, boardsRecovered: recoveredBoards.size,
+=======
+      dupes: totalDupes, newAdded: verifiedOffers.length, errors: errors.length,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       filteredBlacklist: totalFilteredBlacklist,
       filteredVisa: totalFilteredVisa,
       filteredPostedDate: totalFilteredPostedDate,
       filteredCountryEligibility: totalFilteredCountryEligibility,
+<<<<<<< HEAD
     }));
   }
   // The run completed (or was a dry run) — disarm the failure row.
@@ -7081,8 +8061,14 @@ async function main() {
       ...(queryScoped.length ? { query_scoped: queryScoped } : {}),
       dry_run: dryRun,
     }, errors.length > 0 ? 2 : 0);
+=======
+    });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
+  // The run completed (or was a dry run) — disarm the failure row.
+  registerRunFailureSnapshot(null);
 
+<<<<<<< HEAD
   // A run in which every target it tried failed read nothing, and exiting 0
   // told cron and the web scheduler it succeeded with zero new offers. Exit 2,
   // the receipt's failure code, so the outage is visible. Only when all failed:
@@ -7095,6 +8081,26 @@ async function main() {
   if (everyTargetFailed && !jsonMode) {
     console.error(`Error: every scan target failed (${attempted} of ${attempted}); no board could be read. See the errors above.`);
     process.exitCode = 2;
+=======
+  console.log(`\n→ Run /career-ops pipeline to evaluate new offers.`);
+  console.log('→ Share results and get help: https://discord.gg/8pRpHETxa4');
+
+  // One-time-ever manifesto note: first successful REAL run only. The state
+  // file keeps it from ever repeating; --dry-run must leave no trace, and a
+  // piped/quiet run is not the moment for it.
+  if (!dryRun && process.stdout.isTTY && !process.argv.includes('--quiet') && !existsSync('.manifesto-noted')) {
+    // OSC 8 hyperlink where support is known, so the click attributes as
+    // utm_source=cli while the visible text stays clean; otherwise print the
+    // URL with the utm so typed visits attribute too.
+    const osc8 = ['iTerm.app', 'WezTerm', 'vscode', 'ghostty', 'Hyper', 'Tabby'].includes(process.env.TERM_PROGRAM)
+      || !!process.env.WT_SESSION || !!process.env.KITTY_WINDOW_ID
+      || parseInt(process.env.VTE_VERSION || '0', 10) >= 5000;
+    const link = osc8
+      ? '\x1b]8;;https://career-ops.org/manifesto?utm_source=cli\x1b\\career-ops.org/manifesto\x1b]8;;\x1b\\'
+      : 'career-ops.org/manifesto?utm_source=cli';
+    console.log(`\nthe practice behind this tool has a name and a manifesto: ${link}`);
+    try { writeFileSync('.manifesto-noted', new Date().toISOString() + '\n'); } catch { /* best-effort */ }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }
 
@@ -7104,6 +8110,10 @@ if (isMainModule(import.meta.url)) {
   main().catch(err => {
     console.error('Fatal:', err.message);
     writeRunFailureRow('failed');
+<<<<<<< HEAD
     process.exitCode = 1;
+=======
+    process.exit(1);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   });
 }

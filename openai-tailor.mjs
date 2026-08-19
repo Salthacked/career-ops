@@ -16,6 +16,7 @@
  *   OPENAI_MODEL (or --model)   — the model id
  */
 
+<<<<<<< HEAD
 import { randomUUID } from 'crypto';
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname, basename } from 'path';
@@ -44,6 +45,19 @@ try {
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
+=======
+import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
+import { join, dirname, basename } from 'path';
+import { fileURLToPath } from 'url';
+import * as yaml from 'js-yaml';
+
+try {
+  const { config } = await import('dotenv');
+  config();
+} catch { /* dotenv optional */ }
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ---------------------------------------------------------------------------
 // Paths
@@ -52,10 +66,17 @@ const PATHS = {
   shared:   join(ROOT, 'modes', '_shared.md'),
   writing:  join(ROOT, 'modes', '_writing.md'),
   pdfMode:  join(ROOT, 'modes', 'pdf.md'),
+<<<<<<< HEAD
   cv:       join(DATA_ROOT, 'cv.md'),
   profile:  getProfilePath(),
   template: join(ROOT, 'templates', 'cv-template.html'),
   output:   join(DATA_ROOT, 'output'),
+=======
+  cv:       join(ROOT, 'cv.md'),
+  profile:  join(ROOT, 'config', 'profile.yml'),
+  template: join(ROOT, 'templates', 'cv-template.html'),
+  output:   join(ROOT, 'output'),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 };
 
 // ---------------------------------------------------------------------------
@@ -86,9 +107,12 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
 
   ENV
     OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL, OPENAI_TIMEOUT_MS
+<<<<<<< HEAD
     CAREER_OPS_MAX_TOKENS  Output cap per tailored CV (default 32768). Keeps a
                      gateway like OpenRouter from reserving credit for the
                      model's whole output window (HTTP 402 on a low balance).
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   EXAMPLES
     OPENAI_API_KEY=sk-... node openai-tailor.mjs --jd ./jds/job.txt --report reports/001-company-2026-01-01.md
@@ -103,6 +127,7 @@ let modelName  = process.env.OPENAI_MODEL || 'gpt-4o'; // Tailoring needs a smar
 let baseUrl    = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
 let apiKey     = process.env.OPENAI_API_KEY || '';
 
+<<<<<<< HEAD
 // Value flags, in either spelling. The loop below matched each one only as its
 // own token, so `--url=http://127.0.0.1:4000/v1` was skipped and the CV, JD and
 // report went to the default endpoint (api.openai.com) with OPENAI_API_KEY
@@ -133,6 +158,19 @@ for (let i = 0; i < argv.length; i++) {
     baseUrl = argv[++i].replace(/\/$/, '');
   } else if (argv[i] === '--key' && argv[i + 1]) {
     apiKey = argv[++i];
+=======
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--jd' && args[i + 1]) {
+    jdPath = args[++i];
+  } else if (args[i] === '--report' && args[i + 1]) {
+    reportPath = args[++i];
+  } else if (args[i] === '--model' && args[i + 1]) {
+    modelName = args[++i];
+  } else if (args[i] === '--url' && args[i + 1]) {
+    baseUrl = args[++i].replace(/\/$/, '');
+  } else if (args[i] === '--key' && args[i + 1]) {
+    apiKey = args[++i];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }
 
@@ -153,11 +191,26 @@ if (!existsSync(reportPath)) {
 const jdText = readFileSync(jdPath, 'utf-8').trim();
 const reportText = readFileSync(reportPath, 'utf-8').trim();
 
+<<<<<<< HEAD
 // The report filename identifies the application being tailored.
 const reportFilename = basename(reportPath);
 
 // Redact the API key from endpoint-derived text before printing it.
 const redactKey = (text) => redactKeyWith(text, apiKey);
+=======
+// Attempt to parse company slug and candidate name
+const reportFilename = basename(reportPath);
+const match = reportFilename.match(/^\d+-([a-z0-9-]+)-\d{4}-\d{2}-\d{2}\.md$/);
+const companySlug = match ? match[1] : 'unknown-company';
+
+// Extract role from report header (e.g., "# Evaluation: Company - Role Title")
+let roleSlug = 'role';
+const roleMatch = reportText.match(/^#\s+Evaluation:\s+[^-]+\s+-\s+(.+?)$/m);
+if (roleMatch && roleMatch[1]) {
+  roleSlug = roleMatch[1]
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // ---------------------------------------------------------------------------
 // Endpoint + security guard.
@@ -220,11 +273,16 @@ const sharedContext  = readFile(PATHS.shared, 'modes/_shared.md', false);
 // engines that read the eval-core _shared.md alone.
 const writingContext = readFile(PATHS.writing, 'modes/_writing.md', false);
 const pdfModeLogic   = readFile(PATHS.pdfMode, 'modes/pdf.md', false);
+<<<<<<< HEAD
 // Opt-in privacy filter (privacy.redact_contact_info in config/profile.yml):
 // keep name/contact details out of the prompt sent to the model.
 const profileYmlRaw  = readFile(PATHS.profile, 'config/profile.yml', true);
 const cvContent      = redactIfEnabled(readFile(PATHS.cv, 'cv.md', true), profileYmlRaw);
 const profileContent = redactIfEnabled(profileYmlRaw, profileYmlRaw);
+=======
+const cvContent      = readFile(PATHS.cv, 'cv.md', true);
+const profileContent = readFile(PATHS.profile, 'config/profile.yml', true);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const templateHtml   = readFile(PATHS.template, 'templates/cv-template.html', true);
 
 // ---------------------------------------------------------------------------
@@ -293,6 +351,7 @@ export function buildSystemMessage(prompt, host) {
 }
 
 // ---------------------------------------------------------------------------
+<<<<<<< HEAD
 // Output cap, as in openai-eval.mjs. With no limit in the request, a gateway
 // budgets the call for the model's whole output window: OpenRouter reserves
 // prompt + max output at the model's price before generating anything, and
@@ -339,10 +398,18 @@ const maxTokensEnv = process.env.CAREER_OPS_MAX_TOKENS?.trim();
 const maxTokens = maxTokensEnv ? (/^\d+$/.test(maxTokensEnv) ? Number(maxTokensEnv) : NaN) : DEFAULT_MAX_TOKENS;
 if (!(maxTokens > 0)) {
   console.error(`❌  Invalid CAREER_OPS_MAX_TOKENS: "${process.env.CAREER_OPS_MAX_TOKENS}" — must be a positive integer (output tokens).`);
+=======
+// Call the OpenAI-compatible endpoint
+// ---------------------------------------------------------------------------
+const timeoutMs = parseInt(process.env.OPENAI_TIMEOUT_MS || '300000', 10);
+if (Number.isNaN(timeoutMs) || timeoutMs <= 0) {
+  console.error(`❌  Invalid OPENAI_TIMEOUT_MS: "${process.env.OPENAI_TIMEOUT_MS}" — must be a positive integer (milliseconds).`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   process.exit(1);
 }
 
 console.log(`\n🔒  Privacy: your cv.md + JD will be sent to ${endpointHost}.`);
+<<<<<<< HEAD
 console.log(`🤖  Calling ${modelName} via ${endpointHost} (output cap ${maxTokens} tokens)... this may take a minute.\n`);
 
 const headers = { 'Content-Type': 'application/json' };
@@ -375,12 +442,34 @@ try {
     method: 'POST',
     headers,
     body: requestBody,
+=======
+console.log(`🤖  Calling ${modelName} via ${endpointHost}... this may take a minute.\n`);
+
+const headers = { 'Content-Type': 'application/json' };
+if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+
+let tailoredHtml;
+try {
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      model:    modelName,
+      messages: [
+        buildSystemMessage(systemPrompt, endpointHost),
+        { role: 'user',   content: `EVALUATION REPORT:\n\n${reportText}\n\nJOB DESCRIPTION:\n\n${jdText}\n\nNow, generate and output the fully filled HTML CV matching the rules above. Output ONLY raw HTML.` },
+      ],
+      stream:      false,
+      temperature: 0.2,
+    }),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!res.ok) {
     const body = await res.text();
     console.error(`❌  API error: HTTP ${res.status}`);
+<<<<<<< HEAD
     // The body is the gateway's own text, and the one place this request's key
     // can come back out. gemini-eval.mjs redacts its key from error text the
     // same way; redact before truncating so a long key cannot survive in pieces.
@@ -390,10 +479,15 @@ try {
       console.error(`      Top up, or lower CAREER_OPS_MAX_TOKENS.`);
     }
     await exitWhenDrained(1);
+=======
+    console.error(`    ${body.slice(0, 300)}`);
+    process.exit(1);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   const data = await res.json();
   tailoredHtml = data.choices?.[0]?.message?.content?.trim();
+<<<<<<< HEAD
   // Before the empty check: a thinking model can spend the whole cap on
   // reasoning, and then this is the only explanation the user gets. A reply
   // cut off at the cap is a CV without its last sections, and saving it would
@@ -419,15 +513,27 @@ try {
 } catch (err) {
   console.error(`❌  API call failed: ${redactKey(err.message)}`);
   await exitWhenDrained(1);
+=======
+  if (!tailoredHtml) {
+    console.error('❌  The endpoint returned an empty response.');
+    process.exit(1);
+  }
+} catch (err) {
+  console.error(`❌  API call failed: ${err.message}`);
+  process.exit(1);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Clean up markdown block wrapping if the LLM adds it despite instructions
 tailoredHtml = tailoredHtml.replace(/^\s*```(html)?\s*/i, '').replace(/\s*```\s*$/, '');
 
+<<<<<<< HEAD
 // The model only saw placeholders when redaction is on; put the real name and
 // contact details back so the tailored CV never ships with "Candidate Name".
 tailoredHtml = restoreIfEnabled(tailoredHtml, profileYmlRaw);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ---------------------------------------------------------------------------
 // Save tailored HTML
 // ---------------------------------------------------------------------------
@@ -438,7 +544,11 @@ try {
 
   let candidateName = 'candidate';
   try {
+<<<<<<< HEAD
     const profile = loadYaml(profileYmlRaw);
+=======
+    const profile = yaml.load(profileContent);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     if (profile && profile.name) {
       candidateName = profile.name;
     }
@@ -448,6 +558,7 @@ try {
   candidateName = candidateName
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+<<<<<<< HEAD
   // Reports identify applications; one employer can have several requisitions
   // with the same title. Re-tailoring one report may replace its own artifact.
   const artifactStem = `cv-${candidateName}-${reportFilename.replace(/\.md$/i, '')}`;
@@ -458,10 +569,16 @@ try {
   const cvMarkdown = readFileSync(PATHS.cv, 'utf-8');
   validateLockedSections(tailoredHtml, cvMarkdown, lockedKeys);
 
+=======
+  const filename = `cv-${candidateName}-${companySlug}.html`;
+  const htmlPath = join(PATHS.output, filename);
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   writeFileSync(htmlPath, tailoredHtml, 'utf-8');
   console.log(`\n✅  Tailored HTML saved: ${htmlPath}`);
 
   // Print next steps
+<<<<<<< HEAD
   const pdfFilename = `${artifactStem}.pdf`;
   const reportNumMatch = reportFilename.match(/^(\d+)-/);
   const reportNum = reportNumMatch ? reportNumMatch[1] : '001';
@@ -474,4 +591,15 @@ try {
 } catch (err) {
   console.warn(`⚠️   Could not save HTML: ${err.message}`);
   await exitWhenDrained(1);
+=======
+  const pdfFilename = `cv-${candidateName}-${companySlug}-${roleSlug}-${new Date().toISOString().split('T')[0]}.pdf`;
+  const reportNumMatch = reportFilename.match(/^(\d+)-/);
+  const reportNum = reportNumMatch ? reportNumMatch[1] : '001';
+
+  console.log(`\n📄  Next step (generate PDF):\n    node generate-pdf.mjs output/${filename} output/${pdfFilename} --format=letter --report=${reportNum}\n`);
+
+} catch (err) {
+  console.warn(`⚠️   Could not save HTML: ${err.message}`);
+  process.exit(1);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }

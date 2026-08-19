@@ -16,11 +16,14 @@
  * 11. Via channel consistency (see #1596)
  * 12. No # value reused across 2+ tracker rows (error — see #1704)
  * 13. applications.md <-> active-interviews.md status sync (see #1504)
+<<<<<<< HEAD
  * 14. data/follow-ups.md table schema (see #2971)
  * 15. portals.yml entries no provider claims (see #3251)
  * 16. No invisible control characters in tracker cells (error — see #3892)
  * 17. JD archive coverage — check-jd-archive.mjs's findings (warning/error — see #4525)
  * 18. Output filename standard — check-output-names.mjs's findings (warning — see #6667)
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Every error/warning is followed by a one-line `→ fix:` hint (#5796), printed
  * once per kind. Pass --no-hints for the bare, hint-free output.
@@ -32,6 +35,7 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, unlinkSync, statSync 
 import { validateFlags } from './lib/cli-flags.mjs';
 import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
 import {
   looksLikeScoreCell, isSeparatorRow, isHeaderRow, resolveColumns,
@@ -50,6 +54,13 @@ import { loadCanonicalStates, stripStatusDecoration } from './tracker-utils.mjs'
 import { checkJdArchive } from './check-jd-archive.mjs';
 import { checkOutputNames } from './check-output-names.mjs';
 import { machineSummarySection } from './lib/machine-summary-section.mjs';
+=======
+import {
+  looksLikeScoreCell, isSeparatorRow, isHeaderRow, resolveColumns,
+  normalizeTextKey, normalizeVia,
+} from './tracker-parse.mjs';
+import { checkTrackerSync } from './tracker-sync-check.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const USAGE = `Usage: node verify-pipeline.mjs [--no-hints]
 
@@ -207,12 +218,16 @@ for (const e of entries) {
   // Unicode-aware (#2393): an [a-z0-9] strip erases non-Latin scripts outright,
   // so every Japanese company and every Japanese role keyed to '' and unrelated
   // rows were reported as "possible duplicates".
+<<<<<<< HEAD
   // Company '?' (unknown end employer, #1596) means company+role alone cannot
   // tell two postings apart: fold in Via (the agency), the only field that
   // separates genuinely different anonymous openings.
   const key = String(e.company || '').trim() === '?'
     ? normalizeTextKey(e.company) + '::' + normalizeTextKey(e.role) + '::' + normalizeTextKey(e.via)
     : normalizeTextKey(e.company) + '::' + normalizeTextKey(e.role);
+=======
+  const key = normalizeTextKey(e.company) + '::' + normalizeTextKey(e.role);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!companyRoleMap.has(key)) companyRoleMap.set(key, []);
   companyRoleMap.get(key).push(e);
   if (String(e.company || '').trim() !== '?') {
@@ -336,8 +351,12 @@ if (brokenReports === 0 && uninspectableReports === 0) ok('All report links vali
 let badScores = 0;
 for (const e of entries) {
   if (!looksLikeScoreCell(e.score)) {
+<<<<<<< HEAD
     error(`#${e.num}: Invalid score format: "${e.score}"`,
       "the Score cell must read X.X/5, N/A or DUP; a status word there means the columns are shifted or the row came from a headerless TSV: fix that row by hand (score before status)");
+=======
+    error(`#${e.num}: Invalid score format: "${e.score}"`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     badScores++;
   }
 }
@@ -545,10 +564,23 @@ if (dupReports === 0) ok('No duplicate reports for the same company+role');
 // in the cell false-positives as an orphan.
 const referencedNums = new Set();
 for (const e of entries) {
+<<<<<<< HEAD
   const nums = linkedReportNums(e.report);
   if (nums.length === 0 && parseMarkdownLinks(e.report).length === 0) {
     referencedNums.add(e.num);
     continue;
+=======
+  const linkTexts = [...e.report.matchAll(/\[(\d+)\]/g)];
+  const linkTargets = [...e.report.matchAll(/\]\(([^)]+)\)/g)];
+  if (linkTexts.length === 0 && linkTargets.length === 0) {
+    referencedNums.add(e.num);
+    continue;
+  }
+  for (const lt of linkTexts) referencedNums.add(parseInt(lt[1], 10));
+  for (const lt of linkTargets) {
+    const m = lt[1].split('/').pop().match(/^(\d+)-/);
+    if (m) referencedNums.add(parseInt(m[1], 10));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   for (const n of nums) referencedNums.add(n);
 }
@@ -598,6 +630,7 @@ for (const e of entries) {
 // channel while リクルート and パーソル stay two; the raw spelling is kept for
 // the message. Before this, both non-Latin agencies normalized to '' and fell
 // back to 'direct', hiding exactly the double-submission this check exists for.
+<<<<<<< HEAD
 //
 // A SKIP row is not a channel (#3978). The canonical way to RESOLVE a
 // cross-channel collision is the one states.yml already provides: apply
@@ -617,6 +650,8 @@ for (const e of entries) {
 // tracker-parse: a local alias table here would miss the states.yml spellings
 // it never got told about (geo_blocker, uygun değil) and drift from Check 1.
 const isNeverSubmitted = (status) => normalizeStatus(String(status || '')) === 'skip';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const normalizeChannel = (v) => normalizeVia(v ?? '') || 'direct';
 const channelsByRole = new Map();
 for (const e of entries) {
@@ -673,6 +708,7 @@ let syncResult;
 try {
   syncResult = checkTrackerSync({ appsFile: APPS_FILE });
 } catch (err) {
+<<<<<<< HEAD
   // A check that could not RUN is a failed check, not a warning. warn() does not affect the exit
   // code, so a throw here made verify-pipeline print a notice and still exit 0 — and to anything
   // reading the exit status (CI, a cron wrapper, a pre-push hook) that is indistinguishable from
@@ -680,6 +716,9 @@ try {
   // look. The honest report is failure.
   error(`Sync check could not run — the tracker was NOT verified: ${err.message}`,
         "run node tracker-sync-check.mjs directly to see the underlying error; check data/active-interviews.md is a readable markdown table");
+=======
+  warn(`Sync check could not run: ${err.message}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 if (syncResult) {
@@ -688,6 +727,7 @@ if (syncResult) {
   const unmatchedRows = syncResult.mismatches.filter(m => m.resolution === 'unmatched');
 
   for (const m of tier1Mismatches) {
+<<<<<<< HEAD
     warn(`Sync drift (auto-resolvable): ${m.company} — ${m.role}: applications.md="${m.applicationsStatus}" vs active-interviews.md="${m.activeInterviewsStatus}" -> suggest "${m.suggestedStatus}" in ${m.staleIn} (run node tracker-sync-check.mjs for details)`,
          m.staleIn === 'applications.md'
            ? "applications.md is the stale file: apply the suggested status with node set-status.mjs <report#|company> <State>; node tracker-sync-check.mjs shows details"
@@ -700,6 +740,15 @@ if (syncResult) {
   for (const m of unmatchedRows) {
     warn(`Sync check: active-interviews.md row for "${m.company}" — "${m.role}" could not be matched to a tracker row (${m.note})`,
          'make the company/role in active-interviews.md match the tracker row, or add a "#N in tracker" reference in its Notes cell');
+=======
+    warn(`Sync drift (auto-resolvable): ${m.company} — ${m.role}: applications.md="${m.applicationsStatus}" vs active-interviews.md="${m.activeInterviewsStatus}" -> suggest "${m.suggestedStatus}" in ${m.staleIn} (run node tracker-sync-check.mjs for details)`);
+  }
+  for (const m of tier2Mismatches) {
+    warn(`Sync drift (needs human review): ${m.company} — ${m.role}: applications.md="${m.applicationsStatus}" (${m.applicationsLastModified || 'no blame info'}) vs active-interviews.md="${m.activeInterviewsStatus}" (${m.activeInterviewsLastModified || 'no blame info'})`);
+  }
+  for (const m of unmatchedRows) {
+    warn(`Sync check: active-interviews.md row for "${m.company}" — "${m.role}" could not be matched to a tracker row (${m.note})`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   if (tier1Mismatches.length === 0 && tier2Mismatches.length === 0 && unmatchedRows.length === 0) {
     ok(syncResult.summary.total > 0
@@ -708,6 +757,7 @@ if (syncResult) {
   }
 }
 
+<<<<<<< HEAD
 // --- Check 14: data/follow-ups.md table schema (#2971) ---
 // stats.mjs (computeFollowupStats) and followup-cadence.mjs both read this table
 // positionally, in the shape modes/followup.md documents, and both skip any row
@@ -895,6 +945,8 @@ if (outputNamesResult.findings.length === 0) {
     : `All ${outputNamesResult.checked} report-numbered artifact(s) in output/ follow the filename standard`);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // --- Summary ---
 console.log('\n' + '='.repeat(50));
 console.log(`📊 Pipeline Health: ${errors} errors, ${warnings} warnings`);

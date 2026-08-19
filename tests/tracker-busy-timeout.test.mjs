@@ -14,6 +14,7 @@ import { tmpdir } from 'os';
 
 console.log('\ntracker.mjs — SQLite busy_timeout (#1957)');
 
+<<<<<<< HEAD
 // Point the index at a throwaway file so the test never touches a real
 // applications.db. openDb() resolves the path per call (#3506), so this holds
 // even though test-all.mjs has already imported tracker.mjs earlier in the same
@@ -26,6 +27,11 @@ console.log('\ntracker.mjs — SQLite busy_timeout (#1957)');
 // test has already deleted.
 const work = mkdtempSync(join(tmpdir(), 'cops-busy-'));
 const priorDbEnv = process.env.CAREER_OPS_TRACKER_DB;
+=======
+// openDb reads DB_PATH once at import time, so point it at a throwaway file
+// before importing tracker.mjs — the test never touches a real applications.db.
+const work = mkdtempSync(join(tmpdir(), 'cops-busy-'));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 process.env.CAREER_OPS_TRACKER_DB = join(work, 'applications.db');
 
 try {
@@ -44,7 +50,10 @@ try {
 } catch (e) {
   fail(`tracker busy_timeout test crashed: ${e.message}`);
 } finally {
+<<<<<<< HEAD
   if (priorDbEnv === undefined) delete process.env.CAREER_OPS_TRACKER_DB;
   else process.env.CAREER_OPS_TRACKER_DB = priorDbEnv;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   rmSync(work, { recursive: true, force: true });
 }

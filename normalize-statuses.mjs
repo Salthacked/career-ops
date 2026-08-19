@@ -11,6 +11,7 @@
  * Run: node career-ops/normalize-statuses.mjs [--dry-run]
  */
 
+<<<<<<< HEAD
 import { readFileSync, copyFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -29,12 +30,29 @@ import { isMainModule } from './lib/is-main-module.mjs';
 // unreadable under CAREER_OPS_ROOT / .career-ops-data, and the catch below
 // turned that into a silent "everything is unknown" (#3500).
 const CODEBASE_ROOT = dirname(fileURLToPath(import.meta.url));
+=======
+import { readFileSync, copyFileSync, existsSync, mkdirSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import {
+  openTrackerTransaction, rebuildRow, resolveTrackerPath,
+  loadCanonicalStates, resolveCanonicalState,} from './tracker-utils.mjs';
+import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+
+const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+const APPS_FILE = resolveTrackerPath(CAREER_OPS);
+const DRY_RUN = process.argv.includes('--dry-run');
+
+// Ensure required directories exist (fresh setup)
+mkdirSync(join(CAREER_OPS, 'data'), { recursive: true });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Canonical status mapping
 let statesCache = null;
 /** Canonical states from templates/states.yml, read once per CLI run. */
 function canonicalStates() {
   if (statesCache) return statesCache;
+<<<<<<< HEAD
   const statesFile = join(CODEBASE_ROOT, 'templates', 'states.yml');
   try {
     statesCache = loadCanonicalStates(statesFile);
@@ -46,6 +64,12 @@ function canonicalStates() {
     console.error(`[normalize-statuses] cannot read canonical states from ${statesFile}: ${err.message}`);
     console.error('[normalize-statuses] every status will be reported as unknown until this is fixed.');
     statesCache = [];
+=======
+  try {
+    statesCache = loadCanonicalStates(join(CAREER_OPS, 'templates', 'states.yml'));
+  } catch {
+    statesCache = []; // broken install: fall through to "unknown", never a stale copy
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return statesCache;
 }
@@ -75,7 +99,11 @@ function normalizeStatus(raw) {
   // form this comment claims to handle, that states.yml lists as an alias, and that
   // the header of this file names. A bare "Rechazado" fell through to unknown.
   if (/^rechazad[oa]$/i.test(s)) return { status: 'Rejected' };
+<<<<<<< HEAD
   if (/^rechazado\s+\d{4}/i.test(s)) return dated('Rejected');
+=======
+  if (/^rechazado\s+\d{4}/i.test(s)) return { status: 'Rejected' };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Aplicado with date → Applied (strip date)
   if (/^aplicado\s+\d{4}/i.test(s)) return dated('Applied');
@@ -112,6 +140,7 @@ function normalizeStatus(raw) {
   // makes that hold by construction instead of by remembering.
   const fromStates = resolveCanonicalState(lower, canonicalStates());
   if (fromStates) return { status: fromStates };
+<<<<<<< HEAD
 
   // A legacy cell with a date appended: `Applied 2026-01-02`,
   // `**Interview** 2026-02-10`. Every reader resolves one through
@@ -127,6 +156,8 @@ function normalizeStatus(raw) {
     const status = canonicalStates().find(st => st.id.toLowerCase() === datedId).label;
     return dated(status);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Unknown — flag it
   return { status: null, unknown: true };
@@ -134,6 +165,7 @@ function normalizeStatus(raw) {
 
 export { normalizeStatus };
 
+<<<<<<< HEAD
 const KNOWN_FLAGS = ['--help', '-h', '--dry-run'];
 const USAGE = `Usage: node normalize-statuses.mjs [options]
 
@@ -142,10 +174,13 @@ const USAGE = `Usage: node normalize-statuses.mjs [options]
   -h, --help       Show this help and exit
   `;
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Everything below is the CLI. It is guarded because importing this module used to
 // run it: the import alone opened a tracker transaction and rewrote applications.md.
 // That is why tests could only scrape this file's source with regexes instead of
 // calling the function, and why the rechazado gap went unnoticed.
+<<<<<<< HEAD
 const IS_CLI = isMainModule(import.meta.url);
 
 if (IS_CLI) {
@@ -156,13 +191,22 @@ validateFlags(args, KNOWN_FLAGS, USAGE);
 
 const APPS_FILE = resolveTrackerPath(getCareerOpsRoot());
 
+=======
+const IS_CLI = process.argv[1]
+  && pathToFileURL(process.argv[1]).href === import.meta.url;
+
+if (IS_CLI) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // Read applications.md
 if (!existsSync(APPS_FILE)) {
   console.log('No applications.md found. Nothing to normalize.');
   process.exit(0);
 }
 
+<<<<<<< HEAD
 const DRY_RUN = process.argv.includes('--dry-run');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 let trackerTransaction = null;
 if (!DRY_RUN) {
   try {
@@ -194,13 +238,27 @@ let noNotes = [];
 const PARSE_OPTS = { allowTabs: true };
 const COLS = resolveColumns(lines, PARSE_OPTS);
 
+// Map columns by header name (tracker-parse.mjs, #954/#1596). Fixed indices
+// assumed the original 9-column layout, so a customized tracker — an inserted
+// Location or Via column — shifted every field one to the left: the Score cell
+// was normalized as if it were the status and overwritten, while the real
+// status was left alone and reported as unknown (#1955).
+const COLS = resolveColumns(lines);
+
 for (let i = 0; i < lines.length; i++) {
   const line = lines[i];
+<<<<<<< HEAD
   const row = parseTrackerRow(line, COLS, PARSE_OPTS);
   if (!row) continue; // header, separator, non-row, or a row missing cells
 
   const separator = trackerRowSeparator(line);
   const parts = splitTrackerCells(line).map(s => s.trim());
+=======
+  const row = parseTrackerRow(line, COLS);
+  if (!row) continue; // header, separator, non-row, or a row missing cells
+
+  const parts = line.split('|').map(s => s.trim());
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const num = row.num;
   const rawStatus = row.status;
   const result = normalizeStatus(rawStatus);
@@ -229,8 +287,13 @@ for (let i = 0; i < lines.length; i++) {
   // table has no header for.
   if (result.moveToNotes && COLS.notes != null) {
     const existing = parts[COLS.notes] || '';
+<<<<<<< HEAD
     if (!hasNoteEntry(existing, result.moveToNotes)) {
       parts[COLS.notes] = prependNote(existing, result.moveToNotes);
+=======
+    if (!existing.includes(result.moveToNotes)) {
+      parts[COLS.notes] = result.moveToNotes + (existing ? '. ' + existing : '');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   }
 

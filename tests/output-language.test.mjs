@@ -4,12 +4,18 @@
 // the shared pass/fail counters from helpers.mjs and must never terminate the
 // process themselves — a stray exit call here would kill the whole suite
 // mid-run and forge its exit code (see the guard in test-all's runDiscovered).
+<<<<<<< HEAD
 import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
 import { SCRATCH_PREFIX } from '../lib/scratch-dirs.mjs';
 import { listTree } from '../lib/walk-tree.mjs';
+=======
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pass, fail, ROOT } from './helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import {
   outputLanguageInstruction,
   parseOutputLanguage,
@@ -65,6 +71,7 @@ check(openrouterPrompt.includes(outputLanguageInstruction('ja')), 'OpenRouter sy
 
 const gemini = readFileSync(join(ROOT, 'gemini-eval.mjs'), 'utf-8');
 check(!gemini.includes('in English, unless the JD is in another language'), 'Gemini no longer lets JD language override profile output');
+<<<<<<< HEAD
 
 // ── the modes follow language.output, not the JD's language ─────────────
 //
@@ -298,3 +305,5 @@ for (const [market, file] of Object.entries(MARKET_EVAL_FILES)) {
     `gemini-eval.mjs layers modes/${market} on the English canon inside the budget`,
   );
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

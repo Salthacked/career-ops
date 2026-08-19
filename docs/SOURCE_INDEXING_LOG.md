@@ -10,6 +10,7 @@ Two things this log deliberately is not: a ranking, and a promise. Rule 4 says i
 
 ---
 
+<<<<<<< HEAD
 ## Rule 6 changed (2026-11-18)
 
 Until 2026-11-18 the rule said that the shared listings layer "does not copy the text of the posting". It now says what the layer does with that text: it does not serve or republish it, and it keeps a private working copy, used only to derive the fields of the card. The copy lets a field be derived again when the method improves, without asking the employer's site a second time. It is not served, it is not part of anything that can be downloaded, and it is deleted when an employer asks not to be read.
@@ -34,6 +35,8 @@ The rule 6 notes in the entries below stay as the record of the old rule. The so
 
 ---
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## remotli.ch
 
 | | |
@@ -65,7 +68,11 @@ First source reviewed under the written policy. The operator proposing their own
 | | |
 |---|---|
 | **Proposed by** | @justma16ze (community contributor, not affiliated with the source) |
+<<<<<<< HEAD
 | **Provider** | `providers/a16z-speedrun-talent.mjs` |
+=======
+| **Provider** | `providers/a16z-speedrun.mjs` |
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 | **PR** | [#2231](https://github.com/santifer/career-ops/pull/2231) |
 | **Merged** | 2026-07-29 |
 | **Status** | Listed |
@@ -75,6 +82,7 @@ Merged before the policy was written, and logged here because it is the case tha
 **Rule 3, retroactively.** Two coverage defects were found and fixed after listing, both by contributors reading the live feed rather than the code: the page size was set to 100 while the feed serves 50, so the fetch stopped silently after one page ([#2419](https://github.com/santifer/career-ops/pull/2419)), and a single transient upstream failure aborted the whole board fetch ([#2506](https://github.com/santifer/career-ops/issues/2506)). Both are the failure mode rule 3 targets: partial coverage that reads as complete.
 
 **Rule 4.** Listed with its operator declared. Rule 4's 40% ceiling exists so no single source, however large, dominates the registry.
+<<<<<<< HEAD
 
 ## theirstack.com (retired from the plugin registry)
 
@@ -397,3 +405,5 @@ A Danish job board. Every search page has an RSS twin, `https://www.jobindex.dk/
 **Rule 5 (aggregation stays in core).** Following "Se jobbet" on 12 collected postings (2026-11-23): 3 lead to the employer's own site or ATS, 3 to other job boards (jobbank.dk, it-jobbank.dk, thehub.io) and 6 show the ad on Jobindex itself. That is cross-source aggregation (#6471), so the provider leaves the collected postings out and counts them under `collected` in the scan summary. What it reads is Jobindex's own inventory, the ads employers place there, as with jobs.cz and prace.cz (#5627).
 
 **Rule 6 (read what is public).** The feed, the search pages and the posting pages read without signing in, and no CAPTCHA appeared over a few dozen requests. `www.jobindex.dk/robots.txt` (read 2026-11-24) states no `Crawl-delay` and, under `User-agent: *`, disallows search URLs carrying `page=`, `geoareaid=`, `subid=` and `jobage=` (patterns such as `/jobsoegning*page=`). Those patterns also match the feed URL whenever it carries one of these parameters, which is every page after the first. Under rule 6 since 2026-11-08, `robots.txt` is not a stop for a provider reading on the job seeker's machine. The provider reads one page at a time, 250 ms apart, and by default at most 25 pages a search. No request from the operator not to be read was found in the issues.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

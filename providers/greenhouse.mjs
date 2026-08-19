@@ -135,6 +135,7 @@ function toEpochMs(value) {
   return Number.isNaN(parsed) ? undefined : parsed;
 }
 
+<<<<<<< HEAD
 // The documented envelope is { jobs: [...] }. Only that container, present and
 // empty, is an empty board; anything else ({}, { error }, { jobs: null }, a bare
 // string) is an API change or an error served with a 200, and returning [] for
@@ -171,6 +172,21 @@ function usableBoardJobs(json, entry) {
 export const OFFICES_MAX_BYTES = 64 * 1024 * 1024;
 export const OFFICES_TIMEOUT_MS = 60_000;
 
+=======
+// ── Office enrichment ───────────────────────────────────────────────
+// Some Greenhouse boards put the *work model* ("Hybrid", "In-Office",
+// "Distributed") in location.name and keep the actual city in the separate
+// offices[] array — which the /jobs list endpoint does not return. For those
+// boards scan.mjs's location_filter never sees a city, so every role is
+// evaluated against the string "Hybrid" and silently dropped. Same bug class
+// as #1073 (Ashby dropping secondaryLocations), different provider.
+//
+// The city is recoverable from /v1/boards/{slug}/offices, which nests
+// offices → departments → jobs and costs one extra request. That request is
+// only worth making for boards that actually exhibit the pattern: boards
+// already reporting real cities pay nothing (Datadog's /offices is 2.8MB).
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const WORK_MODEL = /^(?:hybrid|in[-\s]?office|on[-\s]?site|distributed|remote|flexible)$/i;
 
 /**
@@ -198,6 +214,7 @@ export function officesUrlFor(apiUrl) {
 }
 
 /**
+<<<<<<< HEAD
  * Extract clean office name if non-empty string, or '' otherwise.
  * @param {any} office
  * @returns {string}
@@ -225,6 +242,8 @@ export function extractSortedOfficeNames(offices) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Build jobId → Set(office names) by walking offices → departments → jobs.
  * A job listed under several offices collects all of them, which is how a
  * genuinely multi-site role keeps every city it is open to.
@@ -238,7 +257,11 @@ export function buildOfficeMap(json) {
     if (!Array.isArray(offices)) return;
     for (const office of offices) {
       if (!office || typeof office !== 'object') continue;
+<<<<<<< HEAD
       const name = officeName(office);
+=======
+      const name = typeof office.name === 'string' ? office.name.trim() : '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (name) {
         for (const dept of Array.isArray(office.departments) ? office.departments : []) {
           for (const job of Array.isArray(dept?.jobs) ? dept.jobs : []) {
@@ -255,6 +278,7 @@ export function buildOfficeMap(json) {
   return map;
 }
 
+<<<<<<< HEAD
 // ── Posting body → plain text ────────────────────────────────────────
 // With content=true the list response embeds each posting's body as
 // DOUBLE-encoded HTML: the JSON string carries entity-escaped markup
@@ -278,6 +302,8 @@ export function contentToText(content) {
   return htmlToText(content, { cap: Infinity });
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** @type {Provider} */
 export default {
   id: 'greenhouse',
@@ -323,6 +349,7 @@ export default {
     const listHref = assertGreenhouseUrl(listUrl.href);
     // redirect:'error' prevents SSRF via server-side redirects; combined with
     // assertGreenhouseUrl above it guarantees the final hostname stays in the allowlist.
+<<<<<<< HEAD
     /** @type {any} */
     let json;
     let bodiesInline = true;
@@ -424,11 +451,24 @@ export default {
     }
     let officeMap = null;
     if (cityless.some(/** @param {any} j */ j => !Array.isArray(j.offices))) {
+=======
+    const json = /** @type {any} */ (await ctx.fetchJson(apiUrl, { redirect: 'error' }));
+    const jobs = Array.isArray(json?.jobs) ? json.jobs : [];
+    const usable = jobs.filter(/** @param {any} j */ j => j.absolute_url);
+
+    // Only pay for /offices when this board actually hides its cities there.
+    let officeMap = null;
+    if (usable.some(/** @param {any} j */ j => isWorkModelOnly(j.location?.name))) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const officesUrl = officesUrlFor(apiUrl);
       if (officesUrl) {
         try {
           assertGreenhouseUrl(officesUrl);
+<<<<<<< HEAD
           officeMap = buildOfficeMap(await ctx.fetchJson(officesUrl, { redirect: 'error', maxBytes: OFFICES_MAX_BYTES, timeoutMs: OFFICES_TIMEOUT_MS }));
+=======
+          officeMap = buildOfficeMap(await ctx.fetchJson(officesUrl, { redirect: 'error' }));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         } catch (err) {
           // No /offices on this board, or it failed — fall back to the bare
           // work-model string. Enrichment is best-effort; a scan must never
@@ -445,6 +485,7 @@ export default {
       }
     }
 
+<<<<<<< HEAD
     const mapped = usable.map(/** @param {any} j */ (j) => {
       let location = j.location?.name || '';
       const raw = typeof j.location?.name === 'string' ? j.location.name.trim() : '';
@@ -492,5 +533,21 @@ export default {
       }
     }
     return mapped;
+=======
+    return usable.map(/** @param {any} j */ (j) => {
+      let location = j.location?.name || '';
+      if (officeMap && isWorkModelOnly(location)) {
+        const offices = officeMap.get(j.id);
+        if (offices && offices.size > 0) location = [location, ...offices].join(' · ');
+      }
+      return {
+        title: j.title || '',
+        url: j.absolute_url,
+        company: entry.name,
+        location,
+        postedAt: toEpochMs(j.first_published),
+      };
+    });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
 };

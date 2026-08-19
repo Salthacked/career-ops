@@ -21,7 +21,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+# A force-push supersedes the running matrix; cancel it instead of letting
+# stale legs occupy runners (3 jobs per push at this repo's PR volume).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
+<<<<<<< HEAD
   changes:
     name: Classify the change
     # Answers one question for the jobs below: does this PR or merge queue entry
@@ -76,12 +83,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+=======
+  test:
+    strategy:
+      # One OS failing must not cancel the evidence from the others —
+      # a platform-specific failure is exactly what this matrix exists to isolate.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       # The repo is committed with LF; Windows runners default to autocrlf,
       # which would rewrite every text file on checkout and make regexes that
       # rely on `.` (no \r) fail in ways the other platforms never see.
       - name: Force LF checkout on Windows
         if: runner.os == 'Windows'
         run: git config --global core.autocrlf false
+<<<<<<< HEAD
       # The checkout is on D:, local NVMe. Temp and the caches default to C:,
       # which is restored from a snapshot as the job runs, so the suites'
       # fixture trees competed with that restore for I/O (#7909). Everything
@@ -119,6 +138,17 @@ jobs:
       # Skip the postinstall (npx playwright install chromium): the ~170 MB
       # download on three OSes would buy only the few suites that launch a
       # browser, and those skip here and run in the tool-suites job instead.
+=======
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26'
+      # Skip the postinstall (npx playwright install chromium); the tests
+      # never launch a browser, so the ~170 MB download is pure CI overhead.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       - run: npm install --ignore-scripts
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         if: ${{ matrix.shard == 1 }}
@@ -139,6 +169,7 @@ jobs:
         if: ${{ matrix.shard == 1 }}
         shell: bash
         working-directory: dashboard
+<<<<<<< HEAD
         run: |
           out="$(cd "$RUNNER_TEMP" && pwd)"
           nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
@@ -465,10 +496,16 @@ jobs:
     runs-on: ubuntu-latest
     # About 3 minutes, image build included. Limited for the test job's reason.
     timeout-minutes: 20
+=======
+
+  cv-visual:
+    runs-on: ubuntu-latest
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+<<<<<<< HEAD
       - name: Build the canonical CV rendering environment
         run: docker build --platform linux/amd64 --tag career-ops-cv-visual tests/cv-visual
       - name: Check every CV template and PDF page
@@ -480,12 +517,26 @@ jobs:
       - name: Upload CV visual diffs and rendered previews
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+=======
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+      - name: Install deterministic CJK and PDF extraction dependencies
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk poppler-utils
+      - run: npm install --ignore-scripts
+      - run: npx playwright install chromium --with-deps
+      - run: npm run test:cv-visual
+      - name: Upload CV visual diffs and rendered previews
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         with:
           name: cv-visual-artifacts
           path: |
             test-results/cv-visual-artifacts/
             test-results/cv-visual-results/
           if-no-files-found: ignore
+<<<<<<< HEAD
   tool-suites:
     name: Browser and LaTeX suites
     # The test job installs no browser and no TeX engine, so the suites that
@@ -536,6 +587,22 @@ jobs:
         with:
           go-version: '1.27'   # old updaters rebuild the dashboard during apply
           cache-dependency-path: dashboard/go.sum
+=======
+  upgrade-gate:
+    name: Upgrade regression gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0            # harness needs release tags
+          persist-credentials: false # the harness only ever touches a local mirror
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26'   # old updaters rebuild the dashboard during apply
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       - run: npm install --ignore-scripts
       - name: Upgrade PR gate (newest old release -> this commit)
         run: node upgrade-tests.mjs --pr-gate
@@ -543,6 +610,7 @@ jobs:
         run: node upgrade-tests.mjs --canary
       - name: Local-paths declaration survives a real apply (#2421)
         run: node upgrade-tests.mjs --local-paths
+<<<<<<< HEAD
       - name: User-layer manifest entry is refused, not fatal (#3782)
         run: node upgrade-tests.mjs --user-layer-refusal
       - name: Failed npm install is reported, rollback reinstalls
@@ -577,3 +645,5 @@ jobs:
           node-version: '24'
       - run: npm install --ignore-scripts
       - run: npm audit --audit-level=high
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

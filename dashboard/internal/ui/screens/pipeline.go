@@ -2,7 +2,6 @@ package screens
 
 import (
 	"fmt"
-	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -97,12 +96,15 @@ type PipelineUpdateStatusMsg struct {
 	NewStatus     string
 }
 
+<<<<<<< HEAD
 // StatusUpdateFailedMsg exposes a failed tracker write in the active screen.
 // Stderr is hidden while the dashboard occupies the terminal's alt-screen.
 type StatusUpdateFailedMsg struct {
 	Err string
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // PipelineUpdateStatusAndNotesMsg requests an atomic status + notes update.
 // Used by the discard reason picker (Issue 1380) to commit both changes in a
 // single tracker write.
@@ -144,8 +146,11 @@ type PipelineOpenProgressMsg struct{}
 // PipelineOpenStatsMsg is emitted when the stats (dimension breakdown) screen should open.
 type PipelineOpenStatsMsg struct{}
 
+<<<<<<< HEAD
 // Mirrors the ids in templates/discard-reasons.yml, in order.
 // tests/discard-reasons-vocabulary.test.mjs fails when the two drift.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 var canonicalDiscardReasons = []string{
 	"salary_too_low",
 	"hybrid_required",
@@ -154,7 +159,10 @@ var canonicalDiscardReasons = []string{
 	"geo_restriction",
 	"size_mismatch",
 	"company_culture",
+<<<<<<< HEAD
 	"posting_closed",
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 type reportSummary struct {
@@ -180,6 +188,7 @@ const (
 
 // Filter modes
 const (
+<<<<<<< HEAD
 	filterAll         = "all"
 	filterEvaluated   = "evaluated"
 	filterSpeculative = "speculative"
@@ -192,6 +201,17 @@ const (
 	filterDiscarded   = "discarded"
 	filterTop         = "top"
 	filterOther       = "other"
+=======
+	filterAll       = "all"
+	filterEvaluated = "evaluated"
+	filterApplied   = "applied"
+	filterInterview = "interview"
+	filterResponded = "responded"
+	filterSkip      = "skip"
+	filterRejected  = "rejected"
+	filterDiscarded = "discarded"
+	filterTop       = "top"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 )
 
 type pipelineTab struct {
@@ -201,19 +221,28 @@ type pipelineTab struct {
 
 func getPipelineTabs() []pipelineTab {
 	return []pipelineTab{
+<<<<<<< HEAD
 		{filterPending, i18n.Current.TabInbox}, // #5269 (pipeline_pending.go)
 		{filterAll, i18n.Current.TabAll},
 		{filterEvaluated, i18n.Current.TabEvaluated},
 		{filterSpeculative, i18n.Current.TabSpeculative},
 		{filterInterview, i18n.Current.TabInterview},
 		{filterAssessment, i18n.Current.TabAssessment},
+=======
+		{filterAll, i18n.Current.TabAll},
+		{filterEvaluated, i18n.Current.TabEvaluated},
+		{filterInterview, i18n.Current.TabInterview},
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		{filterResponded, i18n.Current.TabResponded},
 		{filterApplied, i18n.Current.TabApplied},
 		{filterTop, i18n.Current.TabTop},
 		{filterSkip, i18n.Current.TabSkip},
 		{filterRejected, i18n.Current.TabRejected},
 		{filterDiscarded, i18n.Current.TabDiscarded},
+<<<<<<< HEAD
 		{filterOther, i18n.Current.TabOther},
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 }
 
@@ -244,7 +273,11 @@ type colDef struct {
 
 func getOptionalCols() []colDef {
 	return []colDef{
+<<<<<<< HEAD
 		{ColDate, i18n.Current.ColDate, "", 10, true},
+=======
+		{ColDate, i18n.Current.ColApplied, "", 10, true},
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		{ColLocation, i18n.Current.ColLocation, "", 20, true},
 		{ColPay, i18n.Current.ColPay, "", 16, true},
 		{ColHasReport, i18n.Current.ColReport, "✓/—", 4, false},
@@ -267,10 +300,15 @@ type StatusPair struct {
 func getStatusPairs(currentNormalized string) []StatusPair {
 	base := []StatusPair{
 		{i18n.Current.StatusEvaluated, "Evaluated"},
+<<<<<<< HEAD
 		{i18n.Current.StatusSpeculative, "Speculative"},
 		{i18n.Current.StatusApplied, "Applied"},
 		{i18n.Current.StatusResponded, "Responded"},
 		{i18n.Current.StatusAssessment, "Assessment"},
+=======
+		{i18n.Current.StatusApplied, "Applied"},
+		{i18n.Current.StatusResponded, "Responded"},
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		{i18n.Current.StatusInterview, "Interview"},
 		{i18n.Current.StatusOffer, "Offer"},
 		{i18n.Current.StatusHired, "Hired"},
@@ -374,7 +412,9 @@ type PipelineModel struct {
 	// Hired win flow sub-state (Issue 1447)
 	hiredApp  model.CareerApplication
 	hiredStep int // 0 = inactive, 1 = celebration, 2 = story invite, 3 = anonymous stat
+}
 
+<<<<<<< HEAD
 	// Inbox tab (#5269, pipeline_pending.go): the Pending rows of
 	// data/pipeline.md, the searched and sorted view of them, and the Inbox's
 	// own sort mode.
@@ -395,6 +435,8 @@ type PipelineModel struct {
 	pendingRanking *pendingRankRequest
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // IsTextInputActive returns true if the search or any other text input is currently focused
 func (m PipelineModel) IsTextInputActive() bool {
 	return m.searchInput || m.discardCustomInput
@@ -508,8 +550,11 @@ func (m PipelineModel) WithReloadedData(apps []model.CareerApplication, metrics 
 	reloaded.discardPendingApp = m.discardPendingApp
 	reloaded.discardPendingStatus = m.discardPendingStatus
 	reloaded.discardPredictedCount = m.discardPredictedCount
+<<<<<<< HEAD
 	reloaded.keysHelp = m.keysHelp
 	reloaded.keysHelpOffset = m.keysHelpOffset
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	reloaded.applyFilterAndSort()
 	reloaded.CopyReportCache(&m)
 
@@ -650,6 +695,7 @@ func (m PipelineModel) Update(msg tea.Msg) (PipelineModel, tea.Cmd) {
 			m.flash = "PDF regenerated and opened: " + filepath.Base(msg.Path)
 		}
 		return m, nil
+<<<<<<< HEAD
 	case PipelineOpenFailedMsg:
 		m.flash = "Could not open " + msg.Target + ": " + msg.Err
 		return m, nil
@@ -683,6 +729,9 @@ func (m PipelineModel) Update(msg tea.Msg) (PipelineModel, tea.Cmd) {
 		// the user has since moved to the Inbox, which has no tracker rows, go
 		// back to ALL so the picker never commits from the Inbox screen (#5269).
 		m.leavePendingTab()
+=======
+	case pipelineStartDiscardPickerMsg:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		// Issue 1380: initialise the discard reason picker state.
 		// Merge predicted reasons (from report) with canonical fallback options.
 		seen := make(map[string]bool)
@@ -786,13 +835,27 @@ func (m PipelineModel) handleKey(msg tea.KeyMsg) (PipelineModel, tea.Cmd) {
 		m.scrollOffset = 0
 
 	case "f", "right", "l":
+<<<<<<< HEAD
 		m.stepTab(1)
+=======
+		m.activeTab++
+		if m.activeTab >= len(getPipelineTabs()) {
+			m.activeTab = 0
+		}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		m.applyFilterAndSort()
 		m.cursor = 0
 		m.scrollOffset = 0
 
 	case "left", "h":
+<<<<<<< HEAD
 		m.stepTab(-1)
+=======
+		m.activeTab--
+		if m.activeTab < 0 {
+			m.activeTab = len(getPipelineTabs()) - 1
+		}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		m.applyFilterAndSort()
 		m.cursor = 0
 		m.scrollOffset = 0
@@ -1713,6 +1776,7 @@ func (m PipelineModel) View() string {
 		}
 		body = strings.Join(bodyLines, "\n")
 
+<<<<<<< HEAD
 		if m.colPicker {
 			body = m.overlayColPicker(body)
 		}
@@ -1725,6 +1789,16 @@ func (m PipelineModel) View() string {
 		if m.discardPicker {
 			body = m.overlayDiscardPicker(body)
 		}
+=======
+	// PDF picker overlay
+	if m.pdfPicker {
+		body = m.overlayPDFPicker(body)
+	}
+
+	// Discard reason picker overlay
+	if m.discardPicker {
+		body = m.overlayDiscardPicker(body)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	sections := []string{header, tabs, metricsBar, sortBar}
@@ -1788,7 +1862,11 @@ func (m PipelineModel) renderSearchBar() string {
 	}
 
 	tabFiltered := m.countForFilter(getPipelineTabs()[m.activeTab].filter)
+<<<<<<< HEAD
 	matchInfo := hintStyle.Render(fmt.Sprintf(i18n.Current.SearchMatching, m.shownCount(), tabFiltered))
+=======
+	matchInfo := hintStyle.Render(fmt.Sprintf(i18n.Current.SearchMatching, len(m.filtered), tabFiltered))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 	hint := ""
 	if m.searchInput {
@@ -1820,9 +1898,22 @@ func (m PipelineModel) renderHeader() string {
 		Padding(0, 2)
 
 	right := lipgloss.NewStyle().Foreground(m.theme.Subtext)
+<<<<<<< HEAD
 	info := right.Render(fmt.Sprintf(i18n.Current.OffersSummary, m.metrics.Total, avgScoreLabel(m.metrics.AvgScore)))
 	title := lipgloss.NewStyle().Bold(true).Foreground(m.theme.Blue).Render(i18n.Current.AppTitle)
 	return oneLine(m.width, style, fitTitleBar(m.width, title, info))
+=======
+	avg := fmt.Sprintf("%.1f", m.metrics.AvgScore)
+	info := right.Render(fmt.Sprintf(i18n.Current.OffersSummary, m.metrics.Total, avg))
+
+	title := lipgloss.NewStyle().Bold(true).Foreground(m.theme.Blue).Render(i18n.Current.AppTitle)
+	gap := m.width - lipgloss.Width(title) - lipgloss.Width(info) - 4
+	if gap < 1 {
+		gap = 1
+	}
+
+	return style.Render(title + strings.Repeat(" ", gap) + info)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 func (m PipelineModel) renderTabs() string {
@@ -1899,11 +1990,27 @@ func (m PipelineModel) renderTabs() string {
 	idleStyle := lipgloss.NewStyle().Foreground(m.theme.Subtext)
 	var tabs []string
 	var underParts []string
+<<<<<<< HEAD
 	add := func(label string, active bool) {
 		w := lipgloss.Width(label)
 		if active {
 			tabs = append(tabs, activeStyle.Render(label))
 			underParts = append(underParts, strings.Repeat("━", w))
+=======
+
+	for i, tab := range getPipelineTabs() {
+		// Count items for this tab
+		count := m.countForFilter(tab.filter)
+		label := fmt.Sprintf(" %s (%d) ", tab.label, count)
+
+		if i == m.activeTab {
+			style := lipgloss.NewStyle().
+				Bold(true).
+				Foreground(m.theme.Blue).
+				Padding(0, 0)
+			tabs = append(tabs, style.Render(label))
+			underParts = append(underParts, strings.Repeat("━", lipgloss.Width(label)))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		} else {
 			tabs = append(tabs, idleStyle.Render(label))
 			underParts = append(underParts, strings.Repeat("─", w))
@@ -2057,8 +2164,12 @@ func (m PipelineModel) renderBodyWindow(start, height int) []string {
 		emptyStyle := lipgloss.NewStyle().
 			Foreground(m.theme.Subtext).
 			Padding(1, 2)
+<<<<<<< HEAD
 		emit(emptyStyle.Render(i18n.Current.NoOffersMatch))
 		return lines
+=======
+		return emptyStyle.Render(i18n.Current.NoOffersMatch)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	prevStatus := ""
@@ -2124,6 +2235,7 @@ func (m PipelineModel) colVisible(id ColumnID) bool {
 }
 
 func (m PipelineModel) columnWidths() colWidths {
+<<<<<<< HEAD
 	company, status, roleFloor := 16, 16, 15
 	show := map[ColumnID]bool{}
 	for _, col := range getOptionalCols() {
@@ -2179,6 +2291,10 @@ func (m PipelineModel) columnWidths() colWidths {
 func (m PipelineModel) widthsFor(show map[ColumnID]bool, company, status int) colWidths {
 	c := colWidths{num: 5, score: 5, company: company, status: status}
 	if show[ColDate] {
+=======
+	c := colWidths{num: 5, score: 5, company: 16, status: 16}
+	if m.colVisible(ColDate) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		c.date = 10
 	}
 	if show[ColLocation] {
@@ -2196,8 +2312,18 @@ func (m PipelineModel) widthsFor(show map[ColumnID]bool, company, status int) co
 	if show[ColLastContact] {
 		c.last = 10
 	}
+<<<<<<< HEAD
 	if show[ColPosted] {
 		c.posted = 10
+=======
+	if m.colVisible(ColPosted) {
+		c.posted = 10
+	}
+	fixed := c.num + c.score + c.date + c.company + c.status + c.loc + c.pay + c.rpt + c.pdf + c.last + c.posted
+	c.role = m.width - fixed - m.rowOverhead(c)
+	if c.role < 15 {
+		c.role = 15
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 	fixed := c.num + c.score + c.date + c.company + c.status + c.loc + c.pay + c.rpt + c.pdf + c.last + c.posted
 	c.role = m.width - fixed - m.rowOverhead(c)
@@ -2291,6 +2417,7 @@ func (m PipelineModel) renderPostedCell(app model.CareerApplication, width int) 
 	if app.PostedOn == "" {
 		return lipgloss.NewStyle().Foreground(m.theme.Subtext).Width(width).Render("—")
 	}
+<<<<<<< HEAD
 	// Local calendar days against the dashboard's own clock, the way
 	// FormatTimeAgo counts them for the label in this same cell. time.Parse
 	// read the date as UTC midnight and compared it with the real time.Now(),
@@ -2312,6 +2439,21 @@ func (m PipelineModel) renderPostedCell(app model.CareerApplication, width int) 
 		return lipgloss.NewStyle().Foreground(m.theme.Subtext).Width(width).Render("—")
 	}
 	days := int(math.Round(today.Sub(posted).Hours() / 24))
+=======
+	posted, err := time.Parse("2006-01-02", app.PostedOn)
+	if err != nil {
+		return lipgloss.NewStyle().Foreground(m.theme.Subtext).Width(width).Render("—")
+	}
+	// A requisition cannot have gone live in the future. Such a date is bad data
+	// (a typo, or a provider field that isn't the posting date at all), and it
+	// would otherwise read as the freshest possible req: time.Since is negative,
+	// which lands in the first case below and paints it green — the one colour
+	// that says "act on this now".
+	if posted.After(time.Now()) {
+		return lipgloss.NewStyle().Foreground(m.theme.Subtext).Width(width).Render("—")
+	}
+	days := int(time.Since(posted).Hours() / 24)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	color := m.theme.Red
 	switch {
 	case days <= postedFreshDays:
@@ -2361,7 +2503,11 @@ func (m PipelineModel) renderColumnHeader() string {
 		h.Render(i18n.Current.ColFit), // score cell is unpadded, always 3 runes wide
 	}
 	if cw.date != 0 {
+<<<<<<< HEAD
 		segments = append(segments, cell(i18n.Current.ColDate, cw.date))
+=======
+		segments = append(segments, cell(i18n.Current.ColApplied, cw.date))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 	segments = append(segments, cell(i18n.Current.ColCompany, cw.company))
 	segments = append(segments, cell(i18n.Current.ColRole, cw.role))
@@ -2736,6 +2882,7 @@ func (m PipelineModel) renderHelp() string {
 	}
 
 	if m.colPicker {
+<<<<<<< HEAD
 		return oneLine(m.width, style, joinHelp(budget, []helpPiece{
 			piece("↑↓/jk", i18n.Current.HelpNavigate, false),
 			piece("SPACE", i18n.Current.HelpToggle, false),
@@ -2758,6 +2905,27 @@ func (m PipelineModel) renderHelp() string {
 			piece("Ctrl+U", i18n.Current.HelpClear, false),
 			piece("Esc", i18n.Current.HelpCancel, true),
 		}, "", ""))
+=======
+		return style.Render(
+			keyStyle.Render("↑↓/jk") + descStyle.Render(i18n.Current.HelpNavigate) +
+				keyStyle.Render("SPACE") + descStyle.Render(i18n.Current.HelpToggle) +
+				keyStyle.Render("Esc/C") + descStyle.Render(i18n.Current.HelpClose))
+	}
+
+	if m.statusPicker || m.pdfPicker {
+		return style.Render(
+			keyStyle.Render("↑↓/jk") + descStyle.Render(i18n.Current.HelpNavigate) +
+				keyStyle.Render("Enter") + descStyle.Render(i18n.Current.HelpConfirm) +
+				keyStyle.Render("Esc") + descStyle.Render(i18n.Current.HelpCancel))
+	}
+
+	if m.searchInput {
+		return style.Render(
+			keyStyle.Render("type") + descStyle.Render(i18n.Current.HelpFilterLive) +
+				keyStyle.Render("Enter") + descStyle.Render(i18n.Current.HelpKeep) +
+				keyStyle.Render("Ctrl+U") + descStyle.Render(i18n.Current.HelpClear) +
+				keyStyle.Render("Esc") + descStyle.Render(i18n.Current.HelpCancel))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 
 	// The manifesto segment is an OSC 8 hyperlink (utm_source=dashboard);
@@ -2767,12 +2935,36 @@ func (m PipelineModel) renderHelp() string {
 	manifestoLink := "\x1b]8;;https://career-ops.org/manifesto?utm_source=dashboard\x1b\\built on the CareerOps Manifesto\x1b]8;;\x1b\\"
 	brand := lipgloss.NewStyle().Foreground(m.theme.Overlay).Render(manifestoLink + " · career-ops by santifer.io")
 
+<<<<<<< HEAD
 	// The footer offers the same keys as the `?` list, in the same order, with
 	// the key list and quit always kept.
 	items := m.keyHelpItems()
 	pieces := make([]helpPiece, 0, len(items))
 	for _, it := range items {
 		pieces = append(pieces, piece(it.key, it.desc, it.key == "?" || it.key == "q"))
+=======
+	keys := keyStyle.Render("↑↓/jk") + descStyle.Render(i18n.Current.HelpNav) +
+		keyStyle.Render("←→/hl") + descStyle.Render(i18n.Current.HelpTabs) +
+		keyStyle.Render("/") + descStyle.Render(i18n.Current.HelpSearch) +
+		keyStyle.Render("s") + descStyle.Render(i18n.Current.HelpSort) +
+		keyStyle.Render("r") + descStyle.Render(i18n.Current.HelpRefresh) +
+		keyStyle.Render("Enter") + descStyle.Render(i18n.Current.HelpReport) +
+		keyStyle.Render("o") + descStyle.Render(i18n.Current.HelpOpenURL) +
+		keyStyle.Render("d") + descStyle.Render(i18n.Current.HelpOpenPDF) +
+		keyStyle.Render("D") + descStyle.Render(i18n.Current.HelpRegenPDF) +
+		keyStyle.Render("c") + descStyle.Render(i18n.Current.HelpChange) +
+		keyStyle.Render("C") + descStyle.Render(i18n.Current.HelpColumns) +
+		keyStyle.Render("v") + descStyle.Render(i18n.Current.HelpView) +
+		keyStyle.Render("p") + descStyle.Render(i18n.Current.HelpProgress) +
+		keyStyle.Render("S") + descStyle.Render(i18n.Current.HelpStats) +
+		keyStyle.Render("t") + descStyle.Render(i18n.Current.HelpLanguage) +
+		keyStyle.Render("m") + descStyle.Render(i18n.Current.HelpManifesto) +
+		keyStyle.Render("q") + descStyle.Render(i18n.Current.HelpQuit)
+
+	gap := m.width - lipgloss.Width(keys) - lipgloss.Width(brandPlain) - 2
+	if gap < 1 {
+		gap = 1
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 	return oneLine(m.width, style, joinHelp(budget, pieces, brandPlain, brand))
 }
@@ -3032,6 +3224,7 @@ func (m PipelineModel) scoreStyle(score float64) lipgloss.Style {
 
 func (m PipelineModel) statusColorMap() map[string]lipgloss.Color {
 	return map[string]lipgloss.Color{
+<<<<<<< HEAD
 		"hired":       m.theme.Green, // terminal success — never uncoloured (default) like an unknown status
 		"interview":   m.theme.Green,
 		"offer":       m.theme.Green,
@@ -3043,6 +3236,17 @@ func (m PipelineModel) statusColorMap() map[string]lipgloss.Color {
 		"skip":        m.theme.Red,
 		"rejected":    m.theme.Subtext,
 		"discarded":   m.theme.Subtext,
+=======
+		"hired":     m.theme.Green, // terminal success — never uncoloured (default) like an unknown status
+		"interview": m.theme.Green,
+		"offer":     m.theme.Green,
+		"applied":   m.theme.Sky,
+		"responded": m.theme.Blue,
+		"evaluated": m.theme.Text,
+		"skip":      m.theme.Red,
+		"rejected":  m.theme.Subtext,
+		"discarded": m.theme.Subtext,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	}
 }
 
@@ -3063,6 +3267,7 @@ func (m PipelineModel) countByNormStatus(status string) int {
 // read "13h ago" simply because it's 1pm, not because contact was 13h back).
 func formatTimeAgo(dateStr string) string {
 	return i18n.Current.FormatTimeAgo(dateStr)
+<<<<<<< HEAD
 }
 
 // truncateCells cuts s to width terminal cells. Wide characters count as two.
@@ -3071,6 +3276,8 @@ func truncateCells(s string, width int) string {
 		return ""
 	}
 	return ansi.Truncate(s, width, "...")
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // truncateRunes truncates a string to at most maxRunes runes, appending "..." if truncated.
@@ -3100,7 +3307,11 @@ func (m PipelineModel) overlayDiscardPicker(body string) string {
 	if pickerWidth < 36 {
 		pickerWidth = 36
 	}
+<<<<<<< HEAD
 	padStyle := lipgloss.NewStyle().Padding(0, 2).MaxWidth(max(1, m.width)).MaxHeight(1)
+=======
+	padStyle := lipgloss.NewStyle().Padding(0, 2)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 	titleStyle := lipgloss.NewStyle().Foreground(m.theme.Blue).Bold(true)
 	hintStyle := lipgloss.NewStyle().Foreground(m.theme.Subtext)
 	inputStyle := lipgloss.NewStyle().Foreground(m.theme.Yellow).Bold(true)
@@ -3111,6 +3322,7 @@ func (m PipelineModel) overlayDiscardPicker(body string) string {
 		// Free-text sub-mode
 		picker = append(picker, padStyle.Render(titleStyle.Render("─── Reason (type + Enter) ───────────────")))
 		cursor := lipgloss.NewStyle().Foreground(m.theme.Blue).Render("█")
+<<<<<<< HEAD
 		// Show the end of a long reason so the text being typed and the cursor
 		// stay on screen. Room is the row minus padding, "> ", and the cursor.
 		typed := m.discardCustomText
@@ -3120,6 +3332,9 @@ func (m PipelineModel) overlayDiscardPicker(body string) string {
 			}
 		}
 		picker = append(picker, padStyle.Render(inputStyle.Render("> "+typed+cursor)))
+=======
+		picker = append(picker, padStyle.Render(inputStyle.Render("> "+m.discardCustomText+cursor)))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 		picker = append(picker, padStyle.Render(hintStyle.Render("Enter: confirm   Esc: back")))
 	} else {
 		numPredicted := m.discardPredictedCount
@@ -3145,9 +3360,12 @@ func (m PipelineModel) overlayDiscardPicker(body string) string {
 			if i < numPredicted {
 				label = "★ " + opt
 			}
+<<<<<<< HEAD
 			// A label wider than the row would wrap, and MaxHeight(1) would keep
 			// only its first line. Cut it to the row instead.
 			label = ansi.Truncate(label, max(1, pickerWidth-2), "...")
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 			picker = append(picker, padStyle.Render(style.Render(prefix+label)))
 		}
 	}

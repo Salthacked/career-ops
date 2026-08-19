@@ -11,6 +11,7 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { isIP } from 'net';
 import { dirname, join } from 'path';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 
 import { decodeEntities } from './providers/_html-entities.mjs';
@@ -24,6 +25,14 @@ import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
+=======
+import { fileURLToPath, pathToFileURL } from 'url';
+
+import { decodeEntities } from './providers/_html-entities.mjs';
+import { BROWSER_LIKE_USER_AGENT } from './user-agent.mjs';
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const DEFAULT_LIMIT = 20;
 const DEFAULT_MONTHS = 3;
 const DEFAULT_SORT = 'date';
@@ -40,17 +49,23 @@ const RSS_SOURCES = {
     'https://www.prnewswire.com/rss/venture-capital-list.rss',
   ],
   guardian: ['https://www.theguardian.com/technology/rss'],
+<<<<<<< HEAD
   // Opt-in (not in DEFAULT_SOURCES): public, no-auth RSS checked 2026-10-16.
   // Tech trade press that regularly carries funding announcements: a 1-month
   // dry run read 30 items, 8 funding-like, and produced 4 candidates.
   siliconangle: ['https://siliconangle.com/feed/'],
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 };
 
 const SOURCE_HOSTS = {
   techcrunch: ['techcrunch.com'],
   prnewswire: ['prnewswire.com'],
   guardian: ['theguardian.com'],
+<<<<<<< HEAD
   siliconangle: ['siliconangle.com'],
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   hacker_news: ['hn.algolia.com', 'news.ycombinator.com'],
 };
 
@@ -58,7 +73,10 @@ const SOURCE_RANK = {
   techcrunch: 70,
   prnewswire: 65,
   guardian: 50,
+<<<<<<< HEAD
   siliconangle: 45,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   hacker_news: 35,
   web: 5,
 };
@@ -92,7 +110,12 @@ const GENERIC_NAMES = new Set([
   'round',
 ]);
 
+<<<<<<< HEAD
 const USAGE = `Usage:
+=======
+function usage() {
+  console.log(`Usage:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   node company-funded.mjs --dry-run
   node company-funded.mjs --limit 25 --months 6 --sort date
   node company-funded.mjs --sources techcrunch,prnewswire,guardian,hn --dry-run
@@ -102,6 +125,7 @@ Options:
   --months <n>            Recent-funding window. Default: 3.
   --sort <date|score>     Candidate ordering. Default: date.
   --sources <csv>         Sources. Default: techcrunch,prnewswire,guardian,hn.
+<<<<<<< HEAD
                           Also available: siliconangle.
   --dry-run               Print only; do not write report/JSON files.
   --json                  Print machine-readable JSON.
@@ -148,12 +172,56 @@ function parseSort(value) {
   return s;
 }
 
+=======
+  --dry-run               Print only; do not write report/JSON files.
+  --json                  Print machine-readable JSON.
+  --self-test             Run offline self-test.
+`);
+}
+
+function parseArgs(argv) {
+  const opts = {
+    limit: DEFAULT_LIMIT,
+    months: DEFAULT_MONTHS,
+    sort: DEFAULT_SORT,
+    sources: [...DEFAULT_SOURCES],
+    dryRun: false,
+    json: false,
+    selfTest: false,
+    help: false,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--dry-run') opts.dryRun = true;
+    else if (arg === '--json') opts.json = true;
+    else if (arg === '--self-test') opts.selfTest = true;
+    else if (arg === '--help' || arg === '-h') opts.help = true;
+    else if (arg === '--limit') opts.limit = Number(argv[++i] || '');
+    else if (arg === '--months') opts.months = Number(argv[++i] || '');
+    else if (arg === '--sort') opts.sort = String(argv[++i] || '').trim().toLowerCase();
+    else if (arg === '--sources') opts.sources = parseSources(argv[++i] || '');
+    else throw new Error(`unknown option: ${arg}`);
+  }
+  if (!Number.isInteger(opts.limit) || opts.limit <= 0 || opts.limit > 100) {
+    throw new Error('--limit must be an integer from 1 to 100');
+  }
+  if (!Number.isInteger(opts.months) || opts.months <= 0 || opts.months > 120) {
+    throw new Error('--months must be an integer from 1 to 120');
+  }
+  if (!['date', 'score'].includes(opts.sort)) {
+    throw new Error('--sort must be date or score');
+  }
+  return opts;
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function parseSources(value) {
   const out = String(value || '')
     .split(',')
     .map((s) => normalizeSourceName(s.trim()))
     .filter(Boolean);
   const unique = [...new Set(out)];
+<<<<<<< HEAD
   const allowed = new Set(['techcrunch', 'prnewswire', 'guardian', 'siliconangle', 'hn']);
   for (const source of unique) {
     if (!allowed.has(source)) throw new Error(`unknown source in --sources: ${source}`);
@@ -163,6 +231,13 @@ function parseSources(value) {
   // where the other value flags refuse an empty value.
   if (!unique.length) throw new Error(`--sources must name at least one of: ${[...allowed].join(', ')}`);
   return unique;
+=======
+  const allowed = new Set(['techcrunch', 'prnewswire', 'guardian', 'hn']);
+  for (const source of unique) {
+    if (!allowed.has(source)) throw new Error(`unknown source in --sources: ${source}`);
+  }
+  return unique.length ? unique : [...DEFAULT_SOURCES];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 function normalizeSourceName(value) {
@@ -210,6 +285,24 @@ function trustedForSource(raw, source) {
   return domains.some((domain) => matchesDomain(url.hostname, domain));
 }
 
+<<<<<<< HEAD
+=======
+function isPrivateIpv4(parts) {
+  const [a, b] = parts;
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224
+  );
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function parseIpv4Part(part) {
   if (/^0x[0-9a-f]+$/i.test(part)) return Number.parseInt(part.slice(2), 16);
   if (/^0[0-7]+$/.test(part)) return Number.parseInt(part, 8);
@@ -234,19 +327,51 @@ function parseIpv4Hostname(host) {
   return nums;
 }
 
+<<<<<<< HEAD
 // An IP literal is judged by the providers' address list
 // (providers/_ip-guard.mjs isBlockedAddress), so this fetcher refuses what every
 // other one refuses. It kept its own list until it fell behind: [::] and the
 // IPv4-compatible spellings (::7f00:1) passed. Exported for tests.
 export function isPrivateOrInternalHostname(hostname) {
+=======
+function parseIpv4MappedIpv6(host) {
+  const normalized = String(host || '').toLowerCase();
+  const dotted = normalized.match(/^(?:0:0:0:0:0:ffff:|::ffff:)(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (dotted) return parseIpv4Hostname(dotted[1]);
+  const hex = normalized.match(/^(?:0:0:0:0:0:ffff:|::ffff:)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (!hex) return null;
+  const high = Number.parseInt(hex[1], 16);
+  const low = Number.parseInt(hex[2], 16);
+  if (high > 0xffff || low > 0xffff) return null;
+  return [(high >>> 8) & 255, high & 255, (low >>> 8) & 255, low & 255];
+}
+
+function isPrivateOrInternalHostname(hostname) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
   if (!host) return true;
   if (host === 'localhost' || host.endsWith('.localhost')) return true;
 
   const ipv4 = parseIpv4Hostname(host);
+<<<<<<< HEAD
   if (ipv4) return isBlockedAddress(ipv4.join('.'));
   if (isIP(host) === 6) return isBlockedAddress(new URL(`http://[${host}]/`).hostname.slice(1, -1));
   return false;
+=======
+  if (ipv4) return isPrivateIpv4(ipv4);
+
+  const version = isIP(host);
+  if (version !== 6) return false;
+  if (host === '::1' || host === '0:0:0:0:0:0:0:1') return true;
+
+  const mappedIpv4 = parseIpv4MappedIpv6(host);
+  if (mappedIpv4) return isPrivateIpv4(mappedIpv4);
+
+  const firstHextet = host.split(':')[0];
+  if (/^f[cd][0-9a-f]{0,2}$/i.test(firstHextet)) return true;
+  const first = Number.parseInt(firstHextet, 16);
+  return Number.isFinite(first) && first >= 0xfe80 && first <= 0xfebf;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 function untrustedSourceMeta(url, finalUrl, message, status = 0, contentType = '') {
@@ -604,6 +729,7 @@ function inferredDateFromText(text, now = new Date()) {
   const raw = String(text || '');
   const year = raw.match(/\b(20\d{2})\b/)?.[1];
   if (year) {
+<<<<<<< HEAD
     // The year where the user is: the UTC year turns over hours apart from it,
     // and a year read as the next one dates the item in the future.
     const currentYear = now.getFullYear();
@@ -611,6 +737,13 @@ function inferredDateFromText(text, now = new Date()) {
     return { value: String(year), precision: 'year', date };
   }
   return { value: localToday(now), precision: 'observed', date: now };
+=======
+    const currentYear = now.getUTCFullYear();
+    const date = Number(year) === currentYear ? new Date(now.getTime()) : new Date(`${year}-01-01T00:00:00Z`);
+    return { value: String(year), precision: 'year', date };
+  }
+  return { value: now.toISOString().slice(0, 10), precision: 'observed', date: now };
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 function bestObservedDate(item, now) {
@@ -759,9 +892,15 @@ function hnQueries() {
   ];
 }
 
+<<<<<<< HEAD
 async function fetchHnDiscovery({ months = DEFAULT_MONTHS, now = new Date(), diagnostics = [] } = {}) {
   const diag = diagnostics.find((d) => d.source === 'hn') || diagnostic('hn');
   const cutoff = Math.floor(now.getTime() / 1000) - months * 31 * 24 * 60 * 60;
+=======
+async function fetchHnDiscovery({ months = DEFAULT_MONTHS, diagnostics = [] } = {}) {
+  const diag = diagnostics.find((d) => d.source === 'hn') || diagnostic('hn');
+  const cutoff = Math.floor(Date.now() / 1000) - months * 31 * 24 * 60 * 60;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const out = [];
   for (const query of hnQueries()) {
     const url =
@@ -777,11 +916,15 @@ async function fetchHnDiscovery({ months = DEFAULT_MONTHS, now = new Date(), dia
     for (const hit of hits) {
       const title = compact(hit.title || hit.story_title || '');
       if (!title) continue;
+<<<<<<< HEAD
       // A lone surrogate in objectID would throw URIError out of
       // encodeURIComponent and abort the loop over the remaining hits; fall back
       // to no synthetic URL (hit.url is tried first anyway).
       const encodedId = safeEncodeURIComponent(hit.objectID || '');
       const fallbackUrl = encodedId === null ? '' : `https://news.ycombinator.com/item?id=${encodedId}`;
+=======
+      const fallbackUrl = `https://news.ycombinator.com/item?id=${encodeURIComponent(String(hit.objectID || ''))}`;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       const itemUrl = trustedEvidenceUrl(hit.url || '', '') || trustedEvidenceUrl(fallbackUrl, 'hacker_news');
       const item = {
         source: 'hacker_news',
@@ -805,11 +948,19 @@ async function fetchHnDiscovery({ months = DEFAULT_MONTHS, now = new Date(), dia
 async function collectDiscoveryItems(opts, diagnostics) {
   const requested = new Set(opts.sources || DEFAULT_SOURCES);
   const hits = [];
+<<<<<<< HEAD
   for (const source of ['techcrunch', 'prnewswire', 'guardian', 'siliconangle']) {
     if (requested.has(source)) hits.push(...await fetchRssDiscovery(source, diagnostics));
   }
   if (requested.has('hn')) {
     hits.push(...await fetchHnDiscovery({ months: opts.months, now: opts.now, diagnostics }));
+=======
+  for (const source of ['techcrunch', 'prnewswire', 'guardian']) {
+    if (requested.has(source)) hits.push(...await fetchRssDiscovery(source, diagnostics));
+  }
+  if (requested.has('hn')) {
+    hits.push(...await fetchHnDiscovery({ months: opts.months, diagnostics }));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return hits;
 }
@@ -876,6 +1027,7 @@ export function renderReport(result) {
   return `${lines.join('\n')}\n`;
 }
 
+<<<<<<< HEAD
 // Both files go to output/. reports/ holds only numbered evaluation reports:
 // verify-pipeline's JD-archive check reads every .md there as one.
 function writeArtifacts(result) {
@@ -883,6 +1035,15 @@ function writeArtifacts(result) {
   mkdirSync(outDir, { recursive: true });
   const jsonPath = join(outDir, `funded-companies-${result.generated_at}.json`);
   const reportPath = join(outDir, `funded-companies-${result.generated_at}.md`);
+=======
+function writeArtifacts(result) {
+  const outDir = join(ROOT, 'output');
+  const reportDir = join(ROOT, 'reports');
+  mkdirSync(outDir, { recursive: true });
+  mkdirSync(reportDir, { recursive: true });
+  const jsonPath = join(outDir, `funded-companies-${result.generated_at}.json`);
+  const reportPath = join(reportDir, `funded-companies-${result.generated_at}.md`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   writeFileSync(jsonPath, `${JSON.stringify(result, null, 2)}\n`, 'utf-8');
   writeFileSync(reportPath, renderReport(result), 'utf-8');
   return { jsonPath, reportPath };
@@ -920,24 +1081,38 @@ function printHuman(result) {
 
 export async function discoverFundedCompanies(opts = {}) {
   const months = opts.months || DEFAULT_MONTHS;
+<<<<<<< HEAD
   // The moment the window is measured back from; one value for the whole run,
   // copied so a caller changing its own Date cannot move it mid-run.
   const now = opts.now instanceof Date ? new Date(opts.now.getTime()) : new Date();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const sources = (opts.sources || DEFAULT_SOURCES).map(normalizeSourceName);
   const diagnostics = [...new Set(sources)].map(diagnostic);
   const hits = Array.isArray(opts.discoveryItems)
     ? opts.discoveryItems
+<<<<<<< HEAD
     : await collectDiscoveryItems({ ...opts, months, sources, now }, diagnostics);
+=======
+    : await collectDiscoveryItems({ ...opts, months, sources }, diagnostics);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const companies = buildCandidates(hits, {
     months,
     sort: opts.sort || DEFAULT_SORT,
     limit: opts.limit || DEFAULT_LIMIT,
+<<<<<<< HEAD
     now,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     diagnostics,
   });
 
   return {
+<<<<<<< HEAD
     generated_at: localToday(now),
+=======
+    generated_at: isoDate(),
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     window_months: months,
     sort: opts.sort || DEFAULT_SORT,
     dry_run: Boolean(opts.dryRun),
@@ -947,6 +1122,13 @@ export async function discoverFundedCompanies(opts = {}) {
   };
 }
 
+<<<<<<< HEAD
+=======
+function isoDate(now = new Date()) {
+  return now.toISOString().slice(0, 10);
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 async function selfTest() {
   const examples = [
     ['Prime Intellect raises $130M Series A', 'Prime Intellect'],
@@ -994,7 +1176,11 @@ async function selfTest() {
 }
 
 async function main() {
+<<<<<<< HEAD
   const opts = parseArgs(process.argv);
+=======
+  const opts = parseArgs(process.argv.slice(2));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (opts.help) {
     usage();
     return;
@@ -1009,7 +1195,11 @@ async function main() {
   else printHuman(result);
 }
 
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
+=======
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   main().catch((err) => {
     console.error(`company-funded: ${err.message}`);
     process.exit(1);

@@ -23,7 +23,11 @@ import { createHash } from 'crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 import { pass, fail, sealProcessGitEnv } from './helpers.mjs';
+=======
+import { pass, fail } from './helpers.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import { gitIn, locallyModifiedSystemFiles, revertPaths } from '../update-system.mjs';
 
 // A throwaway git repo plus a ctx that binds the seam's git runner and
@@ -36,7 +40,10 @@ function makeRepo(prefix) {
   g('config', 'core.autocrlf', 'false');
   g('config', 'user.email', 'test@example.com');
   g('config', 'user.name', 'Test');
+<<<<<<< HEAD
   g('config', 'core.hooksPath', join(dir, 'no-such-hooks'));
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return { dir, g, ctx: { git: g, root: dir } };
 }
 
@@ -52,9 +59,12 @@ function sha256(dir, rel) {
   return createHash('sha256').update(readFileSync(join(dir, rel))).digest('hex');
 }
 
+<<<<<<< HEAD
 // Fixture git inherits process.env, so keep the contributor's git config out of it.
 sealProcessGitEnv();
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 console.log('\n🧪 Testing updater upgrade safety (#2337, #2007)...');
 
 // ── 1. #2337 regression: local un-upstreamed system edit about to be overwritten ──
@@ -131,6 +141,7 @@ console.log('\n🧪 Testing updater upgrade safety (#2337, #2007)...');
   rmSync(dir, { recursive: true, force: true });
 }
 
+<<<<<<< HEAD
 // ── 1b. unrelated histories: no merge-base is not an invitation to over-report ──
 // When HEAD and the upstream ref share no history (a fresh `git init` copy, or
 // a foreign root), `git merge-base` errors. locallyModifiedSystemFiles must
@@ -144,6 +155,14 @@ console.log('\n🧪 Testing updater upgrade safety (#2337, #2007)...');
 // upstream difference instead (the previous shape of this fallback) reports
 // every file upstream has moved since the copy, which then gets preserved on
 // every update and never updates again without `--force`.
+=======
+// ── 1b. unrelated histories: no merge-base must degrade, not throw (#2337) ──
+// When HEAD and the upstream ref share no history (a shallow clone, or a foreign
+// root), `git merge-base` errors. locallyModifiedSystemFiles must swallow that,
+// fall back to a HEAD baseline, and still return an array. A divergence warning
+// we cannot compute must never abort the update. Kept separate from the
+// missing-entry assertion so this early-return path is exercised on its own.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 {
   const { dir, g, ctx } = makeRepo('co-upgrade-orphan-');
   writeFixture(dir, 'generate-cover-letter.mjs', ['// cover base']);
@@ -164,11 +183,17 @@ console.log('\n🧪 Testing updater upgrade safety (#2337, #2007)...');
     threw = true;
   }
   if (!threw && Array.isArray(result) && result.length === 0) {
+<<<<<<< HEAD
     pass('#2337: with no merge-base, a file with no local edit is not reported, without throwing');
   } else if (threw || !Array.isArray(result)) {
     fail(`unrelated-histories path mishandled (threw=${threw}, got=${JSON.stringify(result)})`);
   } else {
     fail(`#2337 regression: with no merge-base an unattributable file was reported (got: ${JSON.stringify(result)})`);
+=======
+    pass('#2337: no merge-base (unrelated histories) degrades to an empty result without throwing');
+  } else {
+    fail(`unrelated-histories path mishandled (threw=${threw}, got=${JSON.stringify(result)})`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 
   rmSync(dir, { recursive: true, force: true });

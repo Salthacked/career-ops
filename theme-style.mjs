@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 /**
+<<<<<<< HEAD
  * theme-style.mjs — presentation settings read from config/profile.yml for the
  * PDF pipeline: dynamic CV/cover-letter theming (#1837) and CV section order
  * (#2533).
+=======
+ * theme-style.mjs — dynamic CV/cover-letter theming from config/profile.yml (#1837)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * Users declare a `style:` block in config/profile.yml:
  *
  *   style:
+<<<<<<< HEAD
  *     accent_color:     "#2563eb"
  *     secondary_color:  "#111827"
  *     tag_color:        "#0e7490"   # competency-tag text
@@ -16,12 +21,19 @@
  *     font_size:        "10pt"
  *     margin:           "0.5in"
  *     job_break_inside: "avoid"
+=======
+ *     accent_color: "#2563eb"
+ *     font_family:  "Outfit, Inter, sans-serif"
+ *     font_size:    "10pt"
+ *     margin:       "0.5in"
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
  * These are injected as CSS custom properties into the rendered HTML before it
  * hits the PDF pipeline. The templates read them via `var(--x, <default>)`, so a
  * profile with no `style:` block produces byte-identical output — this only ever
  * *overrides* the template defaults, never changes the baseline.
  *
+<<<<<<< HEAD
  * `cv.sections` declares the order the CV's sections render in. Both live here
  * for the same reason: config/profile.yml is a user-layer file, so a setting
  * that lives in it survives `update-system.mjs apply`, while the same
@@ -33,10 +45,17 @@
 import { readFileSync, existsSync } from 'fs';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { getProfilePath } from './path-resolver.mjs';
+=======
+ * Pure + dependency-light (js-yaml only) so it's unit-testable without Playwright.
+ */
+import { readFileSync, existsSync } from 'fs';
+import * as yaml from 'js-yaml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // Recognized style tokens → the CSS custom property each maps to. Anything not
 // listed here is ignored, so a typo or an unrelated `style:` key is inert.
 export const STYLE_VAR_MAP = {
+<<<<<<< HEAD
   accent_color:     '--accent-color',
   secondary_color:  '--secondary-color',
   tag_color:        '--tag-color',
@@ -68,6 +87,12 @@ export const STYLE_VAR_MAP = {
   // page before it — and on a CV already near its page budget, that gap can
   // cost a page. That trade is why this is opt-in rather than a new default.
   project_break_inside: '--project-break-inside',
+=======
+  accent_color: '--accent-color',
+  font_family:  '--font-family',
+  font_size:    '--font-size',
+  margin:       '--page-margin',
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 };
 
 /**
@@ -76,10 +101,17 @@ export const STYLE_VAR_MAP = {
  * @param {string} [profilePath]
  * @returns {Record<string,string>}
  */
+<<<<<<< HEAD
 export function readStyleTokens(profilePath = getProfilePath()) {
   try {
     if (!existsSync(profilePath)) return {};
     const raw = loadYaml(readFileSync(profilePath, 'utf-8')) || {};
+=======
+export function readStyleTokens(profilePath = 'config/profile.yml') {
+  try {
+    if (!existsSync(profilePath)) return {};
+    const raw = yaml.load(readFileSync(profilePath, 'utf-8')) || {};
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return styleTokensFrom(raw?.style);
   } catch {
     return {};
@@ -87,6 +119,7 @@ export function readStyleTokens(profilePath = getProfilePath()) {
 }
 
 /**
+<<<<<<< HEAD
  * Read the `cv.locked_sections` array from a profile file, folding them into
  * canonical section keys. Missing file or absent/null section → []. File-read,
  * YAML-parse, and type errors propagate so invalid configurations fail loudly.
@@ -119,6 +152,8 @@ export function readLockedSections(profilePath = getProfilePath(), foldKey = (s)
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Map a parsed `style:` object to { '--css-var': value }, keeping only the
  * recognized string tokens. Exported for tests.
  * @param {unknown} style
@@ -135,6 +170,7 @@ export function styleTokensFrom(style) {
 }
 
 /**
+<<<<<<< HEAD
  * Read the declared CV section order from a profile file (#2533):
  *
  *   cv:
@@ -226,6 +262,8 @@ export function cvPageBudgetFrom(cv) {
 }
 
 /**
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  * Build a `<style>` block declaring the custom properties on :root, or '' when
  * there is nothing to declare. Values containing CSS/HTML control characters
  * (`; { } < >`) are dropped — a custom-property value can't legitimately contain
@@ -234,6 +272,7 @@ export function cvPageBudgetFrom(cv) {
  * @returns {string}
  */
 export function buildThemeStyleBlock(tokens) {
+<<<<<<< HEAD
   const entries = Object.entries(tokens || {})
     .filter(([, v]) => typeof v === 'string' && v.trim() && !/[;{}<>]/.test(v));
   // --font-family always resolves (every template defines it on :root), so a
@@ -246,6 +285,10 @@ export function buildThemeStyleBlock(tokens) {
   const font = entries.find(([cssVar]) => cssVar === '--font-family');
   if (font) entries.push(['--font-family-override', font[1]]);
   const decls = entries
+=======
+  const decls = Object.entries(tokens || {})
+    .filter(([, v]) => typeof v === 'string' && v.trim() && !/[;{}<>]/.test(v))
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     .map(([cssVar, v]) => `${cssVar}: ${v.trim()};`)
     .join(' ');
   if (!decls) return '';

@@ -16,19 +16,29 @@ try {
 
   // normalizeSpeedrunJob — full mapping.
   const full = normalizeSpeedrunJob(
+<<<<<<< HEAD
     { id: 'job-abc123', title: '  Founding Engineer  ', url: 'https://speedrun-talent-network.com/jobs/founding-engineer-light-abc123', company: '  Light  ', location: '  New York, NY  ', remote: false, published_at: '2026-07-01T12:00:00.000Z' },
+=======
+    { title: '  Founding Engineer  ', url: 'https://speedrun-talent-network.com/jobs/founding-engineer-light-abc123', company: '  Light  ', location: '  New York, NY  ', remote: false, published_at: '2026-07-01T12:00:00.000Z' },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     'Fallback',
   );
   if (full && full.title === 'Founding Engineer'
       && full.url === 'https://speedrun-talent-network.com/jobs/founding-engineer-light-abc123'
       && full.company === 'Light' && full.location === 'New York, NY'
+<<<<<<< HEAD
       && full.postedAt === Date.parse('2026-07-01T12:00:00.000Z')
       && full.externalId === 'job-abc123') {
     pass('normalizeSpeedrunJob maps title/url/company/location + published_at → postedAt + id → externalId');
+=======
+      && full.postedAt === Date.parse('2026-07-01T12:00:00.000Z')) {
+    pass('normalizeSpeedrunJob maps title/url/company/location + published_at → postedAt');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } else {
     fail(`normalizeSpeedrunJob full row = ${JSON.stringify(full)}`);
   }
 
+<<<<<<< HEAD
   // workplaceType comes from workplace_type (any case).
   const speedrunUrl = 'https://speedrun-talent-network.com/jobs/w';
   const wtJob = (extra) => normalizeSpeedrunJob({ title: 'W', url: speedrunUrl, ...extra });
@@ -46,6 +56,8 @@ try {
     fail('normalizeSpeedrunJob should read workplaceType only from workplace_type');
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // "Remote" appended when remote is true; location may be null.
   const remoteLoc = normalizeSpeedrunJob({ title: 'R', url: 'https://speedrun-talent-network.com/jobs/r', location: 'SF Bay Area', remote: true });
   const remoteOnly = normalizeSpeedrunJob({ title: 'R', url: 'https://speedrun-talent-network.com/jobs/r2', location: null, remote: true });
@@ -65,6 +77,7 @@ try {
     fail(`normalizeSpeedrunJob company fallbacks = ${JSON.stringify({ a: coEntry?.company, b: coDefault?.company, c: coBlank?.company })}`);
   }
 
+<<<<<<< HEAD
   // externalId omitted when the feed carries no usable id (absent / blank / non-string).
   const noId = normalizeSpeedrunJob({ title: 'T', url: 'https://speedrun-talent-network.com/jobs/ni' });
   const blankId = normalizeSpeedrunJob({ title: 'T', url: 'https://speedrun-talent-network.com/jobs/bi', id: '   ' });
@@ -75,6 +88,8 @@ try {
     fail(`normalizeSpeedrunJob externalId presence = ${JSON.stringify({ noId, blankId, objId })}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // postedAt omitted when published_at absent/unparseable.
   const noDate = normalizeSpeedrunJob({ title: 'T', url: 'https://speedrun-talent-network.com/jobs/nd', published_at: null });
   const badDate = normalizeSpeedrunJob({ title: 'T', url: 'https://speedrun-talent-network.com/jobs/bd', published_at: 'not-a-date' });
@@ -110,7 +125,11 @@ try {
   }
 
   // fetch(): 0-based pagination with source tag, stop on short page; q passthrough.
+<<<<<<< HEAD
   const mk = (i) => ({ id: `job-${i}`, title: `Role ${i}`, url: `https://speedrun-talent-network.com/jobs/x${i}`, company: `Co ${i}`, location: 'New York, NY', remote: false, published_at: '2026-07-01T00:00:00.000Z' });
+=======
+  const mk = (i) => ({ title: `Role ${i}`, url: `https://speedrun-talent-network.com/jobs/x${i}`, company: `Co ${i}`, location: 'New York, NY', remote: false, published_at: '2026-07-01T00:00:00.000Z' });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const page0 = { jobs: Array.from({ length: 50 }, (_, i) => mk(i)), total: 53, page: 0, page_size: 50, total_pages: 2 };
   const page1 = { jobs: [mk(50), mk(51), { title: '', url: 'https://speedrun-talent-network.com/jobs/bad' }], total: 53, page: 1, page_size: 50, total_pages: 2 };
   const calls = [];
@@ -134,6 +153,7 @@ try {
     fail(`fetch() = ${JSON.stringify({ calls, count: jobs.length })}`);
   }
 
+<<<<<<< HEAD
   // fetch() carries the feed id through to externalId on every returned row.
   if (jobs[0].externalId === 'job-0' && jobs[51].externalId === 'job-51') {
     pass('fetch() carries the feed id through as externalId');
@@ -141,6 +161,8 @@ try {
     fail(`fetch() externalId = ${JSON.stringify({ first: jobs[0]?.externalId, last: jobs[51]?.externalId })}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // fetch(): max_pages caps ahead of total_pages.
   const capCalls = [];
   const capCtx = { fetchJson: async (url) => { capCalls.push(url); return { jobs: Array.from({ length: 50 }, (_, i) => mk(i)), total_pages: 50 }; } };
@@ -175,6 +197,7 @@ try {
   else fail(`live-shape pagination = ${JSON.stringify({ calls: liveShapeCalls, jobs: liveShape?.length })}`);
   if (liveWarnings.some((w) => w.includes('truncated at max_pages=2'))) pass('fetch() warns when max_pages truncates the live-shape feed');
   else fail(`live-shape truncation warning missing; captured = ${JSON.stringify(liveWarnings)}`);
+<<<<<<< HEAD
   // The warned cut is also marked, so scan.mjs logs the board partial, not reachable.
   if (liveShape.truncated?.reason === 'page-cap' && liveShape.truncated.fetched === 100) pass('fetch() marks the board page-cap when max_pages truncates the feed');
   else fail(`live-shape cut: truncated = ${JSON.stringify(liveShape.truncated)}`);
@@ -306,6 +329,12 @@ try {
   // (#2547; shared with the non-positive total_pages case above): a full
   // 50-row page continues (fails if PER_PAGE regresses above 50), a 49-row
   // page stops (fails if it regresses below 50).
+=======
+
+  // PER_PAGE fallback pinned from both directions when the response omits
+  // page_size/total_pages: a full 50-row page continues (fails if PER_PAGE
+  // regresses above 50), a 49-row page stops (fails if it regresses below 50).
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const bareCalls = [];
   const bareCtx = {
     fetchJson: async (url) => {
@@ -549,6 +578,7 @@ try {
     if (fastFailed && attempts === 1) pass('fetch() does not retry a non-retryable 4xx (#2506)');
     else fail(`4xx retry behaviour wrong: threw=${fastFailed}, attempts=${attempts}`);
   }
+<<<<<<< HEAD
 
   // ── Feed filters ──────────────────────────────────────────────────────────
   // `a16z_speedrun_talent.filters` is passed to the feed's query on every page,
@@ -739,6 +769,8 @@ try {
   const viaFetch = await provider.fetch({ name: 'sr' }, recordCtx([], { jobs: [oneJob({ comp_min: 120000, comp_max: 160000, comp_currency: 'USD', comp_period: null })], total_pages: 1 }));
   if (viaFetch[0]?.salary?.min === 120000 && viaFetch[0].salary.max === 160000) pass('fetch() carries the feed comp band through as salary');
   else fail(`fetch() salary = ${JSON.stringify(viaFetch[0]?.salary)}`);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`a16z-speedrun-talent provider test crashed: ${e?.stack || e}`);
 }

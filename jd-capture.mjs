@@ -15,6 +15,7 @@
  * report 64 never picks up report 640's capture.
  */
 
+<<<<<<< HEAD
 import { createHash } from 'crypto';
 import { lstatSync, readdirSync, statSync } from 'fs';
 import { join, extname } from 'path';
@@ -54,6 +55,11 @@ export function captureSlug(text) {
   return truncateUtf8(fold(lowered.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')), SLUG_MAX);
 }
 
+=======
+import { readdirSync, statSync } from 'fs';
+import { join, extname } from 'path';
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** Zero-pad a report number to the 3-digit form used by reports/ filenames. */
 export function reportPrefix(num) {
   return String(num).padStart(3, '0');
@@ -65,7 +71,11 @@ export function reportPrefix(num) {
  * Both grammars written here put the company first, after the report prefix and
  * an optional capture date:
  *
+<<<<<<< HEAD
  *   {NNN}-{YYYY-MM-DD}_{company}_{role}_{sha256(url)[0:16]}[-2, -3, ...].pdf   archive-posting.mjs
+=======
+ *   {NNN}-{YYYY-MM-DD}_{company}_{role}.pdf   archive-posting.mjs
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *   {NNN}-{company}-{role}.{ext}              hand-named and plugin captures
  *
  * So the slug is anchored to that position and must end on a field boundary.
@@ -112,10 +122,14 @@ export function findCaptureForReport(jdsDir, reportNum, { companySlug } = {}) {
 
   // The trailing hyphen is load-bearing: it stops `64` matching `640-epsilon.txt`
   // and stops a numeric run inside a name (`li-0640-...`) from matching at all.
+<<<<<<< HEAD
   // A name that opens with a capture date (`2026-11-27_...`, archive-posting.mjs
   // without --report) carries no report number; its year is not one.
   const matches = entries.filter(name => {
     if (/^\d{4}-\d{2}-\d{2}_/.test(name)) return false;
+=======
+  const matches = entries.filter(name => {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const m = /^(\d+)-/.exec(name);
     return m ? parseInt(m[1], 10) === target : false;
   });
@@ -154,6 +168,7 @@ export function findCaptureForReport(jdsDir, reportNum, { companySlug } = {}) {
     candidates: byRecency.map(e => e.name),
   };
 }
+<<<<<<< HEAD
 
 const CAPTURE_EXTENSIONS = new Set(['.md', '.txt', '.html', '.pdf']);
 
@@ -269,3 +284,5 @@ export function findCaptureForUrl(jdsDir, url, { extensions = ['.md', '.txt', '.
     candidates: byPreference.map(e => e.name),
   };
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

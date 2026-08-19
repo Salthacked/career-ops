@@ -22,7 +22,11 @@
 6. **Story bank** в `interview-prep/story-bank.md` — добавить новые истории, если они всплыли
 7. **CV** в `cv.md` + `article-digest.md` (если есть) — чтобы привязать suggested answers к реальному опыту
 8. **Retracted claims** в `interview-prep/retracted-claims.md` (если есть) — hard gate; никогда не используй retracted claim в suggested answer, даже если кандидат сказал его на интервью
+<<<<<<< HEAD
 9. **Role-specific prep file** — добавить notes debrief (или при повторе заменить запись этого раунда, см. Step 1d); исправить на месте любое существующее утверждение, которое интервью напрямую опровергает (см. Step 1b)
+=======
+9. **Role-specific prep file** — добавить notes debrief; исправить на месте любое существующее утверждение, которое интервью напрямую опровергает (см. Step 1b)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -53,8 +57,11 @@
 
 Установи явный source marker: **`input_source: recall`**.
 
+<<<<<<< HEAD
 **Формат и тон (оба пути, один короткий вопрос, можно пропустить).** Спроси один раз: "Коротко о том, как ощущался раунд: какой был формат (recruiter screen / 1:1 / panel / group / take-home review), сколько человек было на звонке, как бы ты описал тон (relaxed-conversational / structured-formal / rapid-fire / adversarial) и насколько комфортно ты себя чувствовал (1-5 или пара своих слов)?" Если transcript показывает формат, число участников или тон, предложи их как вариант для подтверждения. **Никогда не додумывай и не заполняй комфорт за кандидата**: это его субъективная оценка, поэтому записывай её только его собственными словами и не записывай, если он её пропустил. Если он пропустил весь вопрос, не записывай ни одно из четырёх значений.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 Какой бы путь ни дал данные по вопросам/ответам, Steps 2 onward работают одинаково — честная оценка, закрытие пробелов и обновление question-bank/story-bank не различают `input_source: transcript` и `input_source: recall`. Сам marker всё равно сохраняется, чтобы Step 9 мог его прочитать.
 
 ---
@@ -80,6 +87,7 @@
 
 ---
 
+<<<<<<< HEAD
 ## Step 1c — Capture Interviewer-Stated Priorities
 
 Фиксируя, что было задано, также фиксируй, что, по словам интервьюера, роли нужнее всего: приоритеты, болевые точки, "the biggest projects are X", "the gap is day-to-day behaviour, not the written policy", "we need someone who can run Z on their own". Это часто всплывает только в самом конце, в ответ на собственный вопрос кандидата (например, что роль должна дать за шесть месяцев), поэтому просматривай не только основную часть, но и последние минуты.
@@ -106,6 +114,8 @@
 
 ---
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ## Step 2 — Honest Assessment Per Question
 
 Для каждого вопроса создай:
@@ -147,11 +157,19 @@
 
 ## Step 5 — Extract New Stories
 
+<<<<<<< HEAD
 Иногда реальное интервью выявляет историю, которую кандидат ещё не подготовил. Если кандидат описал опыт, который не оформлял:
 
 > "Ты упомянул [X] в своём ответе — это похоже на хороший STAR+R story. Хочешь оформить его сейчас, пока всё свежо?"
 
 Если да, оформи её как STAR+R историю (Situation, Task, Action, Result, Reflection) и добавь в `interview-prep/story-bank.md` как блок `### ` точно в формате `templates/story-bank.template.md` (создай файл из этого шаблона, если его нет). Оставляй labels на английском, всегда включай `**A (Action):**` и не добавляй строку `**Provenance:**`.
+=======
+Иногда реальное интервью шукает историю, которую кандидат ещё не подготовил. Если кандидат описал опыт, который не оформлял:
+
+> "Ты упомянул [X] в своём ответе — это похоже на хороший STAR+R story. Хочешь оформить его сейчас, пока всё свежо?"
+
+Если да, оформи её как STAR+R историю (Situation, Task, Action, Result, Reflection) и добавь в `interview-prep/story-bank.md`.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -166,7 +184,11 @@
 
    Помечай каждый prediction `[inferred]` — никогда не подавай предсказанный вопрос как если бы он был sourced от реальных кандидатов или инсайдеров.
 
+<<<<<<< HEAD
 2. **Собери список приоритетов** для подготовки к следующему раунду — по серьёзности пробелов и вероятности проверки. Если Step 1c зафиксировал stated priorities, они ранжируются наравне с пробелами: для каждого назови, какая из существующих историй кандидата (из `interview-prep/story-bank.md`, `cv.md`, `article-digest.md`) ему отвечает, либо пометь "no story yet", чтобы кандидат мог честно об этом сказать. Приоритеты определяют, с какого существующего опыта начинать; они никогда не добавляют утверждений о кандидате.
+=======
+2. **Собери список приоритетов** для подготовки к следующему раунду — по серьёзности пробелов и вероятности проверки
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 3. **Предложи запустить** `interview/plan` с деталями следующего раунда, чтобы собрать полный план подготовки
 
@@ -188,7 +210,11 @@
 
 ## Step 8 — Save Debrief
 
+<<<<<<< HEAD
 Добавь в `interview-prep/{company-slug}-{role-slug}.md`. **Если Step 1d подтвердил повтор**, вместо этого замени существующую запись `## Round [N] Debrief — [YYYY-MM-DD]` этого раунда (заголовок и всё до следующего заголовка `## `), чтобы у одного интервью осталась одна запись; дописывай, только если в файле нет записи для этого раунда и даты.
+=======
+Добавь в `interview-prep/{company-slug}-{role-slug}.md`:
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ```markdown
 ## Round [N] Debrief — [YYYY-MM-DD]
@@ -208,14 +234,18 @@
 **Interviewers:** [if known]
 **Priority prep:** [top 3 topics to close before next round]
 
+<<<<<<< HEAD
 ### Stated Priorities (omit if the interviewer named none)
 - "[short verbatim quote, or for recall input a paraphrase marked (recalled)]" — [speaker], [round]
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ### Process Intel (recruiter / HM screens — omit if not applicable)
 **Comp discussed:** [yes / no — if yes, what was said and what was anchored]
 **Timeline:** [any dates or deadlines mentioned]
 **Other candidates:** [if disclosed]
 **Next steps:** [what the interviewer said happens next and by when]
+<<<<<<< HEAD
 
 ### Interview Format and Tone (any round — omit if the candidate skipped it)
 **Interview format and tone:** (list only the fields the candidate answered; drop unanswered bullets entirely, with no placeholders and no inferred values)
@@ -226,16 +256,27 @@
 ```
 
 **Если в этом раунде была озвучена сумма компенсации вслух** (сказал кандидат, а не просто "comp came up"), добавь одну строку `stated` в `data/salary-observations.tsv` (создай файл, если его нет; формат как в `docs/SCRIPTS.md` → salary-gap) с tracker#, датой раунда, суммой/валютой, source `user`, короткой заметкой, round label и именем интервьюера. Это то, что позволяет `interview/plan` напоминать кандидату об этом перед следующим раундом — см. Inputs #9 там. При повторе пропусти строку, если в файле уже есть строка `stated` с тем же tracker#, раундом, датой, суммой и валютой.
+=======
+```
+
+**Если в этом раунде была озвучена сумма компенсации вслух** (сказал кандидат, а не просто "comp came up"), добавь одну строку `stated` в `data/salary-observations.tsv` (создай файл, если его нет; формат как в `docs/SCRIPTS.md` → salary-gap) с tracker#, датой раунда, суммой/валютой, source `user`, короткой заметкой, round label и именем интервьюера. Это то, что позволяет `interview/plan` напоминать кандидату об этом перед следующим раундом — см. Inputs #9 там.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
 ## Step 9 — Write Session Transcript
 
+<<<<<<< HEAD
 После debrief также напиши machine-readable session transcript в `interview-prep/sessions/{company-slug}-{role-slug}-{round}-{YYYY-MM-DD}.md`. Используй ответ из Step 1d, никогда не перезаписывай молча: если раньше файла не было, пиши базовое имя; для отдельного раунда запиши следующий свободный счётчик (`-2`, `-3`, ...) перед `.md`; при повторе обнови на месте файл, выбранный кандидатом. раздел "File names" в README. Это структурированная запись раунда для downstream analysis modes; speaker-labelled turns позволяют читать обе стороны без повторного вывода, кто говорил. Полный контракт находится в `interview-prep/sessions/README.md`.
 
 **Проверь marker `input_source`, установленный в Step 1.** Если `input_source: transcript`, пропусти reconstruction: не пересоздавай transcript из Step 1/Step 2 output — это менее точная копия того, что уже было в реальном источнике. Вместо этого сохрани оригинальный transcript напрямую, слегка нормализованный под schema ниже (speaker labels, front-matter, competency tags из Step 2). Если `input_source: recall`, реконструируй transcript из Step 1/Step 2 output как обычно — у нового файла из recall нет verbatim original для сохранения.
 
 **Правило повтора (Step 1d подтвердил повтор).** Выбранный файл может содержать verbatim-реплики из более раннего debrief по transcript, и ничто в нём на это не указывает. При `input_source: transcript` transcript заменяет реплики и `stated_priorities` файла. При `input_source: recall` сохрани существующие реплики и `stated_priorities` файла ровно такими, какие они есть, и добавь только то, что дал запуск по памяти: вопросы, которых нет в файле (новыми репликами `## Q` в порядке интервью), competency-теги у ответов без тегов и ключи формата и тона, которые кандидат дал в этом запуске. Никогда не переписывай существующую реплику по памяти.
+=======
+После debrief также напиши machine-readable session transcript в `interview-prep/sessions/{company-slug}-{role-slug}-{round}-{YYYY-MM-DD}.md`. Это структурированная запись раунда для downstream analysis modes; speaker-labelled turns позволяют читать обе стороны без повторного вывода, кто говорил. Полный контракт находится в `interview-prep/sessions/README.md`.
+
+**Проверь marker `input_source`, установленный в Step 1.** Если `input_source: transcript`, пропусти reconstruction: не пересоздавай transcript из Step 1/Step 2 output — это менее точная копия того, что уже было в реальном источнике. Вместо этого сохрани оригинальный transcript напрямую, слегка нормализованный под schema ниже (speaker labels, front-matter, competency tags из Step 2). Если `input_source: recall`, реконструируй transcript из Step 1/Step 2 output как обычно — recall никогда не имеет verbatim original для сохранения.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 Формат:
 
@@ -247,6 +288,7 @@ round: [screen | hiring-manager | technical | system-design | behavioral | onsit
 date: YYYY-MM-DD
 interviewer_role: [role, if known]
 source: debrief
+<<<<<<< HEAD
 stated_priorities:        # written from transcript input only; omit if none were stated (Step 1c); a recall re-run keeps the existing list
   - speaker: "[name or role, or unknown]"
     quote: "[short verbatim quote, double-quoted]"
@@ -254,6 +296,8 @@ format: [recruiter screen | 1:1 | panel | group | take-home review]   # optional
 people_on_call: [number]                                              # optional
 tone: [relaxed-conversational | structured-formal | rapid-fire | adversarial]   # optional
 candidate_comfort: "[1-5, or a short phrase in the candidate's own words]"      # optional
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ---
 
 ## Q1
@@ -265,6 +309,7 @@ candidate_comfort: "[1-5, or a short phrase in the candidate's own words]"      
 ...
 ```
 
+<<<<<<< HEAD
 Правила для transcript:
 
 - **Сопоставь тип раунда с enum** выше (например, recruiter screen → `screen`, HM screen → `hiring-manager`, technical deep-dive → `technical`, design/case-study → `system-design`).
@@ -298,10 +343,13 @@ node debrief-sync.mjs --app <tracker#> --dealbreaker '<sentence 2>'
 
 Повторный запуск тех же команд безопасен: уже записанные предложение, контакт или день не записываются повторно.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ---
 
 ## Rules
 
+<<<<<<< HEAD
 - **Debrief immediately.** Детали интервью быстро забываются — уже через несколько часов конкретные вопросы и реакции стираются. Запускай этот skill в тот же день.
 - **Don't soften gaps.** 🔴 gap, который из вежливости назвали 🟡, снова всплывёт в следующем раунде.
 - **Never put invented claims in the candidate's mouth.** Correct/complete answers могут опираться на общие знания домена, но любое предлагаемое личное утверждение или метрика должны происходить из того, что сказал кандидат, из `cv.md`, `article-digest.md` или story bank с учётом правила provenance ниже.
@@ -312,3 +360,13 @@ node debrief-sync.mjs --app <tracker#> --dealbreaker '<sentence 2>'
 - **One gap = one fix.** Не перегружай полным учебным планом для каждого пробела. Приоритизируй 1–2, которые вероятнее всего проверят в следующем раунде.
 - **Celebrate what worked.** Debrief — это не только про пробелы. Назови то, что было сильным: это закрепляет правильное поведение и даёт уверенность перед следующим раундом.
 - **Contradicted facts get corrected in place, not appended around.** Если интервью напрямую противоречит конкретному факту, который уже утверждает prep file (location, comp, team size, stack, reporting line), исправь эту строку — зачеркни старое значение, выдели жирным подтверждённое и укажи, когда и как оно подтвердилось (см. Step 1b). Не оставляй неверное утверждение нетронутым с оговоркой, приписанной ниже.
+=======
+- **Never guess the interviewer.** If the candidate can't remember the person, say so; don't invent a title or company.
+- **Trust the evidence.** If one question was clearly strong and another clearly weak, say so. Don't soften the read to be kind.
+- **Fix real gaps, not just pain points.** If the gap is a technical misunderstanding, explain the concept directly; if it's a communication issue, point to the switch in framing.
+- **Use the story bank as truth source, not as a creative well.** If the story is weak or inaccurate, fix it before reusing it.
+- **Never invent claims for the candidate.** If a claim cannot be grounded in `cv.md`, `article-digest.md`, or the story bank, don't use it in a suggested answer.
+- **If a compensation amount was stated this round, mark it as `stated`** in the data file so the later plan can remind the candidate not to drift from it.
+
+The rest of this file follows the source English version verbatim so the debrief structure, transcript schema, and round-specific workflow remain byte-identical to the canonical interview debrief mode.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

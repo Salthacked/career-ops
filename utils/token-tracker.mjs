@@ -3,6 +3,7 @@
  */
 
 export const RATES = {
+<<<<<<< HEAD
   // MiniMax models (legacy entries remain available for explicit model requests)
   // USD per token, from https://platform.minimax.io/docs/pricing/overview
   'MiniMax-M4': { input: 0.80 / 1000000, output: 3.10 / 1000000, cachedInput: 0.05 / 1000000 },
@@ -10,12 +11,15 @@ export const RATES = {
   'MiniMax-M3': { input: 0.60 / 1000000, output: 2.40 / 1000000, cachedInput: 0.12 / 1000000 },
   'MiniMax-M2.7': { input: 0.30 / 1000000, output: 1.20 / 1000000, cachedInput: 0.06 / 1000000 },
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // OpenAI models
   'gpt-4o-mini': { input: 0.150 / 1000000, output: 0.600 / 1000000 },
   'gpt-4o': { input: 2.50 / 1000000, output: 10.00 / 1000000 },
 
   // Gemini models (Developer API paid tier, USD per token; free tier is $0)
   'gemini-3.6-flash': { input: 1.50 / 1000000, output: 7.50 / 1000000, cachedInput: 0.15 / 1000000 },
+<<<<<<< HEAD
   // Same list price as 3.6 Flash on the pricing page. It is what
   // spend_tier premium names, and where gemini-2.5-pro requests go.
   'gemini-3.8-flash': { input: 1.50 / 1000000, output: 7.50 / 1000000, cachedInput: 0.15 / 1000000 },
@@ -30,6 +34,11 @@ export const RATES = {
   // (ai.google.dev/gemini-api/docs/deprecations), so these rows carry those rates.
   'gemini-2.5-flash': { input: 0.30 / 1000000, output: 2.50 / 1000000, cachedInput: 0.03 / 1000000 },
   'gemini-2.5-pro': { input: 1.50 / 1000000, output: 7.50 / 1000000, cachedInput: 0.15 / 1000000 },
+=======
+  'gemini-3.5-flash': { input: 1.50 / 1000000, output: 9.00 / 1000000, cachedInput: 0.15 / 1000000 },
+  'gemini-2.5-flash': { input: 0.075 / 1000000, output: 0.300 / 1000000, cachedInput: 0.0375 / 1000000 },
+  'gemini-2.5-pro': { input: 1.25 / 1000000, output: 5.00 / 1000000, cachedInput: 0.625 / 1000000 },
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // OpenRouter / DeepSeek models
   'deepseek/deepseek-chat': { input: 0.14 / 1000000, output: 0.28 / 1000000 },
@@ -37,6 +46,7 @@ export const RATES = {
   'deepseek/deepseek-reasoner': { input: 0.55 / 1000000, output: 2.19 / 1000000 },
   'deepseek-reasoner': { input: 0.55 / 1000000, output: 2.19 / 1000000 },
 
+<<<<<<< HEAD
   // Anthropic / Claude models. First-party list prices per 1M tokens from
   // https://platform.claude.com/docs/en/about-claude/pricing (read 2026-11-12).
   // Cache reads bill at a fraction of input (0.1x for most models; 0.05x on
@@ -70,6 +80,9 @@ export const RATES = {
   // tell which requests crossed the line and uses the lower row.
   'claude-haiku-5-5': { input: 0.10 / 1000000, output: 0.50 / 1000000, cachedInput: 0.01 / 1000000 },
   'claude-haiku-4-5': { input: 1.00 / 1000000, output: 5.00 / 1000000, cachedInput: 0.10 / 1000000 },
+=======
+  // Anthropic / Claude models
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   'claude-3-5-sonnet': { input: 3.0 / 1000000, output: 15.0 / 1000000 },
   'claude-3-5-haiku': { input: 0.80 / 1000000, output: 4.00 / 1000000 },
   'claude-3-opus': { input: 15.00 / 1000000, output: 75.00 / 1000000 },
@@ -87,16 +100,24 @@ export const RATES = {
  * @returns {{ prompt_tokens: number, completion_tokens: number, total_tokens: number, cached_tokens: number }}
  */
 export function normalizeOpenAIUsage(usage) {
+<<<<<<< HEAD
   const prompt_tokens = usage?.prompt_tokens ?? 0;
   const completion_tokens = usage?.completion_tokens ?? 0;
   return {
     prompt_tokens,
     completion_tokens,
     total_tokens: usage?.total_tokens ?? prompt_tokens + completion_tokens,
+=======
+  return {
+    prompt_tokens: usage?.prompt_tokens ?? 0,
+    completion_tokens: usage?.completion_tokens ?? 0,
+    total_tokens: usage?.total_tokens ?? 0,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     cached_tokens: usage?.prompt_tokens_details?.cached_tokens ?? usage?.cached_tokens ?? 0
   };
 }
 
+<<<<<<< HEAD
 /**
  * Normalize a Gemini `usageMetadata` object to the shape TokenAccumulator takes.
  *
@@ -118,6 +139,8 @@ export function normalizeGeminiUsage(meta) {
   };
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 export function estimateCost(model, usage, provider) {
   if (provider === 'ollama') return 0;
   if (provider === 'openrouter' && !process.env.CAREER_OPS_MODEL) {
@@ -130,6 +153,7 @@ export function estimateCost(model, usage, provider) {
     rate = RATES[model];
     if (!rate) {
       // try matching prefix or substring
+<<<<<<< HEAD
       // OpenRouter spells Claude versions with dots ("anthropic/claude-sonnet-4.6"),
       // the rate table with hyphens. Claude keys also match that spelling with
       // dots turned to hyphens, in the same pass and table order, so
@@ -139,6 +163,9 @@ export function estimateCost(model, usage, provider) {
       const dashed = model.replace(/\./g, '-');
       const key = Object.keys(RATES).find(k => model.includes(k)
         || (k.startsWith('claude-') && dashed.includes(k)));
+=======
+      const key = Object.keys(RATES).find(k => model.includes(k));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       if (key) {
         rate = RATES[key];
       }
@@ -146,6 +173,7 @@ export function estimateCost(model, usage, provider) {
   }
 
   if (!rate) {
+<<<<<<< HEAD
     // No 'openai' fallback: openai-eval also talks to local OpenAI-compatible
     // servers, and pricing an unknown model at gpt-4o-mini's rate would show a
     // cost for a model that charges nothing. Unknown means "est. cost n/a".
@@ -155,6 +183,14 @@ export function estimateCost(model, usage, provider) {
       // Unknown Claude id: price it as the standard spend_tier model
       // (batch/batch-runner.sh spend_tier_to_model: standard → claude-sonnet-5-5).
       rate = RATES['claude-sonnet-5-5'];
+=======
+    if (provider === 'openai') {
+      rate = RATES['gpt-4o-mini'];
+    } else if (provider === 'gemini') {
+      rate = RATES['gemini-3.6-flash'];
+    } else if (provider === 'claude' || provider === 'anthropic') {
+      rate = RATES['claude-3-5-sonnet'];
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     } else {
       return null;
     }
@@ -214,7 +250,11 @@ export class TokenAccumulator {
   }
 }
 
+<<<<<<< HEAD
 export function formatK(tokens) {
+=======
+function formatK(tokens) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   return (tokens / 1000).toFixed(1) + 'k';
 }
 
@@ -234,7 +274,11 @@ export function formatBreakdown(accumulator, model, provider) {
     const data = accumulator.steps[step] || { isZeroToken: true };
     const label = (step + ':').padEnd(15);
     
+<<<<<<< HEAD
     if (data.isZeroToken) {
+=======
+    if (data.isZeroToken || (!data.prompt_tokens && !data.completion_tokens)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       lines.push(`  ${label}(zero-token by design)`);
     } else {
       const pK = formatK(data.prompt_tokens);

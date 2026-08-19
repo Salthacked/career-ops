@@ -4,6 +4,7 @@
 // Backward-compatible: with no config and no named files, resolves the base
 // templates/cv-template.html (name "standard"), identical to prior behavior.
 
+<<<<<<< HEAD
 import { readdirSync, readFileSync, existsSync, statSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -33,6 +34,17 @@ const DEFAULT_PROFILE_PATH = getProfilePath();
 export function DEFAULT_USER_TEMPLATES_DIR() {
   return resolve(getCareerOpsRoot(), 'data', 'templates');
 }
+=======
+import { readdirSync, readFileSync, existsSync } from 'fs';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import * as yaml from 'js-yaml';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const DEFAULT_TEMPLATES_DIR = resolve(__dirname, 'templates');
+const DEFAULT_PROFILE_PATH =
+  process.env.CAREER_OPS_PROFILE || resolve(__dirname, 'config', 'profile.yml');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 export const KINDS = {
   cv: {
@@ -81,6 +93,7 @@ function parseFilename(prefix, file) {
   return { name: m[1] || 'standard', format: m[2] };
 }
 
+<<<<<<< HEAD
 // Build the entry a discovered template file contributes.
 function entryFor(parsed, path, pack, layer) {
   const meta = parseMeta(path);
@@ -231,6 +244,45 @@ export function listTemplates(kind, { dir, format = 'html', userDir } = {}) {
   assertFormat(format);
   const user = userDirFor(dir, userDir);
   return [...discover(kind, { dir: dir ?? DEFAULT_TEMPLATES_DIR, format, userDir: user }).values()].sort((a, b) => a.name.localeCompare(b.name));
+=======
+export function parseMeta(path) {
+  let text;
+  try {
+    text = readFileSync(path, 'utf-8');
+  } catch {
+    return {};
+  }
+  const block = text.match(/<!--\s*career-ops-template\s*([\s\S]*?)-->/);
+  if (!block) return {};
+  const meta = {};
+  for (const line of block[1].split(/\r?\n/)) {
+    const kv = line.match(/^\s*([a-zA-Z_]+)\s*:\s*(.+?)\s*$/);
+    if (kv) meta[kv[1].toLowerCase()] = kv[2];
+  }
+  return meta;
+}
+
+export function listTemplates(kind, { dir = DEFAULT_TEMPLATES_DIR, format = 'html' } = {}) {
+  const cfg = KINDS[kind];
+  if (!cfg) throw new Error(`Unknown template kind: ${kind}`);
+  assertFormat(format);
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const file of readdirSync(dir)) {
+    const parsed = parseFilename(cfg.prefix, file);
+    if (!parsed || parsed.format !== format) continue;
+    const path = resolve(dir, file);
+    const meta = parseMeta(path);
+    out.push({
+      name: parsed.name,
+      displayName: meta.name || prettify(parsed.name),
+      path,
+      format: parsed.format,
+      meta,
+    });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 export function validateTemplate(path, kind) {
@@ -241,6 +293,7 @@ export function validateTemplate(path, kind) {
   return { ok: missing.length === 0, missing };
 }
 
+<<<<<<< HEAD
 // ---- ATS lint (#3109) ----
 //
 // validateTemplate answers "are the required placeholders present". atsLint
@@ -1438,6 +1491,16 @@ export function loadProfileDefault(kind, { profilePath = DEFAULT_PROFILE_PATH, s
         { cause: err },
       );
     }
+=======
+export function loadProfileDefault(kind, { profilePath = DEFAULT_PROFILE_PATH } = {}) {
+  const cfg = KINDS[kind];
+  if (!cfg) throw new Error(`Unknown template kind: ${kind}`);
+  if (!existsSync(profilePath)) return null;
+  let doc;
+  try {
+    doc = yaml.load(readFileSync(profilePath, 'utf-8')) || {};
+  } catch {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     return null;
   }
   let node = doc;
@@ -1449,6 +1512,7 @@ export function resolveTemplate(kind, name, opts = {}) {
   const cfg = KINDS[kind];
   if (!cfg) throw new Error(`Unknown template kind: ${kind}`);
   const {
+<<<<<<< HEAD
     dir,
     userDir,
     format = 'html',
@@ -1458,10 +1522,17 @@ export function resolveTemplate(kind, name, opts = {}) {
     // reading as "no default configured". Off by default so existing callers
     // keep their behaviour; the cover-letter renderer opts in (#6370).
     strict = false,
+=======
+    dir = DEFAULT_TEMPLATES_DIR,
+    format = 'html',
+    profilePath = DEFAULT_PROFILE_PATH,
+    fallback = false,
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } = opts;
   assertFormat(format);
 
   const explicit = Boolean(name && String(name).trim());
+<<<<<<< HEAD
   // Strict callers parse the profile even when a name was passed, so a broken
   // config/profile.yml is reported on every strict path rather than only when
   // the profile happens to supply the name.
@@ -1510,6 +1581,26 @@ export function resolveTemplate(kind, name, opts = {}) {
         `Template ${where} declares sections it does not ship: `
           + sections.missing.map((n) => `sections/${n}.html`).join(', ')
           + '. A declared section must have a partial — add the file, or drop it from the manifest\'s "sections" list.'
+=======
+  let chosen = kebab(explicit ? name : loadProfileDefault(kind, { profilePath }) || 'standard');
+  const fileFor = (n) => (n === 'standard' ? `${cfg.prefix}.${format}` : `${cfg.prefix}.${n}.${format}`);
+
+  let path = resolve(dir, fileFor(chosen));
+  if (!existsSync(path)) {
+    if (fallback && chosen !== 'standard') {
+      chosen = 'standard';
+      path = resolve(dir, fileFor(chosen));
+    }
+    if (!existsSync(path)) {
+      throw new Error(`Template not found for kind=${kind} name=${chosen} (${fileFor(chosen)})`);
+    }
+  }
+  if (format === 'html') {
+    const v = validateTemplate(path, kind);
+    if (!v.ok) {
+      throw new Error(
+        `Template ${fileFor(chosen)} missing required placeholders: ${v.missing.map((m) => `{{${m}}}`).join(', ')}`
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       );
     }
   }
@@ -1517,6 +1608,7 @@ export function resolveTemplate(kind, name, opts = {}) {
 }
 
 // ---- CLI ----
+<<<<<<< HEAD
 const USAGE = `Usage: node cv-templates.mjs <list|resolve|lint> <cv|cover> [name] [flags]
 
   --format <html|tex>  template format (default html; lint reads html only)
@@ -1544,12 +1636,28 @@ if (isMain) {
   const positionals = argv.filter((a, i) => i >= 2 && !a.startsWith('--') && argv[i - 1] !== '--format');
   const format = flagValue(argv, '--format') ?? 'html';
   const fallback = argv.includes('--fallback');
+=======
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const argv = process.argv.slice(2);
+  const cmd = argv[0];
+  const kind = argv[1];
+  const flags = Object.fromEntries(
+    argv.filter((a) => a.startsWith('--')).map((a) => {
+      const [k, v] = a.replace(/^--/, '').split('=');
+      return [k, v ?? true];
+    })
+  );
+  const positionals = argv.slice(2).filter((a) => !a.startsWith('--'));
+  const format = flags.format || 'html';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   try {
     if (cmd === 'list') {
       const items = listTemplates(kind, { format }).map(({ name, displayName }) => ({ name, displayName }));
       process.stdout.write(JSON.stringify(items, null, 2) + '\n');
     } else if (cmd === 'resolve') {
       const name = positionals[0];
+<<<<<<< HEAD
       process.stdout.write(resolveTemplate(kind, name, { format, fallback }) + '\n');
     } else if (cmd === 'lint') {
       // Advisory by construction: exit 0 whatever it finds. resolveTemplate is
@@ -1568,6 +1676,11 @@ if (isMain) {
       process.stdout.write(JSON.stringify(report, null, 2) + '\n');
     } else {
       process.stderr.write(`${USAGE}\n`);
+=======
+      process.stdout.write(resolveTemplate(kind, name, { format, fallback: Boolean(flags.fallback) }) + '\n');
+    } else {
+      process.stderr.write('Usage: node cv-templates.mjs <list|resolve> <cv|cover> [name] [--format=html|tex] [--fallback]\n');
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       process.exit(2);
     }
   } catch (err) {

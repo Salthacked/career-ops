@@ -33,7 +33,11 @@ import { collectSeenUrls } from '../scan.mjs';
 
 console.log('\nscan.mjs — normalizeUrlForDedup() ignores tracking params, preserves identity');
 try {
+<<<<<<< HEAD
   const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+=======
+  const { normalizeUrlForDedup } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // The reported bug: one StepStone posting, two scans, two `rltr` values.
   const SS = 'https://www.stepstone.de/stellenangebote--AI-Engineer-Berlin-Acme--12345-inline.html';
@@ -54,6 +58,7 @@ try {
   if (gh1 !== gh2) pass('identity params (gh_jid) stay distinct');
   else fail(`collapsed distinct gh_jid postings onto ${gh1}`);
 
+<<<<<<< HEAD
   // SPA job routes carry identity in the fragment. Dropping every fragment
   // makes distinct postings on the same tenant path compare equal.
   const hashJob1 = normalizeUrlForDedup('https://jobs.example.com/careers#/job/123');
@@ -88,6 +93,12 @@ try {
   const board = seenJobKey('https://boards.greenhouse.io/acme/jobs/9');
   if (mixed === 'greenhouse:9' && mixed === board) pass('gh_jid and the Greenhouse board URL share one same-job key');
   else fail(`mixed query = ${JSON.stringify({ mixed, board })}`);
+=======
+  // A tracking param must not take a real one with it.
+  const mixed = normalizeUrlForDedup('https://jobs.example.com/j?gh_jid=9&rltr=abc&utm_source=feed');
+  if (mixed === 'https://jobs.example.com/j?gh_jid=9') pass('only tracking params are dropped from a mixed query');
+  else fail(`mixed query = ${mixed}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Untracked URLs must keep matching what is already in scan-history.
   const plain = 'https://jobs.ashbyhq.com/acme/abc-123';
@@ -119,7 +130,11 @@ try {
 
 console.log('\nscan.mjs — collectSeenUrls() finds the URL in every documented pipeline.md shape');
 try {
+<<<<<<< HEAD
   const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+=======
+  const { normalizeUrlForDedup } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Transcribed from the docs that specify each shape, so these fail if the
   // documented format changes. Only the first leads with the URL.
@@ -154,7 +169,11 @@ try {
 
   for (const [, url, label] of SHAPES) {
     if (!url) continue;
+<<<<<<< HEAD
     if (seen.has(seenJobKey(url))) pass(`pipeline.md: ${label} reaches the URL gate`);
+=======
+    if (seen.has(normalizeUrlForDedup(url))) pass(`pipeline.md: ${label} reaches the URL gate`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     else fail(`pipeline.md: ${label} did not reach the URL gate — ${url} is missing`);
   }
 
@@ -175,7 +194,11 @@ try {
   else fail(`prose line seeded a URL: [${[...seenUrlsFor(prose + '\n')].join(', ')}]`);
 
   const indented = '  - [ ] https://jobs.example.com/posting/10 | Acme Corp | Staff Engineer';
+<<<<<<< HEAD
   if (seenUrlsFor(indented + '\n').has(seenJobKey('https://jobs.example.com/posting/10'))) {
+=======
+  if (seenUrlsFor(indented + '\n').has(normalizeUrlForDedup('https://jobs.example.com/posting/10'))) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     pass('pipeline.md: an indented entry still reaches the URL gate');
   } else {
     fail('indented entry did not reach the URL gate');
@@ -193,12 +216,18 @@ try {
     ['https://jobs.example.com/jobs/12(eu)', 'a parenthesised suffix survives intact'],
   ]) {
     const got = seenUrlsFor(`- [ ] ${url} | Acme Corp | Staff Engineer\n`);
+<<<<<<< HEAD
     if (got.size === 1 && got.has(seenJobKey(url))) pass(`pipeline.md: ${label}`);
     else fail(`${label} — expected [${seenJobKey(url)}], got [${[...got].join(', ')}]`);
+=======
+    if (got.size === 1 && got.has(normalizeUrlForDedup(url))) pass(`pipeline.md: ${label}`);
+    else fail(`${label} — expected [${normalizeUrlForDedup(url)}], got [${[...got].join(', ')}]`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 } catch (err) {
   fail(`scan.mjs collectSeenUrls tests crashed: ${err && err.message}`);
 }
+<<<<<<< HEAD
 
 console.log('\nscan.mjs — one Microsoft requisition, one dedup key in either URL shape');
 try {
@@ -225,3 +254,5 @@ try {
 } catch (err) {
   fail(`scan.mjs Microsoft dedup tests crashed: ${err && err.message}`);
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

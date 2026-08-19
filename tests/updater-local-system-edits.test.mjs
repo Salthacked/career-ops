@@ -13,6 +13,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail } from './helpers.mjs';
+<<<<<<< HEAD
 import { gitIn, locallyModifiedSystemFiles, pathFullyPreserved, checkoutErrorIsBenign, probeAbsentUpstream } from '../update-system.mjs';
 
 const fixtures = [];
@@ -32,13 +33,19 @@ process.on('exit', () => {
     }
   }
 });
+=======
+import { gitIn, locallyModifiedSystemFiles } from '../update-system.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 // A repo with an `upstream` branch standing in for FETCH_HEAD, and `main` as
 // the install. Both start from a shared base commit, which is what gives
 // merge-base a meaningful baseline.
 function makeRepo() {
   const dir = mkdtempSync(join(tmpdir(), 'co-local-edits-'));
+<<<<<<< HEAD
   fixtures.push(dir);
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const g = (...args) => gitIn(dir, ...args);
   g('init', '-q', '-b', 'main', '.');
   g('config', 'user.email', 'test@example.com');
@@ -74,6 +81,7 @@ function upstreamChange(repo, file, content) {
   repo.g('checkout', '-q', 'main');
 }
 
+<<<<<<< HEAD
 /**
  * Replay what apply() does with an update: check the content out of the
  * upstream ref and record it with an ordinary commit. NOT a merge — that is
@@ -102,6 +110,8 @@ function replayUpdatePreserving(repo, version, preserved) {
   repo.g('commit', '-qm', `chore: auto-update system files to v${version}`);
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 const PATHS = ['modes/', 'generate-cover-letter.mjs'];
 
 // ── 1. The reported case: a committed local fix upstream has not adopted ──
@@ -303,6 +313,7 @@ const PATHS = ['modes/', 'generate-cover-letter.mjs'];
   }
 }
 
+<<<<<<< HEAD
 // ── 9b. pathFullyPreserved: a single-file match skips WITHOUT an upstream
 //    lookup ── The reported bug: every one of the reporter's 12 preserved
 //    files (AGENTS.md, fonts/*.ttf, cv-template.*.html, ...) is a single
@@ -493,6 +504,8 @@ const PATHS = ['modes/', 'generate-cover-letter.mjs'];
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 // ── 10. A system file the user DELETED locally is not "at risk" ──
 //    `git diff --name-only` lists deletions, so a deleted file landed in BOTH
 //    sets and therefore in atRisk. From there apply() preserved it — excluded
@@ -600,6 +613,7 @@ const PATHS = ['modes/', 'generate-cover-letter.mjs'];
   }
   rmSync(dir, { recursive: true, force: true });
 }
+<<<<<<< HEAD
 
 // ── 14. The SECOND update: upstream's own last release is not a local edit ──
 //    Every case above models an install at its FIRST update, where the
@@ -1022,3 +1036,5 @@ for (const sideFirst of [false, true]) {
     fail(`#27 expected ['modes/pdf.md'], got ${JSON.stringify(atRisk)}`);
   }
 }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

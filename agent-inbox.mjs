@@ -35,6 +35,7 @@
 
 import {
   readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync,
+<<<<<<< HEAD
   openSync, fstatSync, readSync, closeSync, realpathSync, statSync,
 } from 'fs';
 import { dirname, join, resolve as resolvePath } from 'path';
@@ -44,6 +45,12 @@ import { writeFileAtomic } from './tracker-utils.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
+=======
+  openSync, fstatSync, readSync, closeSync,
+} from 'fs';
+import { dirname } from 'path';
+import { withPipelineLock } from './pipeline-lock.mjs';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_REL = 'data/agent-inbox.md';
@@ -115,6 +122,7 @@ function ensureFile() {
   // lands after the first has already appended its item and wipes it back to
   // just the header. 'wx' makes only one of them win the create — the loser
   // gets EEXIST and does nothing, same as if it had seen existsSync === true.
+<<<<<<< HEAD
   //
   // 'wx' settles the two-creator case and nothing else. It makes the CREATE
   // atomic, not the INITIALISATION: writeFileSync is open() then write(), and
@@ -128,11 +136,33 @@ function ensureFile() {
   // Its item is gone, with no error anywhere; the write below simply lands on
   // top of it. That is why the caller holds the lock across this function
   // rather than around the append alone.
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   try {
     writeFileSync(PATH, HEADER, { flag: 'wx' });
   } catch (err) {
     if (err?.code !== 'EEXIST') throw err;
   }
+<<<<<<< HEAD
+=======
+}
+
+// Whether appending to `path` needs a leading newline first, i.e. the file is
+// non-empty and doesn't already end in one. Reads only the last byte instead
+// of the whole file — the full-file read this replaced was only ever used to
+// check one byte.
+function needsLeadingNewline(path) {
+  const fd = openSync(path, 'r');
+  try {
+    const size = fstatSync(fd).size;
+    if (size === 0) return false;
+    const buf = Buffer.alloc(1);
+    readSync(fd, buf, 0, 1, size - 1);
+    return buf[0] !== 0x0a; // '\n'
+  } finally {
+    closeSync(fd);
+  }
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
 // Whether appending to `path` needs a leading newline first, i.e. the file is
@@ -173,6 +203,7 @@ function writeQueue(lines) {
   writeFileAtomic(real, lines.join('\n'), { mode: statSync(real).mode & 0o7777 });
 }
 
+<<<<<<< HEAD
 // The request part of an item's text, without the "<stamp> — " prefix `add`
 // writes. A hand-written item with no stamp is matched on its whole text.
 function requestOf(text) {
@@ -227,6 +258,12 @@ async function add() {
   }
   const text = oneLine(args.join(' '));
   if (!text) fail('add needs a request, e.g. node agent-inbox.mjs add "evaluate https://..."');
+=======
+async function add() {
+  const text = oneLine(process.argv.slice(3).join(' '));
+  if (!text) fail('add needs a request, e.g. node agent-inbox.mjs add "evaluate https://..."');
+  ensureFile();
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Append rather than rewrite. This is the queue's concurrent path — anything
   // running in the background can drop an item in — and a read-whole-file /
   // write-whole-file cycle loses every request that lands between the two. With
@@ -260,6 +297,7 @@ async function add() {
   // cure"; the fit-for-purpose budget for a burst-write queue is the contained
   // fix. 30s gives ~375 rounds of headroom, well past the herd's worst case,
   // while the critical section itself is a single sub-millisecond append.
+<<<<<<< HEAD
   //
   // ensureFile() is INSIDE the lock, not before it. Seeding the file is a
   // check-create-initialise sequence, and run unlocked it loses items the same
@@ -307,6 +345,12 @@ async function add() {
     appendFileSync(PATH, `${separator}- [ ] ${stamp()} — ${text}${eol}`);
   }, { timeoutMs: 30_000 });
   for (const it of superseded) process.stdout.write(`Superseded #${it.num}: ${requestOf(it.text)}\n`);
+=======
+  await withPipelineLock(PATH, () => {
+    const separator = needsLeadingNewline(PATH) ? '\n' : '';
+    appendFileSync(PATH, `${separator}- [ ] ${stamp()} — ${text}\n`);
+  }, { timeoutMs: 30_000 });
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   process.stdout.write(`Queued: ${text}\n`);
 }
 

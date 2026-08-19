@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { loadYaml } from './lib/yaml-document.mjs';
+=======
+import * as yaml from 'js-yaml';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const DEFAULT_OUTPUT_LANGUAGE = 'en';
 
@@ -11,6 +15,7 @@ function normalizeOutputLanguage(value) {
   return language;
 }
 
+<<<<<<< HEAD
 /**
  * language.output, plus WHY that is the answer.
  *
@@ -69,6 +74,15 @@ export function parseModesDir(profileYaml) {
     return loadYaml(String(profileYaml ?? ''))?.language?.modes_dir;
   } catch {
     return undefined;
+=======
+/** Parse language.output from profile YAML, falling back to English. */
+export function parseOutputLanguage(profileYaml) {
+  try {
+    const profile = yaml.load(String(profileYaml ?? '')) || {};
+    return normalizeOutputLanguage(profile?.language?.output);
+  } catch {
+    return DEFAULT_OUTPUT_LANGUAGE;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
 }
 

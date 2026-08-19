@@ -2,6 +2,7 @@ name: Release Please
 on:
   push:
     branches: [main]
+<<<<<<< HEAD
   # Releases are published by a maintainer, from their own account. With
   # "skip-github-release": true in release-please-config.json, release-please
   # keeps opening and updating the release PR, but no longer creates tags or
@@ -15,6 +16,11 @@ on:
   # dispatch this workflow from the release tag to publish the scaffolder at
   # that version without cutting a new release:
   #   gh workflow run release.yml --ref career-ops-vX.Y.Z
+=======
+  # Manual re-publish: when a release was tagged but the npm publish failed,
+  # dispatch this workflow to publish the scaffolder at its current version
+  # without cutting a new release.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   workflow_dispatch:
 
 permissions:
@@ -41,11 +47,13 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
+        if: ${{ github.event_name == 'push' }}
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+<<<<<<< HEAD
   publish-npm:
     # The npm scaffolder, once per career-ops release (a web-vX.Y.Z release
     # publishes nothing), or on a manual dispatch. It stays in this file: the
@@ -76,12 +84,23 @@ jobs:
             exit 1
           fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+=======
+      # Publish the npm scaffolder when a release was just created, OR on a
+      # manual dispatch (to recover from a failed publish). Runs in the same job
+      # because a release created via GITHUB_TOKEN does not trigger separate
+      # `on: release` workflows.
+      - uses: actions/checkout@v7
+        if: ${{ steps.release.outputs.release_created || github.event_name == 'workflow_dispatch' }}
+      - uses: actions/setup-node@v7
+        if: ${{ steps.release.outputs.release_created || github.event_name == 'workflow_dispatch' }}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         with:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
       # Trusted Publishing (OIDC): npm >= 11.5.1 authenticates via the workflow's
       # id-token against the trusted publisher configured on npmjs.com — no token.
       # setup-node ships an older npm, so upgrade before publishing.
+<<<<<<< HEAD
       # The version is exact, not @latest: this step runs with id-token: write,
       # so @latest would hand publish rights to whatever npm release came out
       # that day. 12.2.2 is the npm that published career-ops v1.39.0. Dependabot
@@ -114,6 +133,28 @@ jobs:
           # checkout tokenless.
           persist-credentials: false
       - name: Keep the career-ops release marked as Latest
+=======
+      - name: Upgrade npm for trusted publishing
+        if: ${{ steps.release.outputs.release_created || github.event_name == 'workflow_dispatch' }}
+        run: npm install -g npm@latest
+      - name: Publish scaffolder to npm
+        if: ${{ steps.release.outputs.release_created || github.event_name == 'workflow_dispatch' }}
+        run: npm publish --provenance --access public
+        working-directory: scaffolder
+
+      # GitHub marks whichever release was created LAST as "Latest", and in this
+      # manifest the `web` component is created after `career-ops`. Result: the
+      # repository's releases page has never once pointed at the main package —
+      # every career-ops release since the web component was added showed
+      # `web-vX.Y.Z` as the latest version to anyone landing there. Verified
+      # 28-jul: 0 of 20 career-ops releases carried the flag.
+      #
+      # Re-assert it explicitly so ordering stops deciding. Reads the version
+      # from the manifest rather than an action output, so it cannot drift from
+      # what was actually released.
+      - name: Keep the career-ops release marked as Latest
+        if: ${{ steps.release.outputs.release_created }}
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

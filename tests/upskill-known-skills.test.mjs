@@ -20,7 +20,10 @@
 import { pass, fail, ROOT } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
+<<<<<<< HEAD
 import { load as yamlLoad } from 'js-yaml';
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 console.log('\nupskill.mjs known-skills helpers (import-safe module)');
 
@@ -34,10 +37,13 @@ try {
     aggregateGaps,
     computeTargetedGaps,
     parseReportGaps,
+<<<<<<< HEAD
     // Re-exported from skill-extract.mjs; its own canonicalization fixtures live
     // in skill-extract.test.mjs. Used here only to assert what the CLI ends up
     // treating as KNOWN, which is the behaviour #2609 was about.
     extractSkills,
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } = mod;
 
   // ── the guard itself ──────────────────────────────────────────────────────
@@ -114,6 +120,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // The fixture has to actually be cyclic, or the walk assertion below proves
   // nothing. Assert the loop on a SINGLE load: two loads build two independent
   // object trees, so a cross-load identity check could never hold.
@@ -126,10 +133,13 @@ try {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // A cyclic anchor/alias graph must terminate, not RangeError the whole run.
   // The try//catch around yamlLoad cannot help — the throw would happen in the walk.
   try {
     const cyclic = yamlValueText('root: &a\n  self: *a\n  skill: Kafka\n');
+<<<<<<< HEAD
     if (cyclic.includes('Kafka')) {
       pass('yamlValueText walks a cyclic YAML alias graph without recursing forever');
       if (extractSkills(cyclic).has('Kafka')) {
@@ -138,6 +148,10 @@ try {
         fail(`extractSkills cyclic YAML => ${JSON.stringify(cyclic)}`);
       }
     } else fail(`yamlValueText cyclic alias => ${JSON.stringify(cyclic)}`);
+=======
+    if (cyclic.includes('Kafka')) pass('yamlValueText walks a cyclic YAML alias graph without recursing forever');
+    else fail(`yamlValueText cyclic alias => ${JSON.stringify(cyclic)}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (e) {
     fail(`yamlValueText threw on a cyclic alias graph: ${e.message}`);
   }
@@ -204,6 +218,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // The same composition asserted through the extractor the CLI actually uses:
   // what reaches the known set is what suppresses gaps downstream. `leaked` is
   // the baseline — if raw concatenation stopped leaking, the fixture would be
@@ -243,6 +258,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // ── readOptionalText ──────────────────────────────────────────────────────
   // "Optional" has to mean optional: missing, unreadable and not-a-file all
   // collapse to ''. existsSync() is TRUE for a directory and reading one throws

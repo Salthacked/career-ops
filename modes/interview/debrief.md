@@ -22,7 +22,11 @@ After a real interview, capture what was asked, assess what landed and what didn
 6. **Story bank** at `interview-prep/story-bank.md` — add new stories if surfaced
 7. **CV** at `cv.md` + `article-digest.md` (if present) — to ground suggested answers in real experience
 8. **Retracted claims** at `interview-prep/retracted-claims.md` (if present) — hard gate; never use a retracted claim in a suggested answer even if the candidate said it in the interview
+<<<<<<< HEAD
 9. **Role-specific prep file** — append debrief notes (or replace this round's entry on a re-run, see Step 1d); correct in place any existing fact the interview directly contradicts (see Step 1b)
+=======
+9. **Role-specific prep file** — append debrief notes; correct in place any existing fact the interview directly contradicts (see Step 1b)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -53,8 +57,11 @@ If memory is incomplete, ask targeted prompts:
 
 Set the explicit source marker: **`input_source: recall`**.
 
+<<<<<<< HEAD
 **Format and tone (both paths, one short question, skippable).** Ask once: "Quick one on the feel of the round: what was the format (recruiter screen / 1:1 / panel / group / take-home review), how many people were on the call, how would you describe the tone (relaxed-conversational / structured-formal / rapid-fire / adversarial), and how comfortable did you feel (1-5, or a few words of your own)?" If a transcript shows the format, headcount or tone, offer those as a suggestion to confirm. **Never infer or fill in comfort for the candidate**: it is their subjective report, so record it only in their own words, and leave it out if they skip. If they skip the whole question, write none of the four values.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 Whichever path produced the question/answer data, Steps 2 onward operate on it identically — honest assessment, gap-closing, and question-bank/story-bank updates don't distinguish between an `input_source: transcript` and an `input_source: recall` debrief. The marker itself is still carried through unchanged so Step 9 can read it.
 
 ---
@@ -78,6 +85,7 @@ When correcting in place, use a strikethrough-plus-correction format so the hist
 
 This step never touches `interview-prep/retracted-claims.md` or the story bank — those stay reserved for the candidate's own claims, not for facts about the role. It also never rewrites Step 4's "Gaps to Close" additions; a contradicted fact is corrected at its original location, not logged as a gap.
 
+<<<<<<< HEAD
 ---
 
 ## Step 1c — Capture Interviewer-Stated Priorities
@@ -104,6 +112,8 @@ Before anything is saved (Step 8 and Step 9 both depend on the answer), check wh
   - **Re-run:** note the file the candidate picks. Step 8 replaces that round's entry in the prep file instead of appending a second one, and Step 9 updates the picked file in place under its re-run rule.
   - **Separate round:** Step 8 appends as usual, and Step 9 writes the next free counter (`-2`, `-3`, ...) before `.md`.
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 ---
 
 ## Step 2 — Honest Assessment Per Question
@@ -225,7 +235,11 @@ Append to `interview-prep/{company-slug}-{role-slug}.md`. **If Step 1d confirmed
 - Candidate comfort: [1-5, or a short phrase, in the candidate's own words]
 ```
 
+<<<<<<< HEAD
 **If a compensation number was verbally stated this round** (the candidate gave a figure, not just "comp came up"), append one `stated` line to `data/salary-observations.tsv` (create the file if missing; format per `docs/SCRIPTS.md` → salary-gap) with the tracker#, this round's date, the amount/currency, source `user`, a short note, the round label, and the interviewer's name. This is what lets `interview/plan` remind the candidate of it before the next round — see Inputs #9 there. On a re-run, skip the line when the file already holds the same figure for this round and date.
+=======
+**If a compensation number was verbally stated this round** (the candidate gave a figure, not just "comp came up"), append one `stated` line to `data/salary-observations.tsv` (create the file if missing; format per `docs/SCRIPTS.md` → salary-gap) with the tracker#, this round's date, the amount/currency, source `user`, a short note, the round label, and the interviewer's name. This is what lets `interview/plan` remind the candidate of it before the next round — see Inputs #9 there.
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 
@@ -236,6 +250,8 @@ After the debrief, also write a machine-readable session transcript to `intervie
 **Check the `input_source` marker set in Step 1.** If `input_source: transcript`, skip reconstruction: don't regenerate the transcript from Step 1/Step 2 output — that would be a lossier copy of the real source it came from. Instead, save the original transcript directly, lightly normalized to match the schema below (speaker labels, front-matter, competency tags from the Step 2 assessment). If `input_source: recall`, reconstruct the transcript from Step 1/Step 2 output as before — a new recall file has no verbatim original to preserve.
 
 **Re-run rule (Step 1d confirmed a re-run).** The picked file may hold verbatim turns from an earlier transcript debrief, and nothing in it says which. With `input_source: transcript`, the transcript replaces the file's turns and `stated_priorities`. With `input_source: recall`, keep the file's existing turns and `stated_priorities` exactly as they are, and add only what the recall run learned: questions the file lacks (as new `## Q` turns in interview order), competency tags on answers that have none, and the format and tone keys the candidate gave in this run. Never rewrite an existing turn from recall.
+
+**Check the `input_source` marker set in Step 1.** If `input_source: transcript`, skip reconstruction: don't regenerate the transcript from Step 1/Step 2 output — that would be a lossier copy of the real source it came from. Instead, save the original transcript directly, lightly normalized to match the schema below (speaker labels, front-matter, competency tags from the Step 2 assessment). If `input_source: recall`, reconstruct the transcript from Step 1/Step 2 output as before — recall never has a verbatim original to preserve.
 
 Format:
 

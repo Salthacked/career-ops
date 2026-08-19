@@ -336,7 +336,115 @@ Importance 列**不**影响 1-5 全局分 —— 它是叠加在 Block B 之上�
 
 当 JD 写出薪资数字时，以表格形式展示查询数据并标明来源。如果除 JD 原文外没有查到可靠数据，如实说明，不要捏造。不要把招聘广告薪资当作真实到手，除非来源明确支持这种解读。
 
+<<<<<<< HEAD
 该表的**第一行始终是 JD 自己写出的数字，逐字保留** —— 放在任何市场调研数据之前：
+=======
+---
+
+## 维度 E — 针对性定制方案 (Customization Plan)
+创建一个表格，列出为最大化匹配度而建议对简历和 LinkedIn 页面进行的 Top 5 修改方案：
+
+| # | 简历模块 | 当前描述 | 建议修改为 | 修改原因 |
+|---|---|---|---|---|
+| 1 | 专业总结 | ... | ... | ... |
+| ... | ... | ... | ... | ... |
+
+---
+
+## 维度 F — 面试备考计划 (Interview Plan)
+根据 JD 的具体要求，从候选人的工作经验中筛选并重新包装 6-10 个 STAR+R 故事（STAR + **Reflection/反思**）：
+
+| # | 对应 JD 需求 | 故事名称 | 情境 (S) | 任务 (T) | 行动 (A) | 结果 (R) | 反思与总结 (Reflection) |
+|---|---|---|---|---|---|---|---|
+
+在**反思**列中，务必提炼出学到的核心教训或如果重新来过会如何改进。这对于体现资深度至关重要——初级候选人只描述过程，资深候选人能提炼方法论。
+
+**故事库同步：** 如果存在 `interview-prep/story-bank.md`，检查这些故事是否已在故事库中。如果不存在，将其追加进去，以便随着评估逐渐建立一个可随时调用的“黄金面试故事库”。
+
+**根据画像进行故事包装：**
+- **FDE** → 强调极限交付时间、应对客户紧急多变的需求。
+- **SA** → 强调架构权衡、技术栈选型背后的逻辑。
+- **PM** → 强调指标驱动、产品权衡（Trade-offs）与业务增长。
+- **LLMOps** → 强调指标优化、评测体系的建立、大模型线上成本控制。
+- **Agentic** → 强调智能体幻觉控制、编排系统稳定性设计、人机协同的设计。
+- **Transformation** → 强调组织落地率、人员接受度、流程改造效率。
+
+同时包含：
+- **核心项目演示推荐**：推荐候选人在面试中演示哪个特定作品，以及演示的侧重点。
+- **防防线陷阱问答**：针对 JD 潜在的痛点或候选人简历中的弱点（例如“为什么离职”、“如何看待加班工作制”），设计高情商的拟答。
+
+---
+
+## 维度 G — 职位真实性评估 (Posting Legitimacy)
+深入分析职位的发布状态与外围信号，判断其是否为活跃招聘职位，帮助求职者避开只挂不招的“幽灵职位”或收集简历的虚假通道。
+
+**中国大陆市场特有信号分析：**
+1. **发布时间与更新频率** (通过 Playwright 网页快照或 WebSearch 辅助)：
+   - BOSS直聘等平台的“活跃/今日活跃/刚刚在线”状态。
+   - 职位首次发布日期及最近一次刷新日期（挂靠超过3个月且频繁刷新的岗位需警惕）。
+2. **职位描述的具体与详实度**：
+   - 岗位职责是否具体（是否提到了公司具体的业务线或产品细节）。
+   - 任职资格是否写实（如“精通 langchain”与“10年以上大模型经验”这种不切实际要求的矛盾点）。
+   - 薪资范围的张力（如“15k - 45k”这种跨度过大的薪酬区间，通常预示着实际给薪会偏低，或者岗位只是虚挂）。
+3. **外围招聘信号** (通过 2-3 个 WebSearch 查询)：
+   - 查询 `"{公司名称}" 裁员 2026` 或 `"{公司名称}" 劳动纠纷`。
+   - 查询该公司的近期融资状态或经营危机报道。
+   - 若近期发生大规模裁员，评估该岗位所属部门是否受到波及。
+4. **历史重合度检测** (通过 `scan-history.tsv`)：
+   - 检查该公司是否在过去 90 天内重复挂牌相同职能但不同链接的岗位。
+
+### 输出评级：
+- **高置信度 (High Confidence)** -- 多个信号印证岗位确实处于紧缺且活跃的招聘状态。
+- **谨慎推进 (Proceed with Caution)** -- 存在部分混合信号（如公司刚裁员但该业务线为新设立的增长点），建议投递前通过人脉确认。
+- **疑似虚假/已过期 (Suspicious)** -- 存在大量幽灵岗位指标，建议不要盲目花费大量时间定制简历。
+
+---
+
+## Risk Summary (Block G 之后)
+
+在 Block G 之后、Block H 之前，用 `## Risk Summary` 块收尾报告正文 —— 每个风险信号一行，顺序固定 —— 让候选人真正关心的问题（"这家公司值得加入吗？"）在一屏之内得到回答，而不必自己去拼接 Block A、Block G 和外部文件。
+
+**只做聚合，不产生新判断。** 每一行都引用来源信号已经得出的结论。摘要绝不重新评分、重新加权或推翻原判断 —— 如果某一行看起来不对，应当修正来源信号，而不是改这里。
+
+每行三种状态：`✅ {明确结论}` / `⚠️ {发现的问题}` / `— not evaluated`。**`— not evaluated` 是一等状态：** 某个信号无法运行时必须显式写出该行，而不是省略，这样全 ✅ 的摘要才可信。**特例：** 面试红旗一行的未评估情况渲染为 `— no interview sessions yet`（同一"未评估"概念针对该行的更具体表述 —— 交叉引用检查确实运行了，只是没有找到红旗文件），并非第四种状态。
+
+行标签、`| Signal | Status |` 表头与状态词均为固定字面量，请勿翻译：Machine Summary 的 `risk_summary` 字段依赖它们。
+
+| 信号 | 来源 | 该行渲染方式 |
+|------|------|------------|
+| Posting legitimacy | Block G 的评级 | `✅ High Confidence`；Proceed with Caution / Suspicious 渲染为 `⚠️ {tier} — {一句话原因}` |
+| Employment classification | Block G 内的用工性质信号 | 检查已运行且无异常时 `✅ clear`；标记触发时 `⚠️ contractor-style language: "{引用原文}"`；无法运行时 `— not evaluated` |
+| Culture screen | Block A 的文化筛查字段 | `✅ pass`，或 `⚠️ caution — {证据}` / `⚠️ fail — {证据}`；未做筛查时 `— not evaluated` |
+| Interview red flags | `interview-prep/{company-slug}-redflags.md`（来自 `interview-redflag` 模式） | **交叉引用，不是复制：** 文件存在时写出其当前警告级别并附相对链接 —— `[{level}](../interview-prep/{company-slug}-redflags.md)`（相对于 `reports/`）；否则 `— no interview sessions yet` |
+| AI claims vs. infrastructure | Block G 中的 AI/基础设施一致性检查（如果存在） | 本报告包含该检查时镜像其结论（`✅ consistent` / `⚠️ {发现}`）；否则 `— not evaluated`。该检查一旦存在此行自动启用，无顺序依赖 |
+
+块格式：
+
+```markdown
+## Risk Summary
+
+| Signal | Status |
+|--------|--------|
+| Posting legitimacy | ✅ High Confidence |
+| Employment classification | ⚠️ contractor-style language: "{quoted phrase}" |
+| Culture screen | ⚠️ caution — {evidence} |
+| Interview red flags | — no interview sessions yet |
+| AI claims vs. infrastructure | — not evaluated |
+```
+
+## 评估后处理流程 (Post-evaluation)
+
+**在生成 Block A-G 的评估结果后，必须无条件执行以下两个步骤：**
+
+### 1. 保存报告 markdown 文件
+将完整的评估内容保存到本地路径 `reports/{###}-{company-slug}-{YYYY-MM-DD}.md` 中。
+
+- `{###}` = 顺序递增的 3 位数字（如 001, 002）
+- `{company-slug}` = 公司英文或拼音缩写，全小写，空格用连字符 `-` 代替
+- `{YYYY-MM-DD}` = 评估当天的日期
+
+**报告文件格式模板：**
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ```markdown
 | Advertised (JD) | {verbatim figure or "not stated"} | JD |
@@ -570,6 +678,7 @@ CV Top 5 修改 + LinkedIn Top 5 修改，用来最大化匹配。
 ```markdown
 ## 结论 (lead)
 
+<<<<<<< HEAD
 **Apply.** 核心轴匹配强、无硬阻断，且 Block G 返回 High Confidence。
 ```
 
@@ -758,6 +867,13 @@ I am happy to discuss further at your convenience.
 
 ## H) 开放性问题拟答草稿 (draft)
 (仅在评分 >= 4.5 时生成 —— 为申请表单起草的回答)
+=======
+## Risk Summary
+(每个风险信号一行，顺序固定 —— 见上文 Risk Summary 一节)
+
+## H) 开放性问题拟答草稿
+(仅在综合评分 >= 4.5 且申请表单有问答框时生成)
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 ---
 

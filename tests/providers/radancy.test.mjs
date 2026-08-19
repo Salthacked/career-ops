@@ -185,6 +185,20 @@ try {
   if (radFirstErr?.message === 'tenant down') pass('radancy.fetch() throws when the first page fetch fails (dead board ≠ empty board)');
   else fail('radancy.fetch() swallowed a first-page failure into []');
 
+  // A FIRST-page failure means the board is unreachable, not empty. It must
+  // throw so scan/portal-health record a failure instead of "live but empty".
+  let radFirstErr = null;
+  try {
+    await radancy.fetch(
+      { name: 'Munich Re', api: 'https://careers.munichre.com/en/search-jobs' },
+      { sleep: async () => {}, fetchText: async () => { throw new Error('tenant down'); } },
+    );
+  } catch (err) {
+    radFirstErr = err;
+  }
+  if (radFirstErr?.message === 'tenant down') pass('radancy.fetch() throws when the first page fetch fails (dead board ≠ empty board)');
+  else fail('radancy.fetch() swallowed a first-page failure into []');
+
   // fetch — stops on a page whose ids are all already-seen (server clamped
   // ?p= to the last page, or looped), NOT just on a literally empty page.
   // fresh === 0 must halt pagination without appending duplicate jobs.
@@ -247,6 +261,7 @@ try {
 </li>
 </ul></section>`;
 
+<<<<<<< HEAD
   // search.jobs.barclays — card layout: title in <strong> inside the anchor,
   // location as a SIBLING <div class="job-location"> after it (not inside),
   // plus a job-date block whose <span> must not be mistaken for the location.
@@ -264,6 +279,8 @@ try {
 </div>
 </section>`;
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // The modern parser must be untouched by the legacy addition.
   if (parseModernResults(html, 'https://careers.munichre.com').length === 2) pass('radancy.parseModernResults() still parses the search-results-list__item markup');
   else fail('radancy.parseModernResults() regressed on modern markup');
@@ -283,6 +300,7 @@ try {
   if (uhgRows[1]?.title === 'Principal Architect, Interoperability & Integration') pass('radancy.parseLegacyResults() decodes entities in legacy titles');
   else fail(`radancy.parseLegacyResults() UHG title[1] = ${JSON.stringify(uhgRows[1]?.title)}`);
 
+<<<<<<< HEAD
   // Barclays: the location element is a sibling <div>, not a <span> inside the anchor.
   const bcRows = parseLegacyResults(LEGACY_BARCLAYS, 'https://search.jobs.barclays');
   if (bcRows.length === 2 && bcRows[0]?.title === 'FCS Senior Analyst') pass('radancy.parseLegacyResults() parses the Barclays card layout (title from <strong>)');
@@ -434,6 +452,8 @@ try {
   if (armRows[1]?.location === '') pass('radancy.parseLegacyResults() does not take a "location-label" class for the location');
   else fail(`radancy.parseLegacyResults() Arm row 2 location = ${JSON.stringify(armRows[1]?.location)}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // Legacy: Kaiser variant.
   const kpRows = parseLegacyResults(LEGACY_KP, 'https://www.kaiserpermanentejobs.org');
   if (kpRows.length === 1 && kpRows[0].title === 'Sales Representative II - Large Group' && kpRows[0].location === 'Denver, CO, Flexible, Full-time, Day') pass('radancy.parseLegacyResults() handles the Kaiser variant (no div / class / req span)');
@@ -589,6 +609,7 @@ try {
   } else {
     fail(`radancy truncation warning: returned ${overshootJobs?.length}, warned "${warned}" (expected 4 / "4")`);
   }
+<<<<<<< HEAD
   if (overshootJobs.truncated?.reason === 'page-cap' && overshootJobs.truncated.fetched === 4) pass('radancy.fetch() marks the board partial when max_jobs cuts the fragment walk');
   else fail(`radancy.fetch() max_jobs cut: truncated = ${JSON.stringify(overshootJobs.truncated)}`);
 
@@ -972,6 +993,8 @@ try {
   } else {
     fail(`radancy.fetch() transient-recovery handling: jobs=${transientJobs?.length} attempts=${attemptsOnPage2} warnings=${JSON.stringify(transientWarnings)}`);
   }
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 } catch (e) {
   fail(`radancy provider tests crashed: ${e.message}`);
 }

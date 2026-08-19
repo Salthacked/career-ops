@@ -16,6 +16,8 @@
 import { validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 
+import { validateFlags } from './lib/cli-flags.mjs';
+
 /**
  * Classifies a job title into exactly one seniority tier.
  *
@@ -94,6 +96,7 @@ export function classifyTier(title) {
     }
   ];
 
+<<<<<<< HEAD
   // Guard (a): "Associate <senior noun>" resolves to senior. The `associate`
   // prefix qualifies the seniority band of a senior role; it does not demote it
   // to entry-level. Checked before the position loop because `associate` always
@@ -137,6 +140,19 @@ export function classifyTier(title) {
       if (/^\s+(?:[a-z]+\s+){0,2}(director|vice\s+president|vp|principal|partner|chief|head\s+of|professor|dean|provost|chancellor|superintendent|general\s+counsel)\b/i.test(afterAssociate)) {
         return 'senior';
       }
+=======
+  // Guard (a): "Associate [*] Director/VP/Chief/Principal/Partner/Head-of" resolves
+  // to senior. The `associate` prefix qualifies the seniority band of a senior role;
+  // it does not demote it to entry-level. Works for both a direct compound
+  // ("Associate Director") and a broad one ("Associate Creative Director"). Checked
+  // before the position loop because `associate` always precedes the senior noun,
+  // so the leftmost-marker rule would fire on `associate` at index 0 and return entry.
+  const associateAt = cleanTitle.search(/\bassociate\b/i);
+  if (associateAt >= 0) {
+    const afterAssociate = cleanTitle.slice(associateAt + 'associate'.length);
+    if (/\b(director|vice\s+president|vp|principal|partner|chief|head\s+of)\b/i.test(afterAssociate)) {
+      return 'senior';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
   }
 
@@ -148,7 +164,11 @@ export function classifyTier(title) {
   const programBridge = /\b(?:intern(?:ship)?|trainee|co-op|graduate|junior|entry(?:-level)?)\s+(?:program|scheme|talent|cohort)\b/i;
   if (programBridge.test(cleanTitle)) {
     const afterBridge = cleanTitle.replace(programBridge, ' ').trim();
+<<<<<<< HEAD
     if (/\b(chief|vp|vice\s+president|director|principal|staff|lead(?![\s-]+(?:generation\b|gen\b(?![\s-]*ai\b)))|senior(?![\s-]+living\b)|sr\.?|head\s+of|partner)\b/i.test(afterBridge)) {
+=======
+    if (/\b(chief|vp|vice\s+president|director|principal|staff|lead|senior|sr\.?|head\s+of|partner)\b/i.test(afterBridge)) {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
       return 'senior';
     }
   }
@@ -193,6 +213,19 @@ export default classifyTier;
 
 // CLI and inline test mode
 const isDirect = isMainModule(import.meta.url);
+
+// The title is the only positional, so `--help` was classified as a job title
+// and answered `mid` at exit 0 (#2852). Validated up front via
+// lib/cli-flags.mjs's validateFlags() (#2775), which also rejects unrecognized
+// flags before --help so `--help --bogus` still errors.
+const KNOWN_FLAGS = ['--test', '--help', '-h'];
+
+const USAGE = `Usage:
+  node classify-tier.mjs "<job-title>"   # print the seniority tier
+  node classify-tier.mjs --test          # run the inline test cases
+  node classify-tier.mjs --help          # show this message
+
+Tiers: intern, entry, mid, senior. Defaults to mid when no keyword matches.`;
 
 // The title is the only positional, so `--help` was classified as a job title
 // and answered `mid` at exit 0 (#2852). Validated up front via

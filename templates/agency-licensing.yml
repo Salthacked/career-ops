@@ -74,6 +74,7 @@ jurisdictions:
       - "Blakes — Ontario licensing regime and administrative penalties bulletin"
       - "HGR Graham Partners — Working for Workers Act licensing bulletin"
     as_of: "2026-07-18"
+<<<<<<< HEAD
 
   UK:
     jurisdiction_name: "United Kingdom (Great Britain)"
@@ -112,3 +113,5 @@ jurisdictions:
       - "Arbeidstilsynet — Staffing enterprises (arbeidstilsynet.no/en/pay-and-engagement-of-employees/innleie-av-arbeidskraft/hiring-labour-from-staffing-enterprises/staffing-enterprises/)"
     as_of: "2026-11-06"
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

@@ -18,12 +18,17 @@ import { readFileSync, existsSync, mkdirSync } from "fs";
 import { dirname, resolve, join, relative, isAbsolute } from "path";
 import { fileURLToPath } from "url";
 import { parseArgs } from "util";
+<<<<<<< HEAD
 import { assertFacts, newFactWarnings, printFactWarnings } from "./verify-cv-facts.mjs";
 import { resolveTemplate } from "./cv-templates.mjs";
 import { isMainModule } from "./lib/is-main-module.mjs";
 import { PAGE_FORMATS, normalizePageFormat, pageFormatForCountry } from "./lib/page-format.mjs";
 import { getCareerOpsRoot } from "./path-resolver.mjs";
 import { buildOutputName, slugFromReport } from "./lib/output-names.mjs";
+=======
+import { assertFacts } from "./verify-cv-facts.mjs";
+import { resolveTemplate } from "./cv-templates.mjs";
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // output/ is a USER-layer directory. Anchoring it to the script directory made
@@ -34,6 +39,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // so the default install is unchanged.
 const OUTPUT_ROOT = resolve(getCareerOpsRoot(), "output");
 
+<<<<<<< HEAD
 /**
  * Resolve a requested cover-letter output path.
  *
@@ -81,6 +87,16 @@ function containedInOutput(absPath) {
 }
 
 /** Assert that a payload object contains the required keys and that their values are non-empty strings. */
+=======
+/** Sanitize a requested output filename and keep it under the output directory. */
+function safeOutputPath(raw) {
+  // Derive a sanitized filename from raw string (strip path separators and dots)
+  const filename = basename(raw).replace(/[^a-zA-Z0-9._-]/g, "-").replace(/\.{2,}/g, "-");
+  return join(OUTPUT_ROOT, filename);
+}
+
+/** Assert that a payload object contains the required keys. */
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 function _require(obj, keys, context) {
   for (const key of keys) {
     const value = obj && typeof obj === "object" ? obj[key] : undefined;
@@ -90,6 +106,7 @@ function _require(obj, keys, context) {
   }
 }
 
+<<<<<<< HEAD
 /** Assert that a payload contains the required object-shaped fields. */
 function _requireObject(obj, keys, context) {
   for (const key of keys) {
@@ -99,6 +116,8 @@ function _requireObject(obj, keys, context) {
   }
 }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** Escape user-provided text before inserting it into generated HTML. */
 function escapeHtml(text) {
   if (!text) return "";
@@ -143,6 +162,7 @@ function buildCredentialsBlock(candidate) {
 }
 
 /** Build the escaped company, city, and date line for the letter. */
+<<<<<<< HEAD
 function buildDateline(letter, hasRecipientBlock = false) {
   // The pack contract gives {{DATELINE}} the date and leaves the company and
   // city to the address block directly beneath it, so joining all three prints
@@ -261,6 +281,13 @@ function buildRecipientBlock(letter) {
 }
 
 
+=======
+function buildDateline(letter) {
+  const parts = [letter.company, letter.city, letter.date].filter(Boolean).map(escapeHtml);
+  return parts.join(" &nbsp;&nbsp; ");
+}
+
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /** Build the optional achievements list for the letter body. */
 function buildAchievementsBlock(achievements) {
   if (!achievements || !achievements.length) return "";
@@ -314,6 +341,7 @@ function buildSignatureBlock(signature, candidateName) {
 
 // Resolve the cover-letter template through the shared resolver so a
 // `cover_letter.template` profile default, an explicit `payload.template`, and
+<<<<<<< HEAD
 // installed template packs are all honored. With nothing configured the
 // resolver returns the base template (its default name is `standard`).
 //
@@ -391,6 +419,23 @@ export function replaceBalancedTokens(text, replaceToken) {
 
 export function buildHtml(payload, templatePath) {
   _requireObject(payload, ["candidate", "letter"], "payload");
+=======
+// installed template packs are all honored. Any resolver failure (no profile,
+// no templates dir, bad config) falls back to the base template, preserving the
+// original hardcoded behavior.
+export function resolveCoverTemplatePath(payload = {}, opts = {}) {
+  const scriptDir = dirname(fileURLToPath(import.meta.url));
+  const base = resolve(scriptDir, "templates", "cover-letter-template.html");
+  try {
+    return resolveTemplate("cover", payload.template, { format: "html", fallback: true, ...opts });
+  } catch {
+    return base;
+  }
+}
+
+export function buildHtml(payload, templatePath) {
+  _require(payload, ["candidate", "letter"], "payload");
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const candidate = payload.candidate;
   const letter = payload.letter;
   _require(candidate, ["name"], "candidate");
@@ -414,6 +459,7 @@ export function buildHtml(payload, templatePath) {
   // valediction. The <br> is emitted around escaped values, never inside one.
   const signatureBlock = buildSignatureBlock(letter.signature, candidate.name);
 
+<<<<<<< HEAD
   const recipientBlock = buildRecipientBlock(letter);
   // The gate's predicate is "the address block will RENDER", which needs both
   // halves: recipient data to put in it, and a slot in the loaded template to
@@ -422,6 +468,8 @@ export function buildHtml(payload, templatePath) {
   // the company and city entirely — dropped from the dateline, with no address
   // block downstream to reprint them.
   const rendersRecipientBlock = Boolean(recipientBlock) && html.includes("{{RECIPIENT_BLOCK}}");
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const replacements = {
     "{{NAME}}": escapeHtml(candidate.name),
     "{{CONTACT_LINE}}": buildContactLine(candidate),
@@ -451,6 +499,7 @@ export function buildHtml(payload, templatePath) {
   // scanning the result: a scan of the output cannot tell a template token from
   // the same sequence appearing inside a substituted value, which is exactly
   // what the single pass above is careful to leave literal.
+<<<<<<< HEAD
   //
   // The pass visits EVERY `{{…}}` sequence, not only `{{UPPER_SNAKE}}` ones.
   // Matching only the shape the map uses meant a lowercase, digit-bearing,
@@ -465,12 +514,17 @@ export function buildHtml(payload, templatePath) {
   // whole, rather than cut at the first `}}` it happens to contain.
   const unresolved = new Set();
   const rendered = replaceBalancedTokens(html, (token) => {
+=======
+  const unresolved = new Set();
+  const rendered = html.replace(/\{\{[A-Z_]+\}\}/g, (token) => {
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     const value = replacements[token];
     if (value == null) {
       unresolved.add(token);
       return token;
     }
     return value;
+<<<<<<< HEAD
   });
 
   // Fail loudly, matching build-cv-html.mjs and build-cv-latex.mjs. Shipping a
@@ -680,6 +734,41 @@ async function main() {
 
   if (args.help || !args.payload) {
     console.log(USAGE);
+=======
+  });
+
+  // Fail loudly, matching build-cv-html.mjs and build-cv-latex.mjs. Shipping a
+  // letter with a literal {{TOKEN}} in it is worse than not producing one.
+  if (unresolved.size) {
+    throw new Error(`Unresolved placeholders: ${[...unresolved].join(', ')}`);
+  }
+  return rendered;
+}
+
+/** Parse a payload, run the fact gate, and render the cover-letter PDF. */
+async function main() {
+  const { values: args } = parseArgs({
+    options: {
+      payload: { type: "string" },
+      out:     { type: "string" },
+      format:  { type: "string" },
+      report:  { type: "string" },
+      help:    { type: "boolean", short: "h" },
+    },
+    strict: false,
+  });
+
+  if (args.help || !args.payload) {
+    console.log(`
+Usage:
+  node generate-cover-letter.mjs --payload payload.json [--out output/path.pdf] [--format letter|a4] [--report NNN]
+
+  --payload   Path to the JSON payload file (required)
+  --out       Override output path from payload (optional)
+  --format    Override output PDF page format (letter|a4, default: a4)
+  --report    Link the PDF to a tracker report number in data/pdf-index.tsv
+`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     process.exit(args.help ? 0 : 1);
   }
 
@@ -713,6 +802,7 @@ async function main() {
     // Cover letters are candidate-facing documents too. Reuse the CV fact
     // validator before importing Playwright or writing a PDF so a failed gate
     // cannot leave behind a misleading artifact.
+<<<<<<< HEAD
     const factOptions = {
       label: "cover letter",
       planTexts: letterInputTexts(payload),
@@ -779,6 +869,25 @@ async function main() {
     } else {
       console.log(`\nCover letter PDF: ${payload.output_path}`);
     }
+=======
+    const factCheck = assertFacts(html, { label: "cover letter" });
+    if (factCheck.verdict === "warn") {
+      console.error(`CV fact check warning: cover letter`);
+      for (const phrase of factCheck.warnings) {
+        console.error(`  - advisory phrase: ${phrase}`);
+      }
+    }
+    // Imported only after fact validation so a failed gate does not load
+    // Playwright or create a PDF artifact.
+    const { renderHtmlToPdf } = await import("./generate-pdf.mjs");
+    const outputPath = resolve(payload.output_path);
+    await renderHtmlToPdf(html, outputPath, {
+      format: args.format || "a4",
+      reportNum: args.report,
+      inputPath: payloadPath,
+    });
+    console.log(`\nCover letter PDF: ${payload.output_path}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   } catch (err) {
     console.error("ERROR generating cover letter PDF:");
     console.error(err.message);

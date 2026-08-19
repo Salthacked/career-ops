@@ -14,7 +14,10 @@ console.log('\nProvider — gem');
 try {
   const gemModule = await import(pathToFileURL(join(ROOT, 'providers/gem.mjs')).href);
   const gem = gemModule.default;
+<<<<<<< HEAD
   const { parseRestResponse } = gemModule;
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   if (gem.id === 'gem') pass('gem.id is "gem"');
   else fail(`gem.id is ${JSON.stringify(gem.id)}`);
@@ -41,6 +44,7 @@ try {
     fail('gem.detect() should return null when careers_url is absent or non-string');
   }
 
+<<<<<<< HEAD
   // The documented REST endpoint is supported when an operator pins the
   // exact vanity path discovered from the employer's public careers page.
   const restHit = gem.detect({
@@ -199,6 +203,8 @@ try {
     fail(`gem.fetch() REST url=${JSON.stringify(restUrl)} opts=${JSON.stringify(restOptions)} rows=${JSON.stringify(fetchedRest)}`);
   }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   // js/incomplete-url-substring-sanitization — a raw regex/substring match
   // against the whole URL string would wrongly claim these. resolveBoardId
   // must parse the URL and compare parsed.hostname exactly.
@@ -300,6 +306,7 @@ try {
     pass('gem.fetch() folds location name + isRemote flag, " · "-joined');
   else fail(`gem.fetch() row 0 location = ${JSON.stringify(fetched[0]?.location)}`);
 
+<<<<<<< HEAD
   // isoCountry arrives as ISO alpha-3 on live boards ("USA", "GBR"); its name
   // is folded into the location unless the name already says it. Expected
   // names come from the shared helper, not literals — CLDR spellings can shift
@@ -336,6 +343,8 @@ try {
     pass('gem.fetch() appends the isoCountry name unless the location already names it; unknown codes add nothing');
   else fail(`gem.fetch() isoCountry location = ${JSON.stringify(isoFetched[0]?.location)}, expected ${JSON.stringify(expectedIso)}`);
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (fetched[0]?.postedAt === 1700000000 * 1000)
     pass('gem.fetch() converts firstPublishedTsSec (unix seconds) to postedAt (epoch ms)');
   else fail(`gem.fetch() row 0 postedAt = ${JSON.stringify(fetched[0]?.postedAt)} (expected ${1700000000 * 1000})`);

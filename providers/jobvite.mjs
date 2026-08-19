@@ -102,8 +102,13 @@ function assertJobviteHost(url) {
   } catch {
     throw new Error(`jobvite: invalid URL: ${url}`);
   }
+<<<<<<< HEAD
   if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port)
     throw new Error(`jobvite: URL must use HTTPS on default port without credentials: ${url}`);
+=======
+  if (parsed.protocol !== 'https:')
+    throw new Error(`jobvite: URL must use HTTPS: ${url}`);
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!ALLOWED_HOSTS.has(parsed.hostname))
     throw new Error(`jobvite: untrusted hostname "${parsed.hostname}" — must be ${BOARD_HOST} or ${FEED_HOST}`);
   return url;
@@ -125,7 +130,11 @@ function toEpochMs(value) {
  * @returns {string | null}
  */
 export function resolveSlug(entry) {
+<<<<<<< HEAD
   const raw = typeof entry?.careers_url === 'string' ? entry.careers_url.trim() : '';
+=======
+  const raw = typeof entry.careers_url === 'string' ? entry.careers_url : '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!raw) return null;
   let parsed;
   try {
@@ -133,7 +142,11 @@ export function resolveSlug(entry) {
   } catch {
     return null;
   }
+<<<<<<< HEAD
   if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port || parsed.hostname !== BOARD_HOST) return null;
+=======
+  if (parsed.protocol !== 'https:' || parsed.hostname !== BOARD_HOST) return null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const segments = parsed.pathname.split('/').filter(Boolean);
   if (!segments.length || segments[0] === 'api') return null;
   return segments[0];
@@ -147,10 +160,17 @@ export function resolveSlug(entry) {
  * @returns {string | null}
  */
 export function resolveConfiguredEid(entry) {
+<<<<<<< HEAD
   const direct = typeof entry?.company_eid === 'string' ? entry.company_eid.trim() : '';
   if (direct) return direct;
 
   const api = typeof entry?.api === 'string' ? entry.api.trim() : '';
+=======
+  const direct = typeof entry.company_eid === 'string' ? entry.company_eid.trim() : '';
+  if (direct) return direct;
+
+  const api = typeof entry.api === 'string' ? entry.api.trim() : '';
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!api) return null;
   let parsed;
   try {
@@ -158,7 +178,11 @@ export function resolveConfiguredEid(entry) {
   } catch {
     return null;
   }
+<<<<<<< HEAD
   if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port || !ALLOWED_HOSTS.has(parsed.hostname)) return null;
+=======
+  if (parsed.protocol !== 'https:' || !ALLOWED_HOSTS.has(parsed.hostname)) return null;
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const c = parsed.searchParams.get('c');
   return c && c.trim() ? c.trim() : null;
 }
@@ -368,7 +392,11 @@ function tagText(block, name) {
  *   title    ← `<title>`                          (required; posting dropped when absent)
  *   url      ← `<detail-url>`, else `<apply-url>` (required; must be http(s))
  *   company  ← `entry.name`                       (the feed carries no company name)
+<<<<<<< HEAD
  *   location ← `<location>`                       (rows that share a URL are joined with ` · `)
+=======
+ *   location ← `<location>`
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *   postedAt ← `<date>` (M/D/YYYY) → epoch ms     (omitted when absent/unparseable)
  *
  * `<detail-url>` is preferred over `<apply-url>` because it is the human-readable
@@ -387,10 +415,13 @@ export function parseJobviteXml(xml, companyName) {
   if (typeof xml !== 'string' || !xml) return [];
 
   const out = [];
+<<<<<<< HEAD
   // One posting is several <job> rows that share a detail URL and differ in
   // <location>. Keyed by the URL we store, so a later city is not a second job.
   /** @type {Map<string, {job: {location: string}, locations: Set<string>}>} */
   const byUrl = new Map();
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
   // Cursor scan rather than `xml.matchAll(/<job>([\s\S]*?)<\/job>/gi)`, for the
   // same reason tagText() avoids a regex. On a feed carrying many `<job>` starts
@@ -436,6 +467,7 @@ export function parseJobviteXml(xml, companyName) {
 
     const location = decodeEntities(tagText(block, 'location'));
 
+<<<<<<< HEAD
     const merged = byUrl.get(url);
     if (merged) {
       // Sibling of a posting already emitted. It contributes a location only.
@@ -445,12 +477,15 @@ export function parseJobviteXml(xml, companyName) {
       continue;
     }
 
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     /** @type {import('./_types.js').Job & {postedAt?: number}} */
     const job = { title, url, company: companyName, location };
     const postedAt = toEpochMs(tagText(block, 'date'));
     if (postedAt !== undefined) job.postedAt = postedAt;
 
     out.push(job);
+<<<<<<< HEAD
     byUrl.set(url, { job, locations: new Set(location ? [location] : []) });
   }
 
@@ -459,6 +494,8 @@ export function parseJobviteXml(xml, companyName) {
   // (see workable).
   for (const { job, locations } of byUrl.values()) {
     job.location = [...locations].join(' · ');
+=======
+>>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
   return out;
 }
