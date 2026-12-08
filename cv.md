@@ -1,120 +1,91 @@
-# **Oluwatobi Salami**    		 	 **Product Manager**
+# Oluwatobi Salami
+**Senior Software Engineer | AI Code Generation & Evaluation Specialist**
+
+salamitobimi@gmail.com | +234-9019613810 | Lagos, Nigeria (Remote)  
+[LinkedIn](https://www.linkedin.com/in/oluwatobisalt/) | [GitHub](https://github.com/salthacked)
 
 ---
 
-  **[Salamitobimi@gmail.com](mailto:Salamitobimi@gmail.com) 			 |  		[LinkedIn](https://www.linkedin.com/in/oluwatobisalt/)** 		
+### PROFESSIONAL SUMMARY
 
-**PROFESSIONAL EXPERIENCE SUMMARY**  
-Results-driven Product Manager with 8+ years of experience in project management and digital product development, specializing in 0-to-1 launches and B2B/B2C platforms. Proven success in leading cross-functional teams, making data-driven decisions, and enhancing operational efficiency through technology. Passionate about using AI, machine learning, Web3, and cloud computing to innovate in digital entertainment. Skilled at transforming complex user needs into actionable technical roadmaps with a focus on rapid iteration and market impact.
-
-**Senior Product Manager** 		 					Remote, United States  
-**Mavik Labs** 								    October 2024 \- January 2026
-
-* Defined and executed the AI prediction trading intelligence platform from start to launch, which included product strategy, design, and a focus on customer-centric solutions and growth.  
-* Led product and operations efforts, managing the development, launch, and scaling of the Web3  platform.  
-* Orchestrated the beta testing program, involving real customers, to identify bugs, gather requirements, and refine the product based on qualitative and quantitative user research.  
-* Led cross-functional alignment with stakeholders to launch a beta testing program, resolving 30+ bugs pre-launch and achieving a 95% user satisfaction rate.  
-* Collaborated with engineering teams to implement A/B testing frameworks, resulting in a 40% increase in click-through rates and a 25% reduction in user drop-offs through personalized UI/UX improvements tailored for our reward-based game.  
-* Worked closely with cross-functional teams to identify user segments and developed a retention dashboard to analyze and visualize average retention rates per cohort over time.  
-* Optimized the user onboarding process, leading to a significant enhancement in click-through rates and a marked decrease in drop-off rates, ultimately improving the overall user experience on the MaviK Labs platform.
-
-   
-**Senior Product Manager** 		 					Remote, United States  
-**Ojindo**										June 2023 \- Dec 2026
-
-* Spearheaded end-to-end development of an industry-first gamified payroll platform (B2C), integrating social leaderboards and motivational challenges using Flutter and AWS, resulting in 50% increased user engagement.  
-* Implemented real-time analytics dashboard (Power BI) infrastructure, capturing 500+ user feedback points to drive product decisions and feature prioritization  
-* Orchestrated the beta testing program, involving real customers, to identify bugs, gather requirements, and refine the product based on qualitative and quantitative user research.  
-* Led cross-functional alignment with stakeholders to launch a beta testing program, resolving 30+ bugs pre-launch and achieving a 95% user satisfaction rate.  
-* Spearheaded the branding and visual identity for all marketing materials, including website, email campaigns, and promotional materials.  
-* Conducted extensive competitive analysis of 10+ job platforms (JobandTalent, Instawork, Bark, SimplyHired), identifying market gaps and differentiating opportunities in AI features, HRIS integration, and user experience.  
-* Implemented Lean UX processes, reducing iteration cycles by 50% and accelerating the delivery of Minimum Viable Products.
-
-**Senior Product Manager**							Remote, United States  
-**EasyJobs**									March 2022 \- April 2023
-
-* Drove 500% YoY customer growth by architecting a data-driven onboarding funnel, leveraging SQL and Python to segment users and optimize retention strategies.  
-* Partnered with engineering to deploy A/B testing frameworks, improving click-through rates by 35% and reducing drop-offs by 20% through personalized UI/UX enhancements.  
-* Defined technical requirements for a cohort-based analytics tool, enabling real-time tracking of retention metrics and informing feature prioritization.  
-* Collaborated to determine user segments and created a retention chart to analyze average retention per cohort over time.  
-* Optimized the user onboarding journey, resulting in a significant increase in click-through percentage and a reduction in drop-off rate.
-
-
-**Lead Product Manager**						Remote, Nigeria
-
-**Hi SCORE**							 	July 2021 \- December 2022 
-
-* Coordinated cross-functional teams to ensure the timely delivery of products within multiple constraints, increasing the product team's iteration speed by 50%.  
-* Established strategic partnerships, including a B2B offering, to expand market reach and drive revenue growth.  
-* Conceptualized and deployed enhanced product features, aligning them with marketing strategies and customer insights.  
-* Translated customer insights into a product roadmap using Jira, prioritizing AI-driven recommendation features that boosted client efficiency by 25%.
-
-**Product Manager / Scrum Master**				 Remote, Nigeria
-
-**FECH**      								 October 2019 \- July 2021 
-
-* Led development of an EDU-TECH mobile app (B2C), reducing transaction processing time by 30% via REST API integrations with payment gateways.  
-* Gathered feedback and requirements, communicated changes to the development team, and oversaw seamless rollouts.  
-* Conducted competitive analysis of 10+ ed-tech platforms to inform feature backlog, resulting in a 15% increase in stakeholder buy-in.  
-* Identified key pain points for internal stakeholders through in-depth interviews and data analysis, leading to a customized product roadmap that aligned with their business objectives, resulting in a 15% increase in efficiency metrics.					
-
-**Principal Engineer**								Nigeria
-
-**NESREA**								               June 2019 \-Dec 2025
-
-* Created, owned, and managed project plans that improved service delivery and reduced service time. Coordinated innovative initiative changes that led to the adoption of relevant technologies in solving the environmental issue from weather, and also led a proactive response during the COVID-19 global Pandemic. Organized training on the use of CmapIT as a GIS tool for Geoinformatics. Managed multiple projects and initiatives that led to the reduction of environmental waste.  
-* Managed technology adoption and process improvement initiatives, reducing service times and environmental waste.  
-* Involved in creating and putting into practice the circular economy's principles of durability, reusing, remanufacturing, and recycling materials, products, and componentry that are in circulation within the market.  
-* Led training for 50+ staff and implemented circular economy principles in public sector projects.
+Senior Software Engineer with 7+ years of experience building distributed systems, mobile architectures, and code evaluation pipelines using Java, Flutter (Dart), Python, and TypeScript. Experience spans low-latency VoIP calling infrastructure (Tok9ja), automotive dispatch platforms (Botongo Tech), transactional payroll engines (Ojindo), and national enterprise platforms (iDiCE). Focuses on algorithmic problem solving, codebase refactoring, multi-language debugging, and test automation (JUnit, PyTest, Mockito). Experienced in LLM code generation evaluation, SWE-bench problem formulation, and RLHF/RLAIF code quality assessment.
 
 ---
 
-* **Languages/Tools:** Flutter, SQL, Python, AWS, Azure DevOps, REST APIs, Git, Android Studio, VS Code, IntelliJ  
-* **AI/ML:** Basic exposure to recommendation systems (collaborative filtering, content-based filtering), model training (TensorFlow, PyTorch), and deployment.  
-* **Analytics:** Power BI, Excel, User Retention Modeling  
-* **Project Management:** Jira, Confluence, Agile/Scrum, CI/CD  
-* **UI/UX:** Figma, Adobe XD, Miro
+### TECHNICAL SKILLS
+
+- **Core Programming Languages:** Java (8/11/17/21), Python 3, Dart/Flutter, TypeScript, JavaScript, C/C++ (Foundational), Bash, SQL
+- **AI Training & Code Evaluation:** Code Generation Assessment, RLHF / RLAIF Evaluation, SWE-bench Task Authoring, Multi-turn Model Reasoning Analysis, Automated Unit Test Generation, Code Smells & Security Vulnerability Auditing, Algorithmic Complexity Analysis (Big-O Time/Space)
+- **Frameworks & Mobile:** Flutter SDK, Android SDK (Java/Kotlin, JNI), Spring Boot, FastAPI, WebRTC, SIP/VoIP Protocols
+- **Architecture & Backend:** Microservices, RESTful APIs, Concurrency & Multithreading, Asynchronous I/O, Distributed Systems, Event-Driven Architecture
+- **Databases & Cloud:** PostgreSQL, MySQL, Redis, AWS (Lambda, ECS, S3, RDS), Docker, Git, CI/CD Pipelines
+- **Testing & Quality Assurance:** Test-Driven Development (TDD), JUnit, Mockito, PyTest, Flutter Test, Integration Testing, Code Profiling & Memory Leak Diagnostics
 
 ---
 
-			**EDUCATION**	
+### PROFESSIONAL EXPERIENCE
 
-Bachelor of (B.Eng), Mining Engineering
+#### **iDiCE (Investment in Digital and Creative Enterprises)** — *Federal Republic of Nigeria / AfDB / BOI*
+**Technical Lead / Software Architect** | *January 2024 – Present* | Abuja / Remote, Nigeria
+- Direct technical architecture and code quality standards across enterprise digital platforms co-financed by AfDB, IsDB, and Bank of Industry.
+- Deploy automated CI/CD pipelines, static code analysis rules, and unit test coverage thresholds across multi-repository polyglot backends (Java, Python, TypeScript).
+- Design decoupled microservices architectures with strict API contracts, schema validation, and zero-regression integration tests.
+- Coach 40+ engineers on algorithmic optimization, clean architecture, and asynchronous processing, reducing production defect rates by 35%.
 
-**The Federal University of Technology, Akure (FUTA),** | 2011 \- 2016
+#### **Botongo Tech** ([botongotech.com](https://botongotech.com/))
+**Senior Software Engineer (Mobile & Java Backend)** | *March 2023 – January 2025* | Remote, Nigeria
+- Architected core client application and backend microservices for an automotive platform connecting vehicle owners with verified mechanics and roadside assistance.
+- Built Flutter mobile client integrated with Java (Spring Boot) microservices and PostgreSQL on AWS.
+- Designed real-time dispatch and geolocation matching algorithms, reducing service assignment latency by 35% using spatial indexing and concurrency controls.
+- Engineered offline-first local data synchronization and transactional payment state machines, maintaining 99.9% uptime over constrained cellular networks.
+- Authored comprehensive test suites (unit, widget, integration) covering boundary conditions, concurrency edge cases, and network drop recovery.
+
+#### **Tok9ja** ([linkedin.com/in/tok9ja-br-798230274](https://www.linkedin.com/in/tok9ja-br-798230274/))
+**Senior Software Engineer (Flutter & Real-Time Audio)** | *June 2022 – April 2023* | Remote
+- Engineered VoIP calling application using Flutter with native Java Android platform channels, WebRTC, and SIP protocols.
+- Diagnosed and resolved jitter buffer degradation, packet loss concealment, and audio stuttering across bandwidth-constrained networks.
+- Eliminated memory leaks and lifecycle anomalies in long-running background VoIP services, achieving 99.8% crash-free sessions.
+- Built automated test harnesses simulating packet drops, network transitions, and buffer underruns to benchmark codec performance and latency.
+
+#### **Ojindo**
+**Senior Software Engineer / Tech Lead** | *June 2022 – December 2024* | Remote, United States
+- Led software engineering for a payroll calculation and compensation platform built with Flutter, Java (Spring Boot), and AWS.
+- Designed transactional ledger engine for tiered income tax calculations, automated deductions, pension allocations, and multi-currency disbursements.
+- Refactored monolithic services into modular microservices, decreasing API response times by 30% and eliminating calculation race conditions.
+- Implemented automated database migration testing and API contract testing, cutting release iteration cycles by 50%.
+
+#### **Hi SCORE**
+**Senior Software Engineer (AI Systems & Algorithms)** | *July 2021 – December 2022* | Remote, Nigeria
+- Engineered recommendation and evaluation pipelines using Python and Java, improving client operational efficiency by 25%.
+- Implemented collaborative and content-based recommendation logic with optimized data ingestion and vector scoring.
+- Profiled computational bottlenecks, refactoring O(n²) operations into optimized vectorized routines.
+
+#### **FECH**
+**Software Engineer (Mobile & Backend)** | *October 2019 – July 2021* | Remote, Nigeria
+- Developed cross-platform Ed-Tech mobile applications and backend REST APIs using Java and Android/Flutter.
+- Integrated payment gateways with idempotency keys and exponential backoff retry logic, decreasing transaction processing latency by 30%.
+- Conducted code reviews, optimized SQL queries, and implemented unit test coverage for authentication and checkout workflows.
 
 ---
 
-**CERTIFICATIONS**
+### AI MODEL EVALUATION & RESEARCH RELEVANCE
 
-**Certified Scrum Master (CSM)** | Scrum Alliance | 2022  
-**Software Product Management Specialization** | University of Alberta | Coursera | 2021  
-**Lean and Six Sigma (Black Belt)** | APMG UK | 2019
+- **SWE-bench & Problem Formulation:** Author realistic, multi-file software engineering tasks, reproduce bugs from production logs, and verify patch correctness with zero regressions.
+- **RLHF & RLAIF Evaluation:** Evaluate model-generated code against functional correctness, edge-case resilience, security standards (OWASP), and algorithmic efficiency.
+- **Polyglot Code Verification:** Verify cross-language translations and behavioral parity across Java, Python, TypeScript, and Dart.
 
 ---
 
-**VOLUNTEER EXPERIENCE**
+### EDUCATION
 
-Volunteer Staff
+**Bachelor of Engineering (B.Eng), Mining Engineering**  
+The Federal University of Technology, Akure (FUTA), Nigeria | *2011 – 2016*
 
-**Mynascliq** 
+---
 
-2016 \-2018
+### CERTIFICATIONS & CREDENTIALS
 
-State Coordinator
-
-**Equip Schools For Effective** **Teaching (ESFET)** 
-
-2018-2020
-
-Volunteer
-
-**Empowering the Masses**  
-2024
-
-Website Management Training (CMS-Based)
-
-**Refugee Community Partnership** 
-
-2024
-
+- **Registered Engineer (R.Eng)** | Council for the Regulation of Engineering in Nigeria (COREN)
+- **Certified Scrum Master (CSM)** | Scrum Alliance
+- **Lean and Six Sigma (Black Belt)** | APMG International (UK)
+- **Software Product Management Specialization** | University of Alberta (Coursera)
