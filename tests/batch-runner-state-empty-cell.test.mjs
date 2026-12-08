@@ -54,6 +54,7 @@ test('a worker that fails without output keeps the retry count of every state ro
     assert.ifError(result.error);
     assert.equal(result.status, 0, describeSpawn(result, `\n`));
 
+<<<<<<< HEAD
     const state = readFileSync(join(f.batch, 'batch-state.tsv'), 'utf8');
     // On ubuntu-latest this has seen 3 rows for 2 offers, with no way to tell
     // from the log which row was extra or what the runner printed. Every
@@ -70,6 +71,15 @@ test('a worker that fails without output keeps the retry count of every state ro
       assert.equal(cells.length, 9, `row does not have nine cells: ${JSON.stringify(row)}${context}`);
       assert.equal(cells[2], 'failed', `row is not failed: ${JSON.stringify(row)}${context}`);
       assert.equal(cells[8], '1', `retries was lost or shifted: ${JSON.stringify(row)}${context}`);
+=======
+    const rows = readFileSync(join(f.batch, 'batch-state.tsv'), 'utf8').split('\n').filter(Boolean).slice(1);
+    assert.equal(rows.length, 2);
+    for (const row of rows) {
+      const cells = row.split('\t');
+      assert.equal(cells.length, 9, `row does not have nine cells: ${JSON.stringify(row)}`);
+      assert.equal(cells[2], 'failed');
+      assert.equal(cells[8], '1', `retries was lost or shifted: ${JSON.stringify(row)}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });

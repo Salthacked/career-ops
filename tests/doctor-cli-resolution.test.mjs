@@ -5,6 +5,7 @@
 // Each scenario uses a fresh --target dir so no MCP config / .env / env
 // leaks across cases.
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'fs';
@@ -12,8 +13,11 @@ import { tmpdir } from 'os';
 import { delimiter, join } from 'path';
 =======
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
+=======
+import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { execFileSync } from 'child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -24,6 +28,9 @@ const DOCTOR = join(ROOT, 'doctor.mjs');
 
 function runDoctor(cwd, args, env) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const baseEnv = { ...process.env };
   // Hermetic env: in-process imports earlier in the suite load the repo .env
   // (scan.mjs, …), which sets CAREER_OPS_CLI and would silently override the
@@ -35,6 +42,7 @@ function runDoctor(cwd, args, env) {
   // source='auto' → opencode on the default path. Scenarios that WANT the
   // marker pass it explicitly via env.
   delete baseEnv.OPENCODE;
+<<<<<<< HEAD
   try {
     const out = execFileSync(NODE, [DOCTOR, '--json', '--target', cwd, ...args], {
       cwd,
@@ -45,6 +53,12 @@ function runDoctor(cwd, args, env) {
       cwd,
       env: { ...process.env, ...env },
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  try {
+    const out = execFileSync(NODE, [DOCTOR, '--json', '--target', cwd, ...args], {
+      cwd,
+      env: { ...baseEnv, ...env },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
@@ -252,8 +266,11 @@ try {
 } catch (e) {
   fail(`doctor-cli-resolution tests crashed: ${e.message}`);
 }
+<<<<<<< HEAD
 =======
 } catch (e) {
   fail(`doctor-cli-resolution tests crashed: ${e.message}`);
 }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

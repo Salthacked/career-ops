@@ -9,12 +9,16 @@ import { escapeLatex, sanitizeUrl } from './lib/latex-escape.mjs';
 import { resolveTemplate } from './cv-templates.mjs';
 import { stripEmptySections } from './cv-sections-core.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { hasRequiredFields, hasText, validatePayload } from './lib/cv-payload-schema.mjs';
 import { latexPayloadFactHtml } from './lib/cv-payload-facts.mjs';
 import { resolvePageFormat } from './lib/page-format.mjs';
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { hasRequiredFields, hasText, validatePayload } from './lib/cv-payload-schema.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_PATH = resolve(__dirname, 'templates', 'cv-template.tex');
@@ -117,6 +121,7 @@ function buildProjects(entries) {
       : `\\textbf{${escapeLatex(e.name)}}`;
     const bullets = Array.isArray(e.bullets) ? e.bullets.map(b => `            \\resumeItem{${escapeLatexBullet(b)}}`).join('\n') : '';
     blocks.push(`    \\resumeProjectHeading\n      {${nameFormatted}${context}}{${escapeLatex(e.dates || '')}}\n      \\resumeItemListStart\n${bullets}\n      \\resumeItemListEnd`);
+<<<<<<< HEAD
   }
   return blocks.join('\n\n');
 }
@@ -132,6 +137,8 @@ function buildAwards(entries) {
     if (!hasRequiredFields(e, 'awards', 'tex')) continue;
     const org = e.org ? ` \\emph{$|$ ${escapeLatex(e.org)}}` : '';
     blocks.push(`    \\resumeProjectHeading\n      {\\textbf{${escapeLatex(e.title)}}${org}}{${escapeLatex(e.year)}}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return blocks.join('\n\n');
 }
@@ -144,7 +151,7 @@ function buildAwards(entries) {
   if (!Array.isArray(entries) || entries.length === 0) return '';
   const blocks = [];
   for (const e of entries) {
-    if (!e) continue;
+    if (!hasRequiredFields(e, 'awards', 'tex')) continue;
     const org = e.org ? ` \\emph{$|$ ${escapeLatex(e.org)}}` : '';
     blocks.push(`    \\resumeProjectHeading\n      {\\textbf{${escapeLatex(e.title)}}${org}}{${escapeLatex(e.year)}}`);
   }
@@ -212,6 +219,9 @@ async function main() {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { errors, warnings } = validatePayload(payload, 'tex');
   if (errors.length) {
     console.error('Invalid CV payload:');
@@ -221,8 +231,11 @@ async function main() {
   }
   for (const message of warnings) console.error(`Warning: ${message}`);
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Honor a selected .tex template variant (cv.template default or --template=<name>),
   // falling back to the base cv-template.tex when no variant exists.
   const texName = (process.argv.find((a) => a.startsWith('--template=')) || '').split('=')[1];
@@ -350,7 +363,10 @@ async function main() {
       })(),
     },
     warnings,
+<<<<<<< HEAD
     factCheck,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     valid: true,
   };
 

@@ -363,6 +363,7 @@ try {
     } else {
       fail(`mycareersfuture.fetch() with one failing keyword returned ${JSON.stringify(fetched)}`);
     }
+<<<<<<< HEAD
     // The failed keyword was never read, so the result says the board is
     // partial: scan.mjs logs it partial instead of reachable.
     if (fetched.truncated?.reason === 'fetch-error' && fetched.truncated.fetched === 1) {
@@ -385,6 +386,8 @@ try {
     } else {
       fail(`mycareersfuture.fetch() with every keyword answering: ${complete.length} jobs, truncated = ${JSON.stringify(complete.truncated)}`);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // ── fetch(): total outage throws ──

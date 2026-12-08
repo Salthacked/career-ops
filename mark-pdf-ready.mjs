@@ -40,6 +40,7 @@
 
 import { readFileSync, existsSync } from 'fs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { extractTrackerReportNumbers, resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 import {
   rebuildRow, resolveTrackerPath, writeFileAtomic, CLI_EXIT, makeCliFailWith, makeCliFailUsage, acquireTrackerLockForCli,
@@ -52,13 +53,22 @@ const DATA_ROOT = getCareerOpsRoot();
 =======
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { extractTrackerReportNumbers, resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 import {
-  rebuildRow, resolveTrackerPath, writeFileAtomic, CLI_EXIT, makeCliFailWith, acquireTrackerLockForCli,
+  rebuildRow, resolveTrackerPath, writeFileAtomic, CLI_EXIT, makeCliFailWith, makeCliFailUsage, acquireTrackerLockForCli,
 } from './tracker-utils.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
 
+<<<<<<< HEAD
 const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// The USER's data root, not this file's directory — same defect, same fix as
+// set-status.mjs above it in this change.
+const DATA_ROOT = getCareerOpsRoot();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // LOCK_TIMEOUT is not destructured here — that exit path is raised inside
 // acquireTrackerLockForCli() itself (tracker-utils.mjs), via CLI_EXIT.LOCK_TIMEOUT.
@@ -101,11 +111,14 @@ const failUsage = makeCliFailUsage({
   defaultMessage: 'Expected 1 argument: <report#>',
 });
 
+<<<<<<< HEAD
 =======
 const positional = [];
 const flags = { dryRun: false, json: false };
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 for (const a of rawArgs) {
   if (a === '--dry-run') { flags.dryRun = true; }
   else if (a === '--json') { flags.json = true; }
@@ -123,6 +136,7 @@ const [reportSelector] = positional;
 // contract can't drift between the two canonical tracker-writer CLIs.
 const failWith = makeCliFailWith(flags.json);
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 /**
@@ -144,6 +158,8 @@ function failUsage(message) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (!/^\d+$/.test(reportSelector)) {
   failUsage(`"${reportSelector}" is not a valid report number`);
 }
@@ -152,10 +168,14 @@ const targetReportNum = parseInt(reportSelector, 10);
 // ── tracker access ───────────────────────────────────────────────
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 const APPS_FILE = resolveTrackerPath(DATA_ROOT);
 =======
 const APPS_FILE = resolveTrackerPath(CAREER_OPS);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const APPS_FILE = resolveTrackerPath(DATA_ROOT);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (!existsSync(APPS_FILE)) {
   failWith(EXIT_NOT_FOUND, 'no-tracker', `No tracker found at ${APPS_FILE}`);
 }

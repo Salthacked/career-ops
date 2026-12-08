@@ -21,10 +21,14 @@ jobs:
       # credit away from a veteran. Search counts the whole history in one call, so
       # the greeting is only ever sent when it is actually true.
 <<<<<<< HEAD
+<<<<<<< HEAD
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
 =======
       - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         with:
           script: |
             const { owner, repo } = context.repo;

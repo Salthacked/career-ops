@@ -1,7 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+<<<<<<< HEAD
 import { checkLivenessViaApi, classifyWorkday403, resolveAtsApi } from '../liveness-api.mjs';
 import { workdayCxsUrl } from '../browser-extract.mjs';
+=======
+import { checkLivenessViaApi, classifyWorkday403 } from '../liveness-api.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const posting = 'https://acme.wd3.myworkdayjobs.com/en-US/External/job/Berlin/QA-Engineer_R0419758-1';
 
@@ -60,6 +64,7 @@ test('a 403 is read as a body only for providers that opt in', async () => {
     () => checkLivenessViaApi('https://boards.greenhouse.io/acme/jobs/4567890'));
   assert.equal(greenhouse, null);
 });
+<<<<<<< HEAD
 
 test('myworkdaysite.com postings resolve to the per-job CXS endpoint with or without a locale prefix', async () => {
   const expectedApi = 'https://wd5.myworkdaysite.com/wday/cxs/guidewire/external/job/India---Bangalore/Staff-Product-Security-Engineer_JR_15441';
@@ -95,3 +100,5 @@ test('myworkdaysite.com postings resolve to the per-job CXS endpoint with or wit
   assert.equal(resolveAtsApi('https://wd5.myworkdaysite.com/recruiting/guidewire/external/job/Remote/Role..R1'), null);
   assert.equal(resolveAtsApi('http://wd5.myworkdaysite.com/recruiting/guidewire/external/job/Remote/Role_R1'), null);
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -10,6 +10,9 @@ try {
   const personioModule = await import(pathToFileURL(join(ROOT, 'providers/personio.mjs')).href);
   const personio = personioModule.default;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { parsePersonioXml, parsePersonioHtml, parsePersonioListing } = personioModule;
 
   // Runs `fn` with console.warn captured, so a test can assert on (and keep out
@@ -24,9 +27,12 @@ try {
       console.warn = original;
     }
   };
+<<<<<<< HEAD
 =======
   const { parsePersonioXml, parsePersonioHtml } = personioModule;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (personio.id === 'personio') pass('personio.id is "personio"');
   else fail(`personio.id is ${JSON.stringify(personio.id)}`);
@@ -53,6 +59,7 @@ try {
     fail(`personio.detect() with slug pin returned ${JSON.stringify(pinned)}`);
   }
 
+<<<<<<< HEAD
   const mixedPin = personio.detect({
     name: 'N26',
     provider: 'personio',
@@ -65,6 +72,8 @@ try {
     fail(`personio.detect() with mixed-case slug pin returned ${JSON.stringify(mixedPin)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The pin must not become an injection point for an arbitrary host.
   const badPin = personio.detect({
     name: 'Evil',
@@ -321,6 +330,7 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   // fetch() falls back to the careers page's job links when the page carries no
   // readable payload and /xml 404s — reusing the page it already fetched.
   {
@@ -332,6 +342,13 @@ try {
     const calls = [];
     const jobsFromFallback = await personio.fetch(
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // fetch() falls back to the careers page's job links when the page carries no
+  // readable payload and /xml 404s — reusing the page it already fetched.
+  {
+    const calls = [];
+    const { result: jobsFromFallback, warnings } = await withWarnings(() => personio.fetch(
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       { name: 'Acme', careers_url: 'https://acme.jobs.personio.de/' },
       {
         fetchText: async (url, opts) => {
@@ -345,6 +362,7 @@ try {
         },
       },
 <<<<<<< HEAD
+<<<<<<< HEAD
     ));
     if (calls.length === 2 && calls[0] === 'https://acme.jobs.personio.de/' && calls[1].endsWith('/xml')) {
       pass('personio.fetch() reads the careers page once, then /xml, when the page has no payload');
@@ -353,10 +371,16 @@ try {
     if (calls.length === 2 && calls[0].endsWith('/xml') && calls[1] === 'https://acme.jobs.personio.de/?language=en') {
       pass('personio.fetch() falls back to the careers page (?language=en) after a 404 on /xml');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    ));
+    if (calls.length === 2 && calls[0] === 'https://acme.jobs.personio.de/' && calls[1].endsWith('/xml')) {
+      pass('personio.fetch() reads the careers page once, then /xml, when the page has no payload');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } else {
       fail(`personio.fetch() fallback calls = ${JSON.stringify(calls)}`);
     }
     if (jobsFromFallback.length === 2) {
+<<<<<<< HEAD
 <<<<<<< HEAD
       pass('personio.fetch() returns jobs parsed from the job-link fallback');
     } else {
@@ -408,6 +432,52 @@ try {
       fail(`personio.fetch() fallback returned ${jobsFromFallback.length} jobs`);
     }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      pass('personio.fetch() returns jobs parsed from the job-link fallback');
+    } else {
+      fail(`personio.fetch() fallback returned ${jobsFromFallback.length} jobs`);
+    }
+    // The page links jobs, yet its payload yielded none: a changed page build.
+    if (warnings.length === 1 && /Acme: careers page links jobs but its payload yielded none/.test(warnings[0])) {
+      pass('personio.fetch() warns when the careers page links jobs its payload does not list');
+    } else {
+      fail(`personio.fetch() page-build warning: ${JSON.stringify(warnings)}`);
+    }
+  }
+
+  // An empty board (no job links, no payload postings) falls back without a warning.
+  {
+    const { warnings } = await withWarnings(() => personio.fetch(
+      { name: 'Acme', careers_url: 'https://acme.jobs.personio.de/' },
+      { fetchText: async (url) => (url.includes('/xml') ? '<workzag-jobs></workzag-jobs>' : '<html><body></body></html>') },
+    ));
+    if (warnings.length === 0) pass('personio.fetch() does not warn for a careers page with no job links');
+    else fail(`personio.fetch() warned on an empty board: ${JSON.stringify(warnings)}`);
+  }
+
+  // A transient /xml failure is retried before the feed is given up on.
+  {
+    const calls = [];
+    const { result: jobs } = await withWarnings(() => personio.fetch(
+      { name: 'Acme', careers_url: 'https://acme.jobs.personio.de/' },
+      {
+        fetchText: async (url) => {
+          calls.push(url);
+          if (!url.includes('/xml')) return htmlSample;
+          if (calls.filter(u => u.includes('/xml')).length === 1) {
+            const err = new Error('HTTP 503'); err.status = 503; throw err;
+          }
+          return sample;
+        },
+        sleep: async () => {},
+      },
+    ));
+    if (calls.filter(u => u.includes('/xml')).length === 2 && jobs.length === 2) {
+      pass('personio.fetch() retries a transient /xml failure');
+    } else {
+      fail(`personio.fetch() /xml retry: calls=${JSON.stringify(calls)} jobs=${jobs.length}`);
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // fetch() re-throws non-404 errors from the /xml feed (no silent fallback).
@@ -415,13 +485,19 @@ try {
     await personio.fetch(
       { name: 'Acme', careers_url: 'https://acme.jobs.personio.de/' },
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       {
         fetchText: async () => { const err = new Error('HTTP 500 Internal Server Error'); err.status = 500; throw err; },
         sleep: async () => {},
       },
+<<<<<<< HEAD
 =======
       { fetchText: async () => { const err = new Error('HTTP 500 Internal Server Error'); err.status = 500; throw err; } },
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     );
     fail('personio.fetch() should re-throw non-404 errors instead of falling back');
   } catch (e) {
@@ -433,6 +509,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── Careers-page payload (the primary source) ──────────────────────
   // The page streams its Next.js payload as self.__next_f.push([1,"<chunk>"])
   // scripts whose JSON string chunks concatenate; postings are JSON objects in
@@ -495,6 +574,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // The careers page carries the type as slugs, the XML feed's own values in
   // every tenant language, beside translated labels (live 1komma5grad and
   // tado pages, 2026-11-22). fetch() reads the type from the slugs, on the
@@ -524,6 +604,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A tenant: A is German by default with an English version, B is English
   // only, C is French by default with a German version. A page asked for a
   // language a posting lacks renders that posting in its default language.
@@ -773,8 +855,11 @@ try {
     }
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`personio provider tests crashed: ${e.message}`);
 }

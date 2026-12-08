@@ -121,5 +121,9 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 Якщо кандидат підтвердив відправку:
 
 1. Оновити статус на "Applied" через канонічний CLI: `node set-status.mjs --report <report#> Applied` (не редагувати таблицю `data/applications.md` вручну)
+<<<<<<< HEAD
 2. Оновити розділ `## Application Answers` звіту фінальними відповідями і `**State:** submitted` (формат — у `modes/apply.md` → Step 8). Секція H лишається чернеткою з оцінки й не змінюється
+=======
+2. Оновити секцію G звіту фінальними відповідями
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 3. Запропонувати: `/career-ops contacto` для LinkedIn outreach

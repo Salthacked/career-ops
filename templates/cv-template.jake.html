@@ -40,6 +40,9 @@ version: 1.0.0
        appended later by injectPrintPageCss reading this same variable. */
     --page-margin: 0.5in;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     /* #3242: unchanged default — see templates/cv-template.html. */
     --job-break-inside: auto;
     /* Whether a Projects entry may split across a page break. Unchanged
@@ -48,8 +51,11 @@ version: 1.0.0
        one unit, never split", which removes the one-word widow a description
        can leave above its tech line, at the cost of a bottom gap. */
     --project-break-inside: auto;
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   @page { margin: var(--page-margin); }
 
@@ -111,6 +117,9 @@ version: 1.0.0
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .header-title {
     font-size: 13px;
     font-weight: 600;
@@ -120,8 +129,11 @@ version: 1.0.0
     line-height: 1.2;
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .contact-row {
     font-size: 10px;
     line-height: 1.5;
@@ -133,6 +145,9 @@ version: 1.0.0
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* Generated on the item BEFORE it, so a wrap cannot start a line with the
      separator. See cv-template.html for the full rationale. */
   .contact-row > *:not(:last-child)::after {
@@ -146,6 +161,7 @@ version: 1.0.0
     content: "\00a0|";
     margin-inline: 4px;
   }
+<<<<<<< HEAD
 
   /* === SECTIONS ===
      Uppercase + a rule directly beneath, matching \titlerule in the original.
@@ -158,28 +174,38 @@ version: 1.0.0
     text-transform: uppercase;
 =======
   .separator { margin: 0 4px; }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   /* === SECTIONS ===
-     Small caps + a rule directly beneath, matching \titlerule in the original. */
+     Uppercase + a rule directly beneath, matching \titlerule in the original.
+     Synthetic small caps split words into differently sized PDF text runs. */
   .section { margin-bottom: 8px; }
 
   .section-title {
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 400;
+<<<<<<< HEAD
     font-variant: small-caps;
     text-transform: lowercase;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    text-transform: uppercase;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     letter-spacing: 0.04em;
     border-bottom: 0.8px solid #000000;
     padding-bottom: 1px;
     margin-bottom: 4px;
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
   /* small-caps needs lowercase source text to render as small caps; the first
      letter is restored to a full cap so headings read "Work Experience". */
   .section-title::first-letter { text-transform: uppercase; }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   .summary-text { margin-top: 2px; }
 
@@ -276,6 +302,19 @@ version: 1.0.0
     text-align: right;
   }
 
+  /* Cleared onto its own line under the floated role; floated full-width so
+     the location after it in the DOM still sits beside the role. */
+  .job-context {
+    clear: both;
+    float: left;
+    width: 100%;
+    font-style: italic;
+    font-size: 10px;
+    line-height: 1.5;
+    color: #444;
+    margin-top: 3px;
+  }
+
   .job ul {
     clear: both;   /* required: ends the .job-role float before the bullets */
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -328,10 +367,15 @@ version: 1.0.0
   .edu-year { white-space: nowrap; }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   .edu-location { font-size: 10.5px; font-style: italic; }
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  .edu-location { font-size: 10.5px; font-style: italic; }
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .edu-desc { margin-top: 1px; }
 
   /* === CERTIFICATIONS === */
@@ -358,6 +402,9 @@ version: 1.0.0
   .skill-category { font-weight: 700; }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* === GDPR / RODO CONSENT (footer) === */
   /* Opt-in footer slot filled from payload.consent. Empty by default — the
      :empty rule hides the div (and its border-top) when no consent text is
@@ -374,8 +421,11 @@ version: 1.0.0
   }
   .cv-consent:empty { display: none; }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* === PAGE BREAK CONTROL === */
   .header,
   .edu-item,
@@ -387,6 +437,9 @@ version: 1.0.0
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* #3242: opt-in — see the --job-break-inside default above. */
   .job {
     page-break-inside: var(--job-break-inside, auto);
@@ -399,22 +452,33 @@ version: 1.0.0
     break-inside: var(--project-break-inside, auto);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .section-title,
   .job-company,
   .job-role,
   .job-location,
 <<<<<<< HEAD
+<<<<<<< HEAD
   .job-context,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  .job-context,
+  .edu-location,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .project-title {
     break-after: avoid;
     page-break-after: avoid;
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* Keep a project's tech line attached to the description above it, so a bare
      "Python | github.com/..." line is never stranded atop the next page. */
   .project-tech {
@@ -422,8 +486,11 @@ version: 1.0.0
     page-break-before: avoid;
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* === RTL (Arabic) support === */
   html[lang="ar"] body {
     direction: rtl;
@@ -470,6 +537,7 @@ version: 1.0.0
   <div class="header">
     <h1>{{NAME}}</h1>
 <<<<<<< HEAD
+<<<<<<< HEAD
     {{TITLE_BLOCK}}
     <div class="contact-row">
       <a href="tel:{{PHONE}}">{{PHONE}}</a>
@@ -477,16 +545,19 @@ version: 1.0.0
       <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
       <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
 =======
+=======
+    {{TITLE_BLOCK}}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     <div class="contact-row">
       <a href="tel:{{PHONE}}">{{PHONE}}</a>
-      <span class="separator">|</span>
       <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
-      <span class="separator">|</span>
       <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
-      <span class="separator">|</span>
       <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
+<<<<<<< HEAD
       <span class="separator">|</span>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       <span>{{LOCATION}}</span>
     </div>
   </div>
@@ -544,11 +615,17 @@ version: 1.0.0
   <!-- END -->
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   <!-- GDPR / RODO consent -->
   <div class="cv-consent">{{CONSENT}}</div>
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  <!-- GDPR / RODO consent -->
+  <div class="cv-consent">{{CONSENT}}</div>
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </div>
 </body>
 </html>

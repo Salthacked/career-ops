@@ -141,10 +141,14 @@ async function merge(sb, flags = {}) {
     additionsDir: sb.additions,
     batchStateFile: sb.batchState,
     lockDir: sb.lock,
+<<<<<<< HEAD
     // This suite exercises column-mapping behaviour using headerless fixtures;
     // every merge here opts into that legacy path. Callers can pass
     // allowHeaderless: false to exercise the new refusal path.
     flags: { allowHeaderless: true, ...flags },
+=======
+    flags,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     logger,
   });
   return { code, stdout: text() };
@@ -255,7 +259,11 @@ describe('merge-tracker CLI: 10-column tracker', () => {
   let sb, res, cells;
   before(async () => {
     sb = makeSandbox(HEADER_10, { '2-globex.tsv': TSV_WITH_LOCATION });
+<<<<<<< HEAD
     res = await runScript('merge-tracker.mjs', ['--allow-headerless'], sb);
+=======
+    res = await runScript('merge-tracker.mjs', [], sb);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // cells: ['', num, date, company, role, location, score, status, pdf, report, notes, '']
     cells = cellsOf(dataRows(sb.tracker).find(l => l.includes('Globex')));
   });

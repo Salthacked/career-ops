@@ -27,10 +27,14 @@
  * Matching rule (deliberately NOT fuzzy, per the issue): pair a tailored-CV
  * entry with a cv.md entry by {company, dates} — normalized on case/whitespace
  * only, via the same normalizeCompany() the rest of the tracker ecosystem uses
+<<<<<<< HEAD
  * for company-name grouping (tracker-utils.mjs). Dates also fold translated
  * month names, "present" words and a trailing duration through an exact
  * lookup table (normalizeDates), so a CV tailored into another language
  * pairs with cv.md's dates. Title is the field being
+=======
+ * for company-name grouping (tracker-utils.mjs). Title is the field being
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * checked, so it can never also be the matching key. An exact string match
  * (case/whitespace-normalized, no fuzzy similarity scoring) is a silent pass;
  * any other difference is a warning printed with both strings side by side so
@@ -93,12 +97,15 @@ const CV_PATH = join(getCareerOpsRoot(), 'cv.md');
 // Pandoc Markdown (`### **Acme** --- City`, `**Title**\`, `**2020 -- 2024**`,
 // `## **[Professional Experience]{.smallcaps}**`) parses identically (#4879).
 
+<<<<<<< HEAD
 // `[text](url)` and `[text](url "title")` → `text`. Only inline links are
 // rewritten; brackets without a following `(…)` stay as written.
 function stripMarkdownLinks(text) {
   return String(text ?? '').replace(/\[([^\]]*)\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)/g, '$1');
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export function parseCvExperience(cvText) {
   const entries = [];
 
@@ -111,10 +118,14 @@ export function parseCvExperience(cvText) {
       if (heading === null) continue;
 
       const [companyPart] = heading.split(/\s+[-–—]{1,2}\s+/);
+<<<<<<< HEAD
       // A linked heading (`### [Acme](https://acme.com) — City`) names the
       // company by its link text; the raw markup never matched a payload's
       // plain company name, so every entry went unpaired.
       const company = toPlainText(stripMarkdownLinks(companyPart));
+=======
+      const company = companyPart.trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (!company) continue;
 
       // Walk forward for the bolded title line, then the dates line, skipping
@@ -132,6 +143,7 @@ export function parseCvExperience(cvText) {
             title = bold;
             continue;
           }
+<<<<<<< HEAD
           // A cv.md entry may keep its dates on the title line instead of a
           // separate dates line: "**Title** (Июнь 2026 - настоящее время)".
           // Read that shape too; otherwise the entry is dropped and the whole
@@ -142,6 +154,8 @@ export function parseCvExperience(cvText) {
             dates = toPlainText(inline[3]);
             break;
           }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           break; // first non-blank line after the heading must be the title
         }
         if (dates === null) {
@@ -208,6 +222,7 @@ export function parseTailoredExperience(payload) {
 
 // ── Normalization / matching ────────────────────────────────────────
 
+<<<<<<< HEAD
 // Month names and "present" words, for the Latin-script output languages, each
 // folded to one canonical token. A CV tailored into another language
 // translates its dates ("Setembro 2024 - Presente") while cv.md keeps
@@ -289,6 +304,18 @@ export function normalizeDates(s) {
     })
     // "setembro de 2024", "marzo del 2019": the connector goes with the month.
     .replace(/\b(m\d\d)\s+(?:de|del)\s+(?=\d)/g, '$1 ')
+=======
+// Case/whitespace/dash normalization only — no fuzzy similarity. Any run of
+// hyphens, en dashes and em dashes is one separator, so Pandoc's
+// "09/2021 -- Present" pairs with a payload's "09/2021 - Present". A date
+// phrasing that differs in more than punctuation/spacing (e.g. "2020-2024"
+// on the cv.md side vs "June 2020 - Present" on the tailored side) will not
+// match, and the pair is reported as unmatched rather than forced together.
+export function normalizeDates(s) {
+  return String(s ?? '')
+    .toLowerCase()
+    .replace(/[–—]/g, '-')
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .replace(/\s*-+\s*/g, '-')
     .replace(/\s+/g, ' ')
     .trim();
@@ -457,6 +484,7 @@ function runSelfTest() {
   const cvEntries = parseCvExperience(cvText);
   eq('parses two experience entries from cv.md', cvEntries.length, 2);
   eq('does not parse ### headings outside Work Experience', cvEntries.some(e => e.company === 'Not A Job'), false);
+<<<<<<< HEAD
   const inlineDatesCv = [
     "# CV -- Jane Doe",
     "",
@@ -476,6 +504,8 @@ function runSelfTest() {
   eq('parses entries whose dates sit on the title line', inlineEntries.length, 2);
   eq('reads the bold title before the parenthesised dates', inlineEntries[0]?.title, 'Главный инженер по разработке');
   eq('reads the parenthesised dates from the title line', inlineEntries[0]?.dates, 'Июнь 2026 – настоящее время');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Case 1: title unchanged -> no warning.
   const unchangedPayload = { experience: [{ company: 'Acme Corp', role: 'Senior Software Engineer', dates: '2020-2024' }] };

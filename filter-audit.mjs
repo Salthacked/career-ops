@@ -33,9 +33,14 @@
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { loadYaml } from './lib/yaml-document.mjs';
+<<<<<<< HEAD
 import { matchedTitleKeywords, seenJobKey, PORTALS_PATH, SCAN_HISTORY_PATH } from './scan.mjs';
 import { foldTitle } from './title-keywords.mjs';
 import { normalizeCompanyName, hasConflictingCjkLegalForm } from './invite-match.mjs';
+=======
+import { matchedTitleKeywords, normalizeUrlForDedup, PORTALS_PATH, SCAN_HISTORY_PATH } from './scan.mjs';
+import { foldTitle } from './title-keywords.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { parseScanHistoryLine } from './lib/scan-history-columns.mjs';
 import { parseScore, unwrapReportUrlToken } from './tracker-parse.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
@@ -67,6 +72,7 @@ by definition they match no positive keyword.`;
  * was decided after the title cut. A posting can carry several rows (one per
  * status), so rows are deduped on the scanner's own URL key.
  *
+<<<<<<< HEAD
  * A three-cell row (url / date / title, no header) is still read. No release is
  * known to have written that layout (#6707), but read by the current column
  * order its title would land in `portal`, so a three-cell row takes its title
@@ -74,6 +80,15 @@ by definition they match no positive keyword.`;
  */
 export function readHistory(tsv) {
   const lines = String(tsv ?? '').replace(/^\uFEFF/, '').split('\n');
+=======
+ * Pre-v1.18 rows carry three cells, url / date / title, with no header, and an
+ * upgrade keeps them byte-identical. Read by the current column order their
+ * title lands in `portal`, so a three-cell row takes its title from there and
+ * has no company or status.
+ */
+export function readHistory(tsv) {
+  const lines = String(tsv ?? '').split('\n');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (lines[0]?.startsWith('url\t')) lines.shift();
   const seen = new Set();
   const rows = [];
@@ -86,7 +101,11 @@ export function readHistory(tsv) {
     const company = legacy ? '' : parsed.company;
     const status = legacy ? '' : parsed.status;
     if (!title || status === 'skipped_title') continue;
+<<<<<<< HEAD
     const key = url ? seenJobKey(url) : `title:${title}`;
+=======
+    const key = url ? normalizeUrlForDedup(url) : `title:${title}`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (seen.has(key)) continue;
     seen.add(key);
     rows.push({ url, title, company });
@@ -118,11 +137,16 @@ export function readScoresByUrl(reports) {
     const s = text.match(/\*\*Score:\*\*[ \t]*([^\n]+)/);
     if (!u || !s) continue;
     const score = parseScore(s[1]);
+<<<<<<< HEAD
     if (score > 0) map.set(seenJobKey(unwrapReportUrlToken(u[1])), score);
+=======
+    if (score > 0) map.set(normalizeUrlForDedup(unwrapReportUrlToken(u[1])), score);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return map;
 }
 
+<<<<<<< HEAD
 // Keywords that compile to the same matcher are one keyword. matchedTitleKeywords
 // returns one hit per entry, so a duplicate ("AI" twice, or "AI" and "ai")
 // gave one title two hits, zeroed `unique` for both and called a load-bearing
@@ -131,11 +155,23 @@ function dedupePositives(list) {
   const byKey = new Map();
   const duplicates = [];
   for (const k of Array.isArray(list) ? list : []) {
+=======
+export function audit(titleFilter, history, scoresByUrl) {
+  // Keywords that compile to the same matcher are one keyword. matchedTitleKeywords
+  // returns one hit per entry, so a duplicate ("AI" twice, or "AI" and "ai")
+  // gave one title two hits, zeroed `unique` for both and called a load-bearing
+  // keyword redundant. The first spelling is kept; the rest are reported.
+  const raw = Array.isArray(titleFilter?.positive) ? titleFilter.positive : [];
+  const byKey = new Map();
+  const duplicates = [];
+  for (const k of raw) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (typeof k !== 'string' || !k.trim()) continue;
     const key = foldTitle(k).trim();
     if (byKey.has(key)) duplicates.push(k);
     else byKey.set(key, k);
   }
+<<<<<<< HEAD
   return { positives: [...byKey.values()], duplicates };
 }
 
@@ -215,15 +251,31 @@ export function audit(titleFilter, history, scoresByUrl, companyFilters = new Ma
       : compatible.length === scope.contribs.length ? scope.filter
       : { positive: [...new Set(compatible.flatMap((c) => c.positive))] };
     const hit = matchedTitleKeywords(row.title, rowFilter);
+=======
+  const positives = [...byKey.values()];
+  const filter = { ...titleFilter, positive: positives };
+
+  const stats = new Map(positives.map((k) => [k, { keyword: k, hits: 0, unique: 0, scored: 0, scoreSum: 0, examples: [] }]));
+  let unmatched = 0;
+
+  for (const row of history) {
+    const hit = matchedTitleKeywords(row.title, filter);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (hit.length === 0) {
       // Present in history but matched nothing: the filter changed since this
       // row was recorded. Worth surfacing rather than silently dropping.
       unmatched++;
       continue;
     }
+<<<<<<< HEAD
     const score = row.url ? scoresByUrl.get(seenJobKey(row.url)) : undefined;
     for (const k of hit) {
       const s = (scope ? scope.stats : stats).get(k);
+=======
+    const score = row.url ? scoresByUrl.get(normalizeUrlForDedup(row.url)) : undefined;
+    for (const k of hit) {
+      const s = stats.get(k);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (!s) continue;
       s.hits++;
       if (hit.length === 1) s.unique++;
@@ -232,6 +284,7 @@ export function audit(titleFilter, history, scoresByUrl, companyFilters = new Ma
     }
   }
 
+<<<<<<< HEAD
   const finish = (map) => [...map.values()].map((s) => ({
     ...s,
     avgScore: s.scored ? Number((s.scoreSum / s.scored).toFixed(2)) : null,
@@ -239,6 +292,13 @@ export function audit(titleFilter, history, scoresByUrl, companyFilters = new Ma
   const rows = finish(stats);
   const companyRows = [...scopes.values()].flatMap((scope) => finish(scope.stats))
     .sort((a, b) => b.unique - a.unique || b.hits - a.hits || a.company.localeCompare(b.company) || a.keyword.localeCompare(b.keyword));
+=======
+  const rows = [...stats.values()].map((s) => ({
+    ...s,
+    avgScore: s.scored ? Number((s.scoreSum / s.scored).toFixed(2)) : null,
+  }));
+  rows.sort((a, b) => b.unique - a.unique || b.hits - a.hits || a.keyword.localeCompare(b.keyword));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   return {
     offers: history.length,
@@ -252,8 +312,11 @@ export function audit(titleFilter, history, scoresByUrl, companyFilters = new Ma
     // of these is a candidate someone might pay to evaluate.
     noisy: rows.filter((r) => r.hits >= 5 && r.avgScore !== null && r.avgScore < 2.5),
     rows,
+<<<<<<< HEAD
     // Keywords of a company's own title_filter, with that company's rows.
     companyRows,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -289,12 +352,15 @@ function printSummary(result) {
   for (const r of carrying) {
     console.log(`    ${String(r.unique).padStart(4)} unique  ${String(r.hits).padStart(4)} hits  ${r.avgScore !== null ? `avg ${r.avgScore}` : '  —  '}  ${r.keyword}`);
   }
+<<<<<<< HEAD
   if (result.companyRows.length) {
     console.log('\n  COMPANY-LEVEL KEYWORDS — a company\'s own title_filter replaces the global one for its offers:');
     for (const r of result.companyRows.filter((x) => x.hits > 0).slice(0, 12)) {
       console.log(`    ${String(r.unique).padStart(4)} unique  ${String(r.hits).padStart(4)} hits  ${r.avgScore !== null ? `avg ${r.avgScore}` : '  —  '}  ${r.company}  ${r.keyword}`);
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   console.log('\n  `unique` is the number to tune on. A keyword with hits but no unique can go;');
   console.log('  one with few hits and all of them unique is the only reason those were seen.');
 }
@@ -314,7 +380,11 @@ function main() {
       .filter((f) => f.endsWith('.md') && !f.includes('RESERVED'))
       .map((name) => ({ name, text: readFileSync(join(REPORTS_DIR, name), 'utf-8') }))
     : [];
+<<<<<<< HEAD
   const result = audit(cfg.title_filter, history, readScoresByUrl(reports), companyTitleFilters(cfg));
+=======
+  const result = audit(cfg.title_filter, history, readScoresByUrl(reports));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (args.includes('--summary')) printSummary(result);
   else console.log(JSON.stringify(result, null, 2));

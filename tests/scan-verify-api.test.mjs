@@ -4,7 +4,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { verifyOffers } from '../scan.mjs';
+<<<<<<< HEAD
 import { playwrightInstallHint } from '../lib/playwright-install-hint.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const offer = (url, extra = {}) => ({ company: 'Example', title: 'Platform Engineer', url, ...extra });
 const active = { result: 'active', code: 'greenhouse_api_ok', reason: 'Posting is live' };
@@ -218,19 +221,30 @@ await test('real API throttling errors, server errors, and network failures reac
 });
 
 await test('browser import and launch failures remain actionable; page failures close the browser', async () => {
+<<<<<<< HEAD
   // The advice follows the host (NixOS gets the dev shell, not the install
   // command); tests/playwright-install-hint.test.mjs covers both forms.
   const hint = playwrightInstallHint().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const items = [offer('https://example.com/jobs/one')];
   const checkApi = async () => null;
   await assert.rejects(verifyOffers(items, {}, {
     checkApi,
     loadPlaywright: async () => { throw new Error('package missing'); },
+<<<<<<< HEAD
   }), new RegExp(`--verify requires Playwright with Chromium \\(${hint}\\): package missing`));
   await assert.rejects(verifyOffers(items, {}, {
     checkApi,
     loadPlaywright: async () => ({ chromium: { launch: async () => { throw new Error('executable missing'); } } }),
   }), new RegExp(`--verify could not launch Chromium \\(${hint}, or re-run without --verify\\): executable missing`));
+=======
+  }), /--verify requires Playwright with Chromium.*npx playwright install chromium.*package missing/);
+  await assert.rejects(verifyOffers(items, {}, {
+    checkApi,
+    loadPlaywright: async () => ({ chromium: { launch: async () => { throw new Error('executable missing'); } } }),
+  }), /--verify could not launch Chromium.*npx playwright install chromium.*executable missing/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const harness = browserHarness({}, { pageError: new Error('page creation failed') });
   await assert.rejects(verifyOffers(items, {}, { checkApi, loadPlaywright: harness.loadPlaywright }), /page creation failed/);
   assert.equal(harness.state.closes, 1, 'a launched browser must close if page initialization fails');
@@ -242,9 +256,12 @@ await test('headed fallback stays lazy and cleans up both browsers after a chall
   const result = await verifyOffers([item], { headedFallback: true }, {
     checkApi: async () => null,
     loadPlaywright: harness.loadPlaywright,
+<<<<<<< HEAD
     // The robots.txt gate (#5776) is on by default; answer it here so the test
     // never reaches the network.
     robotsGate: async () => ({ allowed: true, code: 'robots_allowed', reason: 'permits /jobs/challenge for career-ops' }),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   assert.deepEqual(result.verified, [item]);
   assert.deepEqual(harness.state.launches, [true, false]);
@@ -252,6 +269,7 @@ await test('headed fallback stays lazy and cleans up both browsers after a chall
   assert.equal(harness.state.closes, 2);
 });
 
+<<<<<<< HEAD
 await test('a robots.txt that does not permit the path skips the headed retry and keeps the offer', async () => {
   const item = offer('https://example.com/jobs/challenge');
   const harness = browserHarness({ [item.url]: (headless) => headless ? { status: 403 } : {} });
@@ -273,6 +291,8 @@ await test('a robots.txt that does not permit the path skips the headed retry an
   assert.equal(harness.state.closes, 1);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 await test('API HTTP-gone rediscovery verifies the new URL and still throttles the next browser offer', async () => {
   const old = offer('https://example.com/jobs/old', { tracked: true, careersUrlDomain: 'example.com' });
   const next = offer('https://example.com/jobs/next');

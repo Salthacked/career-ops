@@ -192,7 +192,14 @@ Feltnavnene i hovedet (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`,
 ```markdown
 # Evaluering: {Virksomhed} -- {Rolle}
 
+<<<<<<< HEAD
 **Date:** {YYYY-MM-DD}
+=======
+**Dato:** {YYYY-MM-DD}
+**Arketype:** {detekteret}
+**Score:** {X/5}
+**Beslutning:** {Søg | Overvej | Undersøg først | Spring over}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **URL:** {opslagets URL}
 **Via:** {bureau/rekrutteringsfirma, eller — ved direkte ansøgning}
 **Archetype:** {detekteret}
@@ -202,6 +209,8 @@ Feltnavnene i hovedet (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`,
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
 **PDF:** {sti eller afventer}
 **GitHub evidence:** {tjekkets `notice`, oversat til `language.output`; kun når det meldte stale}
+
+{sætningen om at søge, kopieret ordret}
 
 {sætningen om at søge, kopieret ordret}
 
@@ -300,7 +309,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ### 2. Registrér i trackeren
 
+<<<<<<< HEAD
 **ALTID** registrér i trackeren. Skriv en TSV (regel 9 i `_shared.md`) og flet den med `node merge-tracker.mjs`; skriv aldrig en række direkte i `data/applications.md`. Står virksomhed + rolle allerede i trackeren, så ingen ny række: fletningen genkender genevalueringen, og status eller noter ændres med `node set-status.mjs`. Felter:
+=======
+**ALTID** registrér i trackeren. Skriv en TSV (regel 9 i `_shared.md`) og flet den med `node merge-tracker.mjs`; skriv aldrig en række direkte i `data/applications.md`. Felter:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Næste fortløbende nummer
 - Dagens dato
 - Virksomhed (den egentlige arbejdsgiver; via et bureau uden kendt arbejdsgiver `?` og en beskrivelse i noterne)

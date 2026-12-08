@@ -59,6 +59,9 @@ try {
   else fail(`collapsed distinct gh_jid postings onto ${gh1}`);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // SPA job routes carry identity in the fragment. Dropping every fragment
   // makes distinct postings on the same tenant path compare equal.
   const hashJob1 = normalizeUrlForDedup('https://jobs.example.com/careers#/job/123');
@@ -69,8 +72,12 @@ try {
   const preExistingInternalParam = normalizeUrlForDedup(
     'https://jobs.example.com/careers?_career_ops_fragment_job_id=query-id#/jobs/hash-id',
   );
+<<<<<<< HEAD
   const fragmentParams = new URL(preExistingInternalParam).searchParams.getAll('_career_ops_fragment_job_id');
   if (fragmentParams.includes('query-id') && fragmentParams.includes('hash-id')) {
+=======
+  if (preExistingInternalParam === 'https://jobs.example.com/careers?_career_ops_fragment_job_id=query-id&_career_ops_fragment_job_id=hash-id') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     pass('pre-existing internal fragment key is preserved beside promoted hash job ID');
   } else {
     fail(`pre-existing fragment query key was overwritten: ${preExistingInternalParam}`);
@@ -81,6 +88,7 @@ try {
   if (cosmeticHash === fragmentFree) pass('cosmetic fragments still collapse onto the fragment-free key');
   else fail(`cosmetic fragment changed the key: ${JSON.stringify({ cosmeticHash, fragmentFree })}`);
 
+<<<<<<< HEAD
   // A company-site gh_jid is the Greenhouse posting, so tracking params drop
   // and the board URL for that id is the same key. A different id stays apart
   // (asserted above).
@@ -94,6 +102,8 @@ try {
   if (mixed === 'greenhouse:9' && mixed === board) pass('gh_jid and the Greenhouse board URL share one same-job key');
   else fail(`mixed query = ${JSON.stringify({ mixed, board })}`);
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A tracking param must not take a real one with it.
   const mixed = normalizeUrlForDedup('https://jobs.example.com/j?gh_jid=9&rltr=abc&utm_source=feed');
   if (mixed === 'https://jobs.example.com/j?gh_jid=9') pass('only tracking params are dropped from a mixed query');

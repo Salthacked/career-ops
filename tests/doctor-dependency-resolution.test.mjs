@@ -49,8 +49,12 @@ function dependencyLine(codeRoot, { nodePath = '' } = {}) {
     cwd: codeRoot,
     encoding: 'utf-8',
     // Pinned so an inherited NODE_PATH can never be what decides the outcome.
+<<<<<<< HEAD
     // No browser launches: this suite tests dependency resolution, not them.
     env: { ...process.env, NODE_PATH: nodePath, CAREER_OPS_DOCTOR_SKIP_BROWSER: '1' },
+=======
+    env: { ...process.env, NODE_PATH: nodePath },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   assert.equal(run.stderr, '', `doctor wrote to stderr: ${run.stderr}`);
   const line = run.stdout.split('\n').find((l) => /Dependencies/.test(l));

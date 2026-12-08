@@ -3,14 +3,21 @@
 // the suite must run on a fresh clone with only Node.
 import { execFileSync } from 'child_process';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { accessSync, appendFileSync, constants, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync as _rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { basename, join, dirname, resolve, sep, delimiter } from 'path';
+=======
+import { accessSync, constants, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync as _rmSync, statSync, symlinkSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { basename, join, dirname, resolve, sep } from 'path';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { fileURLToPath, pathToFileURL } from 'url';
 import { isNestedCheckout, trackedFiles } from '../lib/mjs-files.mjs';
 import { localToday } from '../lib/local-today.mjs';
 import { getCareerOpsRoot } from '../path-resolver.mjs';
 import { describeDrift, diffSnapshots, snapshotDataRoot } from './data-root-guard.mjs';
+<<<<<<< HEAD
 import { REQUIRED_TOOL_ENV, toolRequired } from './required-tools.mjs';
 import { annotations, recapLines, stepSummary } from './failure-recap.mjs';
 import { formatManifest, looseManifest } from '../seeds/employers-fold.mjs';
@@ -22,6 +29,8 @@ import { existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(__dirname, '..');   // repo root (tests/ lives one level down)
@@ -44,6 +53,7 @@ export const NODE = process.execPath;
 // CAREER_OPS_PIPELINE). A test that needs the override sets its own.
 process.env.CAREER_OPS_TRACKER = '';
 
+<<<<<<< HEAD
 // The same discipline for browser auto-detection (lib/browser-launch.mjs). A
 // developer's data-root .env may switch it on so career-ops runs on an OS the
 // bundled Chromium has dropped — correct for their own use, wrong for the
@@ -59,6 +69,8 @@ process.env.CAREER_OPS_BROWSER_AUTODETECT = '';
 // the tracker override above. A test that wants the painter sets it itself.
 process.env.CAREER_OPS_PDF_SHARED = '';
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The same rule for the data root itself, which is where everything else a
 // script reads and writes is resolved from (#5113). Left alone, the suite ran
 // against whatever the shell pointed at: with CAREER_OPS_ROOT exported the way
@@ -145,7 +157,11 @@ pinSandboxDataRoot();
  * @returns {NodeJS.ProcessEnv}
  */
 export function ownRootEnv(extra = {}) {
+<<<<<<< HEAD
   return { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: '', CAREER_OPS_PDF_SHARED: '', ...extra };
+=======
+  return { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: '', ...extra };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 let realRootChecked = false;
@@ -225,6 +241,7 @@ export function isolatedBatchStatePath(additionsDir) {
 // option still wins, and a removal that keeps failing still throws. Same
 // wrapper test-all.mjs applies to its own call sites (#3066), shared so the
 // suites under tests/ cannot drift from it.
+<<<<<<< HEAD
 export const rmSync = (target, opts = {}) => {
   // A junction (or directory symlink) reports itself as a directory, so
   // _rmSync treats it as a real directory and throws ERR_FS_EISDIR instead of
@@ -255,6 +272,9 @@ export const rmSync = (target, opts = {}) => {
 };
 
 const TRANSIENT_UNLINK_ERRORS = new Set(['EBUSY', 'EMFILE', 'ENFILE', 'ENOTEMPTY', 'EPERM']);
+=======
+export const rmSync = (target, opts = {}) => _rmSync(target, { maxRetries: 10, retryDelay: 100, ...opts });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * The per-script budget run() applies when a caller does not override it.
@@ -269,6 +289,7 @@ const TRANSIENT_UNLINK_ERRORS = new Set(['EBUSY', 'EMFILE', 'ENFILE', 'ENOTEMPTY
  */
 export const DEFAULT_SCRIPT_TIMEOUT_MS = 30_000;
 
+<<<<<<< HEAD
 /**
  * How many times DEFAULT_SCRIPT_TIMEOUT_MS test-all.mjs gives a `node:test`
  * suite, which spawns child processes per test and shares the machine with
@@ -300,6 +321,8 @@ export function nodeTestBudgetMs(rel) {
   return DEFAULT_SCRIPT_TIMEOUT_MS * NODE_TEST_BUDGET_FACTOR * (SLOW_NODE_TEST_MULTIPLIER.get(rel.replace(/\\/g, '/')) ?? 1);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 let passed = 0;
 let failed = 0;
 let warnings = 0;
@@ -400,6 +423,7 @@ export function results() { return { passed, failed, warnings }; }
  * @param {{passed?: number, failed?: number, warnings?: number}} counts - A results() snapshot from a child.
  * @returns {void}
  */
+<<<<<<< HEAD
 export function absorbResults({ passed: p = 0, failed: f = 0, warnings: w = 0, failures: list = [] } = {}, suite = null) {
   passed += p;
   failed += f;
@@ -409,6 +433,12 @@ export function absorbResults({ passed: p = 0, failed: f = 0, warnings: w = 0, f
   for (const entry of Array.isArray(list) ? list : []) {
     recordFailure({ suite: entry?.suite ?? suite, msg: String(entry?.msg ?? ''), detail: Array.isArray(entry?.detail) ? entry.detail.map(String) : [] });
   }
+=======
+export function absorbResults({ passed: p = 0, failed: f = 0, warnings: w = 0 } = {}) {
+  passed += p;
+  failed += f;
+  warnings += w;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -451,8 +481,11 @@ export function absorbResults({ passed: p = 0, failed: f = 0, warnings: w = 0, f
  */
 export async function importSuiteContained(file, rel) {
   const before = results();
+<<<<<<< HEAD
   const outerSuite = currentSuite;
   currentSuite = rel;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   try {
     await import(pathToFileURL(file).href);
   } catch (err) {
@@ -465,7 +498,10 @@ export async function importSuiteContained(file, rel) {
       if (line.trim()) console.log(`      ${line.trim()}`);
     }
   } finally {
+<<<<<<< HEAD
     currentSuite = outerSuite;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // A suite that sealed git (sealProcessGitEnv) hands the environment back,
     // so the suites after it in this process do not inherit the seal.
     if (unsealGitEnv) {
@@ -496,13 +532,19 @@ export function finish() {
   // that was already being computed and thrown away.
   const runnerFailed = Boolean(process.exitCode);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Before the summary, so a run that wrote to the developer's data cannot
   // print "All tests passed" above the line that says it did (#5113).
   const drift = realDataRootDrift();
   if (drift) fail(drift.join('\n     '));
+<<<<<<< HEAD
   reportFailures();
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   console.log('\n' + '='.repeat(50));
   console.log(`📊 Results: ${passed} passed, ${failed} failed, ${warnings} warnings`
     + (runnerFailed ? ' — plus failures in a discovered node:test suite (see above)' : ''));
@@ -841,12 +883,24 @@ export { describeSpawn } from './helpers/describe-spawn.mjs';
 =======
  * @returns {{status: number|null, signal: string|null, stdout: string, stderr: string}|null}
  */
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// describeSpawn lives in helpers/describe-spawn.mjs and is re-exported here so
+// the 410 tests that already import from this file can reach it. It is a
+// SEPARATE module because importing this one is not free: the lines above set
+// process.env.CAREER_OPS_TRACKER, call pinSandboxDataRoot() and register an
+// 'exit' hook. A test that does not already depend on that must be able to
+// describe a failed child without inheriting it.
+export { describeSpawn } from './helpers/describe-spawn.mjs';
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export function lastRunFailure() {
   return lastFailure;
 }
 
 /**
+<<<<<<< HEAD
 <<<<<<< HEAD
  * How a failed run() ended, in the words a CI line should use.
  *
@@ -912,6 +966,8 @@ function matchesExpected(text, expected) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Today as `YYYY-MM-DD` in UTC — the form the scripts under test emit from
  * their own `today()`.
  *
@@ -1004,13 +1060,19 @@ export function runAcrossLocalDay(cmd, args = [], opts = {}) {
 }
 
 /**
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * The last failure rendered for interpolation into a failure message, or an
  * empty string when nothing has failed, so a caller can append it
  * unconditionally without changing its message on the success path.
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Over-long streams keep BOTH ENDS rather than the head. A failing script's
  * diagnostic line can be at either end: an early case that blew up, or — for
  * the suites here, which print a tick per assertion — the `Results:` summary
@@ -1022,8 +1084,11 @@ export function runAcrossLocalDay(cmd, args = [], opts = {}) {
  * windows-latest failure of its §7 cut off mid-word one assertion short of §8's
  * verdict — the assertion added specifically to attribute that failure (#3035).
  *
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {number} [maxChars=2000] - Per-stream cap, keeping a runaway log readable.
  * @returns {string}
  */
@@ -1032,6 +1097,9 @@ export function formatRunFailure(maxChars = 2000) {
   const clip = (s) => {
     const t = String(s ?? '').trim();
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!t || t.length <= maxChars) return t;
     // The marker's own width comes OUT of the budget rather than on top of it,
     // so maxChars is a promise about the string this returns. (Appending the
@@ -1058,10 +1126,13 @@ export function formatRunFailure(maxChars = 2000) {
     const head = budget >= 2 ? Math.max(1, Math.floor(budget * 0.35)) : 0;
     const tail = budget - head;
     return `${t.slice(0, head)}${mark(t.length - budget)}${t.slice(t.length - tail)}`;
+<<<<<<< HEAD
 =======
     if (!t) return '';
     return t.length > maxChars ? `${t.slice(0, maxChars)}\n    ... (${t.length - maxChars} more chars)` : t;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
   const parts = [` (exit ${lastFailure.status ?? 'null'}${lastFailure.signal ? `, signal ${lastFailure.signal}` : ''})`];
   const out = clip(lastFailure.stdout);
@@ -1080,6 +1151,7 @@ export function formatRunFailure(maxChars = 2000) {
 export function fileExists(path) { return existsSync(join(ROOT, path)); }
 
 /**
+<<<<<<< HEAD
 <<<<<<< HEAD
  * Every TRACKED file under `dir` whose basename matches `match`.
  *
@@ -1598,35 +1670,528 @@ export function linkNodeModules(destDir, root = ROOT, { link } = {}) {
   return null;
 =======
  * Recursively collect files under `dir` whose basename matches `match`.
+=======
+ * Every TRACKED file under `dir` whose basename matches `match`.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
- * Deterministic by construction: entries are sorted lexicographically at every
- * level, so the result is identical on every run and every OS — the same
- * property test-all.mjs's own `tests/` discovery relies on (#1440).
+ * Enumerated through lib/mjs-files.mjs (#3890), not a private walk. This used
+ * to recurse the working tree with a skip-list its one caller passed in
+ * (`node_modules`, `.next`, `.git`, `out`, `dist`, `coverage`) — the same
+ * hand-maintained shape #3419 removed from the syntax gate, and the same silent
+ * narrowing: a suite added under a directory somebody forgot to un-skip never
+ * enters the guard, and the run is exactly as green as one that read it. Git
+ * already knows which of those trees is repository content, so the skip-list
+ * parameter is gone rather than reproduced here.
+ *
+ * That also retires the `isNestedCheckout` guard this walk used to need, and
+ * retires it rather than losing it: a name-matching skip-list never fired on a
+ * linked worktree, which marks itself with a `.git` FILE, so the walk descended
+ * into a whole second checkout of this repository (#3499, #3762). Nothing in
+ * that second checkout is tracked HERE, so the index cannot name it — the
+ * hazard is gone by construction instead of by a rule each walker remembers.
+ *
+ * Deterministic by construction (sorted), which is the property test-all.mjs's
+ * own `tests/` discovery relies on (#1440).
  *
  * A missing `dir` yields `[]` rather than throwing, so the caller reports its
- * own contract failure (e.g. "discovery is empty") instead of the run dying
- * mid-traversal with an ENOENT that says nothing about what was expected.
+ * own contract failure (e.g. "discovery is empty") instead of the run dying on
+ * an ENOENT that says nothing about what was expected. A `dir` that EXISTS but
+ * that git can see nothing in is a different thing entirely — that is a scan
+ * that could not look, and trackedFiles throws rather than let it read as a
+ * clean sweep.
  *
- * @param {string} dir - Absolute directory to walk.
- * @param {RegExp} match - Tested against each entry's basename.
- * @param {Set<string>} [skipDirs] - Directory names never descended into.
- * @returns {string[]} Absolute paths, parents before children.
+ * @param {string} dir - Absolute directory inside a git working tree.
+ * @param {RegExp} match - Tested against each tracked file's basename.
+ * @returns {string[]} Absolute paths, lexicographically sorted.
  */
-export function walkFiles(dir, match, skipDirs = new Set()) {
+export function walkFiles(dir, match) {
   if (!existsSync(dir)) return [];
-  const out = [];
-  const entries = readdirSync(dir, { withFileTypes: true })
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  for (const entry of entries) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (!skipDirs.has(entry.name)) out.push(...walkFiles(full, match, skipDirs));
-    } else if (match.test(entry.name)) {
-      out.push(full);
+  return trackedFiles(dir, (rel) => match.test(basename(rel)));
+}
+
+/**
+ * Directory of the installation of `pkgName` that Node's bare-specifier lookup
+ * would find from `fromDir`, or null when there is none.
+ *
+ * Walks the same way Node does: `<dir>/node_modules/<pkgName>` for `fromDir`
+ * and then each ancestor up to the filesystem root, nearest first, skipping any
+ * `<dir>` that is itself named `node_modules` (Node never looks for
+ * `node_modules/node_modules`). A candidate counts only if it holds a
+ * package.json, so an empty or half-removed directory is not mistaken for an
+ * installation. Walked by hand rather than through
+ * `require.resolve('<pkg>/package.json')`, which a package's `exports` map is
+ * allowed to refuse.
+ *
+ * @param {string} pkgName - Package name, scoped names included (`@scope/name`).
+ * @param {string} [fromDir=ROOT] - Directory the lookup starts from.
+ * @returns {string|null} The package directory, or null if not installed.
+ */
+export function findInstalledPackage(pkgName, fromDir = ROOT) {
+  let dir = resolve(fromDir);
+  for (;;) {
+    if (basename(dir) !== 'node_modules') {
+      const candidate = join(dir, 'node_modules', pkgName);
+      if (existsSync(join(candidate, 'package.json'))) return candidate;
+    }
+    const parent = dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
+  }
+}
+
+/**
+ * Copy an installed package into `dest` together with the packages it depends
+ * on, so the copy can load them from where it now sits.
+ *
+ * A LINKED package needs none of this: Node resolves a module's imports from
+ * its real location, so everything installed beside the original is still in
+ * reach. A COPY has only its own directory. Copying js-yaml alone leaves it
+ * unable to find argparse; the sandbox then dies with ERR_MODULE_NOT_FOUND,
+ * which reads as a failure of whatever the suite was testing.
+ *
+ * Each dependency is resolved the way Node would resolve it for the original
+ * (findInstalledPackage from the package's real path) and placed in the copy's
+ * own `node_modules`, the first place Node looks from there, so two packages
+ * that need different versions of a third cannot collide. One that is installed
+ * nowhere is skipped: the original could not load it either (an optional
+ * dependency for another platform). One already inside the package came along
+ * with the copy. `chain` stops a dependency cycle from recursing forever; the
+ * member it skips is an ancestor directory of the copy, where Node finds it.
+ *
+ * @param {string} source - The installed package directory.
+ * @param {string} dest - Where the copy goes.
+ * @param {Set<string>} [chain] - Real paths of the packages being copied above this one.
+ * @returns {void}
+ */
+function copyPackageWithDependencies(source, dest, chain = new Set()) {
+  // The real directory, not a link to it: a package manager may install a
+  // package as a symlink, and copying that would recreate the link this
+  // fallback exists because we could not make.
+  const real = realpathSync(source);
+  cpSync(real, dest, { recursive: true });
+  const within = new Set(chain).add(real);
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(join(real, 'package.json'), 'utf-8'));
+  } catch {
+    return;
+  }
+  // Peers too. A package imports its peer like any other dependency, and npm
+  // installs the peer beside it, so the original resolves it from its own
+  // location and a copy that left it behind does not.
+  for (const name of Object.keys({ ...manifest.peerDependencies, ...manifest.optionalDependencies, ...manifest.dependencies })) {
+    const installed = findInstalledPackage(name, real);
+    if (installed === null) continue;
+    const depReal = realpathSync(installed);
+    if (depReal.startsWith(real + sep) || within.has(depReal)) continue;
+    copyPackageWithDependencies(depReal, join(dest, 'node_modules', name), within);
+  }
+}
+
+/**
+ * Put one installed package at `<nodeModulesDir>/<pkgName>`: a link when the
+ * platform allows one, otherwise a copy that carries its dependencies.
+ *
+ * 'junction' is ignored on POSIX, and on Windows it is the one link type
+ * granted without Developer Mode or elevation -- the privilege whose absence
+ * aborted a whole suite in #2828. The copy is the last resort.
+ *
+ * @param {string} nodeModulesDir - The sandbox's `node_modules` (created if absent).
+ * @param {string} pkgName - Package name, scoped names included.
+ * @param {string} source - The installed package directory.
+ * @param {(target: string, path: string, type: string) => void} [link] - Link
+ *   primitive; a test passes one that throws to exercise the copy.
+ * @returns {string} Path to the package inside the sandbox.
+ */
+function placePackage(nodeModulesDir, pkgName, source, link = symlinkSync) {
+  const dest = join(nodeModulesDir, pkgName);
+  mkdirSync(dirname(dest), { recursive: true });
+  try {
+    link(source, dest, 'junction');
+  } catch {
+    copyPackageWithDependencies(source, dest);
+  }
+  return dest;
+}
+
+/**
+ * Make one of the repo's own dependencies resolvable from a sandbox Node cannot
+ * reach `ROOT/node_modules` from.
+ *
+ * The PDF sandboxes are created under `ROOT/output` and run a copy of
+ * generate-pdf.mjs, whose siblings theme-style.mjs and tracker-utils.mjs both
+ * `import * as yaml from 'js-yaml'`. That specifier resolves by walking parent
+ * directories up into `ROOT/node_modules`, and the walk starts from the
+ * importer's REALPATH, because --preserve-symlinks is off by default. On a
+ * checkout whose `output/` is symlinked out of the repo -- the layout people
+ * adopt as the manual workaround for #524 -- the walk begins outside the repo,
+ * never reaches `ROOT/node_modules`, and every spawned script dies with
+ * ERR_MODULE_NOT_FOUND before parsing a single argument. The suite then reports
+ * 20 behaviour regressions in assertions that never ran (#3165).
+ *
+ * Relocating those sandboxes to `tmpdir()` does NOT fix this: tmpdir is outside
+ * the repo too. They work today only because `ROOT/output` happens to be
+ * physically inside it, which is the assumption worth removing rather than
+ * relocating. Linking the package into the sandbox's own `node_modules` --
+ * beside the `playwright` stub each sandbox already writes there -- makes the
+ * sandbox self-sufficient wherever it physically lives.
+ *
+ * The package is taken from wherever Node would resolve it for the repo, not
+ * from `ROOT/node_modules` specifically. A git worktree (for example one under
+ * `.claude/worktrees/<name>`) usually has no `node_modules` of its own: the
+ * scripts under test import fine there because Node walks up into the main
+ * checkout's `node_modules`, so insisting on `ROOT/node_modules` failed every
+ * suite that links a package while the code it tests resolved without trouble.
+ *
+ * @param {string} sandboxDir - Sandbox root; its `node_modules/` is created if absent.
+ * @param {string} pkgName - Package name, as it would be imported from the repo root.
+ * @returns {string} Path to the package as seen from inside the sandbox.
+ */
+export function linkRepoPackage(sandboxDir, pkgName) {
+  const dest = join(sandboxDir, 'node_modules', pkgName);
+  if (existsSync(dest)) return dest;
+  const source = findInstalledPackage(pkgName);
+  if (source === null) {
+    throw new Error(`linkRepoPackage: ${pkgName} is not installed in any node_modules from ${ROOT} upward -- run npm install`);
+  }
+  return placePackage(join(sandboxDir, 'node_modules'), pkgName, source);
+}
+
+/**
+ * Source with its comments blanked, for a structural check that greps a file
+ * for a call or a guard it has to contain.
+ *
+ * A regex cannot tell code from a comment that mentions it, so a suite that
+ * only documents the construct -- or a revert that comments one out instead of
+ * deleting it -- satisfies a raw grep and the check goes vacuous. Shared, so
+ * every suite that pins a caller structurally strips the same way.
+ *
+ * The line-comment pass cannot see strings, so `"a//b"` loses everything after
+ * the `//`, including any real call later on that line. Use this only where
+ * losing the rest of such a line is acceptable. A scan that must keep code next
+ * to a string holding comment-like text should use `codeMask` and `isCodeRange`.
+ *
+ * @param {string} source - JavaScript source text.
+ * @returns {string} The same source without block and line comments.
+ */
+export function stripJsComments(source) {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
+/**
+ * Whether the `/` at `i` opens a regex literal rather than being division.
+ *
+ * The classic heuristic — look at the last significant token before it. A regex
+ * can only appear where a VALUE is expected, so an operator, an opening
+ * bracket, a comma, a semicolon or a value-position keyword before it means
+ * regex; an identifier, a number or a closing paren/bracket means division.
+ * `}` is genuinely ambiguous (block end vs object literal end) and is read as
+ * regex, the usual choice: over-reading here masks a few characters, while
+ * under-reading lets a regex's contents open a phantom string frame, which is
+ * the failure that hides code.
+ */
+export function startsRegex(src, i) {
+  let j = i - 1;
+  while (j >= 0 && /\s/.test(src[j])) j--;
+  if (j < 0) return true;
+  const prev = src[j];
+  if ('=(,:[!&|?{};+-*%~^<>'.includes(prev)) return true;
+  // A `)` normally ends an expression, so `/` after it is division — except
+  // when it closes a CONTROL condition, where a statement (and so a regex) may
+  // follow: `if (enabled) /"/.test(value);`. Walk back to the matching `(` and
+  // look at the keyword in front of it.
+  if (prev === ')') {
+    let depth = 0;
+    let k = j;
+    for (; k >= 0; k--) {
+      if (src[k] === ')') depth++;
+      else if (src[k] === '(' && --depth === 0) break;
+    }
+    if (k < 0) return false;
+    let w = k - 1;
+    while (w >= 0 && /\s/.test(src[w])) w--;
+    let e = w;
+    while (w >= 0 && /[A-Za-z0-9_$]/.test(src[w])) w--;
+    return ['if', 'while', 'for', 'switch', 'catch', 'with'].includes(src.slice(w + 1, e + 1));
+  }
+  if (/[A-Za-z0-9_$]/.test(prev)) {
+    let k = j;
+    while (k >= 0 && /[A-Za-z0-9_$]/.test(src[k])) k--;
+    const word = src.slice(k + 1, j + 1);
+    // Every name below is also a legal PROPERTY name, and `obj.return / 7` is
+    // division. Read as a regex, it runs to the next `/` and masks whatever
+    // follows -- and this scan's failure direction is a silent pass, so masked
+    // code reads as a clean repo. A preceding `.` (or `?.`) settles it.
+    if (k >= 0 && src[k] === '.') return false;
+    // `throw` and `default` were absent until this function became shared. Both
+    // take an operand, so `throw /x/` and `export default /x/` are regexes; read
+    // as division, a quote inside one opens a phantom string that masks the
+    // lines after it. That is the exact failure the docblock above calls the
+    // unsafe direction, and the raw-link scan's failure direction is a silent
+    // pass, so a masked line reads as a clean repo.
+    return ['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void',
+      'case', 'do', 'else', 'yield', 'await', 'throw', 'default'].includes(word);
+  }
+  return false;
+}
+
+/**
+ * A per-character map of which positions in `src` are CODE — string and
+ * template TEXT and comments are not, but a template's `${...}` substitution
+ * is, recursively.
+ *
+ * Not a JavaScript lexer, and deliberately not one: `test-all.mjs` states the
+ * suite runs "on a fresh clone with only Node", so there is no parser
+ * dependency available to a test here. This covers the constructs a
+ * scan-history call is actually written with — the status string argument
+ * (`'added'`, `'skipped_title'`), a commented-out call, and the template-string
+ * child snippet the repo already uses to drive these writers
+ * (web/src/lib/core/pipeline.ts builds one).
+ *
+ * Regex literals are NOT distinguished from division. A `/.../ ` argument to
+ * appendToScanHistory would make the gate fail LOUDLY, which is the safe
+ * direction for a sentinel and a signal to revisit this — never a silent pass.
+ *
+ * @param {string} src
+ * @returns {boolean[]} isCode[i] for every index in src.
+ */
+export function codeMask(src) {
+  const mask = new Array(src.length).fill(true);
+  // Bottom frame is the file itself. A `${` pushes a code frame whose parent is
+  // the template it interpolates into; `braces` tracks object/block nesting so
+  // the `}` that CLOSES the substitution is told apart from an inner one.
+  const stack = [{ template: false, braces: 0 }];
+  let i = 0;
+
+  while (i < src.length) {
+    const top = stack[stack.length - 1];
+    const c = src[i];
+    const n = src[i + 1];
+
+    if (top.template) {
+      if (c === '\\') { mask[i++] = false; if (i < src.length) mask[i++] = false; continue; }
+      if (c === '`') { mask[i++] = false; stack.pop(); continue; }
+      if (c === '$' && n === '{') {
+        mask[i++] = false;
+        mask[i++] = false;
+        stack.push({ template: false, braces: 0 });
+        continue;
+      }
+      mask[i++] = false;
+      continue;
+    }
+
+    if (c === '/' && n === '/') {
+      while (i < src.length && src[i] !== '\n') mask[i++] = false;
+      continue;
+    }
+    if (c === '/' && n === '*') {
+      const close = src.indexOf('*/', i + 2);
+      const stop = close === -1 ? src.length : close + 2;
+      while (i < stop) mask[i++] = false;
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      mask[i++] = false;                                  // opening quote
+      while (i < src.length) {
+        if (src[i] === '\\') { mask[i++] = false; if (i < src.length) mask[i++] = false; continue; }
+        const closing = src[i] === c;
+        mask[i++] = false;
+        if (closing) break;
+      }
+      continue;
+    }
+    if (c === '`') { mask[i++] = false; stack.push({ template: true }); continue; }
+    if (c === '/' && startsRegex(src, i)) {
+      // A regex literal's contents are DATA. Not masking them let a quote or a
+      // backtick inside one open a phantom string or template frame that then
+      // swallowed real code — scan-hn.mjs carries `/```yaml|```/g`, six
+      // backticks, which is that hazard live in a writer file today.
+      mask[i++] = false;                                  // opening slash
+      let inClass = false;
+      while (i < src.length) {
+        const ch = src[i];
+        if (ch === '\\') { mask[i++] = false; if (i < src.length) mask[i++] = false; continue; }
+        if (ch === '\n') break;                            // unterminated; stop rather than run away
+        if (ch === '[') inClass = true;
+        else if (ch === ']') inClass = false;
+        else if (ch === '/' && !inClass) { mask[i++] = false; break; }
+        mask[i++] = false;
+      }
+      while (i < src.length && /[a-z]/.test(src[i])) mask[i++] = false;   // flags
+      continue;
+    }
+    if (c === '{') { top.braces++; i++; continue; }
+    if (c === '}') {
+      const closesSubstitution = top.braces === 0 && stack.length > 1 && stack[stack.length - 2].template;
+      if (closesSubstitution) { mask[i++] = false; stack.pop(); continue; }
+      if (top.braces > 0) top.braces--;
+      i++;
+      continue;
+    }
+    i++;
+  }
+  return mask;
+}
+
+/** Whether every character of `src.slice(from, to)` is code. */
+export const isCodeRange = (isCode, from, to) => isCode.slice(from, to).every(Boolean);
+
+/**
+ * Give a sandbox the packages a checkout with no `node_modules` of its own
+ * actually runs on, one link per package.
+ *
+ * A git worktree (for example one under `.claude/worktrees/<name>`) usually has
+ * no `node_modules`: its scripts import fine because Node walks up into the
+ * main checkout's tree. Each package `<root>/package.json` declares is resolved
+ * the way those scripts resolve it (findInstalledPackage, nearest first) and
+ * linked into the sandbox's own `node_modules` from wherever it was found.
+ *
+ * Per package, not one link to "the" inherited tree, because there may be more
+ * than one: Node resolves each specifier separately, so js-yaml can come from a
+ * nearer ancestor and undici from a farther one. A single link to the nearer
+ * tree left the sandbox unable to load the second package while the worktree
+ * loaded both, which is the false failure this fallback exists to remove.
+ *
+ * Keyed on the declared dependencies rather than on whatever `node_modules`
+ * sits on the way up, because an unrelated one is easy to have there (a stray
+ * `~/node_modules` above a fresh clone). Nothing declared, or none of it
+ * installed anywhere above, is therefore "not installed". A package.json that
+ * is there and cannot be read is a different fault with a different remedy, and
+ * is reported as itself: `npm ci` does not fix a manifest that does not parse.
+ *
+ * @param {string} destDir - Sandbox directory to receive `node_modules/`.
+ * @param {string} root - Checkout whose own `node_modules` is absent.
+ * @param {Function} [link] - Link primitive, passed through to placePackage.
+ * @returns {string|null} null once linked; otherwise why it could not be.
+ */
+function linkInheritedDependencies(destDir, root, link) {
+  const manifestPath = join(root, 'package.json');
+  let names = [];
+  let text = null;
+  try {
+    text = readFileSync(manifestPath, 'utf-8');
+  } catch (err) {
+    // Absent is the ordinary case (a fixture directory, a bare clone of
+    // something else) and means "declares nothing". Anything else is a manifest
+    // that exists and could not be read.
+    if (err.code !== 'ENOENT' && err.code !== 'ENOTDIR') {
+      return `package.json at ${manifestPath} is unreadable (${err.code})`;
     }
   }
+<<<<<<< HEAD
   return out;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (text !== null) {
+    try {
+      const declared = JSON.parse(text)?.dependencies;
+      if (declared && typeof declared === 'object' && !Array.isArray(declared)) names = Object.keys(declared);
+    } catch (err) {
+      return `package.json at ${manifestPath} is not valid JSON (${err.message})`;
+    }
+  }
+  const found = names
+    .map((name) => [name, findInstalledPackage(name, root)])
+    .filter(([, dir]) => dir !== null);
+  if (found.length === 0) {
+    return `node_modules is not installed at ${root} or in a parent directory -- run \`npm ci\` there`;
+  }
+  const nodeModules = join(destDir, 'node_modules');
+  for (const [name, dir] of found) placePackage(nodeModules, name, dir, link);
+  return null;
+}
+
+/**
+ * Link the repository's whole installed dependency tree into a sandbox
+ * directory, so a script copied out of the repo can still resolve its package
+ * imports.
+ *
+ * Checking and linking are one operation on purpose. symlinkSync succeeds
+ * against a target that does not exist, so a separate check is one a call site
+ * can forget. The link is then created dangling, the sandboxed script dies with
+ * ERR_MODULE_NOT_FOUND, and the section's own catch reports that as a crash of
+ * whatever it was testing. The suite is designed to run on a fresh clone with
+ * only Node (see the file header), where an absent tree is the expected state,
+ * so the caller is handed a reason to report and skip on instead of a broken
+ * sandbox.
+ *
+ * A git worktree is not that state, though it looks like it: `join(root,
+ * 'node_modules')` does not exist there either, while test-all.mjs and every
+ * script under test resolve their packages through the parent checkout's tree
+ * by Node's upward walk. Reporting "not installed" there skipped (or, where the
+ * caller throws on the reason, failed) suites whose dependencies were one
+ * directory up. So when `root` has no tree of its own, the packages it
+ * inherits are linked instead, one by one (linkInheritedDependencies), the
+ * same position linkRepoPackage takes for a single package. The sandbox's
+ * `node_modules` is then a real directory holding those links, not one link.
+ *
+ * 'junction' on Windows, because a directory symlink needs
+ * SeCreateSymbolicLinkPrivilege, which a normal shell lacks unless Developer
+ * Mode is on. Junctions need no privilege, and the two constraints they add are
+ * already met: the target is absolute and is a directory on a local volume. The
+ * type argument is ignored off Windows.
+ *
+ * @param {string} destDir - Sandbox directory to receive the node_modules link.
+ * @param {string} [root=ROOT] - Repository root whose installed tree is linked:
+ *   its own `node_modules`, or the packages it inherits from parent directories.
+ * @param {{link?: Function}} [options] - `link` replaces the link primitive for
+ *   the inherited packages; a test passes one that throws to exercise the copy.
+ * @returns {string|null} null once linked; otherwise why it could not be.
+ */
+export function linkNodeModules(destDir, root = ROOT, { link } = {}) {
+  const target = join(root, 'node_modules');
+  try {
+    let stats;
+    try {
+      stats = statSync(target);
+    } catch (err) {
+      // Only an ABSENT own tree falls back to the inherited packages. Anything
+      // that is there and cannot be used (a loop, no permission) is still
+      // reported as itself below, never papered over with a parent's tree.
+      if (err.code !== 'ENOENT' && err.code !== 'ENOTDIR') throw err;
+      return linkInheritedDependencies(destDir, root, link);
+    }
+    // isDirectory, because statSync succeeds on a regular FILE standing where the
+    // tree belongs. Without this an executable one links cleanly and the sandbox
+    // gets a symlink to a file, which is the broken sandbox this function exists
+    // to refuse. The message says what it is rather than calling it unreadable.
+    if (!stats.isDirectory()) {
+      return `node_modules at ${target} is not a directory`;
+    }
+    // Traverse permission, not read permission, is what resolution needs, and
+    // statSync alone proves neither: it succeeds on a directory the caller
+    // cannot enter. Measured here on 4 modes of a node_modules holding one
+    // package, importing it through a link:
+    //
+    //   mode  import  statSync  readdirSync  accessSync X_OK
+    //   0755  works   ok        ok           ok
+    //   0111  works   ok        EACCES       ok
+    //   0444  EACCES  ok        ok           EACCES
+    //   0000  EACCES  ok        EACCES       EACCES
+    //
+    // Node resolves a bare specifier by stat'ing paths under the directory
+    // rather than listing it, so `x` alone is enough and `r` alone is not.
+    // X_OK is the only probe that agrees with the import on all 4 rows;
+    // readdirSync disagrees on both of the interesting ones, skipping a tree
+    // that works and passing one that does not.
+    accessSync(target, constants.X_OK);
+  } catch (err) {
+    // statSync, because existsSync collapses EACCES and ELOOP into the same
+    // false an absent tree produces, and `npm ci` is the wrong advice for a
+    // tree that is there and unreadable. Both cases still skip: throwing here
+    // lands in the call site's catch, which is where the misattribution this
+    // function exists to prevent came from.
+    if (err.code === 'ENOENT' || err.code === 'ENOTDIR') {
+      return `node_modules is not installed at ${root} or in a parent directory -- run \`npm ci\` there`;
+    }
+    return `node_modules at ${target} is unreadable (${err.code})`;
+  }
+  symlinkSync(target, join(destDir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
+  return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 let bashCache = null;
@@ -2180,6 +2745,7 @@ export async function withLocalServerAs(publicOrigin, localOrigin, fn) {
   };
   try { return await fn(); } finally { globalThis.fetch = realFetch; }
 }
+<<<<<<< HEAD
 
 /**
  * Copy the committed employer registry (ROOT/employers) into `destDir/employers`,
@@ -2304,3 +2870,5 @@ function reportFailures() {
     console.log(`  (could not write the failure recap: ${err?.message ?? err})`);
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

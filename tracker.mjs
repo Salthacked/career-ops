@@ -43,7 +43,10 @@
  *   node tracker.mjs query [--status Applied] [--company acme] [--role designer] [--csv]
  *                          [--since 2026-01-01] [--min-score 4] [--id N] [--limit 20] [--json]
  *   node tracker.mjs history --id N             # status transitions: the ledger's, plus changes only a sync saw
+<<<<<<< HEAD
  *   node tracker.mjs history N                  # same read; one bare tracker number
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   node tracker.mjs export [--out FILE] [--force]  # inverse: applications.db → markdown (stdout by default)
  *                                               # --force: write even when columns would be dropped
  *   node tracker.mjs delete --num N [--dry-run] # remove one application row from applications.md + reindex
@@ -80,14 +83,26 @@ import { escapeFormulaCell } from './lib/tsv-formula-escape.mjs';
 =======
 import { readFileSync, copyFileSync, existsSync, mkdirSync, statSync } from 'fs';
 import { createHash } from 'crypto';
-import { dirname, resolve, join } from 'path';
-import { pathToFileURL } from 'url';
-import * as yaml from 'js-yaml';
-import { resolveColumns } from './tracker-parse.mjs';
+import { dirname, resolve, join, basename } from 'path';
+import { pathToFileURL, fileURLToPath } from 'url';
+import { format } from 'util';
+import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { loadYaml } from './lib/yaml-document.mjs';
 import {
-  canonicalizeTrackerPath, openTrackerTransaction, writeFileAtomic,
+  resolveColumns, detectColumns, isHeaderRow, isSeparatorRow, LEGACY_COLMAP, firstLinkTarget,
+} from './tracker-parse.mjs';
+import {
+  canonicalizeTrackerPath, openTrackerTransaction, writeFileAtomic, loadCanonicalStates,
 } from './tracker-utils.mjs';
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { parseStatusLog, foldObservations } from './funnel-velocity.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { validateFlags } from './lib/cli-flags.mjs';
+import { escapeFormulaCell } from './lib/tsv-formula-escape.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Where the derived SQLite index lives for a given tracker.
@@ -151,9 +166,12 @@ class TrackerExit extends Error {
 // variant of #3500: that one looked for this file under the data root, this one
 // looked for it under whatever directory the shell happened to be in.
 const CODEBASE_ROOT = dirname(fileURLToPath(import.meta.url));
+<<<<<<< HEAD
 // Debug-only timing output, gated behind CAREER_OPS_DEBUG=1 so normal runs are
 // unchanged and no new stderr appears for users.
 const DEBUG = process.env.CAREER_OPS_DEBUG === '1';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const STATES_PATH = join(CODEBASE_ROOT, 'templates/states.yml');
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |';
 const SEPARATOR = '|---|------|---------|------|-------|--------|-----|--------|-------|';
@@ -172,10 +190,15 @@ const SCHEMA_FIELDS = {
 // ensureFresh() rebuilds on a mismatch, so a db written before `extras` and
 // the stored header existed cannot serve an export that would silently drop
 // the columns it never captured. 3: status_events are rebuilt from the
+<<<<<<< HEAD
 // ledger and carry a `source` (#5555). 4: the comp_*, salary_* and pay_* columns
 // are filled from each report; an index a release without them re-synced is
 // stamped 3 with the columns present but empty.
 const SCHEMA_VERSION = '4';
+=======
+// ledger and carry a `source` (#5555).
+const SCHEMA_VERSION = '3';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Where a status_events row came from. Only 'ledger' rows are derived; the
 // other two exist because a sync saw them and nothing else recorded them.
@@ -210,6 +233,7 @@ async function loadSqlite(ctx) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 export function openDb(DatabaseSync, path = defaultDbPath()) {
   mkdirSync(dirname(path) || '.', { recursive: true });
   // No file yet, or an empty one: SQLite reads both as a database with no
@@ -220,6 +244,10 @@ export function openDb(DatabaseSync, path = defaultDbPath()) {
   } catch (err) {
     isNewDb = err?.code === 'ENOENT';
   }
+=======
+export function openDb(DatabaseSync, path = defaultDbPath()) {
+  mkdirSync(dirname(path) || '.', { recursive: true });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const db = new DatabaseSync(path);
   // A schema step can throw against a db some other version or tool left
   // behind (an `applications` table without `status` fails the index below).
@@ -233,6 +261,7 @@ export function openDb(DatabaseSync, path = defaultDbPath()) {
     // once — and the default busy_timeout of 0 makes any overlap fail instantly.
     db.exec('PRAGMA busy_timeout = 5000');
     db.exec('PRAGMA foreign_keys = ON'); // SQLite ignores REFERENCES without this
+<<<<<<< HEAD
     // A new index gets its whole schema in ONE transaction. Run statement by
     // statement, the six below are six commits, and every commit flushes the
     // rollback journal and the database to disk: 18 to 24 synchronous flushes,
@@ -248,6 +277,8 @@ export function openDb(DatabaseSync, path = defaultDbPath()) {
     // transaction that began as a read. A throw before the COMMIT is rolled
     // back by the close in the catch below.
     if (isNewDb) db.exec('BEGIN IMMEDIATE');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     db.exec(`
       CREATE TABLE IF NOT EXISTS applications (
         id      INTEGER PRIMARY KEY,
@@ -281,11 +312,14 @@ export function openDb(DatabaseSync, path = defaultDbPath()) {
       CREATE INDEX IF NOT EXISTS idx_apps_company ON applications(company);
       CREATE INDEX IF NOT EXISTS idx_events_app ON status_events(app_id);
     `);
+<<<<<<< HEAD
     if (isNewDb) {
       // The pay columns join the one schema transaction; a new index has no rows to refill.
       migrateCompColumns(db);
       db.exec('COMMIT');
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // CREATE TABLE IF NOT EXISTS leaves a db built by an older version alone, so
     // a column added after the fact has to be migrated in explicitly. Cheap and
     // idempotent; the rows are refilled by the next sync either way.
@@ -302,6 +336,7 @@ export function openDb(DatabaseSync, path = defaultDbPath()) {
       db.exec("ALTER TABLE status_events ADD COLUMN source TEXT NOT NULL DEFAULT 'sync'");
       db.exec("UPDATE status_events SET source = 'tracker' WHERE id IN (SELECT MIN(id) FROM status_events GROUP BY app_id)");
     }
+<<<<<<< HEAD
     // Columns just added are empty, so the sync hash goes with them and the next
     // query resyncs. One transaction: a second opener waits out the lock and finds
     // the columns, and a crash cannot leave the columns added with the hash kept.
@@ -310,10 +345,13 @@ export function openDb(DatabaseSync, path = defaultDbPath()) {
       if (migrateCompColumns(db)) db.exec("DELETE FROM meta WHERE key = 'md_sha256'");
       db.exec('COMMIT');
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     db.close();
     throw err;
   }
+<<<<<<< HEAD
 =======
 export function openDb(DatabaseSync) {
   mkdirSync(dirname(DB_PATH) || '.', { recursive: true });
@@ -352,6 +390,8 @@ export function openDb(DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_events_app ON status_events(app_id);
   `);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return db;
 }
 
@@ -916,12 +956,18 @@ function reportDiagnostics(diag, ctx) {
 }
 
 function syncIndex(db, states, ctx) {
+<<<<<<< HEAD
   const rebuildStarted = performance.now();
   const { apps, diag, layout } = parseTracker(states, ctx);
   const parsedAt = performance.now();
   const ledger = readLedger(states, ctx);
   const timelines = foldObservations(ledger.observations);
   const ledgeredAt = performance.now();
+=======
+  const { apps, diag, layout } = parseTracker(states, ctx);
+  const ledger = readLedger(states, ctx);
+  const timelines = foldObservations(ledger.observations);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const observationsByNum = new Map();
   for (const obs of ledger.observations) {
     if (!observationsByNum.has(obs.num)) observationsByNum.set(obs.num, []);
@@ -932,19 +978,27 @@ function syncIndex(db, states, ctx) {
   // rebuild — it persists across syncs, keyed by id, so a wrong day is written
   // once and then sticks.
   const today = localToday();
+<<<<<<< HEAD
 
   // Taken before any report is read, so a report edited mid-sync reads as changed next time.
   const payProfile = readProfileTarget();
   const payInputs = payInputsHash(apps.map((a) => a.report), ctx.mdPath, payProfile);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   db.exec('BEGIN');
   db.exec('PRAGMA defer_foreign_keys = ON'); // full rebuild — FKs settle at commit
   try {
     db.exec('DELETE FROM applications');
+<<<<<<< HEAD
     const payCols = [...COMP_FIELDS, ...SALARY_COLUMNS];
     const insertApp = db.prepare(`INSERT INTO applications (id, pos, date, company, role, score, status, pdf, report, notes, extras, ${payCols.join(', ')}) VALUES (${Array(11 + payCols.length).fill('?').join(', ')})`);
     const payCtx = { profile: payProfile, mdPath: ctx.mdPath };
     for (const a of apps) insertApp.run(a.id, a.pos, a.date, a.company, a.role, a.score, a.status, a.pdf, a.report, a.notes, a.extras, ...payForReport(a.report, payCtx));
+=======
+    const insertApp = db.prepare('INSERT INTO applications (id, pos, date, company, role, score, status, pdf, report, notes, extras) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    for (const a of apps) insertApp.run(a.id, a.pos, a.date, a.company, a.role, a.score, a.status, a.pdf, a.report, a.notes, a.extras);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     // Status history, rebuilt per row from the ledger plus the observations
     // only a sync made (see buildStatusHistory). Rows that left the markdown
@@ -969,7 +1023,10 @@ function syncIndex(db, states, ctx) {
     setMeta.run('md_sha256', mdHash(ctx));
     setMeta.run('ledger_sha256', ledger.hash);
     setMeta.run('schema_version', SCHEMA_VERSION);
+<<<<<<< HEAD
     setMeta.run('pay_inputs_sha256', payInputs);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // The source layout, so export rebuilds this FILE rather than the default
     // skeleton: the header and separator it read, the lines around the table,
     // the lines inside it that no rebuilt table can hold, and the line ending.
@@ -989,11 +1046,14 @@ function syncIndex(db, states, ctx) {
     db.exec('ROLLBACK');
     throw err;
   }
+<<<<<<< HEAD
   const committedAt = performance.now();
   if (DEBUG) {
     ctx.error(`tracker.mjs sync: indexed ${apps.length} applications in ${Math.round(committedAt - rebuildStarted)}ms `
       + `(parse ${Math.round(parsedAt - rebuildStarted)}ms, ledger ${Math.round(ledgeredAt - parsedAt)}ms, write ${Math.round(committedAt - ledgeredAt)}ms)`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return { apps, diag, ledger };
 }
 
@@ -1041,12 +1101,17 @@ function ensureFresh(db, states, ctx) {
   // about. A version mismatch forces the rebuild that fills them in.
   const version = db.prepare('SELECT value FROM meta WHERE key = ?').get('schema_version');
   const ledger = db.prepare('SELECT value FROM meta WHERE key = ?').get('ledger_sha256');
+<<<<<<< HEAD
   // The pay columns also depend on each linked report and the profile's FX
   // rates, which the tracker hash does not see.
   const payInputs = db.prepare('SELECT value FROM meta WHERE key = ?').get('pay_inputs_sha256');
   if (synced && synced.value === mdHash(ctx) && version?.value === SCHEMA_VERSION
       && ledger?.value === readLedger(states, ctx).hash
       && payInputs?.value === payInputsHash(db.prepare('SELECT report FROM applications').all().map((r) => r.report), ctx.mdPath)) return;
+=======
+  if (synced && synced.value === mdHash(ctx) && version?.value === SCHEMA_VERSION
+      && ledger?.value === readLedger(states, ctx).hash) return;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ctx.error(`(index stale — resyncing from ${ctx.mdPath})`);
   syncIndex(db, states, ctx);
 }
@@ -1194,6 +1259,7 @@ async function query(args, ctx) {
   }
 }
 
+<<<<<<< HEAD
 // One tracker number: `--id N`, `--id=N`, or a single bare number. find.mjs and
 // set-status.mjs already take the bare form. A second token, or a number next
 // to --id, is a usage error so the wrong row is never printed.
@@ -1240,6 +1306,14 @@ async function history(args, ctx) {
   const DatabaseSync = await loadSqlite(ctx);
   const db = ctx.openDb(DatabaseSync);
   ensureFresh(db, loadStates(ctx), ctx);
+=======
+async function history(args, ctx) {
+  const DatabaseSync = await loadSqlite(ctx);
+  const db = ctx.openDb(DatabaseSync);
+  ensureFresh(db, loadStates(ctx), ctx);
+  const id = parseApplicationId(flagValue(args, '--id'));
+  if (id === null) { ctx.error('Error: history requires --id N (a positive integer)'); throw new TrackerExit(1); }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const app = db.prepare('SELECT * FROM applications WHERE id = ?').get(id);
   if (!app) { ctx.error(`Error: no application with id ${id}`); throw new TrackerExit(1); }
   ctx.log(`#${app.id} ${app.company} — ${app.role}`);
@@ -1270,6 +1344,9 @@ async function history(args, ctx) {
 // tracker at all when something genuinely cannot be placed.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** @param {string} raw - the `extras` JSON column. @returns {Object<number,string>} */
 function parseExtras(raw) {
   try {
@@ -1332,6 +1409,7 @@ function renderTable(rows, layout) {
   const fieldAt = new Map();
   for (const [field, dbField] of Object.entries(SCHEMA_FIELDS)) {
     if (colmap[field] != null) fieldAt.set(colmap[field], dbField);
+<<<<<<< HEAD
   }
 
   const width = labels.length;
@@ -1454,9 +1532,57 @@ async function exportMd(args) {
   if (outPath && existsSync(outPath) && statSync(outPath).isDirectory()) {
     console.error(`Error: --out ${outPath} is a directory — pass a file path.`);
     process.exit(1);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
-  const trackerPath = canonicalizeTrackerPath(MD_PATH);
+  const width = labels.length;
+  const unplaceable = new Set();
+  const sanitized = [];
+  const body = rows.map((r) => {
+    const extras = parseExtras(r.extras);
+    for (const key of Object.keys(extras)) {
+      if (Number(key) > width) unplaceable.add(Number(key));
+    }
+    const cells = [];
+    for (let i = 1; i <= width; i++) {
+      const field = fieldAt.get(i);
+      const value = field ? r[field] : extras[i] ?? '';
+      const rendered = cleanCell(value);
+      // A cell that had to be rewritten to survive as a table cell — a stray
+      // pipe folded into notes comes back as '│'. The VALUE changed, so a
+      // silent `--out` would edit the tracker; it belongs in the loss list
+      // like any other thing export cannot reproduce (PR #3794 review).
+      if (rendered !== String(value ?? '')) {
+        sanitized.push(`row #${r.id}, column ${i}${labels[i - 1] ? ` (${labels[i - 1]})` : ''}: "${value}" → "${rendered}"`);
+      }
+      cells.push(rendered);
+    }
+    return `| ${cells.join(' | ')} |`;
+  });
+
+  const separator = layout.separator
+    || (layout.header
+      ? `|${labels.map(l => '-'.repeat(Math.max(3, l.length + 2))).join('|')}|`
+      : SEPARATOR);
+
+  const dropped = [
+    ...[...unplaceable].sort((a, b) => a - b)
+      .map(i => `column ${i}${labels[i - 1] ? ` (${labels[i - 1]})` : ''}`),
+    ...sanitized,
+  ];
+  return { header, separator, body, dropped };
+}
+
+async function exportMd(args, ctx) {
+  const outPath = flagValue(args, '--out');
+  const force = args.includes('--force');
+  if (outPath && existsSync(outPath) && statSync(outPath).isDirectory()) {
+    ctx.error(`Error: --out ${outPath} is a directory — pass a file path.`);
+    throw new TrackerExit(1);
+  }
+
+  const trackerPath = canonicalizeTrackerPath(ctx.mdPath);
   const writesTracker = outPath
     ? canonicalizeTrackerPath(outPath) === trackerPath
     : false;
@@ -1465,33 +1591,62 @@ async function exportMd(args) {
     : null;
 
   try {
-    const DatabaseSync = await loadSqlite();
-    const db = openDb(DatabaseSync);
-    ensureFresh(db, loadStates());
+    const DatabaseSync = await loadSqlite(ctx);
+    const db = ctx.openDb(DatabaseSync);
+    ensureFresh(db, loadStates(ctx), ctx);
     const rows = db.prepare('SELECT * FROM applications ORDER BY pos').all();
-    const out = [
-      '# Applications Tracker',
-      '',
-      HEADER,
-      SEPARATOR,
-      ...rows.map(rowToMarkdown),
-      '',
-    ].join('\n');
+    const meta = db.prepare('SELECT key, value FROM meta').all()
+      .reduce((acc, m) => Object.assign(acc, { [m.key]: m.value }), {});
+    const layout = readLayout(meta);
+    // Rows below a second table's header were indexed against the FIRST
+    // table's columns, so rebuilding them here would move archived data into
+    // the active table under a header it never had. They are named instead.
+    const primary = layout.secondaryFrom == null ? rows : rows.slice(0, layout.secondaryFrom);
+    const secondary = layout.secondaryFrom == null ? [] : rows.slice(layout.secondaryFrom);
+    const { header, separator, body, dropped } = renderTable(primary, layout);
+    // The lines around the table are replayed verbatim; the ones inside it that
+    // no single rebuilt table can hold are reported instead, never invented.
+    const out = [...layout.prologue, header, separator, ...body, ...layout.epilogue]
+      .join(layout.eol);
+
+    const losses = [
+      ...dropped,
+      ...layout.interior.map(line => `line between table rows: ${line === '' ? '(blank)' : `"${line}"`}`),
+      ...secondary.map(r => `row #${r.id} (${r.company} — ${r.role}) belongs to a later table; the rebuilt one has no place for it`),
+    ];
+    // Never lose anything quietly. Worth reporting even though the rebuild above
+    // leaves `losses` empty for every file career-ops itself produces: it is
+    // what turns data loss into a decision the user makes.
+    if (losses.length) {
+      ctx.error(`Warning: ${losses.length} item(s) in ${ctx.mdPath} cannot be reproduced by export and will be dropped:`);
+      for (const d of losses) ctx.error(`  ${d}`);
+      ctx.error('Cells outside the declared header, and content between the first and last table row, have nowhere to go in a single rebuilt table.');
+    }
 
     if (!outPath) {
-      process.stdout.write(out);
+      ctx.stdout.write(out);
       return;
     }
     mkdirSync(dirname(outPath) || '.', { recursive: true });
-    // Never silently clobber — whatever was there is backed up first.
     const writeTarget = writesTracker ? trackerPath : outPath;
+    // Overwriting an existing file with a table known to be missing columns is
+    // the failure mode of #3703 — the .bak below makes it recoverable, but only
+    // for a user who was told there was something to recover.
+    if (losses.length && existsSync(writeTarget) && !force) {
+      ctx.error(`Refusing to overwrite ${outPath} — that would drop the item(s) listed above.`);
+      ctx.error('Re-run with --force if you have read the list and want the export anyway.');
+      // A return, never an exit: exiting here would skip the finally below and
+      // leave the tracker lock dir held until it goes stale.
+      return 1;
+    }
+    // Never silently clobber — whatever was there is backed up first.
     if (existsSync(writeTarget)) {
       copyFileSync(writeTarget, writeTarget + '.bak');
-      console.error(`Existing ${outPath} backed up to ${outPath}.bak`);
+      ctx.error(`Existing ${outPath} backed up to ${outPath}.bak`);
     }
     if (trackerTransaction) trackerTransaction.replace(out);
     else writeFileAtomic(outPath, out);
-    console.error(`Exported ${rows.length} applications to ${outPath}`);
+    ctx.error(`Exported ${body.length} applications to ${outPath}`);
   } finally {
     trackerTransaction?.close();
   }
@@ -1577,15 +1732,20 @@ async function reportFollowupNote(ctx, num, liveNums, wrap) {
 // web) orchestrate this script rather than editing applications.md directly.
 // The read and atomic replacement share merge-tracker's cross-process lock.
 <<<<<<< HEAD
+<<<<<<< HEAD
 async function deleteApp(args, ctx) {
 =======
 async function deleteApp(args) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+async function deleteApp(args, ctx) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const num = flagValue(args, '--num');
   if (!num) {
     ctx.error('Usage: node tracker.mjs delete --num <N> [--dry-run]   (remove one application row by its number)');
     throw new TrackerExit(1);
   }
+<<<<<<< HEAD
 <<<<<<< HEAD
   if (!existsSync(ctx.mdPath)) {
     ctx.error(`Error: ${ctx.mdPath} not found — nothing to delete.`);
@@ -1628,29 +1788,46 @@ async function deleteApp(args) {
   if (!existsSync(MD_PATH)) {
     console.error(`Error: ${MD_PATH} not found — nothing to delete.`);
     process.exit(1);
+=======
+  if (!existsSync(ctx.mdPath)) {
+    ctx.error(`Error: ${ctx.mdPath} not found — nothing to delete.`);
+    throw new TrackerExit(1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   if (args.includes('--dry-run')) {
-    const { removed, removedCount, report } = removeRowByNum(readFileSync(MD_PATH, 'utf-8'), num);
+    const { removed, removedCount, report } = removeRowByNum(readFileSync(ctx.mdPath, 'utf-8'), num);
     if (!removed) {
-      console.error(`No application numbered ${num} in ${MD_PATH}.`);
-      process.exit(1);
+      ctx.error(`No application numbered ${num} in ${ctx.mdPath}.`);
+      throw new TrackerExit(1);
     }
-    console.error(`Would remove application ${num} (${removedCount} row${removedCount > 1 ? 's' : ''}) from ${MD_PATH}.`);
-    if (report) console.error(`(report file would be orphaned: ${report})`);
+    ctx.error(`Would remove application ${num} (${removedCount} row${removedCount > 1 ? 's' : ''}) from ${ctx.mdPath}.`);
+    if (report) ctx.error(`(report file would be orphaned: ${report})`);
     return;
   }
 
-  const trackerTransaction = await openTrackerTransaction(MD_PATH);
+  const trackerTransaction = await openTrackerTransaction(ctx.mdPath);
 
   let removal;
+  // Beside the transaction's canonical path, not ctx.mdPath: a tracker reached
+  // through a symlink keeps its backup next to the real file.
+  const backupPath = `${trackerTransaction.path}.bak`;
   try {
-    removal = removeRowByNum(trackerTransaction.read(), num);
+    const before = trackerTransaction.read();
+    removal = removeRowByNum(before, num);
     if (!removal.removed) {
-      console.error(`No application numbered ${num} in ${MD_PATH}.`);
-      process.exitCode = 1;
-      return;
+      ctx.error(`No application numbered ${num} in ${ctx.mdPath}.`);
+      return 1;
     }
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // Backup first, from the bytes read inside the lock, like every other
+    // tracker writer (and this script's own `export`). A delete takes the
+    // row's status, report link and notes with it, and nothing else on disk
+    // holds them. If the backup cannot be written this throws and the row is
+    // not removed.
+    writeFileAtomic(backupPath, before);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     trackerTransaction.replace(removal.newContent);
   } finally {
     trackerTransaction.close();
@@ -1673,11 +1850,20 @@ async function deleteApp(args) {
   ctx.error(`Removed application ${num} (${removedCount} row${removedCount > 1 ? 's' : ''}) from ${ctx.mdPath} and reindexed.`);
   ctx.error(`Tracker as it was before the delete: ${backupPath}`);
   if (report) ctx.error(`Note: report file may now be orphaned — ${report}`);
+<<<<<<< HEAD
   await reportFollowupNote(ctx, num, trackerRowNums(before), (note) => `Note: ${note}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 const COMMANDS = { sync, query, history, export: exportMd, delete: deleteApp };
 
+<<<<<<< HEAD
+=======
+const TOP_LEVEL_USAGE = 'Usage: node tracker.mjs <sync|query|history|export|delete> [flags]\n'
+  + 'See the header comment of this file for examples, or docs/SCRIPTS.md.';
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Every flag each subcommand accepts, from the header comment (lines 24-32).
 // #4602: unvalidated flags let a mistyped `--dryrun` (missing the hyphen)
 // fall through `delete`'s `args.includes('--dry-run')` check unseen, so the
@@ -1704,7 +1890,10 @@ const SUBCOMMAND_FLAGS = {
     known: ['--id', '--help', '-h'],
     valueFlags: ['--id'],
     usage: 'Usage: node tracker.mjs history --id N\n'
+<<<<<<< HEAD
       + '  a bare number is the same read: node tracker.mjs history N\n'
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       + '  status transitions from status-log.tsv, plus changes only a sync saw',
   },
   export: {
@@ -1722,12 +1911,15 @@ const SUBCOMMAND_FLAGS = {
   },
 };
 
+<<<<<<< HEAD
 const TOP_LEVEL_USAGE = [
   'Usage: node tracker.mjs <sync|query|history|export|delete> [flags]',
   ...Object.values(SUBCOMMAND_FLAGS).map(({ usage }) => usage),
   'node tracker.mjs <command> --help prints one command. More examples: docs/SCRIPTS.md.',
 ].join('\n\n');
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Run one tracker.mjs command against the paths given, in-process.
  *
@@ -1810,6 +2002,7 @@ if (isMainModule(import.meta.url)) {
   // return the exit status and write only to the streams it was given.
   if (Object.hasOwn(SUBCOMMAND_FLAGS, command)) {
     const { known, valueFlags, usage } = SUBCOMMAND_FLAGS[command];
+<<<<<<< HEAD
     // requireOperand refuses `--company=` and a swallowed flag, but not an
     // empty string after the flag (a shell variable that expanded to
     // nothing). Read as absent, `query --company ""` dropped the filter and
@@ -1824,6 +2017,8 @@ if (isMainModule(import.meta.url)) {
       console.error(`Error: ${empty} requires a value`);
       process.exit(1);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // requireOperand: `query --company --json` must be a usage error, not an
     // unfiltered listing — no subcommand has a richer check of its own.
     validateFlags(args, known, usage, { valueFlags, requireOperand: true });

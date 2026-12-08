@@ -3,7 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+<<<<<<< HEAD
 import { closeSync, fstatSync, lstatSync, existsSync, mkdirSync, mkdtempSync, linkSync, openSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+=======
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,6 +38,7 @@ function payload(overrides = {}) {
   };
 }
 
+<<<<<<< HEAD
 function tsvWriteFails(real = { mkdirSync, mkdtempSync, linkSync, rmSync, openSync, closeSync, fstatSync, lstatSync, unlinkSync, writeFileSync }) {
   return {
     mkdirSync: real.mkdirSync,
@@ -46,12 +51,24 @@ function tsvWriteFails(real = { mkdirSync, mkdtempSync, linkSync, rmSync, openSy
     unlinkSync: real.unlinkSync,
     writeFileSync: real.writeFileSync,
     openSync(file, flags) {
+=======
+function tsvWriteFails(real = { mkdirSync, existsSync, unlinkSync, writeFileSync }) {
+  return {
+    mkdirSync: real.mkdirSync,
+    existsSync: real.existsSync,
+    unlinkSync: real.unlinkSync,
+    writeFileSync(file, data, enc) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (String(file).endsWith(".tsv")) {
         const err = new Error("tracker additions dir is not writable");
         err.code = "EACCES";
         throw err;
       }
+<<<<<<< HEAD
       return real.openSync(file, flags);
+=======
+      real.writeFileSync(file, data, enc);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     },
   };
 }
@@ -62,14 +79,22 @@ test("persist-evaluation-report --help prints usage and exits 0", () => {
     cwd: ROOT,
     encoding: "utf8",
   });
+<<<<<<< HEAD
   assert.equal(result.status, 0, describeSpawn(result));
+=======
+  assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stdout, /^Usage:/m);
 });
 
 test("persist-evaluation-report -h matches --help", () => {
   const long = spawnSync(process.execPath, [SCRIPT, "--help"], { cwd: ROOT, encoding: "utf8" });
   const short = spawnSync(process.execPath, [SCRIPT, "-h"], { cwd: ROOT, encoding: "utf8" });
+<<<<<<< HEAD
   assert.equal(short.status, 0, describeSpawn(short));
+=======
+  assert.equal(short.status, 0, short.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(short.stdout, long.stdout);
 });
 test("tracker addition builders in lib and web agree", async (t) => {
@@ -99,7 +124,11 @@ test("the script writes the report and the headed addition", () => {
       input: JSON.stringify(body),
       encoding: "utf8",
     });
+<<<<<<< HEAD
     assert.equal(result.status, 0, describeSpawn(result));
+=======
+    assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.deepEqual(JSON.parse(result.stdout), { ok: true });
     assert.equal(readFileSync(join(root, "reports", ROW.reportFile), "utf8"), body.markdown);
     assert.equal(readFileSync(join(root, "batch", "tracker-additions", "035-globex.tsv"), "utf8"), coreLine(ROW));
@@ -155,7 +184,11 @@ test("a failed addition write removes only the new report", () => {
   }
 });
 
+<<<<<<< HEAD
 test("a conflicting report save leaves its existing contents intact", () => {
+=======
+test("a failed addition write leaves a report that already existed", () => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const root = mkdtempSync(join(tmpdir(), "co-persist-report-"));
   const reportPath = join(root, "reports", ROW.reportFile);
   try {
@@ -164,13 +197,18 @@ test("a conflicting report save leaves its existing contents intact", () => {
     const result = writeEvaluationArtifacts(root, payload(), tsvWriteFails());
     assert.equal(result.ok, false);
     assert.equal(existsSync(reportPath), true);
+<<<<<<< HEAD
     assert.equal(readFileSync(reportPath, "utf8"), "already here\n");
+=======
+    assert.equal(readFileSync(reportPath, "utf8"), payload().markdown);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
 test("cleanup ignores ENOENT when the new report is already gone", () => {
+<<<<<<< HEAD
   const root = mkdtempSync(join(tmpdir(), "co-persist-enoent-"));
   try {
     const result = writeEvaluationArtifacts(root, payload(), {
@@ -202,4 +240,25 @@ test("cleanup ignores ENOENT when the new report is already gone", () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+=======
+  const result = writeEvaluationArtifacts("/tmp/co-persist-enoent", payload(), {
+    mkdirSync() {},
+    existsSync() { return false; },
+    writeFileSync(file) {
+      if (String(file).endsWith(".tsv")) {
+        const err = new Error("tracker additions dir is not writable");
+        err.code = "EACCES";
+        throw err;
+      }
+    },
+    unlinkSync() {
+      const err = new Error("gone");
+      err.code = "ENOENT";
+      throw err;
+    },
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /not writable/);
+  assert.doesNotMatch(result.error, /gone/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });

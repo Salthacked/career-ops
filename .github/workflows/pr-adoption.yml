@@ -17,6 +17,7 @@ on:
 
 permissions:
   issues: write
+<<<<<<< HEAD
   # Removing a label from a pull request takes pull-requests: write; issues: write
   # only covers issues. The first reset on a PR (#5406, from 2026-11-07) failed with
   # 403 and turned every daily run red until this changed.
@@ -25,6 +26,12 @@ permissions:
 jobs:
   reset:
     if: github.repository == 'career-ops-hq/career-ops'
+=======
+  pull-requests: read
+
+jobs:
+  reset:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

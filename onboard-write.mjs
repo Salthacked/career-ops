@@ -27,12 +27,19 @@ const USAGE = `
   Existing files are kept unless --force. --only limits the run to one file. Prints {"written":[],"kept":[]} as JSON.
   Answers shape:
   {
+<<<<<<< HEAD
     "candidate": { "full_name", "email", "location", "phone"?, "linkedin"?, "portfolio_url"?, "github"?, "twitter"?, "years_of_experience"? },
+=======
+    "candidate": { "full_name", "email", "location", "phone"?, "linkedin"?, "portfolio_url"?, "github"?, "twitter"? },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     "target_roles": ["..."],
     "compensation": { "target_range", "currency"?, "minimum"?, "location_flexibility"? },
     "location": { "country", "timezone", "city"?, "visa_status"?, "authorized_in"?, "needs_sponsorship"? },
     "spend_tier": "economy" | "standard" | "premium",
+<<<<<<< HEAD
     "cv"?: { "max_pages"?: 1, "strict_pages"?: true },
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     "archetypes": [{ "name", "level", "fit": "primary" | "secondary" | "adjacent" }]?,
     "narrative": { "headline"?, "exit_story"?, "superpowers"?: ["..."], "proof_points"?: [{ "name", "url"?, "hero_metric"? }] }?,
     "portals": {
@@ -40,8 +47,12 @@ const USAGE = `
       "negative": ["extra excluded word", ...],
       "countries": ["United States"],
       "cities": ["Berlin"],
+<<<<<<< HEAD
       "max_posting_age_days": 45,
       "experience_filter"?: { "stretch_years"?: 1, "action"?: "label" | "drop" }
+=======
+      "max_posting_age_days": 45
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
 `;
@@ -109,6 +120,7 @@ export function normalizeAnswers(raw) {
   if (!Number.isInteger(age) || age < 0) {
     throw new AnswerError('portals.max_posting_age_days must be a whole number of days (0 turns it off)');
   }
+<<<<<<< HEAD
   const years = candidate.years_of_experience ?? null;
   if (years !== null && (typeof years !== 'number' || !Number.isFinite(years) || years < 0 || years > 60)) {
     throw new AnswerError('candidate.years_of_experience must be a number from 0 to 60');
@@ -137,6 +149,8 @@ export function normalizeAnswers(raw) {
   if (strictPages !== null && typeof strictPages !== 'boolean') {
     throw new AnswerError('cv.strict_pages must be true or false');
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const negative = list(portals.negative);
   for (const n of negative) {
     const matches = compileKeyword(foldTitle(n));
@@ -150,7 +164,10 @@ export function normalizeAnswers(raw) {
       location: required(candidate.location, 'candidate.location'),
       ...Object.fromEntries(CONTACT_KEYS.map((k) => [k, typeof candidate[k] === 'string' ? candidate[k].trim() : ''])),
     },
+<<<<<<< HEAD
     years_of_experience: years,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     target_roles: roles,
     compensation: {
       target_range: required(compensation.target_range, 'compensation.target_range'),
@@ -167,7 +184,10 @@ export function normalizeAnswers(raw) {
       needs_sponsorship: location.needs_sponsorship === true,
     },
     spend_tier: tier,
+<<<<<<< HEAD
     cv: { max_pages: maxPages, strict_pages: strictPages },
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     archetypes,
     narrative: {
       headline: narrative.headline?.trim() || '',
@@ -185,7 +205,10 @@ export function normalizeAnswers(raw) {
       countries: list(portals.countries),
       cities: list(portals.cities),
       max_posting_age_days: age,
+<<<<<<< HEAD
       experience_filter: experienceFilter,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     },
   };
 }
@@ -251,6 +274,7 @@ export function buildProfile(template, a) {
   for (const [k, v] of Object.entries(loc)) setScalar(lines, 'location', k, q(v));
   setScalar(lines, 'location', 'authorized_in', `[${authorized_in.map(q).join(', ')}]`);
   setScalar(lines, 'location', 'needs_sponsorship', String(needs_sponsorship));
+<<<<<<< HEAD
   if (a.years_of_experience !== null && a.years_of_experience !== undefined) {
     const at = lines.findIndex((l) => /^  # years_of_experience: /.test(l));
     if (at < 0) throw new Error('template has no "# years_of_experience" line');
@@ -267,6 +291,11 @@ export function buildProfile(template, a) {
     if (at < 0) throw new Error(`template has no "# ${key}" line`);
     lines[at] = `  ${key}: ${value}`;
   }
+=======
+  const tier = lines.findIndex((l) => l.startsWith('spend_tier:'));
+  if (tier < 0) throw new Error('template has no spend_tier');
+  lines[tier] = `spend_tier: ${a.spend_tier}`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return lines.join('\n');
 }
 
@@ -317,6 +346,7 @@ export function buildPortals(template, a) {
     lines[age] = `max_posting_age_days: ${p.max_posting_age_days}`;
   }
 
+<<<<<<< HEAD
   if (p.experience_filter) {
     const at = lines.findIndex((l) => l.startsWith('# -- Title filter --'));
     if (at < 0) throw new Error('template has no title-filter section to anchor experience_filter');
@@ -324,6 +354,8 @@ export function buildPortals(template, a) {
       `  stretch_years: ${p.experience_filter.stretch_years}`, `  action: ${p.experience_filter.action}`, '');
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (p.countries.length || p.cities.length) {
     const at = lines.findIndex((l) => l.startsWith('# -- Country-eligibility filter'));
     if (at < 0) throw new Error('template has no country-eligibility section to anchor location_filter');
@@ -340,9 +372,13 @@ function checkProfile(text, a) {
   const ok = p.candidate.full_name === a.candidate.full_name
     && JSON.stringify(p.target_roles.primary) === JSON.stringify(a.target_roles)
     && p.location.country === a.location.country
+<<<<<<< HEAD
     && p.spend_tier === a.spend_tier
     && (a.years_of_experience === null || a.years_of_experience === undefined || p.candidate.years_of_experience === a.years_of_experience)
     && ['max_pages', 'strict_pages'].every((k) => a.cv?.[k] === null || a.cv?.[k] === undefined || p.cv?.[k] === a.cv[k]);
+=======
+    && p.spend_tier === a.spend_tier;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!ok) throw new Error('profile.yml did not read back as written');
 }
 
@@ -351,10 +387,14 @@ function checkPortals(text, templateText, a) {
   const t = loadYaml(templateText);
   const ok = JSON.stringify(c.title_filter.positive) === JSON.stringify(a.portals.positive)
     && c.tracked_companies.length === t.tracked_companies.length
+<<<<<<< HEAD
     && (a.portals.max_posting_age_days > 0 ? c.max_posting_age_days === a.portals.max_posting_age_days : c.max_posting_age_days === undefined)
     && (a.portals.experience_filter
       ? c.experience_filter?.stretch_years === a.portals.experience_filter.stretch_years && c.experience_filter?.action === a.portals.experience_filter.action
       : c.experience_filter === undefined);
+=======
+    && (a.portals.max_posting_age_days > 0 ? c.max_posting_age_days === a.portals.max_posting_age_days : c.max_posting_age_days === undefined);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!ok) throw new Error('portals.yml did not read back as written');
 }
 

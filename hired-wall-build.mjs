@@ -5,8 +5,12 @@
  * HIRED.md is the ledger. Each entry is one machine-readable comment line
  * (the source of truth) followed by its rendered card; this script APPENDS
  * new entries, regenerates every rendered card from the comments, bumps
+<<<<<<< HEAD
  * docs/hired-count.json (the README badge, docs/hired-badge.svg, is redrawn from
  * it by .github/scripts/readme-badges.mjs in the hired-wall workflow) and regenerates
+=======
+ * docs/hired-count.json (what the README badge reads) and regenerates
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * docs/hired-wall.svg (the three most recent card-level stories shown under
  * the hero). One writer for all four surfaces so they cannot drift apart.
  *
@@ -52,7 +56,11 @@ const LEDGER_RE = /^<!-- hire n=(\d+) level=(handle|role|count)(?: handle=([^\s]
 /** Parse every ledger comment of HIRED.md, in file order. */
 export function parseLedger(text) {
   const out = [];
+<<<<<<< HEAD
   for (const line of text.split(/\r?\n/)) {
+=======
+  for (const line of text.split('\n')) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const m = line.match(LEDGER_RE);
     if (!m) continue;
     out.push({
@@ -78,6 +86,7 @@ export function ledgerLine(e) {
 }
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+<<<<<<< HEAD
 const UNESC_MAP = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"' };
 // Single-pass inverse of esc() so rebuildWall() reads back the raw story
 // without double-escaping on subsequent passes or double-decoding entities.
@@ -138,11 +147,14 @@ export function cardIdentity(entry) {
   const handle = safeHandle(entry?.handle);
   return { handle, credited: entry?.level === 'handle' && handle ? handle : '' };
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** The rendered markdown card that sits under each ledger line. */
 export function renderCard(e) {
   if (e.withdrawn) return `**Hire #${e.n}** — counted, story withdrawn at the author's request.`;
   if (e.level === 'count') return `**Hire #${e.n}** — counted, story kept private by choice.`;
+<<<<<<< HEAD
   const { credited } = cardIdentity(e);
   // An entry whose handle leaves nothing addressable renders like a role card
   // rather than an empty link: the hire stays on the wall either way, and a
@@ -151,6 +163,12 @@ export function renderCard(e) {
     ? `<a href="https://github.com/${credited}"><img src="${avatarUrl(credited)}" width="28" height="28" align="top" alt="@${esc(credited)}"> **@${esc(credited)}**</a>`
     : `**${esc(e.role)}**`;
   const meta = [credited ? esc(e.role) : (e.sector ? esc(e.sector) : null), e.geo ? esc(e.geo) : null, e.weeks ? `${e.weeks} weeks` : null]
+=======
+  const who = e.level === 'handle'
+    ? `<a href="https://github.com/${e.handle}"><img src="https://github.com/${e.handle}.png?size=64" width="28" height="28" align="top" alt="@${e.handle}"> **@${e.handle}**</a>`
+    : `**${esc(e.role)}**`;
+  const meta = [e.level === 'handle' ? esc(e.role) : (e.sector ? esc(e.sector) : null), e.geo ? esc(e.geo) : null, e.weeks ? `${e.weeks} weeks` : null]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .filter(Boolean).join(' · ');
   return [
     `### Hire #${e.n}`,
@@ -173,17 +191,27 @@ export function rebuildWall(text) {
   if (start === -1 || end === -1 || end < start) throw new Error('HIRED.md is missing its <!-- ENTRIES --> markers');
   const section = text.slice(start, end);
   const entries = [];
+<<<<<<< HEAD
   const lines = section.split(/\r?\n/);
+=======
+  const lines = section.split('\n');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(LEDGER_RE);
     if (!m) continue;
     const e = parseLedger(lines[i])[0];
     // The story is the first quoted line following the ledger comment.
+<<<<<<< HEAD
     // renderCard() stores it HTML-escaped, so unescape once on read to keep
     // rebuildWall() idempotent and prevent double-escaping in Markdown and SVG.
     for (let j = i + 1; j < lines.length && !lines[j].match(LEDGER_RE); j++) {
       const q = lines[j].match(/^> (.+)$/);
       if (q) { e.story = unesc(q[1]); break; }
+=======
+    for (let j = i + 1; j < lines.length && !lines[j].match(LEDGER_RE); j++) {
+      const q = lines[j].match(/^> (.+)$/);
+      if (q) { e.story = q[1]; break; }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
     entries.push(e);
   }
@@ -195,12 +223,19 @@ export function rebuildWall(text) {
 
 // ── The README strip (SVG, three most recent card-level stories) ────────────
 
+<<<<<<< HEAD
 async function avatarDataUri(handle, { fetchAvatars, fixture, fetchFn = fetch }) {
   if (fixture) return `data:image/png;base64,${readFileSync(fixture).toString('base64')}`;
   if (!fetchAvatars) return null;
   const url = avatarUrl(handle);
   if (!url) return null;
   const res = await fetchFn(url, { redirect: 'follow' });
+=======
+async function avatarDataUri(handle, { fetchAvatars, fixture }) {
+  if (fixture) return `data:image/png;base64,${readFileSync(fixture).toString('base64')}`;
+  if (!fetchAvatars) return null;
+  const res = await fetch(`https://github.com/${handle}.png?size=64`, { redirect: 'follow' });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!res.ok) return null;
   const buf = Buffer.from(await res.arrayBuffer());
   return `data:image/png;base64,${buf.toString('base64')}`;
@@ -240,14 +275,23 @@ export async function buildSvg(entries, opts = {}) {
     }
     if (!e) continue;
     const quote = wrapQuote(e.story ?? '', peek ? 33 : 34);
+<<<<<<< HEAD
     const { credited } = cardIdentity(e);
     const avatar = credited ? await avatarDataUri(credited, opts) : null;
+=======
+    const avatar = e.level === 'handle' ? await avatarDataUri(e.handle, opts) : null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Single-line rows have no wrapping: anything wider than the card was
     // silently CLIPPED by the viewBox (hire #5's four-word role was). Ellipsize
     // at ~the character count that fits the ~222px text run at each font size.
     const oneLine = (s, max) => { const t = String(s ?? ''); return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t; };
+<<<<<<< HEAD
     const who = oneLine(credited ? `@${credited}` : e.role, 33);
     const sub = oneLine([credited ? e.role : (e.sector || null), e.geo || null].filter(Boolean).join(' · '), 40);
+=======
+    const who = oneLine(e.level === 'handle' ? `@${e.handle}` : e.role, 33);
+    const sub = oneLine([e.level === 'handle' ? e.role : (e.sector || null), e.geo || null].filter(Boolean).join(' · '), 40);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     cards += `<g><rect x="${x}" y="14" width="${CW}" height="150" rx="10" fill="#161b22" stroke="#30363d"/>
 <text x="${x + 16}" y="44" fill="#DD7627" font-size="22" font-weight="800">“</text>
 ${quote.map((l, k) => `<text x="${x + 34}" y="${44 + k * 19}" fill="#e6edf3" font-size="13" font-style="italic">${esc(l)}</text>`).join('\n')}
@@ -279,6 +323,7 @@ async function main() {
   if (args.includes('--help') || args.includes('-h')) { console.log(USAGE); return; }
   const bad = validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
   if (bad) { process.exitCode = 1; return; }
+<<<<<<< HEAD
   // `--root ""` (a shell variable that expanded to nothing) passes
   // requireOperand, which refuses only `--root=` and a swallowed flag. Read as
   // absent, it fell back to this checkout, so `--rebuild` or `--add` rewrote
@@ -298,6 +343,8 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Writing is opt-in: a bare run (or one with only modifiers such as
   // --fetch-avatars) would otherwise fall through to the rebuild below and
   // rewrite three tracked files, bumping updatedAt to today (#4896).
@@ -324,11 +371,19 @@ async function main() {
     const e = {
       n: entries.length ? Math.max(...entries.map((x) => x.n)) + 1 : 1,
       level,
+<<<<<<< HEAD
       handle: safeHandle(clean(flagValue(args, '--handle'), 40)),
       role: clean(flagValue(args, '--role'), 80),
       sector: clean(flagValue(args, '--sector'), 40),
       geo: clean(flagValue(args, '--geo'), 40),
       weeks: weeksArg === undefined ? null : Number(weeksArg),
+=======
+      handle: clean(flagValue(args, '--handle'), 40).replace(/[^A-Za-z0-9-]/g, ''),
+      role: clean(flagValue(args, '--role'), 80),
+      sector: clean(flagValue(args, '--sector'), 40),
+      geo: clean(flagValue(args, '--geo'), 40),
+      weeks: Number(flagValue(args, '--weeks')) || null,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       story: clean(flagValue(args, '--story'), 200),
       link: /^https:\/\/github\.com\/[\w./-]+$/.test(link) || /^https:\/\/santifer\.io\/[\w./-]*$/.test(link) ? link : '',
       withdrawn: false,
@@ -336,7 +391,11 @@ async function main() {
     if (!e.link) { console.error('--link must be a github.com or santifer.io https URL.'); process.exitCode = 1; return; }
     if (level === 'handle' && !e.handle) { console.error('--level handle needs --handle.'); process.exitCode = 1; return; }
     const at = text.indexOf('<!-- ENTRIES -->') + '<!-- ENTRIES -->'.length;
+<<<<<<< HEAD
     text = `${text.slice(0, at)}\n\n${ledgerLine(e)}\n> ${esc(e.story)}\n${text.slice(at)}`;
+=======
+    text = `${text.slice(0, at)}\n\n${ledgerLine(e)}\n> ${e.story}\n${text.slice(at)}`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.log(`hire #${e.n} appended (${level}${e.handle ? ` @${e.handle}` : ''}).`);
   }
 

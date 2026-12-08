@@ -76,6 +76,7 @@
 // pages, so one blip mid-sweep shouldn't truncate the whole run (#2506).
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry, fetchTextWithRetry, sleep } from './_http.mjs';
 import { cachedLookup } from './_cached-lookup.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
@@ -83,6 +84,9 @@ import { workplaceField } from './_workplace-type.mjs';
 =======
 import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry, fetchTextWithRetry } from './_http.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry, fetchTextWithRetry, sleep } from './_http.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Getro returns `created_at` as Unix seconds, but older boards have been seen
 // emitting ISO strings, so both shapes are handled. Non-positive values return
@@ -116,6 +120,7 @@ const DEFAULT_MAX_AGE_DAYS = 90;   // pagination bound only; global filter does 
 // but a large board is still a long burst of same-host requests without some
 // pacing.
 <<<<<<< HEAD
+<<<<<<< HEAD
 const INTER_PAGE_DELAY_MS = 250;
 =======
 const INTER_PAGE_DELAY_MS = 150;
@@ -125,6 +130,9 @@ function sleep(ms, ctx) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const INTER_PAGE_DELAY_MS = 250;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** Manual override: `entry.getro_collection`, a positive integer or all-digit string. */
 function resolveCollectionOverride(entry) {

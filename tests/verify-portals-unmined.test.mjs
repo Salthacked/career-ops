@@ -62,6 +62,7 @@ test('aggregator hosts name no company', () => {
   assert.equal(companyFromHost('job-boards.greenhouse.io'), null);
   assert.equal(companyFromHost('jobs.ashbyhq.com'), null);
   assert.equal(companyFromHost('jobs.lever.co'), null);
+<<<<<<< HEAD
   // "recruiting" is dropped as a careers subdomain, so without the aggregator
   // entry this host would read as a company called "paylocity".
   assert.equal(companyFromHost('recruiting.paylocity.com'), null);
@@ -77,6 +78,8 @@ test('aggregator hosts name no company', () => {
   // vendor's own site still names the vendor.
   assert.equal(companyFromHost('exampleco.careers.hibob.com'), null);
   assert.equal(companyFromHost('www.hibob.com'), 'hibob');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 test('a bare word is not a host', () => {

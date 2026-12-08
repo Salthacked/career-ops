@@ -27,7 +27,10 @@ import { fileURLToPath } from 'node:url';
 import { classifyStoryBank } from '../story-provenance-check.mjs';
 import { analyze, verifyClaim } from '../negotiation-roi.mjs';
 import { formatAts, parseStories } from '../match-star.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -180,7 +183,11 @@ test('npm run star reads the marker from the story bank on disk', () => {
     const run = spawnSync(process.execPath, [join(ROOT, 'match-star.mjs'), 'Tell me about an automation you built'], {
       cwd: dir, encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: dir },
     });
+<<<<<<< HEAD
     assert.equal(run.status, 0, describeSpawn(run));
+=======
+    assert.equal(run.status, 0, run.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(run.stdout, /Weekly reporting/);
     assert.doesNotMatch(run.stdout, /8 hours to 2 hours/);
     assert.match(run.stdout, /\[unconfirmed figure\]/);
@@ -188,6 +195,7 @@ test('npm run star reads the marker from the story bank on disk', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+<<<<<<< HEAD
 
 test('story-provenance-check rejects --cv or --story-bank without a path', () => {
   const script = join(dirname(dirname(fileURLToPath(import.meta.url))), 'story-provenance-check.mjs');
@@ -197,3 +205,5 @@ test('story-provenance-check rejects --cv or --story-bank without a path', () =>
     assert.match(r.stderr, /requires a value/);
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

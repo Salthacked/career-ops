@@ -36,7 +36,10 @@ import {
 import { fail, makeUpdaterRepo, pass, rmSync } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+<<<<<<< HEAD
 const NIXOS = existsSync('/etc/NIXOS');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const updaterSource = readFileSync(join(ROOT, 'update-system.mjs'), 'utf8');
 // The updater reads its system-layer list from here (#5554); rollback refuses without it.
 const manifestSource = readFileSync(join(ROOT, 'lib', 'update-manifest.mjs'), 'utf8');
@@ -139,7 +142,11 @@ console.log('\n🧪 Testing the updater dependency install (apply + rollback)...
 
     writeFileSync(join(dir, 'package.json'), '{"name":"fixture"}\n');
     const ok = fakeExec();
+<<<<<<< HEAD
     const okResult = refreshDependencies({ exec: ok.exec, root: dir, nixos: false });
+=======
+    const okResult = refreshDependencies({ exec: ok.exec, root: dir });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     check(
       okResult.ok === true
         && ok.calls.length === 2
@@ -160,6 +167,7 @@ console.log('\n🧪 Testing the updater dependency install (apply + rollback)...
 
     const browserFails = fakeExec({ npx: new Error('download failed') });
     check(
+<<<<<<< HEAD
       refreshDependencies({ exec: browserFails.exec, root: dir, nixos: false }).ok === true,
       'a failed browser install does not fail the dependency step',
       'a failed browser install was reported as a failed npm install',
@@ -174,6 +182,12 @@ console.log('\n🧪 Testing the updater dependency install (apply + rollback)...
       'on NixOS the browser download is skipped: its browsers cannot start there',
       `refresh on NixOS ran ${JSON.stringify(nixos.calls.map((c) => c.command))}`,
     );
+=======
+      refreshDependencies({ exec: browserFails.exec, root: dir }).ok === true,
+      'a failed browser install does not fail the dependency step',
+      'a failed browser install was reported as a failed npm install',
+    );
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -293,6 +307,7 @@ const readOrNull = (path) => {
       `npm saw ${JSON.stringify(readOrNull(saw))}, expected the backup's package.json`,
     );
     check(
+<<<<<<< HEAD
       // This runs the real CLI, so it follows the host: on NixOS the updater
       // skips the browser download (section 3 covers both branches).
       (readOrNull(skip) || '').trim() === '1' && existsSync(npxRan) === !NIXOS,
@@ -300,6 +315,11 @@ const readOrNull = (path) => {
         ? 'rollback skips the postinstall download, and on NixOS the browser download too'
         : 'rollback skips the postinstall download and installs the browser itself',
       `skip env ${JSON.stringify(readOrNull(skip))}, npx ran: ${existsSync(npxRan)} (NixOS: ${NIXOS})`,
+=======
+      (readOrNull(skip) || '').trim() === '1' && existsSync(npxRan),
+      'rollback skips the postinstall download and installs the browser itself',
+      `skip env ${JSON.stringify(readOrNull(skip))}, npx ran: ${existsSync(npxRan)}`,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

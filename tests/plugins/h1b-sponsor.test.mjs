@@ -60,9 +60,12 @@ const FIXTURE_RECORDS = [
 // the escape sequence back into a raw byte in the source.
 const ESC = String.fromCharCode(27);
 const BEL = String.fromCharCode(7);
+<<<<<<< HEAD
 const C1_OSC = String.fromCharCode(0x9d);
 const C1_ST = String.fromCharCode(0x9c);
 const ST = ESC + '\\';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const CRLF = String.fromCharCode(13) + String.fromCharCode(10);
 const EVIL_NAME = `Evil${ESC}[31mRED${ESC}[0m${BEL}Co${CRLF}FORGED  ROW`;
 const EVIL_ID = `12${ESC}[7m34`;
@@ -247,12 +250,20 @@ if (!existsSync(TIER_PATH)) {
   }
 }
 
+<<<<<<< HEAD
 // ---------- lib/clean.mjs: CONTROL_CHARS, cleanForDisplay ----------
+=======
+// ---------- lib/clean.mjs: CONTROL_CHARS, displayClean ----------
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (!existsSync(CLEAN_PATH)) {
   fail('lib/clean.mjs missing: the plugin ships it');
 } else {
   try {
+<<<<<<< HEAD
     const { CONTROL_CHARS, cleanForDisplay, displayClean } = await import(pathToFileURL(CLEAN_PATH).href);
+=======
+    const { CONTROL_CHARS, displayClean } = await import(pathToFileURL(CLEAN_PATH).href);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     if (CONTROL_CHARS instanceof RegExp) {
       pass('lib/clean.mjs: CONTROL_CHARS is a RegExp');
@@ -260,6 +271,7 @@ if (!existsSync(CLEAN_PATH)) {
       fail('lib/clean.mjs: CONTROL_CHARS is not a RegExp');
     }
 
+<<<<<<< HEAD
     if (typeof cleanForDisplay === 'function') {
       pass('lib/clean.mjs: cleanForDisplay is a function');
     } else {
@@ -333,6 +345,35 @@ if (!existsSync(CLEAN_PATH)) {
       } else {
         fail(`cleanForDisplay spaced OSC strip failed (${label}): got "${result}"`);
       }
+=======
+    if (typeof displayClean === 'function') {
+      pass('lib/clean.mjs: displayClean is a function');
+    } else {
+      fail('lib/clean.mjs: displayClean is not a function');
+    }
+
+    // null / undefined / empty string handling
+    if (displayClean(null) === '' && displayClean(undefined) === '' && displayClean('') === '') {
+      pass('displayClean: handles null, undefined, and empty string');
+    } else {
+      fail(`displayClean null/empty handling failed: null="${displayClean(null)}" undef="${displayClean(undefined)}"`);
+    }
+
+    // whitespace collapse and trim
+    if (displayClean('  hello   world  \t\n  again  ') === 'hello world again') {
+      pass('displayClean: collapses internal whitespace and trims ends');
+    } else {
+      fail(`displayClean whitespace collapse failed: "${displayClean('  hello   world  \t\n  again  ')}"`);
+    }
+
+    // control character stripping (C0, DEL, C1)
+    const withControls = `foo${ESC}[31mbar${BEL}${CRLF}baz\x7fqux\x80\x9f`;
+    const cleaned = displayClean(withControls);
+    if (!/[\u0000-\u001f\u007f-\u009f]/.test(cleaned) && cleaned === 'foo[31mbar bazqux') {
+      pass('displayClean: strips C0, DEL, and C1 control characters');
+    } else {
+      fail(`displayClean control character strip failed: got "${cleaned}"`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   } catch (e) {
     fail(`lib/clean.mjs crashed: ${e.message}`);

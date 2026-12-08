@@ -867,6 +867,7 @@ func (m ViewerModel) renderFooter() string {
 		Background(m.theme.Surface).
 		Padding(0, 1)
 
+<<<<<<< HEAD
 	budget := m.width - 2
 	if budget < 1 {
 		budget = 1
@@ -874,12 +875,25 @@ func (m ViewerModel) renderFooter() string {
 
 	if m.flash != "" {
 		return oneLine(m.width, style.Foreground(m.theme.Yellow), fitPlain(budget, sanitizeFlash(m.flash)))
+=======
+	if m.flash != "" {
+		return style.Foreground(m.theme.Yellow).Render(sanitizeFlash(m.flash))
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 
 	keyStyle := lipgloss.NewStyle().Bold(true).Foreground(m.theme.Text)
 	descStyle := lipgloss.NewStyle().Foreground(m.theme.Subtext)
 	piece := func(key, desc string, pin bool) helpPiece {
 		return helpPiece{text: keyStyle.Render(key) + descStyle.Render(desc), pin: pin}
+	}
+
+	if m.flash != "" {
+		flashStyle := lipgloss.NewStyle().
+			Foreground(m.theme.Yellow).
+			Background(m.theme.Surface).
+			Width(m.width).
+			Padding(0, 1)
+		return flashStyle.Render(sanitizeFlash(m.flash))
 	}
 
 	if m.statusPicker {
@@ -916,6 +930,7 @@ func (m ViewerModel) renderFooter() string {
 		keyStyle.Render("PgUp/Dn") + descStyle.Render(i18n.Current.HelpPage) + // pagination
 		keyStyle.Render("g/G") + descStyle.Render(i18n.Current.HelpTopEnd) + // top/bottom
 		keyStyle.Render("c") + descStyle.Render(i18n.Current.HelpChange) + // status
+		m.openURLHint(keyStyle, descStyle) + // job posting
 		keyStyle.Render("t") + descStyle.Render(i18n.Current.HelpLanguage) + // language
 		keyStyle.Render("Esc") + descStyle.Render(i18n.Current.HelpBack) // exit
 
@@ -925,6 +940,14 @@ func (m ViewerModel) renderFooter() string {
 	}
 
 	return oneLine(m.width, style, joinHelp(budget, pieces, "", ""))
+}
+
+// openURLHint shows the `o` shortcut only when the report has a posting URL.
+func (m ViewerModel) openURLHint(keyStyle, descStyle lipgloss.Style) string {
+	if m.jobURL == "" {
+		return ""
+	}
+	return keyStyle.Render("o") + descStyle.Render(i18n.Current.HelpOpenURL)
 }
 
 // openURLHint shows the `o` shortcut only when the report has a posting URL.

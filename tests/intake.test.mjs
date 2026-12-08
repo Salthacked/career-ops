@@ -481,9 +481,13 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
   const gitignoreDoc = readFileSync(join(ROOT, '.gitignore'), 'utf-8');
   const updaterSrc = readFileSync(join(ROOT, 'update-system.mjs'), 'utf-8');
 <<<<<<< HEAD
+<<<<<<< HEAD
   const manifestSrc = readFileSync(join(ROOT, 'lib', 'update-manifest.mjs'), 'utf-8');
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const manifestSrc = readFileSync(join(ROOT, 'lib', 'update-manifest.mjs'), 'utf-8');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const agentsDoc = readFileSync(join(ROOT, 'AGENTS.md'), 'utf-8');
   if (
     dataContractDoc.includes('documents/*')
@@ -499,12 +503,17 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
     && gitignoreDoc.includes('data/intake-state.json')
     && updaterSrc.includes("'documents/'")
 <<<<<<< HEAD
+<<<<<<< HEAD
     && manifestSrc.includes("'modes/intake.md'")
     && manifestSrc.includes("'intake.mjs'")
 =======
     && updaterSrc.includes("'modes/intake.md'")
     && updaterSrc.includes("'intake.mjs'")
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    && manifestSrc.includes("'modes/intake.md'")
+    && manifestSrc.includes("'intake.mjs'")
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     && agentsDoc.includes('`intake`')
   ) {
     pass('intake registered in data contract, gitignore, updater manifest, and AGENTS.md routing');

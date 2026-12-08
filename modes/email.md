@@ -117,6 +117,28 @@ but never claim the body was aligned to it without a readable HTML companion.
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
+### Tailored CV alignment source
+
+For an invocation resolved to a report, normalize the report number when
+matching `data/pdf-index.tsv` (`008` and `8` are the same report). Ignore blank
+and comment rows. The manifest writer keeps one current row per report; if a
+hand-edited manifest contains duplicates, use the last matching row.
+
+Resolve the row's workspace-relative `pdf` and `html` columns against the
+workspace root (the directory that contains `data/`), matching the base used by
+the manifest writer. Use the HTML companion, never the PDF, as the readable
+representation of the attached CV. It is usable only when the resolved HTML
+path exists and is a file. Do not guess a similarly named file or silently use
+an artifact belonging to the same company but a different report.
+
+The tailored HTML is an **alignment guide, not a new source of truth**. It may
+control which supported bullets are selected and how they are ordered or
+framed, but every fact in the email must still be verified against the primary
+source-of-truth files above. If the row is absent, malformed, or its HTML file
+is unavailable, fall back explicitly to `cv.md` for fit-point selection. The
+PDF path may still be shown in the attachment checklist when that file exists,
+but never claim the body was aligned to it without a readable HTML companion.
+
 ### Profile fields
 
 Use these optional fields when present:

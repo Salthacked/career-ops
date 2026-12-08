@@ -1,4 +1,5 @@
 // tests/stats.test.mjs — moved verbatim from test-all.mjs (#1604).
+<<<<<<< HEAD
 import { pass, fail, run, runRejects, formatRunFailure, NODE, ROOT } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -10,6 +11,14 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, run, NODE, ROOT, lastRunFailure } from './helpers.mjs';
+import { join } from 'path';
+import { pathToFileURL } from 'url';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import assert from 'node:assert/strict';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nstats.mjs — lifetime pipeline stats aggregator (#1604)');
 try {
@@ -99,14 +108,20 @@ try {
     fail(`computeFunnel mishandles Hired: ${JSON.stringify(fh)}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const fa = stats.computeFunnel({ Applied: 1, Assessment: 1 });
   if (fa.everApplied === 2 && fa.everResponded === 1 && fa.everInterview === 0) {
     pass('computeFunnel treats Assessment as responded-before-interview');
   } else {
     fail(`computeFunnel mishandles Assessment: ${JSON.stringify(fa)}`);
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (stats.computeFunnel({ Applied: 3 }).smallSample === true) {
     pass('computeFunnel flags small samples (everApplied < 10)');
   } else {
@@ -327,11 +342,22 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   // Unknown flag smoke: must fail cleanly and report the invalid-flag message.
   if (runRejects(NODE, [join(ROOT, 'stats.mjs'), '--bogus'], { stderr: 'unrecognized flag(s): --bogus' })) {
     pass('stats.mjs --bogus exits 1 naming the unrecognized flag');
   } else {
     fail(`stats.mjs --bogus did not fail as expected${formatRunFailure()}`);
+=======
+  // Unknown flag smoke: must fail cleanly and report the invalid-flag message.
+  const bogusOut = run(NODE, [join(ROOT, 'stats.mjs'), '--bogus']);
+  const bogusFailure = lastRunFailure();
+  const bogusOutput = `${bogusFailure?.stdout ?? ''}\n${bogusFailure?.stderr ?? ''}`;
+  if (bogusOut === null && bogusFailure?.status !== 0 && /invalid|unrecognized|unknown/i.test(bogusOutput)) {
+    pass('stats.mjs --bogus rejects unknown flags with a non-zero exit status');
+  } else {
+    fail(`stats.mjs --bogus did not fail as expected: exit=${bogusFailure?.status ?? 'null'} output=${bogusOutput.trim()}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // --summary cold-classification integration (#2123): the CLI resolves its
@@ -341,6 +367,7 @@ try {
   // an interrupted run never reaches, leaving the fixture where the tracker
   // was, in a directory git does not track (#5113).
   const coldRoot = mkdtempSync(join(tmpdir(), 'co-stats-cold-'));
+<<<<<<< HEAD
   try {
     mkdirSync(join(coldRoot, 'data'));
     writeFileSync(join(coldRoot, 'data', 'applications.md'), coldTrackerMd);
@@ -366,6 +393,15 @@ try {
     writeFileSync(liveFupsFile, coldFollowupsMd);
     const coldSummaryOut = run(NODE, [join(ROOT, 'stats.mjs'), '--summary']);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  try {
+    mkdirSync(join(coldRoot, 'data'));
+    writeFileSync(join(coldRoot, 'data', 'applications.md'), coldTrackerMd);
+    writeFileSync(join(coldRoot, 'data', 'follow-ups.md'), coldFollowupsMd);
+    const coldSummaryOut = run(NODE, [join(ROOT, 'stats.mjs'), '--summary'], {
+      env: { ...process.env, CAREER_OPS_ROOT: coldRoot, CAREER_OPS_DATA_DIR: '' },
+    });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (coldSummaryOut && coldSummaryOut.includes('3 active (2 live, 1 cold)')) {
       pass('stats.mjs --summary integrates live/cold counts into the existing Tracker line');
     } else {
@@ -373,11 +409,15 @@ try {
     }
   } finally {
 <<<<<<< HEAD
+<<<<<<< HEAD
     rmSync(coldRoot, { recursive: true, force: true });
 =======
     if (appsBackup !== null) writeFileSync(liveAppsFile, appsBackup); else if (!appsExisted) rmSync(liveAppsFile, { force: true });
     if (fupsBackup !== null) writeFileSync(liveFupsFile, fupsBackup); else if (!fupsExisted) rmSync(liveFupsFile, { force: true });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    rmSync(coldRoot, { recursive: true, force: true });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 } catch (e) {
   fail(`stats.mjs tests crashed: ${e.message}`);

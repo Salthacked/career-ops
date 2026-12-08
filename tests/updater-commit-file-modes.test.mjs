@@ -22,10 +22,14 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { pass, fail, sealProcessGitEnv } from './helpers.mjs';
 =======
 import { pass, fail } from './helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, sealProcessGitEnv } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { gitIn, gitRawIn, stagedPathsOutside } from '../update-system.mjs';
 
 // A throwaway repo pinned to core.fileMode=false, which is what makes the bug
@@ -40,9 +44,13 @@ function makeRepo() {
   g('config', 'user.name', 'Test');
   g('config', 'core.fileMode', 'false');
 <<<<<<< HEAD
+<<<<<<< HEAD
   g('config', 'core.hooksPath', join(dir, 'no-such-hooks'));
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  g('config', 'core.hooksPath', join(dir, 'no-such-hooks'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // stagedPathsOutside needs the RAW runner: gitIn trims, which would strip a
   // leading space off a path and defeat the very case test 7 pins.
   const raw = (...args) => gitRawIn(dir, ...args);
@@ -63,11 +71,17 @@ function repoWithStagedModeBump(name) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Fixture git inherits process.env, so keep the contributor's git config out of it.
 sealProcessGitEnv();
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Fixture git inherits process.env, so keep the contributor's git config out of it.
+sealProcessGitEnv();
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 console.log('\n🧪 Testing update-commit file-mode preservation...');
 
 // ── 1. NEGATIVE CONTROL: the pathspec form loses the mode ──────────────

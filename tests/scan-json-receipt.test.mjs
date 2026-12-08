@@ -3,11 +3,18 @@ import assert from 'node:assert/strict';
 import { chmodSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+<<<<<<< HEAD
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 import { atomicWriteFile, isIgnorableDirectoryFsyncError } from '../scan.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+import { atomicWriteFile, isIgnorableDirectoryFsyncError } from '../scan.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SCAN = join(ROOT, 'scan.mjs');
@@ -21,9 +28,14 @@ function workspace(portals) {
   return root;
 }
 
+<<<<<<< HEAD
 function runJson(root, preload) {
   const args = preload ? ['--import', pathToFileURL(preload).href] : [];
   return spawnSync(process.execPath, [...args, SCAN, '--dry-run', '--json'], {
+=======
+function runJson(root) {
+  return spawnSync(process.execPath, [SCAN, '--dry-run', '--json'], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     cwd: root,
     env: {
       ...process.env,
@@ -38,6 +50,7 @@ function runJson(root, preload) {
   });
 }
 
+<<<<<<< HEAD
 test('a completed keyword search is reported as scoped even without truncation', (t) => {
   const root = workspace(`tracked_companies:
   - name: Amazon keyword search
@@ -73,6 +86,8 @@ test('a completed keyword search is reported as scoped even without truncation',
   assert.match(result.stderr, /2 target\(s\) read through keyword queries only/);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('atomicWriteFile replaces content without leaving a temporary file', () => {
   const root = mkdtempSync(join(tmpdir(), 'career-ops-atomic-'));
   try {
@@ -143,7 +158,11 @@ test('--json emits exactly one clean successful receipt', () => {
   const root = workspace('tracked_companies: []\njob_boards: []\n');
   try {
     const result = runJson(root);
+<<<<<<< HEAD
     assert.equal(result.status, 0, describeSpawn(result));
+=======
+    assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const receipt = JSON.parse(result.stdout);
     assert.match(receipt.date, /^\d{4}-\d{2}-\d{2}$/);
     assert.deepEqual(receipt, {
@@ -157,10 +176,14 @@ test('--json emits exactly one clean successful receipt', () => {
       added: 0,
       added_urls: [],
       errors: [],
+<<<<<<< HEAD
       failed_boards: [],
       recovered_boards: [],
       unverified_zero: [],
       partial: [],
+=======
+      unverified_zero: [],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       dry_run: true,
     });
     assert.match(result.stderr, /Portal Scan/);
@@ -179,7 +202,11 @@ test('--json returns exit 2 and structured errors for a partial failure', () => 
   ].join('\n'));
   try {
     const result = runJson(root);
+<<<<<<< HEAD
     assert.equal(result.status, 2, describeSpawn(result));
+=======
+    assert.equal(result.status, 2, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const receipt = JSON.parse(result.stdout);
     assert.equal(receipt.version, 'careerops.scan.receipt@1');
     assert.equal(receipt.dry_run, true);
@@ -202,11 +229,16 @@ test('a receipt larger than the pipe buffer drains completely', () => {
     encoding: 'utf-8',
     maxBuffer: 8 * 1024 * 1024,
   });
+<<<<<<< HEAD
   assert.equal(result.status, 0, describeSpawn(result));
+=======
+  assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const receipt = JSON.parse(result.stdout);
   assert.equal(receipt.added_urls.length, 20000);
   assert.ok(Buffer.byteLength(result.stdout) > 65536);
 });
+<<<<<<< HEAD
 
 test('--json keeps a failed board when another entry with the same name recovers on retry', () => {
   // Two portals.yml entries may share a name. Failure state is kept per entry,
@@ -245,3 +277,5 @@ test('--json keeps a failed board when another entry with the same name recovers
     rmSync(root, { recursive: true, force: true });
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

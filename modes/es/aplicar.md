@@ -13,7 +13,11 @@ Modo interactivo para el momento en que el candidato rellena un formulario de ca
 1. DETECTAR     -> Abrir la oferta en el navegador Playwright de este proyecto
 2. IDENTIFICAR  -> Extraer empresa + rol desde la página
 3. BUSCAR       -> Hacer match con los reports existentes en reports/
+<<<<<<< HEAD
 4. CARGAR       -> Leer el report completo + Bloque H / `## Application Answers` (si existen), una vez confirmada la **Posting identity**
+=======
+4. CARGAR       -> Leer el report completo + Bloque H / `## Application Answers` (si existen)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 5. COMPARAR     -> ¿El rol en pantalla coincide con el evaluado? Si cambió -> avisar
 6. ANALIZAR     -> Identificar TODAS las preguntas visibles del formulario
 7. GENERAR      -> Para cada pregunta, generar una respuesta personalizada
@@ -38,7 +42,11 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 1. Extraer el nombre de la empresa y el título del puesto desde la página
 2. Buscar en `reports/` por nombre de empresa (Grep case-insensitive)
+<<<<<<< HEAD
 3. Si hay match -> leer solo la cabecera de cada report que coincida (empresa, rol, `**URL:**`) y tomar aquel cuya URL o req ID sea esta oferta; preguntar al candidato si no está claro. Cargar el report completo y el punto 4 solo cuando se cumpla la **Posting identity** (`modes/apply.md` → Step 5); para otra oferta, pasar a **Evaluate as new** o **Draft without saving** sin cargarlo
+=======
+3. Si hay match -> cargar el report completo
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 4. Si hay Bloque H (borradores de respuestas) o una sección `## Application Answers` -> cargar las respuestas previas como base
 5. Si NO hay match -> avisar al candidato y proponer un auto-pipeline rápido
 

@@ -17,13 +17,19 @@
  * 12. No # value reused across 2+ tracker rows (error — see #1704)
  * 13. applications.md <-> active-interviews.md status sync (see #1504)
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * 14. data/follow-ups.md table schema (see #2971)
  * 15. portals.yml entries no provider claims (see #3251)
  * 16. No invisible control characters in tracker cells (error — see #3892)
  * 17. JD archive coverage — check-jd-archive.mjs's findings (warning/error — see #4525)
+<<<<<<< HEAD
  * 18. Output filename standard — check-output-names.mjs's findings (warning — see #6667)
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Every error/warning is followed by a one-line `→ fix:` hint (#5796), printed
  * once per kind. Pass --no-hints for the bare, hint-free output.
@@ -32,6 +38,7 @@
  */
 
 import { readFileSync, readdirSync, existsSync, mkdirSync, unlinkSync, statSync } from 'fs';
+<<<<<<< HEAD
 import { validateFlags } from './lib/cli-flags.mjs';
 import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -55,11 +62,19 @@ import { checkJdArchive } from './check-jd-archive.mjs';
 import { checkOutputNames } from './check-output-names.mjs';
 import { machineSummarySection } from './lib/machine-summary-section.mjs';
 =======
+=======
+import { join, dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
+import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import {
   looksLikeScoreCell, isSeparatorRow, isHeaderRow, resolveColumns,
-  normalizeTextKey, normalizeVia,
+  normalizeTextKey, normalizeVia, unwrapReportUrlToken, parseMarkdownLinks,
 } from './tracker-parse.mjs';
+import { CONTROL_CHARS, findDeadReportLink, trackerLinkDirsFor } from './tracker-utils.mjs';
+import { normalizeUrl } from './url-key.mjs';
 import { checkTrackerSync } from './tracker-sync-check.mjs';
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 const USAGE = `Usage: node verify-pipeline.mjs [--no-hints]
@@ -74,6 +89,13 @@ stale report-number reservations as it goes.
 // a run asked only for help, or started with a mistyped flag, must not reach it.
 validateFlags(process.argv.slice(2), ['--no-hints', '--help', '-h'], USAGE);
 
+=======
+import { normalizeStatus } from './followup-cadence.mjs';
+import { checkFollowupsSchema } from './stats.mjs';
+import { loadCanonicalStates } from './tracker-utils.mjs';
+import { checkJdArchive } from './check-jd-archive.mjs';
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 const CAREER_OPS = getCareerOpsRoot();
 // Support both layouts: data/applications.md (boilerplate) and applications.md (original).
@@ -189,8 +211,12 @@ for (const e of entries) {
   const statusOnly = stripStatusDecoration(e.status).toLowerCase();
 
   if (!CANONICAL_STATUSES.has(statusOnly) && !ALIASES[statusOnly]) {
+<<<<<<< HEAD
     error(`#${e.num}: Non-canonical status "${e.status}"`,
       "run node normalize-statuses.mjs (maps known aliases); for an unknown word set a state from templates/states.yml with node set-status.mjs <report#|company> <State>");
+=======
+    error(`#${e.num}: Non-canonical status "${e.status}"`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     badStatuses++;
   }
 
@@ -334,14 +360,22 @@ for (const e of entries) {
     // so this is neither "not found" nor a valid link. The helper returns null
     // for it, and without this branch the row passed in silence (#4780).
     const codes = [...new Set(inspectionFailure.errors.map(({ error: err }) => err?.code || 'unknown error'))].join(', ');
+<<<<<<< HEAD
     warn(`#${e.num}: Report could not be inspected (${codes}), so it may exist: ${inspectionFailure.link}`,
          "check read permission on the reports/ directory and the file itself; fix-report-links.mjs does not touch these rows");
+=======
+    warn(`#${e.num}: Report could not be inspected (${codes}), so it may exist: ${inspectionFailure.link}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     uninspectableReports++;
     continue;
   }
   if (link !== null) {
+<<<<<<< HEAD
     error(`#${e.num}: Report not found: ${link}`,
           "restore the missing report file, or run node fix-report-links.mjs --dry-run to preview clearing the dead link to — (repost rows that never had a report belong here)");
+=======
+    error(`#${e.num}: Report not found: ${link}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     brokenReports++;
   }
 }
@@ -475,6 +509,7 @@ function extractReportUrlKey(reportContent) {
   return normalizeUrl(unwrapReportUrlToken(m[1]));
 }
 
+<<<<<<< HEAD
 // Report numbers a tracker row's Report cell links: the [NNN] link text(s) and
 // the NNN- prefix of the linked filename(s). Shared with Check 10.
 function linkedReportNums(cell) {
@@ -500,6 +535,8 @@ entries.forEach((e, row) => {
   }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const reportFiles = existsSync(REPORTS_DIR)
   ? readdirSync(REPORTS_DIR).filter(f => REPORT_FILE_RE.test(f))
   : [];
@@ -520,7 +557,11 @@ for (const name of reportFiles) {
   if (!role) continue;
   const key = normalizeKey(companySlug) + '::' + normalizeKey(role);
   if (!reportsByRole.has(key)) reportsByRole.set(key, []);
+<<<<<<< HEAD
   reportsByRole.get(key).push({ name, urlKey, num: parseInt(num, 10) });
+=======
+  reportsByRole.get(key).push({ name, urlKey });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 for (const group of reportsByRole.values()) {
   if (group.length < 2) continue;
@@ -531,6 +572,7 @@ for (const group of reportsByRole.values()) {
   // a key and no two share one.
   const keys = group.map(r => r.urlKey);
   if (keys.every(Boolean) && new Set(keys).size === keys.length) continue;
+<<<<<<< HEAD
   // One tracker row keeping every report on record is a re-evaluation, not a
   // concurrent-worker race. An unreferenced report, reports split across rows,
   // or two files sharing one number still warn.
@@ -539,6 +581,9 @@ for (const group of reportsByRole.values()) {
   if (new Set(nums).size === nums.length && nums.every(n => rowsByReport.has(n)) && rows.size === 1) continue;
   warn(`Duplicate reports for same company+role: ${group.map(r => r.name).join(', ')}`,
        "open both reports and delete or archive the stale one if it is a concurrent-worker duplicate; for a re-evaluation, keep both on one row (link both in its Report cell); if the openings differ, add each posting URL");
+=======
+  warn(`Duplicate reports for same company+role: ${group.map(r => r.name).join(', ')}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   dupReports++;
 }
 if (dupReports === 0) ok('No duplicate reports for the same company+role');
@@ -571,14 +616,14 @@ for (const e of entries) {
     continue;
 =======
   const linkTexts = [...e.report.matchAll(/\[(\d+)\]/g)];
-  const linkTargets = [...e.report.matchAll(/\]\(([^)]+)\)/g)];
+  const linkTargets = parseMarkdownLinks(e.report).map(link => link.target);
   if (linkTexts.length === 0 && linkTargets.length === 0) {
     referencedNums.add(e.num);
     continue;
   }
   for (const lt of linkTexts) referencedNums.add(parseInt(lt[1], 10));
   for (const lt of linkTargets) {
-    const m = lt[1].split('/').pop().match(/^(\d+)-/);
+    const m = lt.split(/[\\/]/).pop().match(/^(\d+)-/);
     if (m) referencedNums.add(parseInt(m[1], 10));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
@@ -631,6 +676,9 @@ for (const e of entries) {
 // the message. Before this, both non-Latin agencies normalized to '' and fell
 // back to 'direct', hiding exactly the double-submission this check exists for.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // A SKIP row is not a channel (#3978). The canonical way to RESOLVE a
 // cross-channel collision is the one states.yml already provides: apply
@@ -650,8 +698,11 @@ for (const e of entries) {
 // tracker-parse: a local alias table here would miss the states.yml spellings
 // it never got told about (geo_blocker, uygun değil) and drift from Check 1.
 const isNeverSubmitted = (status) => normalizeStatus(String(status || '')) === 'skip';
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const normalizeChannel = (v) => normalizeVia(v ?? '') || 'direct';
 const channelsByRole = new Map();
 for (const e of entries) {
@@ -709,16 +760,23 @@ try {
   syncResult = checkTrackerSync({ appsFile: APPS_FILE });
 } catch (err) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A check that could not RUN is a failed check, not a warning. warn() does not affect the exit
   // code, so a throw here made verify-pipeline print a notice and still exit 0 — and to anything
   // reading the exit status (CI, a cron wrapper, a pre-push hook) that is indistinguishable from
   // the invariant holding. We do not know whether the tracker is in sync; we know we failed to
   // look. The honest report is failure.
+<<<<<<< HEAD
   error(`Sync check could not run — the tracker was NOT verified: ${err.message}`,
         "run node tracker-sync-check.mjs directly to see the underlying error; check data/active-interviews.md is a readable markdown table");
 =======
   warn(`Sync check could not run: ${err.message}`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  error(`Sync check could not run — the tracker was NOT verified: ${err.message}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 if (syncResult) {
@@ -758,6 +816,9 @@ if (syncResult) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- Check 14: data/follow-ups.md table schema (#2971) ---
 // stats.mjs (computeFollowupStats) and followup-cadence.mjs both read this table
 // positionally, in the shape modes/followup.md documents, and both skip any row
@@ -780,6 +841,7 @@ if (!existsSync(FOLLOWUPS_FILE)) {
   if (fups.pipeLines === 0) {
     ok('follow-ups.md has no table rows yet');
   } else if (!fups.sawSeparator) {
+<<<<<<< HEAD
     error(`follow-ups.md has table rows but no header delimiter row, so every row is skipped — expected ${FOLLOWUPS_COLUMNS} (see modes/followup.md)`,
           "add the | --- | delimiter row directly under the header in data/follow-ups.md");
   } else if (fups.dataRows === 0) {
@@ -790,6 +852,15 @@ if (!existsSync(FOLLOWUPS_FILE)) {
   } else if (fups.unparsedLines.length > 0) {
     warn(`follow-ups.md: ${fups.unparsedLines.length} of ${fups.dataRows} rows will be skipped by stats.mjs and followup-cadence.mjs (line${fups.unparsedLines.length === 1 ? '' : 's'} ${fups.unparsedLines.join(', ')}) — expected ${FOLLOWUPS_COLUMNS}`,
          "fix the listed lines in data/follow-ups.md so num and appNum are integers in the documented column order");
+=======
+    error(`follow-ups.md has table rows but no header delimiter row, so every row is skipped — expected ${FOLLOWUPS_COLUMNS} (see modes/followup.md)`);
+  } else if (fups.dataRows === 0) {
+    ok('follow-ups.md has no logged follow-ups yet');
+  } else if (fups.parsed === 0) {
+    error(`follow-ups.md: none of its ${fups.dataRows} row(s) parse, so stats.mjs and followup-cadence.mjs will both report zero follow-ups — expected column order ${FOLLOWUPS_COLUMNS} (see modes/followup.md)`);
+  } else if (fups.unparsedLines.length > 0) {
+    warn(`follow-ups.md: ${fups.unparsedLines.length} of ${fups.dataRows} rows will be skipped by stats.mjs and followup-cadence.mjs (line${fups.unparsedLines.length === 1 ? '' : 's'} ${fups.unparsedLines.join(', ')}) — expected ${FOLLOWUPS_COLUMNS}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else {
     ok(`follow-ups.md schema valid (${fups.parsed} logged follow-up${fups.parsed === 1 ? '' : 's'})`);
   }
@@ -808,6 +879,7 @@ if (!existsSync(FOLLOWUPS_FILE)) {
 // jobs?) needs 170 fetches and stays a separate command: `node audit-portals.mjs`.
 //
 // portals.yml is user-layer and gitignored, so its absence is not a finding.
+<<<<<<< HEAD
 // Also called before the fresh-setup return, so a tracker-less checkout still
 // hears about an unknown provider. The body stays here so a tracker that exists
 // keeps this check in its original place.
@@ -878,6 +950,64 @@ async function checkPortalsCoverage() {
 
 await checkPortalsCoverage();
 
+=======
+const PORTALS_FILE = process.env.CAREER_OPS_PORTALS || join(CAREER_OPS, 'portals.yml');
+if (!existsSync(PORTALS_FILE)) {
+  ok('No portals.yml yet — nothing to coverage-check');
+} else {
+  try {
+    const { findUnclaimedEntries } = await import('./audit-portals.mjs');
+    const { loadProviders } = await import('./providers/_registry.mjs');
+    const { mergeProviderPlugins } = await import('./plugins/_engine.mjs');
+    const { loadYaml } = await import('./lib/yaml-document.mjs');
+
+    const cfg = loadYaml(readFileSync(PORTALS_FILE, 'utf-8')) || {};
+    // Both sections, because scan.mjs resolves both through the same registry:
+    // an unclaimed aggregator board is exactly as dead as an unclaimed company.
+    const entries = [
+      ...(Array.isArray(cfg.tracked_companies) ? cfg.tracked_companies : []),
+      ...(Array.isArray(cfg.job_boards) ? cfg.job_boards : []),
+    ];
+    // providers/ and plugins/ both ship in the code layer — resolve them from
+    // CODE_ROOT (scan.mjs does the same). Without mergeProviderPlugins() the
+    // health check sees only providers/*.mjs and reports every enabled
+    // plugin-provider entry as an unknown provider that "never scans", while
+    // the scanner resolves and scans it (#4026). No-op for a plugin-free
+    // install: mergeProviderPlugins returns before any work when
+    // config/plugins.yml is absent.
+    const providers = await loadProviders(join(CODE_ROOT, 'providers'));
+    await mergeProviderPlugins(providers, { root: CODE_ROOT, dataRoot: CAREER_OPS });
+    const { silent, handoff, unknownProvider } = findUnclaimedEntries(entries, providers);
+
+    // findUnclaimedEntries silently skips an entry with no (or blank) `name` —
+    // it can't report what it can't label. Without this, that entry vanishes
+    // from silent/handoff/unknownProvider entirely, and the enabled count
+    // below (which doesn't share the same eligibility rule) would still
+    // include it — so a malformed entry never gets a provider check AND the
+    // "All N entries resolve" success line claims it as resolved anyway.
+    const malformed = entries.filter(e => e && e.enabled !== false && (typeof e.name !== 'string' || !e.name.trim()));
+    for (const e of malformed) {
+      warn(`portals.yml: an enabled entry has no name (careers_url: ${e.careers_url || 'none'}) — it cannot be provider-checked; give it a name`);
+    }
+
+    for (const e of unknownProvider) {
+      error(`portals.yml: "${e.name}" sets an unknown provider — ${e.error}. The entry never scans (see providers/ for valid ids)`);
+    }
+    for (const e of silent) {
+      warn(`portals.yml: "${e.name}" is enabled but no provider claims ${e.careers_url || 'its careers_url'} — scan.mjs skips it on every run without naming it (run node audit-portals.mjs)`);
+    }
+    if (silent.length === 0 && unknownProvider.length === 0 && malformed.length === 0) {
+      const enabled = entries.filter(e => e && e.enabled !== false).length;
+      ok(handoff.length > 0
+        ? `All ${enabled - handoff.length} scannable portals.yml entries resolve to a provider (${handoff.length} on websearch handoff)`
+        : `All ${enabled} enabled portals.yml entries resolve to a provider`);
+    }
+  } catch (err) {
+    warn(`Portal coverage check could not run: ${err.message}`);
+  }
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- Check 16: invisible control bytes already in tracker cells (#3892) ---
 // cell() in tracker-utils.mjs strips these on the way in, which stops new ones
 // entering but can do nothing about the ones already written. This is the only
@@ -902,8 +1032,12 @@ for (let i = 0; i < lines.length; i++) {
   const found = lines[i].match(CONTROL_CHARS);
   if (!found) continue;
   const points = [...new Set(found.map(c => `U+${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`))];
+<<<<<<< HEAD
   error(`applications.md line ${i + 1}: tracker row contains invisible control character(s) ${points.join(', ')} — delete them; they render as nothing in every view but shift the positional column parse`,
         "delete the invisible bytes from that line (retype the affected cell); no tool strips them from existing rows");
+=======
+  error(`applications.md line ${i + 1}: tracker row contains invisible control character(s) ${points.join(', ')} — delete them; they render as nothing in every view but shift the positional column parse`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   controlByteRows++;
 }
 if (controlByteRows === 0) ok('No control characters in tracker cells');
@@ -921,18 +1055,25 @@ if (controlByteRows === 0) ok('No control characters in tracker cells');
 const jdArchiveResult = checkJdArchive(REPORTS_DIR, JDS_DIR, { trackerPath: APPS_FILE, statesPath: STATES_FILE });
 const jdArchiveMissing = jdArchiveResult.findings.filter(f => f.type === 'missing-jd-archive');
 const jdArchiveReviewDue = jdArchiveResult.findings.filter(f => f.type === 'jd-archive-review-due');
+<<<<<<< HEAD
 for (const f of jdArchiveMissing) error(`${f.file}: ${f.detail}`,
   'run node check-jd-archive.mjs for details; paste the JD into the report under ## Job Description (archived verbatim), or archive it with node archive-posting.mjs --report=N');
 for (const f of jdArchiveReviewDue) warn(`${f.file}: ${f.detail}`,
   'archive the JD now while the posting is live (same fix as the missing-archive errors: node check-jd-archive.mjs for details)');
 for (const w of jdArchiveResult.warnings) warn(`${w.file}: ${w.detail}`,
   'run node check-jd-archive.mjs for details on this report');
+=======
+for (const f of jdArchiveMissing) error(`${f.file}: ${f.detail}`);
+for (const f of jdArchiveReviewDue) warn(`${f.file}: ${f.detail}`);
+for (const w of jdArchiveResult.warnings) warn(`${w.file}: ${w.detail}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (jdArchiveMissing.length === 0 && jdArchiveReviewDue.length === 0 && jdArchiveResult.warnings.length === 0) {
   ok(jdArchiveResult.reportsScanned === 0
     ? 'No reports yet — nothing to check for JD archives'
     : `All ${jdArchiveResult.reportsScanned} report(s) have an archived JD or a resolvable jds/ capture`);
 }
 
+<<<<<<< HEAD
 // --- Check 18: output filename standard (#6667) ---
 // Soft only: names with no report number keep their legacy form and are not
 // judged. A name that starts with a report number is held to the standard.
@@ -947,6 +1088,8 @@ if (outputNamesResult.findings.length === 0) {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- Summary ---
 console.log('\n' + '='.repeat(50));
 console.log(`📊 Pipeline Health: ${errors} errors, ${warnings} warnings`);

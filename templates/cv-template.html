@@ -11,12 +11,18 @@
   :root {
     --accent-color: hsl(187 74% 32%);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     --secondary-color: hsl(270, 70%, 45%);
     --tag-color: hsl(187, 74%, 28%);
     --tag-bg: hsl(187, 40%, 95%);
     --tag-border: hsl(187, 40%, 88%);
+<<<<<<< HEAD
     --font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'DejaVu Sans', 'Arial Unicode MS', sans-serif;
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     --font-family: "Liberation Sans", 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     --font-size: 11px;
@@ -25,6 +31,9 @@
        this same variable), so this default must match it exactly. */
     --page-margin: 0.6in;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     /* #3242: unchanged default — a role may still flow across a page break to
        keep the CV compact (see #1145). Override via config/profile.yml
        `style.job_break_inside: avoid` for "a role is one unit, never split". */
@@ -35,8 +44,11 @@
        one unit, never split", which removes the one-word widow a description
        can leave above its tech line, at the cost of a bottom gap. */
     --project-break-inside: auto;
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   @page { margin: var(--page-margin); }
 
@@ -121,10 +133,14 @@
   .header-gradient {
     height: 2px;
 <<<<<<< HEAD
+<<<<<<< HEAD
     background: linear-gradient(to right, var(--accent-color), var(--secondary-color));
 =======
     background: linear-gradient(to right, var(--accent-color), hsl(270, 70%, 45%));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    background: linear-gradient(to right, var(--accent-color), var(--secondary-color));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     border-radius: 1px;
     margin-bottom: 10px;
   }
@@ -322,10 +338,14 @@
     font-weight: 500;
     color: var(--accent-color);
 <<<<<<< HEAD
+<<<<<<< HEAD
     background: var(--tag-bg);
 =======
     background: hsl(187, 40%, 95%);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    background: var(--tag-bg);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     padding: 1px 6px;
     border-radius: 2px;
     margin-left: 6px;
@@ -447,10 +467,14 @@
 
   .award-org {
 <<<<<<< HEAD
+<<<<<<< HEAD
     color: var(--secondary-color);
 =======
     color: hsl(270, 70%, 45%);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    color: var(--secondary-color);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     white-space: nowrap;
   }
 
@@ -463,6 +487,9 @@
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* === INTERESTS === */
   .interests-line {
     font-size: 10.5px;
@@ -485,8 +512,11 @@
   }
   .cv-consent:empty { display: none; }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* === SKILLS === */
   .skills-grid {
     display: flex;
@@ -557,9 +587,14 @@
   .job-role,
   .job-location,
 <<<<<<< HEAD
+<<<<<<< HEAD
   .job-context,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  .job-context,
+  .edu-location,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .project-title {
     break-after: avoid;
     page-break-after: avoid;
@@ -574,6 +609,7 @@
     page-break-before: avoid;
   }
 
+<<<<<<< HEAD
   /* === RTL (Arabic) Support ===
      The profile's font_family leads when set, through --font-family-override,
      which theme-style.mjs declares only then. Not var(--font-family) as in the
@@ -581,6 +617,9 @@
      Sans, Arial Unicode MS) carries Arabic glyphs, so it would displace
      Segoe UI / Tahoma for every Arabic CV. With no override, the fallback
      'Segoe UI' repeats the first face, so the stack is the one shipped before. */
+=======
+  /* === RTL (Arabic) Support === */
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   html[lang="ar"] body {
     direction: rtl;
     text-align: right;
@@ -599,10 +638,14 @@
 
   html[lang="ar"] .header-gradient {
 <<<<<<< HEAD
+<<<<<<< HEAD
     background: linear-gradient(to left, var(--accent-color), var(--secondary-color));
 =======
     background: linear-gradient(to left, var(--accent-color), hsl(270, 70%, 45%));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    background: linear-gradient(to left, var(--accent-color), var(--secondary-color));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   html[lang="ar"] .job ul {
@@ -661,10 +704,14 @@
   html[lang="zh-CN"] body,
   html[lang="zh"] body {
 <<<<<<< HEAD
+<<<<<<< HEAD
     font-family: var(--font-family), 'PingFang SC',
 =======
     font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang SC',
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    font-family: var(--font-family), 'PingFang SC',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
       'Noto Sans SC', 'Source Han Sans SC', sans-serif;
     line-break: strict;
@@ -674,9 +721,13 @@
 
   html[lang="zh-CN"] .header h1,
 <<<<<<< HEAD
+<<<<<<< HEAD
   html[lang="zh-CN"] .header-title,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  html[lang="zh-CN"] .header-title,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   html[lang="zh-CN"] .section-title,
   html[lang="zh-CN"] .job-company,
   html[lang="zh-CN"] .project-title,
@@ -685,9 +736,13 @@
   html[lang="zh-CN"] .skill-category,
   html[lang="zh"] .header h1,
 <<<<<<< HEAD
+<<<<<<< HEAD
   html[lang="zh"] .header-title,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  html[lang="zh"] .header-title,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   html[lang="zh"] .section-title,
   html[lang="zh"] .job-company,
   html[lang="zh"] .project-title,
@@ -695,10 +750,14 @@
   html[lang="zh"] .competency-tag,
   html[lang="zh"] .skill-category {
 <<<<<<< HEAD
+<<<<<<< HEAD
     font-family: var(--font-family), 'PingFang SC',
 =======
     font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang SC',
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    font-family: var(--font-family), 'PingFang SC',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
       'Noto Sans SC', 'Source Han Sans SC', sans-serif;
   }
@@ -710,6 +769,7 @@
      zh blocks above: Latin-capable faces first for stable ATS extraction, then
      platform-native and open-source Korean faces for Hangul glyphs. */
 <<<<<<< HEAD
+<<<<<<< HEAD
   html[lang="ko"] body {
     font-family: var(--font-family), 'Apple SD Gothic Neo',
 =======
@@ -717,6 +777,10 @@
   html[lang="ko"] body {
     font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'Apple SD Gothic Neo',
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  html[lang="ko"] body {
+    font-family: var(--font-family), 'Apple SD Gothic Neo',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       'Malgun Gothic', 'Noto Sans CJK KR',
       'Noto Sans KR', 'Nanum Gothic', sans-serif;
     line-break: strict;
@@ -726,14 +790,19 @@
 
   html[lang="ko"] .header h1,
 <<<<<<< HEAD
+<<<<<<< HEAD
   html[lang="ko"] .header-title,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  html[lang="ko"] .header-title,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   html[lang="ko"] .section-title,
   html[lang="ko"] .job-company,
   html[lang="ko"] .project-title,
   html[lang="ko"] .contact-row,
   html[lang="ko"] .competency-tag,
+<<<<<<< HEAD
 <<<<<<< HEAD
   html[lang="ko"] .skill-category {
     font-family: var(--font-family), 'Apple SD Gothic Neo',
@@ -742,6 +811,10 @@
   html[lang="ko"] .skill-category {
     font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'Apple SD Gothic Neo',
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  html[lang="ko"] .skill-category {
+    font-family: var(--font-family), 'Apple SD Gothic Neo',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       'Malgun Gothic', 'Noto Sans CJK KR',
       'Noto Sans KR', 'Nanum Gothic', sans-serif;
   }
@@ -750,10 +823,14 @@
      modes/zh-TW/ ships as a supported locale. html[lang="zh"] does not match
      lang="zh-TW", so it needs its own rule — and it must use TC faces, not the
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
      Simplified stack above, which substitutes the wrong glyph forms.
      var(--font-family) leads (profile override / Latin :root default), then the
      TC faces sit in the font list itself — NOT in var()'s fallback slot, which
      is dead because :root always defines --font-family. Same shape as
+<<<<<<< HEAD
      templates/ats/cv-template.ats.html, and the ja/zh-CN/ko blocks above (#3531). */
   html[lang="zh-TW"] body {
     font-family: var(--font-family), 'PingFang TC',
@@ -763,6 +840,13 @@
   html[lang="zh-TW"] body {
     font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang TC',
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+     templates/ats/cv-template.ats.html. (The ja/zh-CN/ko blocks above still use
+     the older `var(--font-family, …)` form and have the same dead-slot bug —
+     out of scope here, tracked separately.) */
+  html[lang="zh-TW"] body {
+    font-family: var(--font-family), 'PingFang TC',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       'Microsoft JhengHei', 'Noto Sans CJK TC',
       'Noto Sans TC', 'Source Han Sans TC', sans-serif;
     line-break: strict;
@@ -772,14 +856,19 @@
 
   html[lang="zh-TW"] .header h1,
 <<<<<<< HEAD
+<<<<<<< HEAD
   html[lang="zh-TW"] .header-title,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  html[lang="zh-TW"] .header-title,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   html[lang="zh-TW"] .section-title,
   html[lang="zh-TW"] .job-company,
   html[lang="zh-TW"] .project-title,
   html[lang="zh-TW"] .contact-row,
   html[lang="zh-TW"] .competency-tag,
+<<<<<<< HEAD
 <<<<<<< HEAD
   html[lang="zh-TW"] .skill-category {
     font-family: var(--font-family), 'PingFang TC',
@@ -788,6 +877,10 @@
   html[lang="zh-TW"] .skill-category {
     font-family: 'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang TC',
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  html[lang="zh-TW"] .skill-category {
+    font-family: var(--font-family), 'PingFang TC',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       'Microsoft JhengHei', 'Noto Sans CJK TC',
       'Noto Sans TC', 'Source Han Sans TC', sans-serif;
   }
@@ -868,14 +961,20 @@
   </div>
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   <!-- INTERESTS -->
   <div class="section">
     <div class="section-title">{{SECTION_INTERESTS}}</div>
     <div class="interests-line">{{INTERESTS}}</div>
   </div>
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   <!-- SKILLS -->
   <div class="section">
     <div class="section-title">{{SECTION_SKILLS}}</div>
@@ -885,11 +984,17 @@
   <!-- END -->
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   <!-- GDPR / RODO consent -->
   <div class="cv-consent">{{CONSENT}}</div>
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  <!-- GDPR / RODO consent -->
+  <div class="cv-consent">{{CONSENT}}</div>
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </div>
 </body>
 </html>

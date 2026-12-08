@@ -33,7 +33,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+<<<<<<< HEAD
 import { trackedFiles } from '../lib/mjs-files.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -153,6 +156,7 @@ test('--story-bank and --cv still override', () => {
   }
 });
 
+<<<<<<< HEAD
 // Structural, in the spirit of #3511's check 6. Two things kept this from
 // covering "the next reader, not just today's three": it walked a hard-coded
 // list of those three files, and its join rule keyed on CAREER_OPS and
@@ -208,6 +212,21 @@ test('no reader of story-bank.md resolves it from the code root or the cwd', () 
   const offenders = [];
   for (const { file, src } of readers) {
     for (const line of offDataRootPaths(src)) offenders.push(`${file}: ${line.trim().slice(0, 76)}`);
+=======
+test('no reader of story-bank.md resolves it from the code root or the cwd', () => {
+  // Structural, in the spirit of #3511's check 6: the three spellings that
+  // caused this are a bare relative literal and a join onto a __dirname
+  // constant. Covers the next reader, not just today's three.
+  const offenders = [];
+  for (const file of ['match-star.mjs', 'story-provenance-check.mjs', 'negotiation-roi.mjs']) {
+    const src = readFileSync(join(ROOT, file), 'utf-8');
+    for (const line of src.split('\n')) {
+      if (!/story-bank\.md|'cv\.md'/.test(line)) continue;
+      if (/^\s*(\/\/|\*)/.test(line)) continue;                       // comment
+      if (/=\s*'(interview-prep|cv\.md)/.test(line)) offenders.push(`${file}: ${line.trim().slice(0, 76)}`);
+      if (/join\(\s*(CAREER_OPS|CODE_ROOT)\s*,/.test(line)) offenders.push(`${file}: ${line.trim().slice(0, 76)}`);
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   assert.deepEqual(offenders, [], `story-bank/cv.md resolved off the data root:\n${offenders.join('\n')}`);
 });

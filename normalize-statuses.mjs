@@ -33,15 +33,24 @@ const CODEBASE_ROOT = dirname(fileURLToPath(import.meta.url));
 =======
 import { readFileSync, copyFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
+import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
 import {
-  openTrackerTransaction, rebuildRow, resolveTrackerPath,
-  loadCanonicalStates, resolveCanonicalState,} from './tracker-utils.mjs';
-import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+  openTrackerTransaction, rebuildRow,
+  loadCanonicalStates, resolveCanonicalState,
+} from './tracker-utils.mjs';
+import { resolveColumns, parseTrackerRow, splitTrackerCells, trackerRowSeparator } from './tracker-parse.mjs';
+import { validateFlags } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
-const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+// System Layer files (templates/, modes/, scripts) live in the codebase and are
+// resolved from this module's own directory; only User Layer data follows the
+// configurable data root. Binding both to getCareerOpsRoot() made states.yml
+// unreadable under CAREER_OPS_ROOT / .career-ops-data, and the catch below
+// turned that into a silent "everything is unknown" (#3500).
+const CODEBASE_ROOT = dirname(fileURLToPath(import.meta.url));
+const CAREER_OPS = getCareerOpsRoot();
 const APPS_FILE = resolveTrackerPath(CAREER_OPS);
-const DRY_RUN = process.argv.includes('--dry-run');
 
 // Ensure required directories exist (fresh setup)
 mkdirSync(join(CAREER_OPS, 'data'), { recursive: true });
@@ -52,6 +61,7 @@ let statesCache = null;
 /** Canonical states from templates/states.yml, read once per CLI run. */
 function canonicalStates() {
   if (statesCache) return statesCache;
+<<<<<<< HEAD
 <<<<<<< HEAD
   const statesFile = join(CODEBASE_ROOT, 'templates', 'states.yml');
   try {
@@ -70,6 +80,19 @@ function canonicalStates() {
   } catch {
     statesCache = []; // broken install: fall through to "unknown", never a stale copy
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const statesFile = join(CODEBASE_ROOT, 'templates', 'states.yml');
+  try {
+    statesCache = loadCanonicalStates(statesFile);
+  } catch (err) {
+    // Broken install: fall through to "unknown", never a stale copy — but say
+    // so. The silent [] is what made #3500 invisible: a states.yml looked up in
+    // the wrong tree is indistinguishable from one that is genuinely missing,
+    // and the whole tracker normalized to unknown without a word.
+    console.error(`[normalize-statuses] cannot read canonical states from ${statesFile}: ${err.message}`);
+    console.error('[normalize-statuses] every status will be reported as unknown until this is fixed.');
+    statesCache = [];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return statesCache;
 }
@@ -125,7 +148,11 @@ function normalizeStatus(raw) {
 
   // Already canonical (English, per states.yml) — just fix casing/bold
   const canonical = [
+<<<<<<< HEAD
     'Evaluated', 'Speculative', 'Applied', 'Responded', 'Assessment', 'Interview',
+=======
+    'Evaluated', 'Applied', 'Responded', 'Assessment', 'Interview',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP',
   ];
   for (const c of canonical) {
@@ -166,6 +193,9 @@ function normalizeStatus(raw) {
 export { normalizeStatus };
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const KNOWN_FLAGS = ['--help', '-h', '--dry-run'];
 const USAGE = `Usage: node normalize-statuses.mjs [options]
 
@@ -174,12 +204,16 @@ const USAGE = `Usage: node normalize-statuses.mjs [options]
   -h, --help       Show this help and exit
   `;
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Everything below is the CLI. It is guarded because importing this module used to
 // run it: the import alone opened a tracker transaction and rewrote applications.md.
 // That is why tests could only scrape this file's source with regexes instead of
 // calling the function, and why the rechazado gap went unnoticed.
+<<<<<<< HEAD
 <<<<<<< HEAD
 const IS_CLI = isMainModule(import.meta.url);
 
@@ -197,6 +231,16 @@ const IS_CLI = process.argv[1]
 
 if (IS_CLI) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const IS_CLI = isMainModule(import.meta.url);
+
+if (IS_CLI) {
+const args = process.argv.slice(2);
+
+// Unrecognized flags exit 1 naming the flag; --help/-h print USAGE and exit 0.
+validateFlags(args, KNOWN_FLAGS, USAGE);
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Read applications.md
 if (!existsSync(APPS_FILE)) {
   console.log('No applications.md found. Nothing to normalize.');
@@ -204,9 +248,13 @@ if (!existsSync(APPS_FILE)) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 const DRY_RUN = process.argv.includes('--dry-run');
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const DRY_RUN = process.argv.includes('--dry-run');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 let trackerTransaction = null;
 if (!DRY_RUN) {
   try {
@@ -243,10 +291,15 @@ const COLS = resolveColumns(lines, PARSE_OPTS);
 // Location or Via column — shifted every field one to the left: the Score cell
 // was normalized as if it were the status and overwritten, while the real
 // status was left alone and reported as unknown (#1955).
-const COLS = resolveColumns(lines);
+// Legacy tab-layout rows are readable here the same way set-status.mjs and
+// mark-pdf-ready.mjs already read them: opt in explicitly, keep the layout on
+// the way out (a pipe-only writer must not migrate the table as a side effect).
+const PARSE_OPTS = { allowTabs: true };
+const COLS = resolveColumns(lines, PARSE_OPTS);
 
 for (let i = 0; i < lines.length; i++) {
   const line = lines[i];
+<<<<<<< HEAD
 <<<<<<< HEAD
   const row = parseTrackerRow(line, COLS, PARSE_OPTS);
   if (!row) continue; // header, separator, non-row, or a row missing cells
@@ -259,6 +312,13 @@ for (let i = 0; i < lines.length; i++) {
 
   const parts = line.split('|').map(s => s.trim());
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const row = parseTrackerRow(line, COLS, PARSE_OPTS);
+  if (!row) continue; // header, separator, non-row, or a row missing cells
+
+  const separator = trackerRowSeparator(line);
+  const parts = splitTrackerCells(line).map(s => s.trim());
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const num = row.num;
   const rawStatus = row.status;
   const result = normalizeStatus(rawStatus);
@@ -308,8 +368,12 @@ for (let i = 0; i < lines.length; i++) {
   let cells = parts.slice(1);
   if (cells.length > 0 && cells[cells.length - 1] === '') cells = cells.slice(0, -1);
   const newLine = separator === '\t' ? '|' + cells.join('\t') + '|' : rebuildRow(parts);
+<<<<<<< HEAD
   // A CRLF tracker keeps its CR: the cells were trimmed, so it was dropped.
   lines[i] = line.endsWith('\r') ? newLine + '\r' : newLine;
+=======
+  lines[i] = newLine;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   changes++;
 
   console.log(`#${num}: "${oldStatus}" → "${result.status}"`);

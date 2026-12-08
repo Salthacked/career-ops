@@ -42,6 +42,7 @@ try {
     ['https://jobs.dayforcehcm.com/en-US/acme/jobs/1', 'dayforce'],
     ['https://recruiting.ultipro.com/ACM1000/jobs/1', 'ultipro'],
     ['https://acme.taleo.net/careersection/jobdetail.ftl', 'taleo'],
+<<<<<<< HEAD
     ['https://acme.hirehive.com/backend-engineer-berlin-Ab12Cd', 'hirehive'],
     ['https://acme.hirehive.com.evil.example/backend-engineer-Ab12Cd', 'acme.hirehive.com.evil.example'],
     ['https://acme-641e1b39232b.careers.hibob.com/jobs/0b1c2d3e/apply', 'hibob'],
@@ -105,6 +106,10 @@ try {
     ['https://acme.wd5.myworkdayjobs.com./Careers/job/X/R1', 'workday'],
     ['https://careers.example.com./jobs/1', 'careers.example.com'],
     ['https://jobs.lever.co../acme/id', 'jobs.lever.co.'],
+=======
+    ['https://careers.example.com/jobs/1', 'careers.example.com'],
+    ['https://evil.example/https://jobs.lever.co/acme', 'evil.example'],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ];
   for (const [url, expected] of cases) assert.equal(atsVendorOf(url), expected, url);
   for (const invalid of ['', null, 'not a url', 'file:///tmp/jobs']) assert.equal(atsVendorOf(invalid), null);
@@ -131,10 +136,13 @@ try {
     'https://jobs.lever.co/acme',
   );
   assert.equal(
+<<<<<<< HEAD
     atsBoardUrlOf('https://jobs.lever.co./acme/role-id?lever-source=x', 'lever'),
     'https://jobs.lever.co/acme',
   );
   assert.equal(
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     atsBoardUrlOf('https://acme.wd5.myworkdayjobs.com/en-US/Careers/job/Toronto/Role_R1', 'workday'),
     'https://acme.wd5.myworkdayjobs.com/Careers',
   );
@@ -142,6 +150,7 @@ try {
     atsBoardUrlOf('https://acme.successfactors.eu/Brand/job/Toronto/Role/1/', 'successfactors'),
     'https://acme.successfactors.eu/Brand',
   );
+<<<<<<< HEAD
   for (const posting of [
     'https://acme.hirehive.com/backend-engineer-berlin-Ab12Cd?source=x',
     'https://acme.hirehive.com/job/214176/backend-engineer',
@@ -284,6 +293,10 @@ try {
   assert.equal(atsBoardUrlOf('http://jobs.jobvite.com/acme/job/123'), 'https://jobs.jobvite.com/acme');
   pass('postings on the newly known shared ATS hosts reduce to one board their provider detects');
 
+=======
+  pass('posting URLs collapse to provider-compatible board URLs without query or fragment data');
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const trackerWithUrl = [
     '# Applications Tracker',
     '',
@@ -307,6 +320,7 @@ try {
   assert.equal(parseScanHistoryAtsSeeds(history).length, 2);
   pass('scan-history parsing is backward-compatible with positional TSV rows and skips malformed URLs');
 
+<<<<<<< HEAD
   // A large Oracle tenant lists thousands of postings under one site; each
   // one used to become its own seed, and the history sweep fetched the whole
   // site once per posting.
@@ -331,6 +345,8 @@ try {
   }
   pass('500 postings on one Oracle site give one seed, and a second site its own');
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const root = mkdtempSync(join(tmpdir(), 'career-ops-history-seeds-'));
   try {
     mkdirSync(join(root, 'data'), { recursive: true });
@@ -417,7 +433,11 @@ try {
   );
   assert.equal(calls.length, 1);
   assert.equal(processed[0].source, 'lever-history');
+<<<<<<< HEAD
   assert.deepEqual(run, { total: 1, derived: 2, unsupported: 1, errors: 0, rateLimitedBoards: 0 });
+=======
+  assert.deepEqual(run, { total: 1, derived: 2, unsupported: 1, errors: 0 });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   pass('history scan fetches only locally installed providers and keeps unsupported host labels inert');
 
   let lateProcessCalls = 0;

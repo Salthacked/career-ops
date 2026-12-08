@@ -44,9 +44,12 @@ import { isPlaceholderCompany } from './lib/placeholder-cell.mjs';
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { flagValue, validateFlags, safeIntFlag } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { isPlaceholderCompany } from './lib/placeholder-cell.mjs';
 
-const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+const CAREER_OPS = getCareerOpsRoot();
 const DEFAULT_ACTIVE_INTERVIEWS_PATH = existsSync(join(CAREER_OPS, 'data/active-interviews.md'))
   ? join(CAREER_OPS, 'data/active-interviews.md')
   : join(CAREER_OPS, 'active-interviews.md');
@@ -76,11 +79,22 @@ const rawMinThreshold = safeIntFlag(flagValue(args, '--min-threshold'), 1);
 const ACTIVE_INTERVIEWS_PATH = fileFlagValue !== undefined
   ? fileFlagValue
   : DEFAULT_ACTIVE_INTERVIEWS_PATH;
+<<<<<<< HEAD
 const minThresholdValue = flagValue(args, '--min-threshold');
 const rawMinThreshold = minThresholdValue !== undefined
   ? parseInt(minThresholdValue, 10)
   : 1;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// safeIntFlag, not parseInt: this file had NO shape check, so unlike
+// detect-reposts it did not even fall back — `--min-threshold
+// 999999999999999999999` was ACCEPTED and reported as `"minThreshold": 1e+21`,
+// the exact "metadata reports a value that is not the one in effect" failure
+// detect-reposts.mjs documents isSafeInteger as existing to prevent (#2982).
+// "abc" and "-5" already fell back to 1 via the clamp below; "3.5" silently
+// became 3. All of them now take the documented fallback.
+const rawMinThreshold = safeIntFlag(flagValue(args, '--min-threshold'), 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Clamped here (not just inside aggregateProcessQuality) so printSummary's
 // displayed threshold always matches the threshold actually applied.
 const MIN_THRESHOLD = Number.isFinite(rawMinThreshold) && rawMinThreshold >= 0 ? rawMinThreshold : 1;
@@ -170,6 +184,7 @@ export function extractFriction(row) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Local alias so the call sites below read unchanged; the definition moved to
 // lib/placeholder-cell.mjs, which was one of two identical copies.
 const isPlaceholder = isPlaceholderCompany;
@@ -180,6 +195,11 @@ function isPlaceholder(value) {
   return !/[\p{L}\p{N}]/u.test(value);
 }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Local alias so the call sites below read unchanged; the definition moved to
+// lib/placeholder-cell.mjs, which was one of two identical copies.
+const isPlaceholder = isPlaceholderCompany;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // --- Core aggregation ---
 //
@@ -401,10 +421,14 @@ const USAGE = `Usage:
   node process-quality.mjs --help                 # show this message`;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
 =======
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Inside the main-module guard, not at import time: rejection-latency.mjs
   // imports parseActiveInterviews from here, so a top-level check would judge
   // the IMPORTER's argv and reject its flags as unrecognized (#2919).
@@ -412,15 +436,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // A mistyped --file was previously ignored, so the script silently reported
   // on data/active-interviews.md instead of the path that was asked for.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   //
   // requireOperand: without it, `--file --min-threshold` reads --min-threshold
   // as the file path and `--min-threshold --summary` parses to NaN and falls
   // back to the default of 1 — both silently, at exit 0 (#3087). Neither flag
   // has a more specific missing-value message of its own.
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+<<<<<<< HEAD
 =======
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (selfTestMode) {
     runSelfTest();

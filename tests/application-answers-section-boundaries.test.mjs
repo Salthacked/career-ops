@@ -5,7 +5,10 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { formatApplicationAnswersSection, parseApplicationAnswersSection, upsertApplicationAnswersSection } from '../application-answers.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function check(label, run) {
   try {
@@ -35,7 +38,11 @@ for (const heading of ['##\tInterview Notes', '  ## Interview Notes', '##', '# I
         cwd: new URL('..', import.meta.url), encoding: 'utf8',
         env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_TRACKER: '' },
       });
+<<<<<<< HEAD
       assert.equal(run.status, 0, describeSpawn(run));
+=======
+      assert.equal(run.status, 0, run.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const updated = readFileSync(report, 'utf8');
       assert.ok(updated.includes(`${heading}${nextBody}`), updated);
       assert.deepEqual(parseApplicationAnswersSection(reportText, { strict: true }).files, []);

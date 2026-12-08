@@ -13,7 +13,11 @@ jobs:
     if: github.repository == 'career-ops-hq/career-ops'
     runs-on: ubuntu-latest
     steps:
+<<<<<<< HEAD
       - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+=======
+      - uses: actions/stale@v11
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         with:
           stale-issue-message: >
             This issue has had no activity in 60 days, so it is marked stale. It stays open:

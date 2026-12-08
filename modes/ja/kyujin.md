@@ -243,6 +243,9 @@ I am happy to discuss further at your convenience.
 ---
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## 判定 (lead)
 
 ブロック G の直後、`## Risk Summary` の前に `## 判定 (lead)` ブロックを書く。読者がレポートを開いた唯一の問い、すなわち「応募すべきか」に答えるブロックである。
@@ -263,6 +266,7 @@ I am happy to discuss further at your convenience.
 
 ---
 
+<<<<<<< HEAD
 ## Risk Summary (ブロック G の後)
 
 レポート本文は、ブロック G に続く `## 判定 (lead)` ブロックの直後・ブロック H の前に `## Risk Summary` ブロックで締めくくります。リスクシグナルごとに1行、順序は固定です。これにより、候補者が実際に知りたいこと（「この会社は入って安全か？」）が、ブロック A・ブロック G・外部ファイルを頭の中で突き合わせることなく、1画面で分かります。
@@ -271,9 +275,11 @@ I am happy to discuss further at your convenience.
 
 各行の状態は3種類：`✅ {明確な判定}` / `⚠️ {検出事項}` / `— not evaluated`。**`— not evaluated` は一級の状態です。** シグナルを実行できなかった場合は、行を省略せず明示してください。そうして初めて、すべて ✅ のサマリーを信頼できます。**個別の例外：** 面接レッドフラグ行の未評価は `— no interview sessions yet` と表記します。これは同じ「未評価」概念をこの行に限ってより具体的に言い換えたもので（相互参照チェック自体は実行され、redflags ファイルが無かっただけ）、4つ目の状態ではありません。未検証マーカー付きの redflags ファイルはこの例外ではなく、通常の `— not evaluated` 状態です。ファイルは存在するので、セッションが無いとは書きません。
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Risk Summary (ブロック G の後)
 
-レポート本文は、ブロック G の直後・ブロック H の前に `## Risk Summary` ブロックで締めくくります。リスクシグナルごとに1行、順序は固定です。これにより、候補者が実際に知りたいこと（「この会社は入って安全か？」）が、ブロック A・ブロック G・外部ファイルを頭の中で突き合わせることなく、1画面で分かります。
+レポート本文は、ブロック G に続く `## 判定 (lead)` ブロックの直後・ブロック H の前に `## Risk Summary` ブロックで締めくくります。リスクシグナルごとに1行、順序は固定です。これにより、候補者が実際に知りたいこと（「この会社は入って安全か？」）が、ブロック A・ブロック G・外部ファイルを頭の中で突き合わせることなく、1画面で分かります。
 
 **集約のみで、新たな judgment は行いません。** 各行は、元のシグナルがすでに出した判定を引用またはリンクします。サマリーが再採点・再重み付け・上書きを行うことは決してありません。ある行が誤って見える場合、修正すべきは元のシグナル側であり、ここではありません。
 
@@ -336,6 +342,8 @@ Full evaluation を `reports/{###}-{company-slug}-{YYYY-MM-DD}.md` に保存す�
 
 {`## 判定 (lead)` の一文をそのまま写す}
 
+{`## 判定 (lead)` の一文をそのまま写す}
+
 ---
 
 ## A) Role Summary
@@ -360,6 +368,7 @@ Full evaluation を `reports/{###}-{company-slug}-{YYYY-MM-DD}.md` に保存す�
 (full content of block G)
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## 判定 (lead)
 (応募可否の判断を一文で — `final_decision` の言い直し、上記の判定セクションを参照)
 
@@ -368,6 +377,11 @@ Full evaluation を `reports/{###}-{company-slug}-{YYYY-MM-DD}.md` に保存す�
 
 ## H) Draft Application Answers (draft)
 =======
+=======
+## 判定 (lead)
+(応募可否の判断を一文で — `final_decision` の言い直し、上記の判定セクションを参照)
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Risk Summary
 (リスクシグナルごとに1行、順序は固定 — 上記の Risk Summary セクションを参照)
 
@@ -380,6 +394,7 @@ Full evaluation を `reports/{###}-{company-slug}-{YYYY-MM-DD}.md` に保存す�
 ## Keywords extracted
 (list of 15-20 keywords from the JD for ATS optimization)
 
+<<<<<<< HEAD
 ## Keyword Coverage
 (`keyword-match.mjs` (1b) が生成 — coverage %、present、missing)
 
@@ -429,7 +444,13 @@ const args = ["keyword-match.mjs", p.report];
 if (p.cv != null) { if (typeof p.cv !== "string" || p.cv === "" || p.cv.startsWith("-")) fail("cv must be a file path"); args.push("--cv", p.cv); }
 process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1);
 ' {json-file}
+=======
+## Job Description (archived verbatim)
+(posting の全文を verbatim で貼る — 下の要件を参照)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ```
+
+**JD archival（必須、#2789）：** すべての report に `## Job Description (archived verbatim)` section を入れ、posting の全文をそのまま貼る。要約・言い換えはしない。見出しは英語のまま：`check-jd-archive.mjs` が名前で探す。`**URL:**` は archive ではない：posting が閉じると link は切れ、元の要件はもう取り戻せない。Section の 1 行目は source に表示されている掲載日（`Posted: {日付または表示どおりの相対表記}`、本当に無いときは `Posted: not visible in source`）で、report file 自体の日時で代用しない。JD が長すぎる、または全文を引用できないときは `archive-posting.mjs <url> --company={company-slug} --report={num}` で capture し、section には `See jds/{filename} for the full archive (archive-posting.mjs --report={num}).` の一文**だけ**を書く。言い換えで代用しない。Rule 全体は `modes/oferta.md` の **JD archival** を参照。
 
 ### 2. Record in tracker
 

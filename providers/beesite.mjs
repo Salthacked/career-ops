@@ -37,9 +37,13 @@
 // radancy (#2487, #2921).
 import { decodeEntities } from './_html-entities.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { sleep } from './_http.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { sleep } from './_http.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const PAGE_SIZE = 100; // verified: the endpoint happily serves 100+/page
 const MAX_PAGES = 40; // safety cap on request count (40*100 = 4000 postings)
@@ -178,8 +182,12 @@ export default {
     const cfg = resolveConfig(entry);
     if (!cfg) throw new Error(`beesite: cannot resolve search host for ${entry?.name || 'beesite'}`);
 
+<<<<<<< HEAD
     const probeMax = Number(ctx?.maxPages) > 0 ? Math.max(1, Math.floor(Number(ctx.maxPages))) : MAX_PAGES;
     const maxPages = Math.min(resolveMaxPages(entry), probeMax);
+=======
+    const maxPages = resolveMaxPages(entry);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const jobs = [];
     const seen = new Set();
     let total = null;

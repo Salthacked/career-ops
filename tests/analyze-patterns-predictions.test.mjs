@@ -73,6 +73,7 @@ check('labels outside the vocabulary are listed as other with their spelling and
   assert.equal(other.reasons.find(row => row.reason === 'salary_too_low_unconfirmed').frequency, 1);
 });
 
+<<<<<<< HEAD
 check('a canonical id followed by a colon and a note counts as that id', () => {
   const input = [
     entry(['geo_restriction: 需迁居新加坡，每周 3 天到岗', 'seniority_mismatch: 6 年经验 vs 要求 8+ 年']),
@@ -95,6 +96,8 @@ check('a canonical id followed by a colon and a note counts as that id', () => {
   assert.equal(blind.predictedDiscardReasonOther.reasons.length, 2);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 check('an unreadable vocabulary reports every label as other instead of guessing one', () => {
   const result = buildPredictedDiscardReasonSignals([entry(['salary_too_low', 'visa'])], null);
   assert.deepEqual(result.predictedDiscardReasonStats, []);

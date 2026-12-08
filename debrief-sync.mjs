@@ -10,13 +10,20 @@ import { isRealCalendarDate } from './followup-cadence.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
+<<<<<<< HEAD
 import { machineSummaryStart } from './lib/machine-summary-section.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
 import { parseMarkdownLinks, parseTrackerRow, resolveColumns } from './tracker-parse.mjs';
 import { acquireTrackerLock, resolveWorkspaceRoot, trackerLockDirFor, writeFileAtomic } from './tracker-utils.mjs';
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
+<<<<<<< HEAD
 const FENCE = /^(##[ \t]*Machine Summary[ \t]*\n+```(?:yaml|yml)?[ \t]*\n)([\s\S]*?)(\n```)/i;
+=======
+const FENCE = /(##[ \t]*Machine Summary[ \t]*\n+```(?:yaml|yml)?[ \t]*\n)([\s\S]*?)(\n```)/i;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const KNOWN_FLAGS = ['--app', '--dealbreaker', '--contact-name', '--contact-email', '--contact-type', '--next', '--why', '--help', '-h'];
 const VALUE_FLAGS = ['--app', '--dealbreaker', '--contact-name', '--contact-email', '--contact-type', '--next', '--why'];
@@ -146,8 +153,12 @@ function parseSummary(yamlBody) {
 }
 
 function applyReport(report, sentence) {
+<<<<<<< HEAD
   const start = machineSummaryStart(report);
   const fence = start >= 0 ? report.slice(start).match(FENCE) : null;
+=======
+  const fence = report.match(FENCE);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!fence) planError('BAD_PLAN', 'the report has no Machine Summary YAML');
   const summary = parseSummary(fence[2]);
   if (summary == null || typeof summary !== 'object' || Array.isArray(summary)) {
@@ -158,7 +169,11 @@ function applyReport(report, sentence) {
   if (written?.final_decision !== 'Skip' || !hardStops(written).includes(sentence)) {
     planError('BAD_PLAN', 'the Machine Summary could not be rewritten safely; edit final_decision and hard_stops by hand');
   }
+<<<<<<< HEAD
   return report.slice(0, start) + `${fence[1]}${nextYaml}${fence[3]}` + report.slice(start + fence[0].length);
+=======
+  return report.replace(fence[0], () => `${fence[1]}${nextYaml}${fence[3]}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 function reportPathFor(row, workspaceRoot) {
@@ -178,10 +193,16 @@ function loadRow(appsFile, appNum) {
   if (!existsSync(appsFile)) planError('BAD_PLAN', `tracker not found at ${appsFile}`);
   const lines = readFileSync(appsFile, 'utf8').split('\n');
   const colmap = resolveColumns(lines);
+<<<<<<< HEAD
   const rows = lines.map((line) => parseTrackerRow(line, colmap)).filter((item) => item?.num === appNum);
   if (rows.length === 0) planError('BAD_PLAN', `application #${appNum} is not in the tracker`);
   if (rows.length > 1) planError('BAD_PLAN', `application #${appNum} appears more than once in the tracker`);
   return rows[0];
+=======
+  const row = lines.map((line) => parseTrackerRow(line, colmap)).find((item) => item?.num === appNum);
+  if (!row) planError('BAD_PLAN', `application #${appNum} is not in the tracker`);
+  return row;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 function appendDealbreakerNote(appNum, status, sentence, root, { dryRun = false } = {}) {

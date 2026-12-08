@@ -38,6 +38,7 @@ concurrency:
 jobs:
   freshness:
     name: Compare pins against published releases
+<<<<<<< HEAD
     if: github.repository == 'career-ops-hq/career-ops'
     runs-on: ubuntu-latest
     steps:
@@ -47,6 +48,12 @@ jobs:
           # token is only a rate-limit key, so it has no business in .git/config.
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+=======
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         with:
           node-version: '24'
 

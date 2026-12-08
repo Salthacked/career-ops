@@ -35,6 +35,7 @@
 /OPENCODE.md           @santifer
 /GEMINI.md             @santifer
 /KIMI.md               @santifer
+<<<<<<< HEAD
 # Reference AGENTS.md hands off to (#6693): the same contract, read on demand.
 /modes/_community-asks.md   @santifer
 /modes/_files.md            @santifer
@@ -43,6 +44,8 @@
 /modes/_markets.md          @santifer
 /modes/_onboarding.md       @santifer
 /modes/_tracker-tsv.md      @santifer
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 # The skill router. Every CLI's skill entrypoint (.claude/, .cursor/,
 # .opencode/, .qwen/, .kimi/, .grok/, .antigravitycli/) is a symlink to this
 # one file, so an edit here changes only this path — the symlinks never show
@@ -99,11 +102,17 @@
 /tests/     @Scott-Emberson
 /dashboard/ @Scott-Emberson
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 # Scanner providers and their contract suites are one reviewable unit: the
 # module and its test land together, and the review that matters on a fetch
 # surface (host allowlisting, redirects, SSRF, parsing pinned with concrete
 # assertions) is the one he has been doing on every provider PR (2-sep).
 /providers/       @Scott-Emberson
 /tests/providers/ @Scott-Emberson
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

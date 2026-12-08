@@ -19,7 +19,10 @@ import { spawnSync } from 'node:child_process';
 import {
   checkActivity, claimActivity, releaseActivity, gcStaleActivity, describeActiveOwner,
 } from '../session-activity.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Every test gets its own scratch dir passed as `activityDir`, so nothing here
 // ever touches the real repo's .career-ops-locks/.
@@ -34,7 +37,11 @@ function sentinelPathFor(activityDir, key) {
 
 function exitedProcessPid() {
   const child = spawnSync(process.execPath, ['-e', '']);
+<<<<<<< HEAD
   assert.equal(child.status, 0, describeSpawn(child));
+=======
+  assert.equal(child.status, 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.ok(Number.isSafeInteger(child.pid) && child.pid > 0);
   return child.pid;
 }

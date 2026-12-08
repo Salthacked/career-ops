@@ -11,8 +11,12 @@
 
 import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'fs';
 import { join } from 'path';
+<<<<<<< HEAD
 import assert from 'node:assert/strict';
 import { pass, makeUpdaterRepo } from './helpers.mjs';
+=======
+import { pass, fail, makeUpdaterRepo } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { planSystemCheckout, checkoutSystemPathsBatched } from '../update-system.mjs';
 
 // update-system.mjs's ARGV_BUDGET: what one git call may put on the command line.
@@ -29,6 +33,7 @@ process.on('exit', () => {
   }
 });
 
+<<<<<<< HEAD
 // Must throw, not only count: run directly this file is one process, and a
 // counted failure left exit 0 (a ❌ list with a green status). The harness
 // contains the throw the same way it contains the guards suite's assert.
@@ -36,6 +41,9 @@ const check = (ok, name, detail = '') => {
   if (ok) { pass(name); return; }
   assert.fail(detail ? `${name} — ${detail}` : name);
 };
+=======
+const check = (ok, name, detail = '') => (ok ? pass(name) : fail(detail ? `${name} — ${detail}` : name));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // --- planning from the tree listing ----------------------------------------
 {
@@ -54,6 +62,7 @@ const check = (ok, name, detail = '') => {
 
   const prefix = planSystemCheckout(['mode/'], [], ['modes/a.md']);
   check(JSON.stringify(prefix.absent) === JSON.stringify(['mode/']), 'a name prefix is not a parent directory', JSON.stringify(prefix));
+<<<<<<< HEAD
 
   // Slashless directory entries: the validators accept the spelling, so the
   // planner must see the same directory (#7250 review).
@@ -63,6 +72,8 @@ const check = (ok, name, detail = '') => {
   const slashlessKept = planSystemCheckout(['kept'], ['kept/only.md'], upstream);
   check(JSON.stringify(slashlessKept.preserved) === JSON.stringify(['kept']),
     'a fully preserved slashless directory entry is skipped', JSON.stringify(slashlessKept));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // --- the batched checkout on a real repo ------------------------------------
@@ -121,6 +132,7 @@ function makeRepo(fileCount) {
 }
 
 {
+<<<<<<< HEAD
   // Cross-version collision: the target ships `lib` as a FILE while preserved
   // local content sits under lib/ (a directory in the local layout). Neither
   // expand (silent skip of the shipped file) nor pass the bare spec through
@@ -249,6 +261,8 @@ function makeRepo(fileCount) {
 }
 
 {
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Hundreds of long preserved files: the exclusions are counted in each run's
   // budget, so no run outgrows the command line, and they still apply.
   const fx = makeRepo(200);

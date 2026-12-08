@@ -61,10 +61,14 @@ import { join, dirname, basename, resolve, isAbsolute, relative, sep } from 'pat
 import { fileURLToPath } from 'url';
 import { createHash, randomUUID } from 'crypto';
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The lock protocol is lib/dir-lock.mjs, shared with every other core lock;
 // this module only picks the follow-ups lock directory, timing and error.
 import { acquireDirLock, releaseOrWarn } from './lib/dir-lock.mjs';
 import { makeCliFailWith, renameSyncWithRetry } from './tracker-utils.mjs';
+<<<<<<< HEAD
 =======
 // Third copy of the directory-lock protocol in this repo, and the one #2984
 // missed: that fix declared "one definition, no sibling drift" while patching
@@ -73,6 +77,8 @@ import { makeCliFailWith, renameSyncWithRetry } from './tracker-utils.mjs';
 // so the next Windows-contention finding lands in one place instead of three.
 import { isMkdirContention, isRmContention, rmLockArtifactSync } from './pipeline-lock.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { tmpdir } from 'os';
 import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 import { localToday } from './lib/local-today.mjs';
@@ -86,8 +92,11 @@ import {
   parseDate,
   addDays,
   isRealCalendarDate,
+<<<<<<< HEAD
   parseRedirects,
   resolveRedirect,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } from './followup-cadence.mjs';
 import { flagValue } from './lib/cli-flags.mjs';
 import { getCareerOpsRoot, canonicalizeTrackerPath, resolveTrackerPath as sharedResolveTrackerPath } from './path-resolver.mjs';
@@ -108,10 +117,14 @@ const FOLLOWUPS_LOCK_PREFIX = 'career-ops-followups-';
 /**
  * Minimum age before directory age alone may condemn an ownerless lock.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * See `lockRecoveryVerdict` for why the age check needs a floor.
  *
  * Re-exported rather than redeclared: the floor is applied inside that function
  * now, so a local copy would be a constant this file no longer enforces.
+<<<<<<< HEAD
  */
 export { OWNERLESS_GRACE_MS } from './lib/dir-lock.mjs';
 =======
@@ -119,6 +132,10 @@ export { OWNERLESS_GRACE_MS } from './lib/dir-lock.mjs';
  */
 export const OWNERLESS_GRACE_MS = 1_000;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ */
+export { OWNERLESS_GRACE_MS } from './lib/dir-lock.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** Structured error carrying an exit-code-mapping `code`. */
 export class SeedError extends Error {
@@ -130,6 +147,7 @@ export class SeedError extends Error {
 }
 
 function todayStr() {
+<<<<<<< HEAD
 <<<<<<< HEAD
   return localToday();
 =======
@@ -149,6 +167,9 @@ function todayStr() {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return localToday();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -201,10 +222,14 @@ export function isValidCalendarDate(str) {
  * @param {{num?: number, notes?: string, date?: string}} row - Parsed tracker row.
  * @param {string|null|undefined} explicitDate - `--date` value, already validated.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {string|null|undefined} [statusChangeDate] - The day a caller moved the row
  *   to Applied. It ranks below the notes date, which the user wrote on purpose, and
  *   above the evaluation-date column, which is only a proxy.
  * @returns {{appliedDate: string, appDateSource: 'explicit'|'notes'|'status-change'|'evaluation-date'|'today'}}
+<<<<<<< HEAD
  * @throws {SeedError} INVALID_DATE when the notes carry an impossible date.
  */
 export function resolveAppliedDate(row, explicitDate, statusChangeDate) {
@@ -214,6 +239,11 @@ export function resolveAppliedDate(row, explicitDate, statusChangeDate) {
  */
 export function resolveAppliedDate(row, explicitDate) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * @throws {SeedError} INVALID_DATE when the notes carry an impossible date.
+ */
+export function resolveAppliedDate(row, explicitDate, statusChangeDate) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (explicitDate) return { appliedDate: explicitDate, appDateSource: 'explicit' };
   const notesDate = parseAppliedDate(row?.notes);
   if (notesDate) {
@@ -223,9 +253,13 @@ export function resolveAppliedDate(row, explicitDate) {
     return { appliedDate: notesDate, appDateSource: 'notes' };
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (statusChangeDate) return { appliedDate: statusChangeDate, appDateSource: 'status-change' };
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (statusChangeDate) return { appliedDate: statusChangeDate, appDateSource: 'status-change' };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Only a usable calendar date qualifies: a blank or malformed `date` cell
   // must not become a pin with a "null" next-date, which is the same failure
   // the notes branch throws over.
@@ -286,6 +320,7 @@ function readTrackerRows(trackerPath) {
 
 // --- Idempotency: pin OR an existing follow-up for appNum -----------------
 
+<<<<<<< HEAD
 function isAlreadySeeded(content, appNum, liveNums) {
   if (!content) return false;
   // Entries filed under a removed duplicate count for the row that kept its place.
@@ -293,6 +328,12 @@ function isAlreadySeeded(content, appNum, liveNums) {
   const isMine = (n) => n === appNum || resolveRedirect(n, redirects, liveNums) === appNum;
   if ([...parseNextOverrides(content).keys()].some(isMine)) return true;
   return parseFollowups(content).some(entry => isMine(entry.appNum));
+=======
+function isAlreadySeeded(content, appNum) {
+  if (!content) return false;
+  if (parseNextOverrides(content).has(appNum)) return true;
+  return parseFollowups(content).some(entry => entry.appNum === appNum);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // --- Locking (mirrors merge-tracker.mjs's tracker lock, scoped to follow-ups) --
@@ -323,6 +364,7 @@ function resolveLockDir(explicitLockDir, followupsPath) {
   return resolveFollowupsLockDir(process.env.CAREER_OPS_FOLLOWUPS_LOCK, lockKey);
 }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 function sleep(ms) {
@@ -379,6 +421,8 @@ function lockCanRecover(lockDir, staleMs) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Acquire an exclusive filesystem lock covering the read-check-append
  * critical section for data/follow-ups.md, through the protocol every core
@@ -390,6 +434,9 @@ function lockCanRecover(lockDir, staleMs) {
  * @returns {Promise<{release: Function}>}
  */
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function acquireFollowupsLock(lockDir, followupsPath, options = {}) {
   return acquireDirLock(lockDir, {
     timeoutMs: options.timeoutMs ?? 60_000,
@@ -398,6 +445,7 @@ function acquireFollowupsLock(lockDir, followupsPath, options = {}) {
     owner: { followups: followupsPath },
     timeoutError: () => new SeedError('LOCK_TIMEOUT', `Timed out waiting for follow-ups lock at ${lockDir}`),
   });
+<<<<<<< HEAD
 =======
 async function acquireFollowupsLock(lockDir, followupsPath, options = {}) {
   const timeoutMs = options.timeoutMs ?? 60_000;
@@ -482,6 +530,8 @@ async function acquireFollowupsLock(lockDir, followupsPath, options = {}) {
 
   throw new SeedError('LOCK_TIMEOUT', `Timed out waiting for follow-ups lock at ${lockDir}`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // --- Atomic write (mirrors writeFileAtomic in tracker.mjs / merge-tracker.mjs) --
@@ -522,7 +572,10 @@ function appendPins(existingContent, pinLines) {
  * @param {number} appNum
  * @param {object} [options]
  * @param {string} [options.date] - Explicit apply date (YYYY-MM-DD), already validated.
+<<<<<<< HEAD
  * @param {string} [options.authoredNotes] - Notes to read for an apply date instead of the row. Set-status passes the text the user wrote, plus --note, because the row also holds status text it moved in.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {string} [options.statusChangeDate] - The day the row moved to Applied, see resolveAppliedDate.
  * @param {boolean} [options.force] - Bypass idempotency guard and the Applied-status guard.
  * @param {boolean} [options.assumeApplied] - Relax the Applied-status guard ONLY, keeping
@@ -591,6 +644,7 @@ export async function withFollowupsLock(followupsPath, fn, options = {}) {
   try {
     return await fn();
   } finally {
+<<<<<<< HEAD
 <<<<<<< HEAD
     releaseOrWarn(lock);
   }
@@ -740,6 +794,83 @@ export async function clearNextPin(appNum, options = {}) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    releaseOrWarn(lock);
+  }
+}
+
+const PIN_LINE = /^-\s+next\s+#(\d+)\s+(\d{4}-\d{2}-\d{2})(?:\s+\(set\s+(\d{4}-\d{2}-\d{2})\))?(?:\s*[—–-]\s*(.*))?\s*$/i;
+
+function pinLinePattern(appNum) {
+  return new RegExp(`^-\\s+next\\s+#${appNum}\\s`, 'i');
+}
+
+function lastPin(content, appNum) {
+  let found = null;
+  for (const line of String(content ?? '').split('\n')) {
+    const match = line.match(PIN_LINE);
+    if (!match || Number(match[1]) !== appNum) continue;
+    found = { date: match[2], setDate: match[3] || match[2], why: (match[4] || '').trim() };
+  }
+  return found;
+}
+
+function withoutPins(content, appNum) {
+  const pattern = pinLinePattern(appNum);
+  return String(content ?? '').split('\n').filter((line) => !pattern.test(line)).join('\n');
+}
+
+function appendPinLine(content, appNum, line) {
+  const base = content == null ? `${FOLLOWUPS_HEADER}\n` : withoutPins(content, appNum);
+  return `${base.endsWith('\n') ? base : `${base}\n`}${line}\n`;
+}
+
+function pinText(appNum, date, setDate, why) {
+  const line = formatPinLine(appNum, date, setDate);
+  return why ? `${line} — ${why}` : line;
+}
+
+export async function replaceNextPin(appNum, options = {}) {
+  if (!Number.isInteger(appNum) || appNum <= 0) {
+    throw new SeedError('USAGE', `Invalid appNum: ${appNum}`);
+  }
+  if (!isRealCalendarDate(options.date)) {
+    throw new SeedError('INVALID_DATE', `next date must be a real calendar date in YYYY-MM-DD form: ${options.date}`);
+  }
+  const why = String(options.why ?? '').trim();
+  if (/[\t\r\n]/.test(why)) {
+    throw new SeedError('USAGE', 'pin note cannot contain a tab or newline');
+  }
+  const followupsPath = resolveFollowupsPath(options.followupsPath);
+  const setDate = localToday(options.now instanceof Date ? options.now : new Date());
+  return withFollowupsLock(followupsPath, () => {
+    const existing = existsSync(followupsPath) ? readFileSync(followupsPath, 'utf8') : null;
+    const current = existing == null ? null : lastPin(existing, appNum);
+    if (current && current.date === options.date && current.why === why) {
+      return { changed: false, date: options.date, setDate: current.setDate };
+    }
+    mkdirSync(dirname(followupsPath), { recursive: true });
+    writeFileAtomic(followupsPath, appendPinLine(existing, appNum, pinText(appNum, options.date, setDate, why)));
+    return { changed: true, date: options.date, setDate };
+  }, { timeoutMs: options.lockTimeoutMs, lockDir: options.lockDir });
+}
+
+export async function clearNextPin(appNum, options = {}) {
+  if (!Number.isInteger(appNum) || appNum <= 0) {
+    throw new SeedError('USAGE', `Invalid appNum: ${appNum}`);
+  }
+  const followupsPath = resolveFollowupsPath(options.followupsPath);
+  return withFollowupsLock(followupsPath, () => {
+    if (!existsSync(followupsPath)) return { cleared: false };
+    const existing = readFileSync(followupsPath, 'utf8');
+    const next = withoutPins(existing, appNum);
+    if (next === existing) return { cleared: false };
+    writeFileAtomic(followupsPath, next);
+    return { cleared: true };
+  }, { timeoutMs: options.lockTimeoutMs, lockDir: options.lockDir });
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export async function seedFollowup(appNum, options = {}) {
   if (!Number.isInteger(appNum) || appNum <= 0) {
     throw new SeedError('USAGE', `Invalid appNum: ${appNum}`);
@@ -773,11 +904,15 @@ export async function seedFollowup(appNum, options = {}) {
   // date from a proxy or a guess — the same contract followup-cadence.mjs and
   // company-history.mjs already expose.
 <<<<<<< HEAD
+<<<<<<< HEAD
   const datedRow = options.authoredNotes != null ? { ...row, notes: options.authoredNotes } : row;
   const { appliedDate, appDateSource } = resolveAppliedDate(datedRow, options.date, options.statusChangeDate);
 =======
   const { appliedDate, appDateSource } = resolveAppliedDate(row, options.date);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const { appliedDate, appDateSource } = resolveAppliedDate(row, options.date, options.statusChangeDate);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const cadence = resolveCadenceConfig({ profilePath: options.profilePath });
   const nextDate = addDays(parseDate(appliedDate), cadence.applied_first);
   const setDate = todayStr();
@@ -986,6 +1121,7 @@ const EXIT_CODES = {
   LOCK_TIMEOUT: 4,
 };
 
+<<<<<<< HEAD
 /**
  * How the apply date was arrived at, for the human-readable line — empty for a
  * date that was actually measured.
@@ -1001,6 +1137,8 @@ function appDateNote(source) {
   return '';
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * How the apply date was arrived at, for the human-readable line — empty for a
  * date that was actually measured.

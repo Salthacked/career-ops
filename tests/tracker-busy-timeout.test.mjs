@@ -15,6 +15,9 @@ import { tmpdir } from 'os';
 console.log('\ntracker.mjs — SQLite busy_timeout (#1957)');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Point the index at a throwaway file so the test never touches a real
 // applications.db. openDb() resolves the path per call (#3506), so this holds
 // even though test-all.mjs has already imported tracker.mjs earlier in the same
@@ -25,6 +28,7 @@ console.log('\ntracker.mjs — SQLite busy_timeout (#1957)');
 // set here outlives this file: every later suite, and every child process they
 // spawn, would inherit a CAREER_OPS_TRACKER_DB pointing at a directory this
 // test has already deleted.
+<<<<<<< HEAD
 const work = mkdtempSync(join(tmpdir(), 'cops-busy-'));
 const priorDbEnv = process.env.CAREER_OPS_TRACKER_DB;
 =======
@@ -32,6 +36,10 @@ const priorDbEnv = process.env.CAREER_OPS_TRACKER_DB;
 // before importing tracker.mjs — the test never touches a real applications.db.
 const work = mkdtempSync(join(tmpdir(), 'cops-busy-'));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const work = mkdtempSync(join(tmpdir(), 'cops-busy-'));
+const priorDbEnv = process.env.CAREER_OPS_TRACKER_DB;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 process.env.CAREER_OPS_TRACKER_DB = join(work, 'applications.db');
 
 try {
@@ -51,9 +59,14 @@ try {
   fail(`tracker busy_timeout test crashed: ${e.message}`);
 } finally {
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (priorDbEnv === undefined) delete process.env.CAREER_OPS_TRACKER_DB;
   else process.env.CAREER_OPS_TRACKER_DB = priorDbEnv;
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (priorDbEnv === undefined) delete process.env.CAREER_OPS_TRACKER_DB;
+  else process.env.CAREER_OPS_TRACKER_DB = priorDbEnv;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   rmSync(work, { recursive: true, force: true });
 }

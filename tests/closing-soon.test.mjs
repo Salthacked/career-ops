@@ -32,11 +32,14 @@ test('Mon D, YYYY in abbreviated, full, ordinal and no-comma spellings', () => {
   assert.deepEqual(dates('closes on Fri Oct 23, 2026'), ['2026-10-23']);
 });
 
+<<<<<<< HEAD
 test('a lead-in of two connecting words still reaches the date', () => {
   assert.deepEqual(dates('The deadline is on October 22, 2026.'), ['2026-10-22']);
   assert.deepEqual(dates('deadline is on Fri, Oct 23'), ['2026-10-23']);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('Mon D uses this year, and rolls to next year only past the grace window', () => {
   assert.deepEqual(dates('deadline Nov 4'), ['2026-11-04']);
   // Passed 17 days ago: still this year (overdue), not next year.
@@ -46,9 +49,12 @@ test('Mon D uses this year, and rolls to next year only past the grace window', 
   assert.deepEqual(dates('closes Dec 1', december), ['2026-12-01']);
   // Time of day after the date does not make it malformed.
   assert.deepEqual(dates('deadline Nov 4 11:59pm'), ['2026-11-04']);
+<<<<<<< HEAD
   assert.deepEqual(dates('deadline Nov 4, 5pm'), ['2026-11-04']);
   assert.deepEqual(dates('deadline Nov 4, 5:30 PM'), ['2026-11-04']);
   assert.deepEqual(dates('deadline Nov 4, 17:30'), ['2026-11-04']);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 test('MM/DD/YYYY only when unambiguous', () => {
@@ -67,11 +73,14 @@ test('markers without a readable date are unparsed, never guessed', () => {
     assert.deepEqual(r.dates, [], text);
     assert.equal(r.unparsed.length, 1, text);
   }
+<<<<<<< HEAD
   for (const text of ['apply by Oct 22, 26', 'closes April 12thousand', 'deadline Nov 4, 2026ish']) {
     const result = extractClosingDates(text, TODAY);
     assert.deepEqual(result.dates, [], text);
     assert.equal(result.unparsed.length, 1, text);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A bare "closing" with no date-shaped text is ordinary prose.
   assert.deepEqual(extractClosingDates('closing the loop with recruiter', TODAY), { dates: [], unparsed: [] });
   assert.deepEqual(extractClosingDates('posted 2026-10-22, no marker', TODAY), { dates: [], unparsed: [] });
@@ -337,10 +346,16 @@ test('captures: pathological unterminated markup is still read around', () => {
 });
 
 test('htmlToText: hostile unterminated markup stays near-linear (in-process, generous bound)', () => {
+<<<<<<< HEAD
   // The old tag regex needed ~17s for 200k of this. None of these inputs has a
   // '>', so no '<' scans its tag window and each finishes in milliseconds. 5s
   // leaves ample headroom for a loaded CI runner while still failing if every
   // '<' rescans its window again or the scan turns quadratic.
+=======
+  // The old tag regex needed ~17s for 200k of this; a linear scan needs well
+  // under a second. 5s leaves ample headroom for a loaded CI runner while still
+  // failing on quadratic or exponential backtracking.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   for (const unit of ['<a ', '<a "', '<script ', '<!-- ']) {
     const input = unit.repeat(Math.ceil(200000 / unit.length));
     const t = process.hrtime.bigint();

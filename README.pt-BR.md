@@ -1,6 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg"><img src="docs/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 <p align="center">O agente de IA open source para buscar emprego.</p>
 
 <p align="center">
@@ -45,6 +46,41 @@ Então construí o filtro de que eu&nbsp;precisava.
 <p align="center">
   <a href="https://x.com/santifer"><img src="docs/hero-banner.jpg" alt="career-ops Multi-Agent Job Search System" width="800"></a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+<p align="center">O agente de IA open source para buscar emprego.</p>
+
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.pt-BR.md">Português (Brasil)</a> |
+  <a href="README.ko-KR.md">한국어</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.cn.md">简体中文</a> |
+  <a href="README.zh-TW.md">繁體中文</a> |
+  <a href="README.ua.md">Українська</a> |
+  <a href="README.ru.md">Русский</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.da.md">Dansk</a> |
+  <a href="README.ta.md">தமிழ்</a> |
+  <a href="README.ar.md">العربية</a> |
+  <a href="README.hi.md">हिन्दी</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.vi.md">Tiếng Việt</a> |
+  <a href="README.id.md">Bahasa Indonesia</a>
+</p>
+
+<p align="center"><a href="https://career-ops.org/pt/docs?utm_source=readme&utm_content=pt">Documentação completa em português: career-ops.org/pt/docs</a></p>
+
+<!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
+
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;Criado por <a href="https://github.com/santifer"><strong>@santifer</strong></a></p>
+
+<p align="center">
+<strong>Meses mandando currículos para o&nbsp;silêncio.</strong><br>
+Então construí o filtro de que eu&nbsp;precisava.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -54,6 +90,7 @@ Fui o primeiro usuário. Consegui o&nbsp;emprego. Depois&nbsp;abri&nbsp;o&nbsp;c
 
 <p align="center">
 <<<<<<< HEAD
+<<<<<<< HEAD
 Cole uma vaga. Na sua máquina, ele diz se ela ainda está&nbsp;aberta e se combina com&nbsp;você.<br>
 Ele adapta seu currículo e redige suas&nbsp;respostas. <strong>Você&nbsp;clica&nbsp;em&nbsp;Enviar.</strong>
 =======
@@ -61,6 +98,10 @@ Ele adapta seu currículo e redige suas&nbsp;respostas. <strong>Você&nbsp;clica
   &nbsp;&nbsp;
   <a href="https://www.producthunt.com/products/santifer-io?utm_source=badge-featured&utm_medium=badge" target="_blank"><img src="docs/press/producthunt.svg" alt="career-ops on Claude | Product Hunt" style="width: 206px; height: 54px; vertical-align: middle;" width="206" height="54"/></a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Cole uma vaga. Na sua máquina, ele diz se ela ainda está&nbsp;aberta e se combina com&nbsp;você.<br>
+Ele adapta seu currículo e redige suas&nbsp;respostas. <strong>Você&nbsp;clica&nbsp;em&nbsp;Enviar.</strong>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -80,11 +121,18 @@ Ele adapta seu currículo e redige suas&nbsp;respostas. <strong>Você&nbsp;clica
 </p>
 
 <p align="center"><a href="#sua-vez">Experimente com uma vaga&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">Leia a história&nbsp;completa&nbsp;→</a></p>
+<<<<<<< HEAD
 <p align="center"><sub>Prefere não usar o terminal? <a href="https://career-ops.org/pt/waitlist?ref=readme-pt-br">Entre na lista de espera de uma versão web&nbsp;→</a></sub></p>
 
 <br>
 
 <p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Hired with career-ops: public stories on the record"></a></p>
+=======
+
+<br>
+
+<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Hired with career-ops: public stories on the record"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 <p align="center">As pessoas que vieram depois de mim escreveram como foram contratadas.</p>
 
@@ -106,6 +154,7 @@ Ele adapta seu currículo e redige suas&nbsp;respostas. <strong>Você&nbsp;clica
 
 <p align="center">
 <<<<<<< HEAD
+<<<<<<< HEAD
   <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
 =======
   <img src="docs/demo.gif" alt="career-ops Demo" width="800">
@@ -120,6 +169,9 @@ Ele adapta seu currículo e redige suas&nbsp;respostas. <strong>Você&nbsp;clica
 <p align="center">
   <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Built_with-Claude_Code-000?style=for-the-badge&logo=anthropic&logoColor=white" alt="Built with Claude Code"></a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -130,6 +182,7 @@ Ele adapta seu currículo e redige suas&nbsp;respostas. <strong>Você&nbsp;clica
 
 ## Sua vez
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 Cole uma vaga para a qual você ia se candidatar hoje à noite. Se voltar como <em>não se candidatar</em>, você acabou de recuperar a noite. Se voltar com um plano, você sabe o que fazer em seguida.
 =======
@@ -168,6 +221,9 @@ Construído por alguém que usou isso para avaliar 740+ vagas, gerar 100+ CVs pe
 
 **Forma mais rápida — um único comando:**
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Cole uma vaga para a qual você ia se candidatar hoje à noite. Se voltar como <em>não se candidatar</em>, você acabou de recuperar a noite. Se voltar com um plano, você sabe o que fazer em seguida.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```bash
 npx @santifer/career-ops init
@@ -196,13 +252,20 @@ O silêncio depois de clicar em enviar não é sobre você. Gente suficiente viu
 
 A contratação não vai se consertar sozinha. As pessoas que passam por ela podem, e já estão na sala, comparando anotações e consertando o setup umas das outras.
 
+<<<<<<< HEAD
 <a id="builders"></a>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=pt-BR" alt="Mural animado com os avatares do GitHub de quem contribui, preenchido por ordem de chegada desde abril de 2026, com o próximo quadrado deixado livre." width="100%"></a></p>
 
 [É aqui que o conserto é escrito](CONTRIBUTING.md). Uma sala, não um clube. **Vamos construir juntos.**
 
+<<<<<<< HEAD
 <p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord: contagem de membros do servidor career-ops ao vivo"></a></p>
+=======
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord: contagem de membros do servidor career-ops ao vivo"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Patrocinadores
 
@@ -272,10 +335,13 @@ Ele reformula seu currículo; nunca deve inventá-lo. Uma verificação no códi
 
 </details>
 
+<<<<<<< HEAD
 ## Como funciona
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Início rápido
 
 **O jeito mais rápido, com um único comando:**
@@ -320,8 +386,18 @@ claude   # or codex / opencode / qwen / agy / grok
 # "Update my profile with this CV I'm pasting"
 
 # 3. Start using
+<<<<<<< HEAD
 # Cole a URL ou o texto de uma vaga para acionar o auto-pipeline.
 # Todos os outros modos, e como pedi-los na sua CLI: veja Uso abaixo.
+=======
+# Paste a job URL or JD text to trigger auto-pipeline
+# If your CLI supports slash commands, use /career-ops (or its CLI-specific alias)
+# In Codex, ask for the same mode in plain language, e.g.:
+# "Run the career-ops scan mode"
+# "Run the career-ops pipeline mode for data/pipeline.md"
+# "Run the career-ops pdf mode for the latest evaluated role"
+# "Run the career-ops tracker mode and summarize the current statuses"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ```
 
 </details>
@@ -338,17 +414,21 @@ Isso instala o binário `career-ops` globalmente para que você possa rodar `car
 - `npx @santifer/career-ops init`: melhor para o primeiro uso; cria uma pasta de projeto dedicada.
 - `npm i -g @santifer/career-ops`: se você prefere digitar `career-ops init` em vez da forma com `npx`. Ele não adiciona nenhum outro comando.
 
+<<<<<<< HEAD
 ### Outras formas de rodar
 
 - **De qualquer pasta, como plugin do Claude Code:** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md).
 - **Sem uma CLI de IA:** scripts independentes de Gemini, Ollama e compatíveis com OpenAI avaliam uma vaga sozinhos. Veja [docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval).
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 > **O sistema foi feito para ser personalizado pela sua própria CLI de código com IA.** Modos, arquétipos, pesos da pontuação, scripts de negociação: é só pedir para ela mudar. Ela lê os mesmos arquivos que usa, então sabe exatamente o que editar.
 
 Veja [docs/SETUP.md](docs/SETUP.md) para o guia completo de configuração, [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) para rodar o career-ops com baixo custo usando modelos próprios ou locais (e [docs/FREE_TIER.md](docs/FREE_TIER.md) para rodar a custo zero no nível gratuito da Antigravity CLI), [docs/AUTOMATION.md](docs/AUTOMATION.md) para agendar varreduras recorrentes e uma receita de triagem até a shortlist sem gastar tokens, [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md) para os detalhes do fluxo de preenchimento automático de ATS, [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md) para cruzar uma exportação das suas conexões do LinkedIn com as empresas do seu funil, e [docs/FAQ.md](docs/FAQ.md) para respostas às dúvidas comuns de configuração, incluindo [como a procedência das histórias evita números inventados](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank). Os princípios de design estão em [ARCHITECTURE.md](ARCHITECTURE.md); os fluxos de execução em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Uso
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 Cole a URL ou a descrição de uma vaga na sua CLI de IA. O career-ops confere se uma vaga com link ainda está aberta (um texto colado não tem link para conferir), avalia a vaga contra o seu currículo, escreve um relatório, adapta seu currículo (em PDF por padrão) e adiciona uma linha ao seu tracker. Isso cobre a maioria dos dias. Todo o resto é um modo que você pede pelo nome. Se uma vaga não puder ser lida, o pipeline para e pede que você cole o texto ou compartilhe uma captura de tela.
 =======
@@ -362,9 +442,60 @@ career-ops é um único comando slash com múltiplos modos:
 | Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops scan` |
 | Pi | `/skill:career-ops scan` |
 | Codex, Qwen, Cursor ou qualquer outra CLI compatível | Linguagem natural: "Run the career-ops scan mode" |
+=======
+O career-ops usa um roteador de comandos compartilhado. Nas CLIs que registram comandos de barra, fica assim:
+
+```
+/career-ops           → Mostra todos os comandos disponíveis
+/career-ops {JD}      → AUTO-PIPELINE: avaliação + relatório + PDF + tracker (cole texto ou URL)
+/career-ops pipeline  → Processa as URLs pendentes da caixa de entrada (data/pipeline.md)
+/career-ops oferta    → Só avaliação, blocos A a H (sem PDF automático)
+/career-ops ofertas   → Compara e ranqueia várias vagas
+/career-ops contacto  → Jogada de mestre no LinkedIn: encontra contatos + redige a mensagem
+/career-ops deep      → Prompt de pesquisa aprofundada sobre a empresa
+/career-ops interview-prep → Gera um documento de preparação de entrevista específico da empresa
+/career-ops interview    → Entrevista interativa de onboarding do perfil e do currículo
+/career-ops master-profile → Importa, revisa e valida seu Master Career Profile
+/career-ops eu-swe    → Calibra uma candidatura europeia de SWE antes do currículo, da candidatura ou da entrevista
+/career-ops interview/plan → Plano de preparação por blocos de tempo para uma entrevista próxima
+/career-ops interview/practice → Entrevista de prática, uma pergunta por vez com feedback
+/career-ops interview/debrief → Debrief pós-entrevista: fecha lacunas, prevê a próxima rodada
+/career-ops interview-redflag → Analisa sinais de alerta do empregador antes de entrar na empresa
+/career-ops pdf       → Só PDF, currículo otimizado para ATS
+/career-ops text      → Currículo adaptado em markdown (espelha cv.md, sem PDF)
+/career-ops latex     → Exporta o currículo como LaTeX/Overleaf .tex
+/career-ops latex-tex → Adapta seu próprio resume.tex no lugar (opcional; cv.md continua como padrão)
+/career-ops cover     → Carta de apresentação: descrição colada avulsa ou /career-ops cover {slug}
+/career-ops email     → Rascunho de e-mail formal de candidatura (só rascunho; nunca envia, submete ou clica)
+/career-ops add       → Adiciona um projeto, artigo ou cargo ao seu currículo (busca + prévia + confirmação)
+/career-ops expand    → Descobre e adiciona automaticamente competências que faltam a partir dos links do perfil
+/career-ops training  → Avalia um curso ou certificação em relação ao seu North Star
+/career-ops project   → Avalia uma ideia de projeto de portfólio
+/career-ops tracker   → Visão geral do status das candidaturas
+/career-ops agent-inbox → Enfileira ou esvazia pedidos para a próxima sessão (data/agent-inbox.md)
+/career-ops apply     → Assistente de candidatura ao vivo (lê o formulário + gera as respostas)
+/career-ops scan      → Escaneia portais e descobre vagas novas
+/career-ops discover  → Converte uma lista de empresas em boards de ATS escaneáveis + adiciona a portals.yml (sem tokens)
+/career-ops batch     → Processamento em lote com workers em paralelo
+/career-ops patterns  → Analisa padrões de rejeição e melhora a mira
+/career-ops offer-prep → Lê uma oferta ou contrato recebido com o candidato: passagem pelas cláusulas + perguntas para o advogado (não é aconselhamento jurídico)
+/career-ops titles    → Sugere títulos de vaga adjacentes a partir do seu currículo para ampliar a busca
+/career-ops upskill   → Análise agregada de lacunas de habilidades a partir dos seus relatórios avaliados
+/career-ops followup  → Tracker de cadência de follow-up: sinaliza atrasados, gera rascunhos
+/career-ops reply-watch → Classifica respostas do empregador e sugere atualizações do tracker
+/career-ops outcome   → Registra o resultado da candidatura e arquiva os artefatos
+/career-ops calibrate → Relatório consultivo: suas notas de avaliação preveem seus resultados reais? Lê os dados de /outcome; nunca altera a pontuação
+/career-ops update    → Atualiza os arquivos de sistema do career-ops com prévia do diff + verificação de compatibilidade
+```
+
+Ou simplesmente cole uma URL ou descrição de vaga diretamente: o career-ops detecta automaticamente e roda o pipeline completo.
+
+No Codex, comandos de barra não são garantidos. Use os mesmos nomes de modo em um prompt, ou chame-os a partir do `codex exec`.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 `/career-ops` sem nada depois mostra o menu de comandos nas CLIs que o usam. A linguagem natural funciona em todas as CLIs compatíveis. Como plugin do Claude Code, o comando é `/career-ops:career-ops`.
 
+<<<<<<< HEAD
 Todas compartilham um único roteador, `.agents/skills/career-ops/SKILL.md`, e os mesmos arquivos `modes/*.md`, então todas as CLIs roteiam um pedido do mesmo jeito (modos que usam muito o navegador também precisam das ferramentas do Playwright). Comandos com barra não são garantidos no Codex: peça em linguagem natural ou rode um prompt em modo headless com `codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"` ([docs/CODEX.md](docs/CODEX.md)). Como rodar em cada CLI compatível, os comandos headless quando a CLI tem um e as notas de configuração de cada CLI estão em [docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md).
 
 ### Os comandos do dia a dia
@@ -467,6 +598,150 @@ Todas compartilham um único roteador, `.agents/skills/career-ops/SKILL.md`, e o
 | [`update`](modes/update.md) | Atualiza os arquivos de sistema do career-ops, com prévia do diff e verificação de compatibilidade |
 
 </details>
+=======
+```
+You paste a job URL or description
+        │
+        ▼
+┌──────────────────┐
+│  Archetype       │  Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation
+│  Detection       │
+└────────┬─────────┘
+         │
+┌────────▼─────────┐
+│  A-H Evaluation  │  Match, gaps, comp research, STAR stories, legitimacy
+│  (reads cv.md)   │
+└────────┬─────────┘
+         │
+    ┌────┼────┐
+    ▼    ▼    ▼
+ Report  PDF  Tracker
+  .md   .pdf  entry
+```
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
+
+## Integração com Antigravity CLI
+
+O career-ops suporta a Antigravity CLI nativamente, do mesmo jeito que suporta Claude Code e OpenCode. Todos os comandos de barra estão disponíveis pelo ponto de entrada compartilhado da skill, usando a mesma lógica de avaliação de `modes/*.md`.
+
+O Google migrou o acesso de consumidor da Gemini CLI para a Antigravity CLI. `GEMINI.md` agora é uma guarda de compatibilidade sem efeito, para que a Antigravity não duplique as instruções completas do projeto ao ler `AGENTS.md` e `GEMINI.md` ao mesmo tempo.
+
+### Antigravity CLI nativa
+
+```bash
+# 1. Run in the career-ops directory
+cd career-ops
+agy
+
+# 2. Use the unified /career-ops command with subcommands:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+A skill é definida com o padrão aberto em `.agents/skills/career-ops/SKILL.md` e vinculada ou referenciada para cada CLI suportada (por exemplo `.claude/`, `.qwen/`, `.antigravitycli/`, `.grok/`). O Cursor descobre automaticamente a skill compartilhada em `.agents/skills/`.
+
+## Integração com Codex
+
+O career-ops suporta o Codex pelo mesmo roteador compartilhado, mas o modelo de invocação é diferente das CLIs que registram comandos de barra automaticamente. O guia completo está em [docs/CODEX.md](docs/CODEX.md).
+
+### Codex interativo
+
+```bash
+cd career-ops
+codex
+```
+
+Comandos de barra não são garantidos no Codex. Se `/career-ops` não estiver disponível, peça ao Codex para rodar o modo diretamente em linguagem natural:
+
+```text
+Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
+Run the career-ops scan mode and summarize new matches.
+Run the career-ops pipeline mode for data/pipeline.md.
+Run the career-ops pdf mode for the latest evaluated role.
+Run the career-ops tracker mode and summarize the current statuses.
+```
+
+### Codex em execução única (`codex exec`)
+
+```bash
+codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+codex exec "Run career-ops scan mode in this repo and summarize new matches."
+codex exec "Run career-ops pipeline mode for data/pipeline.md."
+codex exec "Run career-ops pdf mode for the latest evaluated role."
+codex exec "Run career-ops tracker mode and summarize the current statuses."
+```
+
+## Integração com Grok Build CLI
+
+O career-ops suporta a Grok Build CLI nativamente, do mesmo jeito que suporta Claude Code e OpenCode. `AGENTS.md` é carregado automaticamente como regras do projeto, e todos os comandos de barra estão disponíveis pelo ponto de entrada compartilhado da skill.
+
+### Grok Build CLI nativa
+
+```bash
+# 1. Run in the career-ops directory
+cd career-ops
+grok
+
+# 2. Use the unified /career-ops command with subcommands:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+Para workers de lote sem interface, use `grok -p "prompt"` (adicione `--yolo` para aprovar automaticamente a execução de ferramentas).
+
+## Integração com Pi
+
+O career-ops suporta o [Pi](https://github.com/earendil-works/pi) nativamente, sem nenhum arquivo wrapper para manter: o Pi lê o `AGENTS.md` da raiz do repositório como contexto do projeto e descobre sozinho a skill compartilhada em `.agents/skills/career-ops/SKILL.md`. O roteador fica disponível como `/skill:career-ops`.
+
+### Pi nativo
+
+```bash
+# 1. Run in the career-ops directory
+cd career-ops
+pi
+
+# 2. Use the shared skill with subcommands:
+/skill:career-ops "Senior AI Engineer at Anthropic..."
+/skill:career-ops pipeline
+/skill:career-ops scan
+/skill:career-ops pdf
+/skill:career-ops tracker
+```
+
+### Pi em execução única (`pi -p`)
+
+```bash
+pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+pi -p "Run career-ops scan mode and summarize new matches."
+pi -p "Run career-ops tracker mode and summarize the current statuses."
+```
+
+Se uma build do Pi condicionar os recursos do projeto a uma decisão de confiança, rode `/trust` uma vez dentro do repositório e reinicie o `pi` para que a skill do projeto carregue (`/trust` vale para os próximos processos do Pi), ou inicie com `-a`, que confia em uma única execução e não precisa reiniciar.
+
+### Script independente com a API do Gemini (sem instalar nenhuma CLI)
+
+```bash
+# 1. Get a free API key at https://aistudio.google.com/apikey
+cp .env.example .env
+# Edit .env, set GEMINI_API_KEY=your_key_here
+
+# 2. Install dependencies
+npm install
+
+# 3. Evaluate a job description
+node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
+node gemini-eval.mjs --file ./jds/my-job.txt
+node agent-inbox.mjs add "..."   # queue a request for the next session
+npm run gemini:eval -- "JD text here"
+```
+
+> **Nível gratuito:** as duas opções funcionam sem cobrança. A CLI nativa usa o OAuth do Google; o script da API usa `gemini-3.6-flash` (os limites de requisições dependem do modelo e do nível; veja as cotas atuais na documentação do Google AI).
 
 ## Portais pré-configurados
 
@@ -583,7 +858,11 @@ O dashboard TUI em Go, os scripts Node.js e os modos do agente de IA respeitam a
 - **Dados**: tabelas Markdown + configuração YAML + arquivos TSV de lote
 
 <p align="center">
+<<<<<<< HEAD
   <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
+=======
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -613,6 +892,35 @@ O dashboard TUI em Go, os scripts Node.js e os modos do agente de IA respeitam a
 ## Também open source
 
 - **[cv-santiago](https://github.com/santifer/cv-santiago)**: o site de portfólio (santifer.io) com chatbot de IA, dashboard de LLMOps e case studies. Se você precisa de um portfólio para acompanhar sua busca de emprego, faça um fork e deixe do seu jeito.
+<<<<<<< HEAD
+
+## FAQ
+
+**O que é o career-ops?**
+O career-ops ([career-ops.org](https://career-ops.org), também conhecido como **careerops**) é uma busca de emprego com IA, open source, que roda localmente na sua CLI de código com IA (Claude Code, Codex, OpenCode e outras) e deixa cada decisão com você. Ele avalia vagas em relação ao seu currículo, gera PDFs adaptados para ATS, encontra a pessoa certa para contatar e acompanha tudo em um só lugar: a decisão final é sempre sua. É a primeira implementação de referência do [Manifesto CareerOps](https://career-ops.org/manifesto).
+
+**O currículo personalizado pode inventar coisas?**
+Não deve, e os prompts dizem isso: reformular, nunca inventar. O `generate-pdf` bloqueia um currículo com números ou fatos que não estão nas suas fontes, a menos que você passe `--skip-fact-check`. O modo `pdf` também executa o `cv-title-check.mjs`, que compara cada cargo do currículo adaptado com o cargo que o cv.md dá para o mesmo emprego (pareado por empresa e datas) e pergunta se você quer manter ou reverter qualquer um que seja diferente. Ele só avisa, não bloqueia, porque reformular um cargo às vezes é decisão sua. Nada julga reformulações ainda: a [#1411](https://github.com/career-ops-hq/career-ops/issues/1411) (verificação de fidelidade que bloqueia em caso de falha) acompanha isso. Até lá, leia cada currículo antes de enviar. O [aviso legal](LEGAL_DISCLAIMER.md) diz o mesmo com mais palavras.
+
+**Posso rodar o career-ops de graça ou em um modelo local / mais barato?**
+Sim. O career-ops é independente de CLI e roda em modelos gratuitos e locais (modelos gratuitos do OpenRouter, Ollama ou qualquer endpoint compatível com OpenAI), então você não fica preso a uma assinatura paga. Veja [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) para a configuração completa.
+
+**Pago o Claude Pro/Max, mas o career-ops está consumindo créditos da API. Por quê?**
+Porque uma `ANTHROPIC_API_KEY` no seu ambiente tem prioridade sobre a assinatura logada: a CLI usa a chave e cobra por token. Rode `echo $ANTHROPIC_API_KEY` e, se aparecer algo, remova a chave do perfil do seu shell, reinicie o terminal e rode `/login`. O modo em lote é a exceção, porque os workers `claude -p` não usam o login interativo: rode `claude setup-token` uma vez e exporte o resultado como `CLAUDE_CODE_OAUTH_TOKEN`. Passo a passo completo em [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md#2b-already-paying-for-a-subscription-make-sure-you-are-using-it).
+
+**Com quais CLIs de IA o career-ops funciona?**
+O career-ops roda em qualquer uma das principais CLIs de código com IA (Claude Code, Codex, Gemini / Antigravity, OpenCode, Grok, Qwen e mais) por meio do padrão aberto Agent Skill Standard, então nunca fica preso a um único fornecedor. Use a CLI que você já tem.
+
+**Como instalo o career-ops no Windows?**
+O career-ops roda no Windows. A configuração específica da plataforma e as arestas conhecidas (detecção do Git Bash, finais de linha, Agendador de Tarefas) estão em [docs/WINDOWS.md](docs/WINDOWS.md). Se as skills não carregarem por um erro de symlink durante a instalação, a correção está em [docs/FAQ.md](docs/FAQ.md). O passo a passo completo está em [docs/SETUP.md](docs/SETUP.md).
+
+**O career-ops se candidata às vagas por mim?**
+Não. O career-ops é um filtro, não um disparador automático de candidaturas em massa. A IA avalia, ranqueia e redige; você revisa e decide. Ele redige e preenche; nunca envia. Você clica em Enviar. Esse design com o humano no loop é justamente o ponto.
+
+**O career-ops é gratuito e open source?**
+Sim. O career-ops é gratuito e open source, e para o candidato sempre será. É a primeira implementação de referência do [Manifesto CareerOps](https://career-ops.org/manifesto). Leia e, se ele diz o que você acredita, assine.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## FAQ
 
@@ -640,28 +948,9 @@ Não. O career-ops é um filtro, não um disparador automático de candidaturas 
 **O career-ops é gratuito e open source?**
 Sim. O career-ops é gratuito e open source, e para o candidato sempre será. É a primeira implementação de referência do [Manifesto CareerOps](https://career-ops.org/manifesto). Leia e, se ele diz o que você acredita, assine.
 
-## FAQ
-
-**O que é o career-ops?**
-O career-ops é um centro de comando para busca de emprego de código aberto e independente de CLI. Ele transforma qualquer CLI de programação com IA em um pipeline que avalia vagas de emprego com base no seu currículo, gera PDFs otimizados para ATS, encontra o contato ideal e rastreia tudo em um só lugar — enquanto você mantém a decisão final. É a primeira implementação de referência do CareerOps Manifesto. Saiba mais em [career-ops.org](https://career-ops.org).
-
-**Posso rodar o career-ops de graça ou em um modelo local / mais barato?**
-Sim. O career-ops é independente de CLI e roda em modelos gratuitos e locais — via modelos gratuitos do OpenRouter, Ollama ou qualquer endpoint compatível com OpenAI — para que você não fique preso a uma assinatura paga. Veja o arquivo [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) para a configuração completa.
-
-**Com quais CLIs de IA o career-ops funciona?**
-O career-ops roda em qualquer uma das principais CLIs de programação com IA — Claude Code, Codex, Gemini / Antigravity, OpenCode, Grok, Qwen e mais — por meio do padrão aberto Agent Skill Standard, evitando que você fique preso a um único fornecedor. Use a CLI que você já tem.
-
-**Como faço para instalar o career-ops no Windows?**
-O career-ops roda no Windows. Se o carregamento de habilidades falhar com um erro de symlink durante a instalação, a correção está em [docs/FAQ.md](docs/FAQ.md). O passo a passo completo está em [docs/SETUP.md](docs/SETUP.md).
-
-**O career-ops se candidata automaticamente às vagas por mim?**
-Não. O career-ops é um filtro, não um disparador automático de candidaturas em massa. A IA avalia, ranqueia e cria rascunhos; você revisa e decide. Ele nunca envia, encaminha ou clica em nada — a palavra final é sempre sua. Esse design com o humano no controle (human-in-the-loop) é o objetivo central do projeto.
-
-**O career-ops é gratuito e de código aberto?**
-Sim. O career-ops é gratuito e de código aberto, e sempre será para o candidato — é a primeira implementação de referência do [CareerOps Manifesto](https://career-ops.org). Leia e, se ele disser o que você acredita, assine.
-
 ## Sobre o autor
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 Sou o [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about) (santifer), ex-fundador: criei e vendi uma empresa que ainda opera com meu nome. Construí o career-ops para gerenciar minha própria busca de emprego, e funcionou: com ele consegui um cargo de Head of Applied AI. Seis meses depois, deixei esse cargo para me dedicar em tempo integral a construir o career-ops.
 
@@ -669,6 +958,11 @@ Curioso para saber como um repositório deste tamanho é mantido com uma frota d
 =======
 Sou o [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about) (santifer) -- Head of Applied AI, ex-fundador (criei e vendi uma empresa que ainda opera com meu nome). Eu construí o career-ops para gerenciar minha própria busca de emprego. Funcionou: usei o sistema para conquistar meu cargo atual.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Sou o [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about) (santifer), ex-fundador: criei e vendi uma empresa que ainda opera com meu nome. Construí o career-ops para gerenciar minha própria busca de emprego, e funcionou: com ele consegui um cargo de Head of Applied AI. Seis meses depois, deixei esse cargo para me dedicar em tempo integral a construir o career-ops.
+
+Curioso para saber como um repositório deste tamanho é mantido com uma frota de agentes de IA e um humano decidindo cada merge? Leia [Agentic maintenance: how career-ops is run by a fleet of AI agents](https://santifer.io/ai-agent-fleet).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Meu portfólio e outros projetos open source → [santifer.io](https://santifer.io)
 
@@ -676,6 +970,7 @@ Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/
 <<<<<<< HEAD
 =======
 
+<<<<<<< HEAD
 ## Star History
 
 <a href="https://www.star-history.com/?repos=santifer%2Fcareer-ops&type=timeline&legend=top-left">
@@ -687,6 +982,8 @@ Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/
 </a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Aviso legal
 
 **O career-ops é uma ferramenta local e open source, NÃO um serviço hospedado.** Ao usar este software, você reconhece que:
@@ -701,7 +998,11 @@ Veja [LEGAL_DISCLAIMER.md](LEGAL_DISCLAIMER.md) para todos os detalhes. Este sof
 ## Contribuidores
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
+<<<<<<< HEAD
   <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
+=======
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </a>
 
 Todas as pessoas que entregaram código, documentação, traduções ou testes estão listadas em
@@ -717,8 +1018,11 @@ O código é licenciado sob [MIT](LICENSE). O nome e a marca
 para uso da comunidade, reservada para nomes de produtos comerciais e
 endossos.
 
+<<<<<<< HEAD
 O código é MIT; os dados em [`employers/`](employers/) são [CC BY 4.0](employers/LICENSE).
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Histórico de estrelas
 
 <p align="center">

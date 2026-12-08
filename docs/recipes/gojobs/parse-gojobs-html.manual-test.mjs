@@ -104,6 +104,7 @@ test('fails loudly on a saved Radware challenge', () => {
 test('fails loudly when only the bare search form was saved', () => {
   assert.throws(() => parseSavedHtml('<form action="Search.aspx"></form>', 'form.html'), /no GO Jobs result rows found/);
 });
+<<<<<<< HEAD
 
 // Runs fn with the given env vars set (undefined deletes one) and cwd moved,
 // then restores both.
@@ -163,3 +164,5 @@ test('reads captures from the cwd when it is a checkout and nothing names a data
     rmSync(checkout, { recursive: true, force: true });
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

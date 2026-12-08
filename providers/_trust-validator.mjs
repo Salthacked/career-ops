@@ -128,6 +128,7 @@ export function matchesDomainList(hostname, domainList) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 // Latin letters that do NOT decompose under NFD, so stripping combining marks
 // alone still deletes them. Lowercase only — the caller lowercases first.
@@ -146,6 +147,8 @@ const NON_DECOMPOSING_LATIN = [
   [/ĸ/g, 'k'], [/ſ/g, 's'],
 ];
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * ASCII-fold a company name for comparison against a hostname.
@@ -165,6 +168,9 @@ const NON_DECOMPOSING_LATIN = [
  */
 export function asciiFoldForHostname(company) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // punctuation: 'delete', not the shared default of 'space'. Deliberate, and
   // the reason this migration was not a straight swap (#3040): the word-level
   // check below matches any word of 3+ chars, so turning punctuation into a
@@ -174,11 +180,14 @@ export function asciiFoldForHostname(company) {
   // Fewer false penalties is the safe direction in general; on a legitimacy
   // validator, the flag NOT firing is the failure that costs something.
   return asciiFold(company, { punctuation: 'delete' });
+<<<<<<< HEAD
 =======
   let out = String(company ?? '').toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '');
   for (const [re, to] of NON_DECOMPOSING_LATIN) out = out.replace(re, to);
   return out.replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**

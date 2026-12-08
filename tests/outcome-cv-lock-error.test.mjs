@@ -6,7 +6,10 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { ROOT, pass, fail } from './helpers.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const initial = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n| 1 | 2026-01-05 | Fictional | Engineer | 4/5 | Applied | — | — | notes |\n';
 for (const explicit of [true, false]) for (const timeout of [true, false]) for (const json of [true, false]) {
@@ -45,7 +48,11 @@ syncBuiltinESMExports();
     assert.equal(result.status, 1, result.error?.message || result.stderr);
     if (json) {
       const error = JSON.parse(result.stdout);
+<<<<<<< HEAD
       assert.equal(error.code, 'cv-archive-locked', describeSpawn(result));
+=======
+      assert.equal(error.code, 'cv-archive-locked');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.match(error.error, /CV archive lock unavailable/);
       assert.equal(result.stderr, '');
     } else {

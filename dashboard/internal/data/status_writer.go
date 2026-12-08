@@ -8,18 +8,25 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+<<<<<<< HEAD
 	"slices"
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+<<<<<<< HEAD
 
 	"github.com/santifer/career-ops/dashboard/internal/model"
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 )
 
 // pendingRepairs remembers Applied saves that returned a partial-success error,
 // so only an explicit retry of the same row asks set-status.mjs to repair the
 // missing lifecycle records. A routine Applied save never requests repair.
+<<<<<<< HEAD
 //
 // Entries are owned by the application that filed them, not keyed by selector:
 // two rows may legitimately share one tracker # (#1704), so `--row 32` names a
@@ -92,6 +99,13 @@ func mergeIdentities(have, add []trackerIdentity) []trackerIdentity {
 	return have
 }
 
+=======
+var (
+	pendingRepairsMu sync.Mutex
+	pendingRepairs   = map[string]struct{ ledger, followup bool }{}
+)
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // CheckoutScriptPath resolves system scripts, even when --path points at a data-only root.
 // The executable fallback also supports launching the built TUI from elsewhere.
 func CheckoutScriptPath(name string) (string, error) {
@@ -114,6 +128,7 @@ func CheckoutScriptPath(name string) (string, error) {
 	return "", fmt.Errorf("dashboard actions need %s in the career-ops checkout", name)
 }
 
+<<<<<<< HEAD
 // runStatusWriter runs set-status.mjs against the row named by the first of
 // app's trackerIdentities. The remaining ones name the same row through the
 // other selector and are used for the pending-repair bookkeeping only.
@@ -122,6 +137,9 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 	if len(ids) == 0 {
 		return fmt.Errorf("status write needs a row selector")
 	}
+=======
+func runStatusWriter(dataRoot, report, status, note string) error {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	script, err := CheckoutScriptPath("set-status.mjs")
 	if err != nil {
 		return err
@@ -137,6 +155,7 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 	// --detach-jd-archive: a move into Interview may start a JD archive that can
 	// outlast the 30s budget below, and this runs inside Bubble Tea's Update, so
 	// waiting froze the TUI and then reported a saved status as timed out.
+<<<<<<< HEAD
 	args := []string{script, ids[0].flag, ids[0].value, status, "--detach-jd-archive", "--json"}
 	// --expect-status: the status the picker DISPLAYED. A selector resolved when
 	// the picker was drawn is sent when the key is pressed, so another session
@@ -159,10 +178,15 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 	// identity its own row carries now: a merge can add report #7 to the row
 	// saved as row #32, and the retry must still find it. Two reports on the
 	// two sides disagreeing is proof they are not one row.
+=======
+	args := []string{script, "--report-link", report, status, "--detach-jd-archive", "--json"}
+	repairKey := tracker + "\x00" + report
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	if strings.EqualFold(status, "applied") {
 		// Only a retry after a partial Applied save may repair missing
 		// lifecycle observations even though the tracker is already Applied.
 		pendingRepairsMu.Lock()
+<<<<<<< HEAD
 		var pending struct{ ledger, followup bool }
 		for _, p := range pendingRepairs {
 			if !p.ownedBy(tracker, app, ids) {
@@ -171,6 +195,9 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 			pending.ledger = pending.ledger || p.ledger
 			pending.followup = pending.followup || p.followup
 		}
+=======
+		pending := pendingRepairs[repairKey]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		pendingRepairsMu.Unlock()
 		if pending.ledger {
 			args = append(args, "--repair-status-log")
@@ -182,6 +209,7 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 	markPending := func(ledger, followup bool) {
 		pendingRepairsMu.Lock()
 		defer pendingRepairsMu.Unlock()
+<<<<<<< HEAD
 		for _, p := range pendingRepairs {
 			if p.ownedBy(tracker, app, ids) {
 				p.ledger = p.ledger || ledger
@@ -194,6 +222,12 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 			tracker: tracker, company: app.Company, role: app.Role,
 			ids: ids, ledger: ledger, followup: followup,
 		})
+=======
+		p := pendingRepairs[repairKey]
+		p.ledger = p.ledger || ledger
+		p.followup = p.followup || followup
+		pendingRepairs[repairKey] = p
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 	if note != "" {
 		args = append(args, "--note="+note)
@@ -224,7 +258,11 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 		Changed         *bool  `json:"changed"`
 		NewStatus       string `json:"newStatus"`
 		Error           string `json:"error"`
+<<<<<<< HEAD
 		Code            string `json:"code"`
+=======
+		StatusLogged    *bool  `json:"statusLogged"`
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		StatusLogRepair *struct {
 			Repaired bool   `json:"repaired"`
 			Error    string `json:"error"`
@@ -236,11 +274,14 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 	}
 	parseErr := json.Unmarshal(stdout, &result)
 	if result.Error != "" {
+<<<<<<< HEAD
 		// The row the selector named is no longer the row the picker showed.
 		// Callers reload before showing this, so the retry is a fresh look.
 		if result.Code == "status-changed" || result.Code == "row-changed" {
 			return fmt.Errorf("%s — reloaded, pick the status again", result.Error)
 		}
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		return fmt.Errorf("status update: %s", result.Error)
 	}
 	if runErr != nil {
@@ -249,6 +290,15 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 	if parseErr != nil || result.Changed == nil || result.NewStatus == "" {
 		return fmt.Errorf("set-status.mjs returned no valid result; reload to check whether the change was applied")
 	}
+<<<<<<< HEAD
+=======
+	// The CLI treats these as non-fatal after the tracker commit. Surface that
+	// partial success so a missing lifecycle record cannot disappear silently.
+	if result.StatusLogged != nil && !*result.StatusLogged {
+		markPending(true, false)
+		return fmt.Errorf("status saved, but status-log append failed: %s", strings.TrimSpace(stderr.String()))
+	}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	if repair := result.StatusLogRepair; repair != nil && repair.Error != "" {
 		markPending(true, false)
 		return fmt.Errorf("status saved, but status-log repair failed: %s", repair.Error)
@@ -257,6 +307,7 @@ func runStatusWriter(dataRoot string, app model.CareerApplication, status, note 
 		markPending(false, true)
 		return fmt.Errorf("status saved, but follow-up seeding failed: %s", seed.Error)
 	}
+<<<<<<< HEAD
 	// Clear only what this row owns: another application sharing its tracker #
 	// may be holding a repair the system still owes (#1704).
 	pendingRepairsMu.Lock()
@@ -291,3 +342,10 @@ func canonicalPath(path string) (string, error) {
 	}
 	return filepath.Clean(absolute), nil
 }
+=======
+	pendingRepairsMu.Lock()
+	delete(pendingRepairs, repairKey)
+	pendingRepairsMu.Unlock()
+	return nil
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

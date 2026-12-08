@@ -12,7 +12,10 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, st
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT } from './helpers.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function sandbox(t) {
   const dir = mkdtempSync(join(tmpdir(), 'co-remember-cli-'));
@@ -37,7 +40,11 @@ test('remember-cli writes CAREER_OPS_CLI to the data root .env and keeps other l
   const dir = sandbox(t);
   writeFileSync(join(dir, '.env'), 'OPENROUTER_MODEL=example/model\nCAREER_OPS_CLI=claude\n');
   const result = node(dir, [join(ROOT, 'remember-cli.mjs'), 'grok']);
+<<<<<<< HEAD
   assert.equal(result.status, 0, describeSpawn(result));
+=======
+  assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(readFileSync(join(dir, '.env'), 'utf8'), 'OPENROUTER_MODEL=example/model\nCAREER_OPS_CLI=grok\n');
 });
 
@@ -50,7 +57,11 @@ test('remember-cli creates .env when there is none', (t) => {
 test('remember-cli refuses an unknown CLI and writes nothing', (t) => {
   const dir = sandbox(t);
   const result = node(dir, [join(ROOT, 'remember-cli.mjs'), 'not-a-cli']);
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result));
+=======
+  assert.equal(result.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /not-a-cli/);
   assert.equal(existsSync(join(dir, '.env')), false);
 });
@@ -95,7 +106,11 @@ for (const [remembered, bin, call] of [['opencode', 'opencode', 'opencode run'],
       PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
       RANK_CALL: callFile,
     });
+<<<<<<< HEAD
     assert.equal(result.status, 0, describeSpawn(result));
+=======
+    assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.equal(readFileSync(callFile, 'utf8'), call);
   });
 }

@@ -12,7 +12,10 @@ import { join } from 'path';
 import { execFileSync } from 'child_process';
 import { pass, fail, ROOT } from './helpers.mjs';
 import { parseLedger, ledgerLine, renderCard, rebuildWall, buildSvg } from '../hired-wall-build.mjs';
+<<<<<<< HEAD
 const wallApi = await import('../hired-wall-build.mjs');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { hiredRows, weeksFromScanHistory, buildIssueUrl } from '../hired-share.mjs';
 
 console.log('\nHired Wall — ledger, cards, SVG, share flow');
@@ -58,6 +61,7 @@ const FIXTURE_AVATAR = join(ROOT, 'tests', 'fixtures', 'avatar-8x8.png');
   const again = rebuildWall(text);
   if (again.text === text) pass('rebuild is idempotent');
   else fail('rebuild is not idempotent — second pass changed the file');
+<<<<<<< HEAD
 
   // Stories containing HTML-escapable characters (e.g. `&` in "R&D") must
   // survive multiple rebuilds without compounding `&amp;amp;` in Markdown or SVG,
@@ -108,6 +112,8 @@ const FIXTURE_AVATAR = join(ROOT, 'tests', 'fixtures', 'avatar-8x8.png');
     pass('CLI --add followed by --rebuild stays idempotent for ampersands and CRLF walls');
   } else fail(`CLI --add + --rebuild drifted: equal=${afterAdd === afterRebuild}`);
   rmSync(ampDir, { recursive: true, force: true });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // ── SVG: fixture avatar inlined, XML escaped, placeholders on short walls ───
@@ -196,6 +202,7 @@ const FIXTURE_AVATAR = join(ROOT, 'tests', 'fixtures', 'avatar-8x8.png');
     pass('hiredRows finds exactly the Hired tracker rows');
   } else fail(`hiredRows: ${JSON.stringify(rows)}`);
 
+<<<<<<< HEAD
   // scan-history.tsv puts the url first and first_seen second. A fixture with
   // the date first passed while every real file gave no weeks at all.
   const history = 'url\tfirst_seen\tportal\ttitle\tcompany\tstatus\n'
@@ -209,6 +216,11 @@ const FIXTURE_AVATAR = join(ROOT, 'tests', 'fixtures', 'avatar-8x8.png');
   const headerless = weeksFromScanHistory(history.split('\n').slice(1, 3).reverse().join('\n') + '\n', '2026-08-20');
   if (headerless === 7) pass('a headerless scan-history keeps its first row');
   else fail(`headerless scan-history gave ${headerless}`);
+=======
+  const weeks = weeksFromScanHistory('2026-07-01\tx\ty\n2026-07-15\tx\ty\n', '2026-08-20');
+  if (weeks === 7) pass('weeks derive from the EARLIEST scan date (7 weeks)');
+  else fail(`weeks math wrong: ${weeks}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const url = buildIssueUrl({ role: 'Data Engineer', story: 'a & b', feature: '', timeToHire: '7 weeks', anonymity: 'role' });
   if (url.startsWith('https://github.com/career-ops-hq/career-ops/issues/new?') &&
@@ -218,6 +230,7 @@ const FIXTURE_AVATAR = join(ROOT, 'tests', 'fixtures', 'avatar-8x8.png');
     pass('prefilled issue URL carries template, anonymity option text and encoded story');
   } else fail(`prefilled URL malformed: ${url}`);
 }
+<<<<<<< HEAD
 
 // ── the handle lane: the one field the storage boundary left unescaped ──────
 // A hostile handle cannot arrive through `--add` (it strips the charset at
@@ -281,3 +294,5 @@ const FIXTURE_AVATAR = join(ROOT, 'tests', 'fixtures', 'avatar-8x8.png');
   if (card.includes('**Data Engineer**') && card.includes('Fintech')) pass('the card falls back to role and sector together, without repeating the role');
   else fail(`card fallback is inconsistent: ${card}`);
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

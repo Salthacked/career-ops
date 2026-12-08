@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
 <<<<<<< HEAD
+<<<<<<< HEAD
   realpathSync,
   readFileSync,
   readdirSync,
@@ -31,17 +32,38 @@ const sandbox = realpathSync(mkdtempSync(join(outputRoot, 'page-budget-test-')))
 const externalOutput = realpathSync(mkdtempSync(join(outputRoot, 'page-budget-external-')));
 const externalInputRoot = mkdtempSync(join(tmpdir(), 'career-ops-pdf-external-input-'));
 =======
+=======
+  realpathSync,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   readFileSync,
+  readdirSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'fs';
-import { join, relative } from 'path';
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { isAbsolute, join, relative } from 'path';
+import { tmpdir } from 'os';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { pass, fail, linkRepoPackage, ownRootEnv, ROOT, NODE, SANDBOX_DATA_ROOT } from './helpers.mjs';
 
-const outputRoot = join(ROOT, 'output');
+// Under the suite's own data root, not the checkout's output/: that directory
+// is the developer's, and an interrupted run left this fixture in it (#5113).
+const outputRoot = join(SANDBOX_DATA_ROOT, 'output');
 mkdirSync(outputRoot, { recursive: true });
+<<<<<<< HEAD
 const sandbox = mkdtempSync(join(outputRoot, 'page-budget-test-'));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// realpathSync, not the raw mkdtemp path: Node resolves both `import.meta.url`
+// and a module's node_modules walk from a file's REALPATH, while
+// `process.argv[1]` keeps whatever spelling the caller used. On a checkout with
+// a symlinked output/ the two disagree, so generate-pdf.mjs's `isMain` guard is
+// false and the spawned script exits 0 having done nothing at all -- assertions
+// then fail against empty output rather than against behaviour (#3165).
+const sandbox = realpathSync(mkdtempSync(join(outputRoot, 'page-budget-test-')));
+const externalOutput = realpathSync(mkdtempSync(join(outputRoot, 'page-budget-external-')));
+const externalInputRoot = mkdtempSync(join(tmpdir(), 'career-ops-pdf-external-input-'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const script = join(sandbox, 'generate-pdf.mjs');
 const input = join(sandbox, 'two-pages.html');
 const defaultOverflowInput = join(sandbox, 'three-pages.html');
@@ -56,6 +78,9 @@ copyFileSync(join(ROOT, 'generate-pdf.mjs'), script);
 // to load with ERR_MODULE_NOT_FOUND before it can parse any --max-pages arg.
 copyFileSync(join(ROOT, 'theme-style.mjs'), join(sandbox, 'theme-style.mjs'));
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Same reason for ./cv-experience-order.mjs (reverse-chronological guard): it is a
 // local sibling import of generate-pdf.mjs, so the sandbox needs its own copy.
 copyFileSync(join(ROOT, 'cv-experience-order.mjs'), join(sandbox, 'cv-experience-order.mjs'));
@@ -80,6 +105,7 @@ copyFileSync(join(ROOT, 'path-resolver.mjs'), join(sandbox, 'path-resolver.mjs')
 mkdirSync(join(sandbox, 'lib'), { recursive: true });
 copyFileSync(join(ROOT, 'lib', 'is-main-module.mjs'), join(sandbox, 'lib', 'is-main-module.mjs'));
 copyFileSync(join(ROOT, 'lib', 'page-format.mjs'), join(sandbox, 'lib', 'page-format.mjs'));
+<<<<<<< HEAD
 // lib/cv-section-aliases.mjs holds the section-title table generate-pdf.mjs imports.
 copyFileSync(join(ROOT, 'lib', 'cv-section-aliases.mjs'), join(sandbox, 'lib', 'cv-section-aliases.mjs'));
 copyFileSync(join(ROOT, 'lib', 'browser-launch.mjs'), join(sandbox, 'lib', 'browser-launch.mjs'));
@@ -93,6 +119,11 @@ copyFileSync(join(ROOT, 'lib', 'lock-path.mjs'), join(sandbox, 'lib', 'lock-path
 copyFileSync(join(ROOT, 'lib', 'yaml-document.mjs'), join(sandbox, 'lib', 'yaml-document.mjs'));
 // generate-pdf.mjs dates its PDF index row with lib/local-today.mjs.
 copyFileSync(join(ROOT, 'lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-today.mjs'));
+=======
+// pipeline-lock.mjs runs the shared lock protocol from lib/dir-lock.mjs (#5358).
+copyFileSync(join(ROOT, 'lib', 'dir-lock.mjs'), join(sandbox, 'lib', 'dir-lock.mjs'));
+copyFileSync(join(ROOT, 'lib', 'yaml-document.mjs'), join(sandbox, 'lib', 'yaml-document.mjs'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // theme-style.mjs and tracker-utils.mjs both `import * as yaml from 'js-yaml'`,
 // which resolves by walking up into the repo's node_modules -- from the
@@ -100,8 +131,11 @@ copyFileSync(join(ROOT, 'lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-t
 // and every spawned generate-pdf dies before parsing argv (#3165). Link the
 // package in beside the playwright stub so the sandbox stands on its own.
 linkRepoPackage(sandbox, 'js-yaml');
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 mkdirSync(playwrightStub, { recursive: true });
 writeFileSync(join(playwrightStub, 'package.json'), JSON.stringify({
   name: 'playwright',
@@ -110,10 +144,14 @@ writeFileSync(join(playwrightStub, 'package.json'), JSON.stringify({
 }), 'utf-8');
 writeFileSync(join(playwrightStub, 'index.js'), `
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { readFile, writeFile } from 'fs/promises';
 =======
 import { readFile } from 'fs/promises';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { readFile, writeFile } from 'fs/promises';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const twoPagePdf = Buffer.from(\`%PDF-1.7
 1 0 obj
@@ -163,12 +201,18 @@ export const chromium = {
           async goto(url) {
             const html = await readFile(new URL(url), 'utf-8');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
             // Keep the document that actually reached the renderer, after every
             // transform generate-pdf.mjs applies to it. Written to the sandbox
             // (the spawned script's cwd) so a case can assert on it.
             await writeFile('.rendered.html', html, 'utf-8');
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
             renderedPdf = html.includes('THREE_PAGE_FIXTURE') ? threePagePdf : twoPagePdf;
           },
           async evaluate() {},
@@ -198,6 +242,7 @@ writeFileSync(defaultOverflowInput, `<!doctype html>
 </html>
 `, 'utf-8');
 <<<<<<< HEAD
+<<<<<<< HEAD
 const externalInput = join(externalInputRoot, 'external-source.html');
 copyFileSync(input, externalInput);
 
@@ -206,11 +251,19 @@ function runPdf(args, env = {}) {
     cwd: sandbox,
     env: ownRootEnv(env),
 =======
+=======
+const externalInput = join(externalInputRoot, 'external-source.html');
+copyFileSync(input, externalInput);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-function runPdf(args) {
+function runPdf(args, env = {}) {
   const result = spawnSync(NODE, [script, ...args], {
     cwd: sandbox,
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    env: ownRootEnv(env),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     encoding: 'utf-8',
     timeout: 30_000,
   });
@@ -258,6 +311,9 @@ try {
 
   const withinBudgetPdf = join(sandbox, 'within-budget.pdf');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The common installation layout has the tracker workspace at the same
   // directory as the installed script. Keep that path explicitly covered so
   // workspace scoping remains a no-op for the default case.
@@ -266,9 +322,12 @@ try {
   const withinBudget = runPdf([input, withinBudgetPdf, '--max-pages=2'], {
     CAREER_OPS_TRACKER: defaultTracker,
   });
+<<<<<<< HEAD
 =======
   const withinBudget = runPdf([input, withinBudgetPdf, '--max-pages=2']);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (
     withinBudget.status === 0 &&
     existsSync(withinBudgetPdf) &&
@@ -276,10 +335,14 @@ try {
     manifestHasPdf(withinBudgetPdf)
   ) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     pass('generate-pdf keeps default output working when tracker workspace equals install directory');
 =======
     pass('generate-pdf ignores page-like content and accepts the structural rendered page count');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    pass('generate-pdf keeps default output working when tracker workspace equals install directory');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else {
     fail(`generate-pdf rejected a PDF inside its page budget: ${withinBudget.output.trim()}`);
   }
@@ -397,6 +460,7 @@ try {
   } else {
     fail(`generate-pdf strict page budget regressed: ${strictOverflow.output.trim()}`);
   }
+<<<<<<< HEAD
 <<<<<<< HEAD
 
   // A strict overflow re-rendering over an existing PDF keeps that PDF byte for
@@ -553,6 +617,8 @@ try {
   } else {
     fail(`an invalid CV page budget stopped a cover letter: ${invalidCover.output.trim()}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // A redirected tracker defines a separate workspace. The renderer must allow
   // output there and honor an explicit manifest path instead of writing beside
@@ -655,6 +721,7 @@ try {
   } else {
     fail(`renderHtmlToPdf placed its temporary file outside the workspace: ${observedTempPath}`);
   }
+<<<<<<< HEAD
 
   // A direct caller has no CLI or profile check in front of it. An unusable
   // budget is rejected before the page renders, so a strict render carrying one
@@ -806,6 +873,8 @@ try {
   } else {
     fail(`the shared painter's overflow draft was lost on the way back: ${sharedDraftError?.message ?? JSON.stringify(sharedDraftResult)}\n${clientOutput}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // --- Optional sections that arrived as a bare header (#3986) -------------
   // The builders strip these from the payload before filling a template, but
   // neither builder runs on the web pdf path: the agent emits finished HTML,
@@ -859,8 +928,11 @@ try {
   rmSync(sandbox, { recursive: true, force: true });
   rmSync(externalOutput, { recursive: true, force: true });
   rmSync(externalInputRoot, { recursive: true, force: true });
+<<<<<<< HEAD
 =======
 } finally {
   rmSync(sandbox, { recursive: true, force: true });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

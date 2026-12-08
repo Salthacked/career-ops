@@ -11,7 +11,10 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { loadRegistry, loadRegistryFiles, validateRegistryEntry } from './plugins/_registry.mjs';
 import { HOOK_KINDS, RESERVED_ENV } from './plugins/_engine.mjs';
+<<<<<<< HEAD
 import { hasFlag, validateFlags } from './lib/cli-flags.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { isMainModule } from './lib/is-main-module.mjs';
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -65,6 +68,7 @@ export function validateRegistry(root) {
 }
 
 const GITHUB_API = 'https://api.github.com';
+<<<<<<< HEAD
 const GH_TIMEOUT_MS = 15_000;
 const SHA_RE = /^[0-9a-f]{7,64}$/i;
 
@@ -77,6 +81,14 @@ function repoSlug(repoUrl) {
     throw new Error(`unparseable repo URL: ${JSON.stringify(repoUrl)}`);
   }
   return `${owner}/${repo}`;
+=======
+
+/** `https://github.com/owner/name` → `owner/name` (the API path segment). */
+function repoSlug(repoUrl) {
+  const m = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+?)(?:\.git)?$/.exec(String(repoUrl || ''));
+  if (!m) throw new Error(`unparseable repo URL: ${JSON.stringify(repoUrl)}`);
+  return m[1];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** GET a GitHub API URL. null on 404 (the caller decides what an absence means), throws otherwise. */
@@ -85,6 +97,7 @@ async function ghJson(url, fetchImpl = fetch) {
   // A token only raises the rate limit; the check works unauthenticated, which
   // is what a local run gets. The scheduled workflow passes github.token.
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+<<<<<<< HEAD
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(new Error(`timeout after ${GH_TIMEOUT_MS}ms for ${url}`)), GH_TIMEOUT_MS);
   timer.unref?.();
@@ -103,6 +116,12 @@ async function ghJson(url, fetchImpl = fetch) {
   } finally {
     clearTimeout(timer);
   }
+=======
+  const res = await fetchImpl(url, { headers });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
+  return res.json();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -141,6 +160,7 @@ export async function fetchLatestRelease(repoUrl, { fetchImpl = fetch } = {}) {
     }
     return null;
   }
+<<<<<<< HEAD
   if (typeof rel.tag_name !== 'string' || !rel.tag_name.trim()) {
     throw new Error(`malformed release response for ${slug}: no tag_name`);
   }
@@ -228,12 +248,35 @@ export async function fetchPinPosition(repoUrl, releaseSha, pinSha, { fetchImpl 
  * @returns {Promise<Array<{id, name, repo, pinnedSha, pinnedVersion, status, position, releaseTag, releaseSha, detail}>>}
  */
 export async function checkRegistryFreshness(root, { fetchRelease = fetchLatestRelease, comparePin = fetchPinPosition } = {}) {
+=======
+  if (!rel.tag_name) throw new Error(`malformed release response for ${slug}: no tag_name`);
+  const commit = await ghJson(`${GITHUB_API}/repos/${slug}/commits/${encodeURIComponent(rel.tag_name)}`, fetchImpl);
+  if (!commit || !commit.sha) throw new Error(`release ${rel.tag_name} resolves to no commit`);
+  return { tag: rel.tag_name, sha: commit.sha };
+}
+
+/**
+ * Compare every registry pin against its plugin's latest published release.
+ *
+ * Statuses are deliberately four, not two: `no-release` (the author never cut
+ * one) is a legitimate resting state and must not read as drift, and `error`
+ * must never collapse into `fresh` — a lookup that failed is the one outcome
+ * that looks identical to a clean result while proving nothing.
+ *
+ * @returns {Promise<Array<{id, name, repo, pinnedSha, pinnedVersion, status, releaseTag, releaseSha, detail}>>}
+ */
+export async function checkRegistryFreshness(root, { fetchRelease = fetchLatestRelease } = {}) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const out = [];
   for (const e of loadRegistry(root).plugins) {
     const row = {
       id: e.id, name: e.name, repo: e.repo,
       pinnedSha: e.sha, pinnedVersion: e.version,
+<<<<<<< HEAD
       status: 'error', position: null, releaseTag: null, releaseSha: null, detail: '',
+=======
+      status: 'error', releaseTag: null, releaseSha: null, detail: '',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     };
     try {
       const rel = await fetchRelease(e.repo);
@@ -241,6 +284,7 @@ export async function checkRegistryFreshness(root, { fetchRelease = fetchLatestR
       else {
         row.releaseTag = rel.tag; row.releaseSha = rel.sha;
         const same = String(rel.sha).toLowerCase() === String(e.sha).toLowerCase();
+<<<<<<< HEAD
         if (same) { row.status = 'fresh'; row.position = 'identical'; row.detail = `pinned at ${rel.tag}`; }
         else {
           const pos = await comparePin(e.repo, rel.sha, e.sha);
@@ -255,6 +299,10 @@ export async function checkRegistryFreshness(root, { fetchRelease = fetchLatestR
             row.detail = pos.status === 'diverged' ? `pin diverged from ${rel.tag}` : `pin trails ${rel.tag}`;
           }
         }
+=======
+        row.status = same ? 'fresh' : 'stale';
+        row.detail = same ? `pinned at ${rel.tag}` : `pin trails ${rel.tag}`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
     } catch (err) {
       row.status = 'error';
@@ -265,6 +313,7 @@ export async function checkRegistryFreshness(root, { fetchRelease = fetchLatestR
   return out;
 }
 
+<<<<<<< HEAD
 const USAGE = `Usage: node validate-plugin-registry.mjs [--deep] [--check-stale]
 
 Checks the plugin registry (plugins-registry/<id>.json) for shape and uniqueness,
@@ -282,6 +331,9 @@ if (isMainModule(import.meta.url)) {
     process.exit(1);
   }
   validateFlags(args, ['--deep', '--check-stale', '--help', '-h'], USAGE);
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const root = process.cwd();
   const deep = hasFlag(args, '--deep');
   const checkStale = hasFlag(args, '--check-stale');
@@ -316,6 +368,23 @@ if (isMainModule(import.meta.url)) {
       const what = r.releaseTag ? `could not compare the pin with release ${r.releaseTag}` : 'could not resolve latest release';
       problems.push(`${r.name || r.id}: ${what} — ${r.detail}`);
     }
+  }
+  // --check-stale: compare each pin against the plugin's latest published
+  // release. Runs on a SCHEDULE, not on pull_request — the event that makes a
+  // pin stale (a plugin cutting a release) touches nothing in this repo, so a
+  // PR-triggered check would never once fire.
+  if (process.argv.includes('--check-stale') && problems.length === 0) {
+    const rows = await checkRegistryFreshness(root);
+    const mark = { fresh: '✓', stale: '✗', 'no-release': '–', error: '!' };
+    for (const r of rows) {
+      console.log(`${mark[r.status] || '?'} ${(r.id || '?').padEnd(20)} ${r.status.padEnd(11)} pin=${String(r.pinnedSha).slice(0, 10)} ${r.detail}`);
+    }
+    const stale = rows.filter(r => r.status === 'stale');
+    const errored = rows.filter(r => r.status === 'error');
+    for (const r of stale) problems.push(`${r.name || r.id}: pin ${String(r.pinnedSha).slice(0, 10)} trails release ${r.releaseTag} (${String(r.releaseSha).slice(0, 10)}) — bump plugins-registry/${r.id}.json`);
+    // An unreachable repo fails the run rather than passing quietly. A check
+    // that cannot see is not a check that found nothing.
+    for (const r of errored) problems.push(`${r.name || r.id}: could not resolve latest release — ${r.detail}`);
   }
   if (problems.length) { for (const p of problems) console.error(`✗ ${p}`); process.exit(1); }
   console.log(`✓ plugin registry is valid${deep ? ' (deep: all entries cloned + audited)' : ''}`); process.exit(0);

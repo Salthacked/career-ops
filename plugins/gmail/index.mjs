@@ -20,7 +20,10 @@
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { dirname, join, resolve } from 'path';
+<<<<<<< HEAD
 import { postingKey } from '../../url-key.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import {
   extractUrls, isCleanUrl, isAuthenticEmail, parseRoleAtCompany,
   getMessageBody, companyFromUrl,
@@ -38,6 +41,7 @@ const statePath = (ctx) => join(ctx?.dataRoot || process.cwd(), STATE_FILE);
 // Where the cursor was kept before: relative to the working directory, which is
 // the data root only when the two happen to coincide.
 const legacyStatePath = () => resolve(STATE_FILE);
+<<<<<<< HEAD
 
 // The hook returns before the engine writes its jobs. A message is acknowledged
 // on the next ingest, once its admitted leads can be read back from the pipeline.
@@ -56,6 +60,8 @@ function queuedPostingKeys(ctx) {
   }
   return keys;
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** Exchange the long-lived refresh token for a short-lived access token. */
 async function getAccessToken({ clientId, clientSecret, refreshToken }, fetchFn = globalThis.fetch) {
@@ -142,7 +148,10 @@ export default {
     } while (pageToken);
 
     const processedIds = loadProcessedIds(ctx);
+<<<<<<< HEAD
     const queuedKeys = queuedPostingKeys(ctx);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const seenUrls = new Set();
     const jobs = [];
 

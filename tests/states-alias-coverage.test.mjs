@@ -24,10 +24,14 @@ console.log('\nstates.yml alias coverage — the engine and the source of truth 
 
 try {
 <<<<<<< HEAD
+<<<<<<< HEAD
   const { loadCanonicalStates, resolveCanonicalState, resolveCanonicalStateId } = await import(
 =======
   const { loadCanonicalStates, resolveCanonicalState } = await import(
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const { loadCanonicalStates, resolveCanonicalState, resolveCanonicalStateId } = await import(
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     pathToFileURL(join(ROOT, 'tracker-utils.mjs')).href
   );
   const states = loadCanonicalStates(join(ROOT, 'templates', 'states.yml'));
@@ -152,6 +156,9 @@ try {
       : fail(`normalizeStatus("${raw}") -> ${got ?? 'unknown'}, expected ${expected}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // dedup-tracker has its own rank ORDER because its duplicate-resolution
   // policy intentionally differs from the canonical lifecycle ordering for
@@ -199,8 +206,11 @@ try {
   rankOf('evaluación') === undefined
     ? pass('dedup does not invent the unconfigured Evaluación alias')
     : fail('dedup ranks Evaluación even though templates/states.yml does not configure it');
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (err) {
   fail(`states alias coverage test threw: ${err?.message ?? err}`);
 }

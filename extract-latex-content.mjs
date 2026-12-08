@@ -17,9 +17,12 @@ import { existsSync } from 'fs';
 import { resolve, basename } from 'path';
 import { buildManifest } from './lib/latex-content.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
 
 const USAGE = 'Usage: node extract-latex-content.mjs <source.tex> [--out manifest.json]';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 async function main() {
   const args = process.argv.slice(2);

@@ -6,12 +6,18 @@ import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { JSON_SCHEMA } from 'js-yaml';
 import { loadYaml } from './lib/yaml-document.mjs';
+<<<<<<< HEAD
 import { machineSummaryStart } from './lib/machine-summary-section.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { acquireTrackerLock, trackerLockDirFor, renameSyncWithRetry } from './tracker-utils.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
+<<<<<<< HEAD
 import * as identity from './listing-fingerprint.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 export const JOB_FACTS_TTL_MS = 24 * 60 * 60 * 1000;
 const LIVENESS_TTL_MS = 5 * 60 * 1000;
@@ -29,11 +35,15 @@ function timestamp(value) {
   return Number.isFinite(n) && new Date(n).toISOString() === (value.length === 20 ? value.replace(/Z$/, '.000Z') : value) ? n : NaN;
 }
 
+<<<<<<< HEAD
 /**
  * The report's only Machine Summary. Two candidate headings are a miss, not a
  * choice, and the one heading must be the report's own (one pasted inside the
  * archived JD is not).
  */
+=======
+/** Find one actual Markdown section; ignore headings inside fenced JD examples. */
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function machineSummary(markdown) {
   if (typeof markdown !== 'string' || markdown.length > 2_000_000) return null;
   const lines = markdown.split(/(?<=\n)/);
@@ -44,11 +54,19 @@ function machineSummary(markdown) {
     if (fence) {
       if (mark && mark[1][0] === fence[0] && mark[1].length >= fence.length && !mark[2].trim()) fence = null;
     } else if (mark) fence = mark[1];
+<<<<<<< HEAD
     else if (/^##[ \t]+Machine Summary[ \t]*\r?\n?$/.test(line)) headings.push({ line: offset, end: offset + line.length });
     offset += line.length;
   }
   if (headings.length !== 1 || headings[0].line !== machineSummaryStart(markdown)) return null;
   const start = headings[0].end;
+=======
+    else if (/^##[ \t]+Machine Summary[ \t]*\r?\n?$/.test(line)) headings.push(offset + line.length);
+    offset += line.length;
+  }
+  if (headings.length !== 1) return null;
+  const start = headings[0];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const match = markdown.slice(start).match(/^(?:[ \t]*\r?\n)*(`{3,})(?:yaml|yml|json)[ \t]*\r?\n([\s\S]*?)\r?\n\1[ \t]*(?=\r?\n|$)/);
   if (!match) return null;
   const raw = match[2];
@@ -75,6 +93,19 @@ export function extractJobFacts(markdown) {
   return parsed ? publicFacts(parsed.summary) : null;
 }
 
+<<<<<<< HEAD
+=======
+async function identityModule() {
+  try { return await import('./listing-fingerprint.mjs'); }
+  catch (error) {
+    // This dependent draft can be installed before #1030. No substitute key,
+    // URL heuristic or local copy: reuse stays disabled until it is installed.
+    if (error.code === 'ERR_MODULE_NOT_FOUND' && error.url === new URL('./listing-fingerprint.mjs', import.meta.url).href) return null;
+    throw error;
+  }
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function livenessValid(identity, fingerprint, liveness, now) {
   if (!isObject(liveness) || !['active', 'expired', 'uncertain'].includes(liveness.result)) return false;
   const checked = timestamp(liveness.checked_at);
@@ -92,8 +123,15 @@ function livenessValid(identity, fingerprint, liveness, now) {
   } catch { return false; }
 }
 
+<<<<<<< HEAD
 function contextFor({ fingerprint, liveness, now }) {
   if (!Number.isFinite(now)) throw new TypeError('now must be a finite timestamp');
+=======
+async function contextFor({ fingerprint, liveness, now }) {
+  if (!Number.isFinite(now)) throw new TypeError('now must be a finite timestamp');
+  const identity = await identityModule();
+  if (!identity) return { failure: miss('listing-identity-unavailable') };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let key;
   try { key = identity.listingKey(fingerprint); }
   catch { return { failure: miss('invalid-identity') }; }
@@ -136,7 +174,11 @@ function reportRecord(path, identity, key) {
 
 /** Read-only lookup. Call invalidateJobFacts on a confirmed liveness miss. */
 export async function lookupJobFacts({ reportsDir = join(getCareerOpsRoot(), 'reports'), fingerprint, liveness, now = Date.now() } = {}) {
+<<<<<<< HEAD
   const { identity, key, failure } = contextFor({ fingerprint, liveness, now });
+=======
+  const { identity, key, failure } = await contextFor({ fingerprint, liveness, now });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (failure) return failure;
   if (liveness.result !== 'active') return miss(`liveness-${liveness.result}`);
   const records = reportFiles(reportsDir).map(path => reportRecord(path, identity, key)).filter(Boolean);
@@ -155,7 +197,11 @@ export async function lookupJobFacts({ reportsDir = join(getCareerOpsRoot(), 're
 
 /** Persist tombstones in all matching reports; no separate cache store. */
 export async function invalidateJobFacts({ reportsDir = join(getCareerOpsRoot(), 'reports'), fingerprint, liveness, now = Date.now() } = {}) {
+<<<<<<< HEAD
   const { identity, key, failure } = contextFor({ fingerprint, liveness, now });
+=======
+  const { identity, key, failure } = await contextFor({ fingerprint, liveness, now });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (failure) return failure;
   if (liveness.result !== 'expired' || !EXPLICIT_CLOSURE_CODES.has(liveness.code)) {
     throw new TypeError('invalidation requires explicit closure evidence');

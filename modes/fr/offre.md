@@ -187,12 +187,15 @@ Sauvegarder l'evaluation complete dans `reports/{###}-{company-slug}-{YYYY-MM-DD
 
 Les libelles de l'en-tete (`**Date:**`, `**URL:**`, `**Archetype:**`, `**Score:**`, `**Legitimacy:**`, `**PDF:**`, `**GitHub evidence:**`) s'ecrivent exactement comme ci-dessous, en anglais et sans espace avant les deux-points : les scripts du depot les lisent sous cette forme exacte, et `**URL :**` n'est trouve par aucun d'eux. `## Machine Summary`, `## Risk Summary`, `## Score Evidence`, `## Keyword Coverage` et `## Job Description (archived verbatim)` restent aussi en anglais.
 
+Les libelles de l'en-tete (`**Date:**`, `**Archetype:**`, `**Score:**`, `**URL:**`, `**PDF:**`) s'ecrivent exactement comme ci-dessous, sans espace avant les deux-points : les scripts du depot les lisent sous cette forme exacte, et `**URL :**` n'est trouve par aucun d'eux.
+
 **Format du report :**
 
 ```markdown
 # Evaluation : {Entreprise} -- {Role}
 
 **Date:** {YYYY-MM-DD}
+<<<<<<< HEAD
 **URL:** {URL de l'offre}
 **Via:** {cabinet/recruteur, ou — pour une candidature directe}
 **Archetype:** {detecte}
@@ -202,6 +205,13 @@ Les libelles de l'en-tete (`**Date:**`, `**URL:**`, `**Archetype:**`, `**Score:*
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
 **PDF:** {chemin ou en attente}
 **GitHub evidence:** {la `notice` du controle, traduite dans `language.output` ; cette ligne seulement si stale}
+=======
+**Archetype:** {detecte}
+**Score:** {X/5}
+**Décision:** {Postuler | Envisager | Chercher d'abord | Passer}
+**URL:** {URL de l'offre}
+**PDF:** {chemin ou en attente}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 {la phrase postuler ou non, copiée telle quelle}
 
@@ -300,7 +310,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ### 2. Enregistrer dans le tracker
 
+<<<<<<< HEAD
 **TOUJOURS** enregistrer dans le tracker. Ecrire un TSV (regle 9 de `_shared.md`) et le fusionner avec `node merge-tracker.mjs` ; ne jamais ecrire une ligne directement dans `data/applications.md`. Si entreprise + role figurent deja dans le tracker, pas de deuxieme ligne : la fusion reconnait la reevaluation, et le statut ou les notes se changent avec `node set-status.mjs`. Champs :
+=======
+**TOUJOURS** enregistrer dans le tracker. Ecrire un TSV (regle 9 de `_shared.md`) et le fusionner avec `node merge-tracker.mjs` ; ne jamais ecrire une ligne directement dans `data/applications.md`. Champs :
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Prochain numero sequentiel
 - Date du jour
 - Entreprise (l'employeur final ; via un cabinet sans employeur connu, `?` et une description dans les notes)

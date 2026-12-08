@@ -85,6 +85,7 @@ test('ceiling validation normalizes decimal zeros and rejects unsafe or overflow
   }
 }));
 
+<<<<<<< HEAD
 function runLoop({ invoke, dir }, {
   cap = 300,
   retries = 0,
@@ -108,15 +109,24 @@ function runLoop({ invoke, dir }, {
   const quarantine = source.slice(quarantineAt, source.indexOf('\n# Retry wrapper', quarantineAt));
   return invoke(`${functions}
     ${quarantine}
+=======
+function runLoop({ invoke, dir }, { cap = 300, retries = 0, max = 2, log = '429', successAfter = 99, cli = 'claude', secondLog = log } = {}) {
+  writeFileSync(join(dir, 'first.log'), log);
+  writeFileSync(join(dir, 'second.log'), secondLog);
+  return invoke(`${functions}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     RATE_LIMIT_SLEEP=${cap}
     MAX_RETRIES=${max}
     CLI=${cli}
     PAUSE_FILE=pause.tsv
     THROTTLE_FILE=throttle.marker
     BATCH_PAUSED=false
+<<<<<<< HEAD
     REPORTS_DIR='${reports}'
     TRACKER_DIR='${tracker}'
     LOGS_DIR='${logs}'
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     calls=0
     claude() {
       calls=$((calls + 1))
@@ -125,7 +135,10 @@ function runLoop({ invoke, dir }, {
       return 1
     }
     qwen() { claude; }
+<<<<<<< HEAD
     grok() { claude; }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     run_worker() { "$@"; }
     sleep() { printf 'SLEEP:%s\n' "$1"; }
     update_state_retrying() { printf 'STATE:%s:%s:%s\n' "$3" "$8" "$9"; }
@@ -171,6 +184,7 @@ test('successful, non-rate-limit and non-Claude workers do not back off', () => 
   }
 }));
 
+<<<<<<< HEAD
 test('a grok 429 pauses and retries the same way claude does', () => fixture(ctx => {
   const paused = runLoop(ctx, { cli: 'grok', cap: 0, log: '429 rate limit exceeded' });
   assert.doesNotMatch(paused, /SLEEP:/);
@@ -185,6 +199,8 @@ test('a grok 429 pauses and retries the same way claude does', () => fixture(ctx
   assert.match(retried, /END:3:2:false:1/);
 }));
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('full runner resumes persisted retries and schedules paused rows only with --resume-paused', () => fixture(({ dir, invoke }) => {
   mkdirSync(join(dir, 'batch'));
   writeFileSync(join(dir, 'batch/batch-runner.sh'), source);
@@ -234,6 +250,7 @@ test('full runner resumes persisted retries and schedules paused rows only with 
     assert.equal(final[8], '2');
   }
 }));
+<<<<<<< HEAD
 
 test('a pause moves the attempt aside before the batch can merge it', () => fixture(ctx => {
   const seed = (label) => {
@@ -302,3 +319,5 @@ quarantine_attempt_artifacts rate-retry`);
   assert.equal(readFileSync(join(dir, 'logs', 'quarantine', '7-rate-retry-7.tsv'), 'utf8'), 'row\n');
   assert.equal(readFileSync(join(dir, 'logs', 'quarantine', '7-rate-retry-001-acme.tsv'), 'utf8'), 'match\n');
 }));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

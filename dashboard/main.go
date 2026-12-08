@@ -1,7 +1,10 @@
 package main
 
 import (
+<<<<<<< HEAD
 	"context"
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	"errors"
 	"flag"
 	"fmt"
@@ -52,7 +55,10 @@ func (m *appModel) reloadPipelineData() {
 		// empty the pipeline AND drop every rate to 0% through
 		// ComputeProgressMetrics, so the screen would report an empty, failing
 		// search because a file could not be opened.
+<<<<<<< HEAD
 		m.reloadPendingRows()
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		m.pipeline, _ = m.pipeline.Update(screens.PipelineTrackerFailedMsg{Err: trackerErr.Error()})
 		return
 	}
@@ -79,11 +85,15 @@ func (m *appModel) reloadPipelineData() {
 		}
 	}
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	if historyErr != nil {
 		// Refresh current statuses, but retain historical metrics and surface
 		// the failed history read in the TUI after rebuilding the pipeline.
 		m.pipeline, _ = m.pipeline.Update(screens.PipelineHistoryFailedMsg{Err: historyErr.Error()})
 	}
+<<<<<<< HEAD
 }
 
 // reloadPendingRows re-reads the Inbox tab's rows (#5269) from
@@ -99,6 +109,8 @@ func (m *appModel) reloadPendingRows() {
 	m.pipeline.SetPendingRows(rows)
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // enrichArchetypes lazy-loads each app's report-derived archetype (used by
@@ -176,11 +188,14 @@ func (m appModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Issue 1380: atomic status + notes write from the discard reason picker.
 		err := data.UpdateApplicationStatusAndNotes(msg.CareerOpsPath, msg.App, msg.NewStatus, msg.NotesAppend)
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "WARN: status+notes update failed: %v\n", err)
 		}
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		m.reloadPipelineData()
 		if err != nil {
 			m.pipeline, _ = m.pipeline.Update(screens.StatusUpdateFailedMsg{Err: err.Error()})
@@ -223,16 +238,25 @@ func (m appModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if err != nil {
 			// A sidecar failure can follow a successful tracker write. Reflect
 			// the persisted status, retaining the old one if it cannot be read
+<<<<<<< HEAD
 			// or the row's identity is no longer unique. Re-find the row by the
 			// same identity the write addressed it with, which for a row with no
 			// report link is its tracker #.
 			if data.HasTrackerIdentity(msg.App) {
+=======
+			// or the report identity is no longer unique.
+			if msg.App.ReportNumber != "" {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 				savedStatus, matches := "", 0
 				// A failed re-read leaves matches at 0, so the displayed status
 				// stays as it was — which is what the comment above promises.
 				saved, _ := data.ParseApplications(m.careerOpsPath)
 				for _, app := range saved {
+<<<<<<< HEAD
 					if data.SameTrackerRow(app, msg.App) {
+=======
+					if app.ReportNumber == msg.App.ReportNumber {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 						savedStatus = app.Status
 						matches++
 					}
@@ -352,17 +376,29 @@ func (m appModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 }
 
+<<<<<<< HEAD
 // openRunCmd wraps an external opener as a tea.Cmd, surfacing failures back to
 // the active screen so alt-screen mode never drops errors into stderr (#3913).
 func openRunCmd(target string, opener func() error) tea.Cmd {
 	return func() tea.Msg {
 		if err := opener(); err != nil {
+=======
+// openCmd wraps openWithDefaultApp (OS-specific) as a tea.Cmd. Shared by the
+// job-URL (`o`, pipeline and report viewer) and CV-PDF (`d`) actions.
+func openCmd(target string) tea.Cmd {
+	return func() tea.Msg {
+		if err := openWithDefaultApp(target); err != nil {
+			// Issue 3913: the dashboard runs with tea.WithAltScreen(), so a
+			// message on stderr is never visible. Report the failure back to
+			// the pipeline screen, which flashes it in the help bar.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			return screens.PipelineOpenFailedMsg{Target: target, Err: err.Error()}
 		}
 		return nil
 	}
 }
 
+<<<<<<< HEAD
 // openCmd wraps openWithDefaultApp (OS-specific) as a tea.Cmd. Shared by direct
 // callers and fallback tests.
 func openCmd(target string) tea.Cmd {
@@ -377,6 +413,8 @@ func openLocalPDFCmd(allowedRoots []string, rawPath string) tea.Cmd {
 	return openRunCmd(rawPath, func() error { return openLocalPDF(allowedRoots, rawPath) })
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // runGeneratePDF runs the checkout's generate-pdf.mjs against the selected data root,
 // opens the resulting PDF on success, and reports the outcome back to the
 // pipeline screen as a PipelinePDFGeneratedMsg. Runs in a tea.Cmd goroutine,
@@ -391,12 +429,15 @@ func runGeneratePDF(msg screens.PipelineGeneratePDFMsg) tea.Cmd {
 		if err != nil {
 			return screens.PipelinePDFGeneratedMsg{Err: err.Error()}
 		}
+<<<<<<< HEAD
 		if !data.IsSafeRepoRelativePath(msg.HTMLPath) || !data.IsSafeRepoRelativePath(msg.PDFPath) {
 			return screens.PipelinePDFGeneratedMsg{Err: "refusing to generate PDF outside workspace"}
 		}
 		if hasControlChars(msg.Format) || hasControlChars(msg.ReportNumber) {
 			return screens.PipelinePDFGeneratedMsg{Err: "PDF generation arguments contain control characters"}
 		}
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		pdfAbs := filepath.Join(root, filepath.FromSlash(msg.PDFPath))
 		args := []string{script, filepath.Join(root, filepath.FromSlash(msg.HTMLPath)), pdfAbs}
 		if msg.Format != "" {
@@ -419,6 +460,7 @@ func runGeneratePDF(msg screens.PipelineGeneratePDFMsg) tea.Cmd {
 			}
 			cmd.Env = append(cmd.Env, "CAREER_OPS_PDF_INDEX="+absolute)
 		}
+<<<<<<< HEAD
 		// A render over a warn-only page budget exits 0 but writes nothing to
 		// the PDF path: the PDF went to a sibling .overflow.pdf draft (#6377).
 		// Opening the path would then show the previous PDF, or nothing, as
@@ -430,10 +472,13 @@ func runGeneratePDF(msg screens.PipelineGeneratePDFMsg) tea.Cmd {
 		if beforeErr != nil && !errors.Is(beforeErr, fs.ErrNotExist) {
 			return screens.PipelinePDFGeneratedMsg{Err: fmt.Sprintf("cannot read the PDF path: %v", beforeErr)}
 		}
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			return screens.PipelinePDFGeneratedMsg{Err: summarizeCmdError(err, out)}
 		}
+<<<<<<< HEAD
 		after, afterErr := os.Stat(pdfAbs)
 		if afterErr != nil && !errors.Is(afterErr, fs.ErrNotExist) {
 			return screens.PipelinePDFGeneratedMsg{Err: fmt.Sprintf("cannot read the PDF path: %v", afterErr)}
@@ -442,6 +487,9 @@ func runGeneratePDF(msg screens.PipelineGeneratePDFMsg) tea.Cmd {
 			return screens.PipelinePDFGeneratedMsg{Err: summarizeUndelivered(out, pdfAbs)}
 		}
 		if err := openLocalPDF([]string{root}, pdfAbs); err != nil {
+=======
+		if err := openWithDefaultApp(pdfAbs); err != nil {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			return screens.PipelinePDFGeneratedMsg{Err: fmt.Sprintf("PDF generated but could not open: %v", err)}
 		}
 		return screens.PipelinePDFGeneratedMsg{Path: pdfAbs}
@@ -753,6 +801,9 @@ func resolveEnvPath(envVal string) string {
 
 func main() {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	defaultPath := getRepoRoot()
 	if envPath := resolveEnvPath(os.Getenv("CAREER_OPS_ROOT")); envPath != "" {
 		defaultPath = envPath
@@ -772,9 +823,12 @@ func main() {
 		}
 	}
 	pathFlag := flag.String("path", defaultPath, "Path to career-ops directory")
+<<<<<<< HEAD
 =======
 	pathFlag := flag.String("path", ".", "Path to career-ops directory")
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	langFlag := flag.String("lang", "", "Language for UI (en, tr). Defaults to auto-detect/en.")
 	flag.Parse()
 
@@ -824,10 +878,14 @@ func main() {
 		progressMetrics: progressMetrics,
 		statsMetrics:    statsMetrics,
 <<<<<<< HEAD
+<<<<<<< HEAD
 		evaluatedCount: func() int {
 =======
 		evaluatedCount:  func() int {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+		evaluatedCount: func() int {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			n := 0
 			for _, a := range apps {
 				if a.Score > 0 {

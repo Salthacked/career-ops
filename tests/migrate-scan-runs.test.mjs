@@ -24,7 +24,11 @@ import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
 // URL scheme and dynamic import rejects it. Windows is one of the three CI
 // platforms, so a bare path fails there and nowhere a local run would show it.
 const load = (m) => import(pathToFileURL(join(ROOT, m)).href);
+<<<<<<< HEAD
 const { migrateScanRuns, schemasByWidth, CURRENT_COLUMNS, writeMigrated, runMigration } = await load('migrate-scan-runs.mjs');
+=======
+const { migrateScanRuns, schemasByWidth, CURRENT_COLUMNS, writeMigrated } = await load('migrate-scan-runs.mjs');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const { computeRunStats } = await load('stats.mjs');
 const { SCAN_RUNS_HEADER } = await load('scan.mjs');
 
@@ -249,6 +253,7 @@ console.log('\n🧪 Testing migrate-scan-runs (#4423)...');
   }
 }
 
+<<<<<<< HEAD
 // ------------------------------- --json reports the write's outcome, not intent
 // The summary used to print before the write, so a refused write said
 // `applied: true` and then exited 2.
@@ -304,6 +309,8 @@ console.log('\n🧪 Testing migrate-scan-runs (#4423)...');
   }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ---------------------------------------------------------------- CLI contract
 {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-msr-'));

@@ -299,6 +299,9 @@ Oslo</span></div>
   }
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Location enrichment. Several tenants render the search card with no location
 // span, so the list-page location arrives empty. An empty location cannot match
@@ -366,5 +369,8 @@ Oslo</span></div>
   if (job.location === '') pass('enrichDate leaves location empty when jobLocation is absent');
   else fail(`location: ${job.location}`);
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

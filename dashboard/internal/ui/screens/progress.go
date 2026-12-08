@@ -306,6 +306,9 @@ func (m ProgressModel) renderRates() string {
 	sep := sepStyle.Render("  |  ")
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	// Nothing applied means the three rates were never computed, so they are
 	// ABSENT rather than 0%. Printing the zero value put the user's search in
 	// the worst colour band before they had sent a single application; the em
@@ -322,6 +325,7 @@ func (m ProgressModel) renderRates() string {
 	}
 
 	rates := renderRate(i18n.Current.RateResponse, m.metrics.ResponseRate) +
+<<<<<<< HEAD
 		sep +
 		renderRate(i18n.Current.RateInterview, m.metrics.InterviewRate) +
 		sep +
@@ -329,13 +333,18 @@ func (m ProgressModel) renderRates() string {
 =======
 	rates := labelStyle.Render(i18n.Current.RateResponse) +
 		valueStyle.Foreground(responseColor).Render(fmt.Sprintf("%.1f%%", m.metrics.ResponseRate)) +
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		sep +
-		labelStyle.Render(i18n.Current.RateInterview) +
-		valueStyle.Foreground(interviewColor).Render(fmt.Sprintf("%.1f%%", m.metrics.InterviewRate)) +
+		renderRate(i18n.Current.RateInterview, m.metrics.InterviewRate) +
 		sep +
+<<<<<<< HEAD
 		labelStyle.Render(i18n.Current.RateOffer) +
 		valueStyle.Foreground(offerColor).Render(fmt.Sprintf("%.1f%%", m.metrics.OfferRate))
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+		renderRate(i18n.Current.RateOffer, m.metrics.OfferRate)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 	lines = append(lines, padStyle.Render(rates))
 

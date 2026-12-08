@@ -70,7 +70,11 @@ export default {
 
 /** @param {string} s */
 const text = (s) =>
+<<<<<<< HEAD
   decodeEntities(String(s).replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)))
+=======
+  decodeEntities(String(s).replace(/<[^>]+>/g, ' '))
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .replace(/�/g, '')
     .replace(/\s+/g, ' ')
     .trim();

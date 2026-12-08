@@ -29,6 +29,7 @@ import {
   sleep,
 } from './liveness-browser.mjs';
 import { checkLivenessViaApi } from './liveness-api.mjs';
+<<<<<<< HEAD
 import { robotsAllows } from './robots-check.mjs';
 import { planExpiredHistoryRows, pendingPipelineUrls, planPendingExpiry, trackerLivenessTargets, DEFAULT_TRACKER_STATUSES, planExpiredDiscards, postingClosedNote, DEFAULT_DISCARD_STATUSES, discardableExpiredUrls } from './liveness-core.mjs';
 import { appendToScanHistory, seenJobKey, atomicWriteFile, DATA_ROOT, PIPELINE_PATH, SCAN_HISTORY_PATH } from './scan.mjs';
@@ -45,17 +46,34 @@ import { createHash } from 'crypto';
 import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
 import { browserLaunchOptions } from './lib/browser-launch.mjs';
 import { playwrightInstallHint } from './lib/playwright-install-hint.mjs';
+=======
+import { planExpiredHistoryRows, trackerLivenessTargets, DEFAULT_TRACKER_STATUSES, planExpiredDiscards, postingClosedNote, DEFAULT_DISCARD_STATUSES } from './liveness-core.mjs';
+import { appendToScanHistory, normalizeUrlForDedup, SCAN_HISTORY_PATH } from './scan.mjs';
+import { withPipelineLock } from './pipeline-lock.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { existsSync, readFileSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
+import { createHash } from 'crypto';
+import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const USAGE = `Usage:
   node check-liveness.mjs [--no-fallback] [--throttle[=ms]] [--no-record] <url1> [url2] ...
   node check-liveness.mjs [--no-fallback] [--throttle[=ms]] [--no-record] --file urls.txt
   node check-liveness.mjs --tracker [--status=Evaluated,Applied]   # postings of tracker rows in these statuses
   node check-liveness.mjs --tracker --discard-expired [--apply]    # dry-run move expired Evaluated rows to Discarded; --apply writes
+<<<<<<< HEAD
   node check-liveness.mjs --pipeline [--discard-expired [--apply]] # open Pending rows of data/pipeline.md; --apply closes expired ones ([x])
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   node check-liveness.mjs --no-record             # check only; write nothing to scan-history
   node check-liveness.mjs --help                  # print this usage block and exit
   node check-liveness.mjs -h                      # alias for --help`;
 
+<<<<<<< HEAD
 const KNOWN_FLAGS = [
   '--no-fallback', '--throttle', '--no-record', '--file', '--tracker', '--pipeline', '--status',
   '--discard-expired', '--apply', '--help', '-h',
@@ -114,6 +132,8 @@ function urlPositionals(args) {
   return args.filter((_, i) => !skip.has(i));
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Is this run allowed to record its verdicts?
  *
@@ -166,6 +186,7 @@ export async function recordExpiredVerdicts(verdicts) {
     const rows = planExpiredHistoryRows(
       readFileSync(SCAN_HISTORY_PATH, 'utf-8'),
       verdicts,
+<<<<<<< HEAD
       seenJobKey,
     );
     // The writer drops an alias when another spelling of that posting already
@@ -220,6 +241,15 @@ export function sweepThrottleBaseMs(args) {
   return args.includes('--tracker') || args.includes('--pipeline') ? SWEEP_THROTTLE_MS : 0;
 }
 
+=======
+      normalizeUrlForDedup,
+    );
+    if (rows.length > 0) await appendToScanHistory(rows, localToday(), 'skipped_expired', { alreadyLocked: true });
+    return rows.length;
+  });
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 
 function runSetStatus(args, trackerPath) {
@@ -269,6 +299,7 @@ export function discardExpiredRows(rows, { apply, note, trackerPath, reportsRoot
 async function main() {
   const args = process.argv.slice(2);
 
+<<<<<<< HEAD
   // Unknown flags used to survive into the URL list: `--dry-run --file urls.txt`
   // checked three strings and never opened the file, and `--help` ran before
   // that filter so `--help --bogus` exited 0. validateFlags rejects the unknown
@@ -286,12 +317,18 @@ async function main() {
       console.error('Error: --file requires a value');
       process.exit(1);
     }
+=======
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+    return;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // Portals like pracuj.pl serve a Cloudflare anti-bot wall to headless Chromium.
   // On a challenge we retry once in a headed browser (which clears it); pass
   // --no-fallback to stay fully headless (e.g. on a machine with no display).
   const noFallback = args.includes('--no-fallback');
+<<<<<<< HEAD
   // --throttle, --throttle <ms>, or --throttle=<ms>: wait base..2*base ms
   // (jittered) between browser checks of the same host (createHostSpacer in
   // liveness-browser.mjs) to stay under rate-based WAF limits. pracuj.pl's
@@ -321,11 +358,33 @@ async function main() {
 
   if (discardExpired && !fromTracker && !fromPipeline) {
     console.error('--discard-expired requires --tracker or --pipeline.');
+=======
+  // --throttle or --throttle=<ms>: wait base..2*base ms (jittered) between browser
+  // checks of the same host (createHostSpacer in liveness-browser.mjs)
+  // to stay under rate-based WAF limits. pracuj.pl's Cloudflare flags the session
+  // after ~2 rapid hits, so a bulk run needs spacing. Default base 5000ms.
+  const throttleArg = args.find((a) => a === '--throttle' || a.startsWith('--throttle='));
+  const throttleBaseMs = throttleArg ? (Number(throttleArg.split('=')[1]) || 5000) : 0;
+  const record = recordingEnabled(args);
+  const statusArg = args.find((a) => a.startsWith('--status='));
+  const fromTracker = args.includes('--tracker');
+  const discardExpired = args.includes('--discard-expired');
+  const applyDiscards = args.includes('--apply');
+  const positional = args.filter((a) => a !== '--no-fallback' && a !== '--no-record' && a !== throttleArg
+    && a !== '--tracker' && a !== '--discard-expired' && a !== '--apply' && a !== statusArg);
+
+  if (discardExpired && !fromTracker) {
+    console.error('--discard-expired requires --tracker.');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     process.exitCode = 1;
     return;
   }
 
+<<<<<<< HEAD
   if (positional.length === 0 && !fromTracker && !fromPipeline && !hasFlag(args, '--file')) {
+=======
+  if (positional.length === 0 && !fromTracker) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.error(USAGE);
     process.exitCode = 1;
     return;
@@ -346,11 +405,16 @@ async function main() {
       return;
     }
     trackerText = readFileSync(trackerPath, 'utf-8');
+<<<<<<< HEAD
     const statuses = statusGiven ? statusValue.split(',').map((s) => s.trim()).filter(Boolean) : DEFAULT_TRACKER_STATUSES;
+=======
+    const statuses = statusArg ? statusArg.slice('--status='.length).split(',') : DEFAULT_TRACKER_STATUSES;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const { targets, noUrl } = trackerLivenessTargets(trackerText, { statuses, reportsRoot });
     console.log(`Tracker rows with status ${statuses.join(' or ')}: ${targets.length} with a posting URL${noUrl.length ? `, ${noUrl.length} without (${noUrl.map((n) => `#${n}`).join(' ')})` : ''}`);
     for (const t of targets) labels.set(t.url, `#${t.num} ${t.company} · ${t.role} (${t.status})`);
     urls = targets.map((t) => t.url);
+<<<<<<< HEAD
   }
   if (fromPipeline) {
     if (!existsSync(PIPELINE_PATH)) {
@@ -364,6 +428,10 @@ async function main() {
   }
   if (!fromTracker && !fromPipeline && hasFlag(args, '--file')) {
     const text = await readFile(flagValue(args, '--file'), 'utf-8');
+=======
+  } else if (positional[0] === '--file') {
+    const text = await readFile(positional[1], 'utf-8');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     urls = text.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
   } else if (!fromTracker && !fromPipeline) {
     urls = positional;
@@ -381,8 +449,12 @@ async function main() {
   let browser = null, page = null, headed = null;
   async function ensureBrowser() {
     if (browser) return;
+<<<<<<< HEAD
     const { chromium } = await import('./lib/hardened-chromium.mjs');
     const launched = await chromium.launch(browserLaunchOptions({ headless: true }));
+=======
+    const launched = await chromium.launch({ headless: true });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     try {
       page = await newLivenessPage(launched);
       headed = noFallback ? null : createHeadedPageProvider(chromium);
@@ -427,7 +499,11 @@ async function main() {
         if (wait) await sleep(wait);
         const getHeadedPage = headed ? () => headed.get() : undefined;
         try {
+<<<<<<< HEAD
           ({ result, reason, code } = await checkUrlLivenessWithFallback(page, url, { getHeadedPage, robotsGate: robotsAllows }));
+=======
+          ({ result, reason, code } = await checkUrlLivenessWithFallback(page, url, { getHeadedPage }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         } finally {
           // A failed visit counts too: that is when a WAF is most likely involved.
           spacer.visited(url);
@@ -435,8 +511,12 @@ async function main() {
       } catch (err) {
         result = 'uncertain';
         code = 'browser_unavailable';
+<<<<<<< HEAD
         const fix = err?.code === 'ERR_MODULE_NOT_FOUND' ? 'run `npm install`' : playwrightInstallHint();
         reason = `browser unavailable (${String(err?.message ?? err).split('\n')[0]}); ${fix}, and re-run`;
+=======
+        reason = `browser unavailable (${String(err?.message ?? err).split('\n')[0]}); run \`npx playwright install\` and re-run`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
     }
 
@@ -446,7 +526,11 @@ async function main() {
     if (result === 'active') active++;
     else if (result === 'expired') expired++;
     else uncertain++;
+<<<<<<< HEAD
     verdicts.push({ url, result, code, checkedAt: localStamp() });
+=======
+    verdicts.push({ url, result, code });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   if (headed) await headed.close();
@@ -462,6 +546,7 @@ async function main() {
   if (record) {
     const recorded = await recordExpiredVerdicts(verdicts);
     if (recorded > 0) console.log(`Recorded ${recorded} expired posting(s) in ${SCAN_HISTORY_PATH}`);
+<<<<<<< HEAD
     try {
       await recordLivenessChecks(verdicts);
     } catch (err) {
@@ -515,6 +600,18 @@ async function main() {
     if (!fromTracker) {
       // pipeline-only run: tracker rows are not in scope
     } else if (planned.length === 0) {
+=======
+  }
+
+  if (discardExpired) {
+    const expiredUrls = verdicts.filter((v) => v.result === 'expired').map((v) => v.url);
+    const planned = planExpiredDiscards(trackerText, expiredUrls, {
+      statuses: DEFAULT_DISCARD_STATUSES,
+      reportsRoot,
+    });
+    const note = postingClosedNote(localToday());
+    if (planned.length === 0) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       console.log('\nDiscard expired: no Evaluated rows matched an expired posting.');
     } else {
       const mode = applyDiscards ? 'apply' : 'dry-run';

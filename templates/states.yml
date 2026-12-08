@@ -52,7 +52,11 @@ states:
 
   - id: assessment
     label: Assessment
+<<<<<<< HEAD
     aliases: [screening, "online assessment", online_assessment, "online screening", 笔试, 测评, 筆試, 測評]
+=======
+    aliases: [screening, "online assessment", online_assessment, "online screening"]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     description: Online assessment or asynchronous screening stage
     dashboard_group: assessment
 

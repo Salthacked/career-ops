@@ -25,7 +25,11 @@
 //                   header and entirely intentional
 //   unknownProvider an explicit `provider:` naming something absent
 //
+<<<<<<< HEAD
 // Only `silent` is the defect. Today no entry is.
+=======
+// Only `silent` is the defect. Today that is one entry.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -39,12 +43,21 @@ console.log('\nProvider — every enabled entry in portals.example.yml is reacha
 // Entries scan.mjs would skip outright today. An allowlist that may only
 // SHRINK, in the shape of KNOWN_WITHOUT_HELP in tests/help-flag-handled.test.mjs.
 //
+<<<<<<< HEAD
 // It is empty: Vinted, the last entry on it, now carries a `scan_method:`.
 // It had a branded careers_url and no `api:`, `provider:` or `scan_method:`.
 // A branded domain is unroutable by design — ADDING_A_PROVIDER.md says "a
 // branded/unrecognizable domain must not be matched by a URL-pattern" — so an
 // entry like that needs one of the three to be reachable at all.
 const KNOWN_SILENT = new Set([]);
+=======
+// Vinted has a branded careers_url, no `api:`, no `provider:` and no
+// `scan_method:`. A branded domain is unroutable by design —
+// ADDING_A_PROVIDER.md says "a branded/unrecognizable domain must not be
+// matched by a URL-pattern" — so an entry like this needs an `api:`, a
+// `provider:`, or a `scan_method:` to be reachable at all.
+const KNOWN_SILENT = new Set(['Vinted']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const TEMPLATE = join(ROOT, 'templates', 'portals.example.yml');
 const config = yaml.load(readFileSync(TEMPLATE, 'utf-8'));

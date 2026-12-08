@@ -42,6 +42,9 @@ const NAMED = [
 // Every optional section empty: each marker must be gone and the document must
 // still close. Awards and skills are the two that regressed historically.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // `experience` is deliberately POPULATED here while every other optional
 // section is empty. It is the canary for an over-reaching strip: it sits in the
 // middle of the document, so a boundary that runs too far takes it out and the
@@ -51,10 +54,13 @@ const NAMED = [
 // templates in tests/cv-optional-sections.test.mjs.
 const EMPTY = { summary: '', competencies: [], experience: [{ company: 'Canary' }], projects: [], education: [], certifications: [], awards: [], skills: [] };
 const MARKERS = ['PROFESSIONAL SUMMARY', 'CORE COMPETENCIES', 'PROJECTS', 'EDUCATION', 'CERTIFICATIONS', 'AWARDS', 'SKILLS'];
+<<<<<<< HEAD
 =======
 const EMPTY = { competencies: [], projects: [], education: [], certifications: [], awards: [], skills: [] };
 const MARKERS = ['CORE COMPETENCIES', 'PROJECTS', 'EDUCATION', 'CERTIFICATIONS', 'AWARDS', 'SKILLS'];
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const PAYLOAD = {
   lang: 'en',
@@ -123,6 +129,7 @@ for (const { name, displayName } of NAMED) {
 
   if (stripEmptySections(html, {
 <<<<<<< HEAD
+<<<<<<< HEAD
     summary: 's', competencies: ['x'], experience: [{ company: 'e' }], projects: [{ name: 'p' }],
     education: [{ degree: 'd' }], certifications: [{ title: 'c' }],
     awards: [{ title: 'a' }], skills: [{ category: 's', items: 'x' }],
@@ -130,6 +137,11 @@ for (const { name, displayName } of NAMED) {
     competencies: ['x'], projects: [{ name: 'p' }], education: [{ degree: 'd' }],
     certifications: [{ title: 'c' }], awards: [{ title: 'a' }], skills: [{ category: 's', items: 'x' }],
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    summary: 's', competencies: ['x'], experience: [{ company: 'e' }], projects: [{ name: 'p' }],
+    education: [{ degree: 'd' }], certifications: [{ title: 'c' }],
+    awards: [{ title: 'a' }], skills: [{ category: 's', items: 'x' }],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }, 'html') === html) pass(`${name}: a fully populated payload strips nothing`);
   else fail(`${name}: strip removed content from a populated payload`);
 

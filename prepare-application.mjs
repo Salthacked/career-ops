@@ -26,7 +26,10 @@ import { basename, resolve, dirname, relative, isAbsolute } from 'path';
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+<<<<<<< HEAD
 import { flagValue } from './lib/cli-flags.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
@@ -147,6 +150,7 @@ function readProfile() {
     console.error(`Error: invalid profile YAML at ${profilePath}: ${err.message}`);
     process.exit(1);
   }
+<<<<<<< HEAD
   const candidate = profile.candidate;
   const hasCandidate = candidate != null && typeof candidate === 'object' && !Array.isArray(candidate);
   const pick = key => {
@@ -164,6 +168,16 @@ function readProfile() {
       process.exit(1);
     }
     return '';
+=======
+  const pick = key => {
+    const value = profile[key];
+    if (value == null) return '';
+    if (typeof value === 'object') {
+      console.error(`Error: profile field "${key}" in ${profilePath} must be a scalar value`);
+      process.exit(1);
+    }
+    return String(value).trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 
   const fullName = pick('full_name');

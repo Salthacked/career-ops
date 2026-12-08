@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 import { join } from 'node:path';
 import { normalize, num, pickBestMatch, plausibleMatch } from './api.mjs';
 import { getCareerOpsRoot } from '../../../path-resolver.mjs';
@@ -26,6 +27,13 @@ import { getCareerOpsRoot } from '../../../path-resolver.mjs';
 // directory must find the one installed index rather than report it missing.
 // lib/ sits three levels below the checkout root, which is the fallback when
 // the resolver cannot answer, and what a default layout resolves to.
+=======
+import { normalize, num, pickBestMatch, plausibleMatch } from './api.mjs';
+
+// Anchored to the repo root for the same reason lib/cache.mjs is: running the
+// CLI from another directory must find the one installed index rather than
+// report it missing. lib/ sits three levels below the root.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // Its own directory, deliberately not the data/cache/h1b/ tree the lookup cache
 // lives in. That tree is documented as safe to delete at any time and it is:
@@ -34,6 +42,7 @@ import { getCareerOpsRoot } from '../../../path-resolver.mjs';
 // to install, over the network, in a command they had to run themselves, and
 // re-creating it means doing that again. Filing it under "cache" invites a
 // cleanup that silently disables the plugin.
+<<<<<<< HEAD
 const CHECKOUT_INDEX = fileURLToPath(new URL('../../../data/h1b/index.ndjson.gz', import.meta.url));
 
 export function defaultIndexPath() {
@@ -66,6 +75,9 @@ export function preferredIndexPath(dataRootCopy, checkoutCopy) {
   if (existsSync(dataRootCopy) || !existsSync(checkoutCopy)) return dataRootCopy;
   return checkoutCopy;
 }
+=======
+const DEFAULT_INDEX = fileURLToPath(new URL('../../../data/h1b/index.ndjson.gz', import.meta.url));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // The staffing-shop numbers in an index record are the secondary-worksite
 // counts the API reports under this basis. It is a constant here because the
@@ -166,7 +178,11 @@ function boundedTop(limit) {
  */
 export function indexPath() {
   const raw = process.env.H1B_INDEX_PATH;
+<<<<<<< HEAD
   if (raw === undefined) return preferredIndexPath(defaultIndexPath(), CHECKOUT_INDEX);
+=======
+  if (raw === undefined) return DEFAULT_INDEX;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const trimmed = String(raw).trim();
   if (!trimmed) {
     throw new Error('H1B_INDEX_PATH is set but empty. Unset it to use the default index location.');

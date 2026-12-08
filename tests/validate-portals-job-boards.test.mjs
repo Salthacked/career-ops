@@ -6,7 +6,11 @@
 import { mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+<<<<<<< HEAD
 import { pass, fail, run, runRejects, formatRunFailure, NODE, rmSync } from './helpers.mjs';
+=======
+import { pass, fail, run, NODE, rmSync } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nvalidate-portals — job_boards entry validation');
 
@@ -26,10 +30,17 @@ job_boards:
   - name: "Some Aggregator"
     provider: "not-a-real-provider"
 `);
+<<<<<<< HEAD
   if (runRejects(NODE, ['validate-portals.mjs', '--file', badProvider], { stdout: 'job_boards[0].provider: unknown provider "not-a-real-provider"' })) {
     pass('job_boards unknown provider → exit 1 naming the provider');
   } else {
     fail(`job_boards unknown provider should fail validation${formatRunFailure()}`);
+=======
+  if (run(NODE, ['validate-portals.mjs', '--file', badProvider]) === null) {
+    pass('job_boards unknown provider → non-zero exit');
+  } else {
+    fail('job_boards unknown provider should fail validation');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // 2. job_boards present but not a list.
@@ -39,10 +50,17 @@ title_filter:
 job_boards:
   name: oops
 `);
+<<<<<<< HEAD
   if (runRejects(NODE, ['validate-portals.mjs', '--file', notArray], { stdout: 'job_boards: job_boards must be an array when set' })) {
     pass('job_boards non-array → exit 1 saying it must be an array');
   } else {
     fail(`job_boards non-array should fail validation${formatRunFailure()}`);
+=======
+  if (run(NODE, ['validate-portals.mjs', '--file', notArray]) === null) {
+    pass('job_boards non-array → non-zero exit');
+  } else {
+    fail('job_boards non-array should fail validation');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // 3. A well-formed job_boards list alongside tracked_companies validates clean.

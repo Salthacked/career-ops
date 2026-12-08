@@ -52,6 +52,7 @@ try {
     ([bad, good]) => bad === null && good !== null && good.url.includes('ok-123'),
   );
 
+<<<<<<< HEAD
   // goldman.toJob — role URL built from externalSource.sourceId.
   const { toJob: goldmanToJob } = await load('goldman.mjs');
   check(
@@ -75,6 +76,8 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url === 'https://jobs.deel.com/x/job-details/ok-5/overview',
   );
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // bamboohr.parseBambooHRResponse — .map() over one page.
   const { parseBambooHRResponse } = await load('bamboohr.mjs');
   check(
@@ -86,6 +89,7 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url === 'https://x.bamboohr.com/careers/5',
   );
 
+<<<<<<< HEAD
   // inhire.parseInhireResponse — for…of over jobsPage[]; jobId feeds the posting URL.
   const { parseInhireResponse } = await load('inhire.mjs');
   check(
@@ -155,6 +159,8 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url === 'https://x.turbohire.co/job/publicjobs/a5',
   );
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // jibeapply.parseJibeapplyResponse — .map().filter(Boolean) over one page.
   const { parseJibeapplyResponse } = await load('jibeapply.mjs');
   const jibeEntry = { name: 'Acme', careers_url: 'https://acme.jibeapply.com/jobs' };
@@ -189,6 +195,7 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url.includes('g-1'),
   );
 
+<<<<<<< HEAD
   // tiktok.parseTikTokResponse: for…of over data.job_post_list; id builds the posting URL.
   const { parseTikTokResponse } = await load('tiktok.mjs');
   check(
@@ -200,6 +207,8 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url.endsWith('/7100'),
   );
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // dover.parseDoverPage — for…of over results[]; id builds the apply URL (the dedup key).
   const { parseDoverPage } = await load('dover.mjs');
   check(
@@ -214,6 +223,7 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url.endsWith('/g-1'),
   );
 
+<<<<<<< HEAD
   // notion.parseCollectionRows — for…of over blockIds; the row's page id builds
   // the posting URL. Ids are checked against a uuid regex instead of encoded.
   const { parseCollectionRows } = await load('notion.mjs');
@@ -231,6 +241,8 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url.endsWith('/00000000000040008000000000000001'),
   );
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // phenom.parseRefineSearch — for…of over refineSearch.data.jobs; jobId is the dedup key.
   const { parseRefineSearch } = await load('phenom.mjs');
   check(
@@ -281,6 +293,7 @@ try {
     ([bad, good]) => bad === null && good !== null && good.url.includes('g-1'),
   );
 
+<<<<<<< HEAD
   // bulldogjob.parseBulldogjobPage — for…of over __NEXT_DATA__ pageProps.jobs; id feeds the board URL.
   const { parseBulldogjobPage } = await load('bulldogjob.mjs');
   const bulldogjobHtml = (jobs) => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { totalCount: jobs.length, jobs } } })}</script>`;
@@ -293,6 +306,8 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url.endsWith('/g-1'),
   );
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // manfred.normalizeManfredOffer — slug feeds the URL; a bad one must yield null.
   const { normalizeManfredOffer } = await load('manfred.mjs');
   check(
@@ -346,6 +361,7 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url.includes('g-1'),
   );
 
+<<<<<<< HEAD
   // apple.parseSearchPage — for…of over the SSR hydration blob's searchResults;
   // id, slug and team code are all host-supplied URL segments.
   const { parseSearchPage: appleParse } = await load('apple.mjs');
@@ -361,6 +377,8 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url === 'https://jobs.apple.com/en-us/details/200000003/good',
   );
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // platsbanken.postingUrl — the ad id is the only segment of the permalink, and
   // the helper's null (rather than a throw) is what lets one bad row drop.
   const { postingUrl: platsbankenPostingUrl } = await load('platsbanken.mjs');
@@ -373,6 +391,7 @@ try {
     ([bad, good]) => bad === null && good === 'https://arbetsformedlingen.se/platsbanken/annonser/31581608',
   );
 
+<<<<<<< HEAD
   // polymer.parsePolymerPage — a job_post_url off jobs.polymer.co is rebuilt
   // from the posting id, so a lone surrogate in that id drops one row.
   const { parsePolymerPage } = await load('polymer.mjs');
@@ -389,6 +408,8 @@ try {
     (jobs) => jobs.length === 1 && jobs[0].url === 'https://jobs.polymer.co/acme/1008',
   );
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // zoho-recruit.parseZohoJobsPage — for…of over the id="jobs" records; id feeds the posting URL.
   const { parseZohoJobsPage } = await load('zoho-recruit.mjs');
   const zohoRecord = (id, title) => ({ id, Posting_Title: title, Is_Locked: false, Publish: true });
@@ -401,6 +422,7 @@ try {
     ),
     (jobs) => jobs.length === 1 && jobs[0].url === 'https://acme.zohorecruit.com/jobs/Careers/101',
   );
+<<<<<<< HEAD
 
   // paycom.parsePaycom — for…of over jobPostingPreviews; jobId feeds the posting URL.
   const { parsePaycom } = await load('paycom.mjs');
@@ -513,6 +535,8 @@ try {
     ] } }, 'Acme'),
     (jobs) => jobs.length === 1 && jobs[0].url === 'https://careers.epam.com/en/vacancy/good-blt1_en',
   );
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`per-provider surrogate tests crashed: ${e.message}`);
 }
@@ -537,6 +561,7 @@ try {
   // Every provider that routes a job-URL segment through the helper. Each must
   // import _safe-url.mjs and call safeEncodeURIComponent; dropping either is the
   // regression this list catches.
+<<<<<<< HEAD
   //
   // One provider per line, in alphabetical order: PRs that add different
   // providers then touch different lines, which reduces merge conflicts.
@@ -577,6 +602,12 @@ try {
     'turbohire.mjs',
     'vdab.mjs',
     'zoho-recruit.mjs',
+=======
+  const CONVERTED = [
+    'alibaba.mjs', 'arbeitsagentur.mjs', 'bamboohr.mjs', 'dover.mjs', 'feishu-jobs.mjs', 'garena.mjs', 'jibeapply.mjs',
+    'kalibrr.mjs', 'manfred.mjs', 'meituan.mjs', 'mokahr.mjs', 'phenom.mjs', 'platsbanken.mjs',
+    'techinasia.mjs', 'thehub.mjs', 'tkms.mjs', 'vdab.mjs', 'zoho-recruit.mjs',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ];
 
   // Bare `encodeURIComponent` on a url line that is reviewed as safe: the value

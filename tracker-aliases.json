@@ -7,24 +7,34 @@
   "data": "date",
   "dato": "date",
   "tanggal": "date",
+<<<<<<< HEAD
   "tarih": "date",
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   "company": "company",
   "empresa": "company",
   "firma": "company",
   "virksomhed": "company",
+<<<<<<< HEAD
   "virksomhet": "company",
   "perusahaan": "company",
   "entreprise": "company",
   "azienda": "company",
   "şirket": "company",
+=======
+  "perusahaan": "company",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   "via": "via",
   "role": "role",
   "puesto": "role",
   "rolle": "role",
   "rola": "role",
   "vaga": "role",
+<<<<<<< HEAD
   "ruolo": "role",
   "rol": "role",
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   "location": "location",
   "ort": "location",
   "score": "score",

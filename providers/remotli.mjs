@@ -19,11 +19,16 @@
 // join row `{ jobs, companies }`, and the posting itself lives under `.jobs`.
 //
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Configure via a `job_boards` (or `tracked_companies`) entry with
 // `provider: remotli`:
 =======
 // Wire in as a tracked_companies entry:
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Configure via a `job_boards` (or `tracked_companies`) entry with
+// `provider: remotli`:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 //   - name: Remotli (Swiss remote board)
 //     provider: remotli

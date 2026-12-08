@@ -46,7 +46,11 @@ export function resolveListUrl(entry) {
   if (host !== 'heckler-koch.com' && !host.endsWith('.heckler-koch.com')) return null;
   // The apex 301s to www and http 301s to https (same registrable domain). Pin
   // both here so the transport's redirect:'error' never refuses a URL detect() accepts.
+<<<<<<< HEAD
   u.hostname = host === 'heckler-koch.com' ? 'www.heckler-koch.com' : host;
+=======
+  if (host === 'heckler-koch.com') u.host = 'www.heckler-koch.com';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   u.protocol = 'https:';
   // A Stellenangebote path passes through; anything else on the host defaults.
   if (/Stellenangebote/i.test(u.pathname)) return `${u.origin}${u.pathname}`;

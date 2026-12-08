@@ -10,7 +10,11 @@ Windows does not create symlinks by default, so Git checks out the CLI skill ent
 
 ## 2. What is the difference between `scan` and `scan:full`?
 
+<<<<<<< HEAD
 `npm run scan` is the standard portal scanner — it reads the companies you have configured in `portals.yml`, reads each company's board through its provider ([docs/SUPPORTED_JOB_BOARDS.md](SUPPORTED_JOB_BOARDS.md) lists them), and consumes zero LLM tokens. Use it for your regular daily or weekly discovery run. `npm run scan:full` inverts the direction: instead of scanning only your curated list, it walks public ATS company directories. Pass `--history-seeds` when you also want it to derive board seeds from posting URLs already present in your local tracker and `data/scan-history.tsv`; those history files remain local and are read-only inputs. Fresh postings are still filtered through your `title_filter` / `location_filter`, so you catch roles from companies you haven't manually added to `portals.yml`. Run `scan:full` when you want broader discovery beyond your tracked list.
+=======
+`npm run scan` is the standard portal scanner — it reads the companies you have configured in `portals.yml`, hits their ATS APIs (Greenhouse, Ashby, Lever, PrevueAPS) directly, and consumes zero LLM tokens. Use it for your regular daily or weekly discovery run. `npm run scan:full` inverts the direction: instead of scanning only your curated list, it walks public ATS company directories. Pass `--history-seeds` when you also want it to derive board seeds from posting URLs already present in your local tracker and `data/scan-history.tsv`; those history files remain local and are read-only inputs. Fresh postings are still filtered through your `title_filter` / `location_filter`, so you catch roles from companies you haven't manually added to `portals.yml`. Run `scan:full` when you want broader discovery beyond your tracked list.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## 3. How do I avoid hitting token or rate limits during a batch run?
 
@@ -53,10 +57,13 @@ it means the job description text of two listings from **different companies** i
 Yes. Set `cv.template` (and/or `cover_letter.template`) in `config/profile.yml` to the kebab-case name of a template file in `templates/` — a value of `modern` resolves to `templates/cv-template.modern.html` (cover letters use `templates/cover-letter-template.<name>.html`). Leave the field unset and career-ops falls back to the built-in default template (`templates/cv-template.html`). You can also pick a template per generation just by asking (e.g. "use the modern template"). See the commented `cv.template` / `cover_letter.template` fields in `config/profile.example.yml` for the full reference.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## Can every CV be one page?
 
 Yes. Set `cv.max_pages: 1` in `config/profile.yml`, and add `cv.strict_pages: true` if a CV that runs over should fail instead of only warning. Every CV render then uses that budget: the `pdf` mode, auto-pipeline, batch workers and the web UI. Cover letters ignore the `cv.*` keys and keep their flag-or-default budget. Students, new graduates and early-career candidates usually want this. Without the setting a CV may run to 2 pages. A CV that runs over its budget is saved as a sibling `{name}.overflow.pdf` draft instead of the real PDF path, with a warning by default or as a failed render with `cv.strict_pages: true`. A `--max-pages` or `--strict-pages` flag on `generate-pdf.mjs` still wins for a single render. A typo in either value stops the CV render with a message naming the key, instead of quietly falling back to 2 pages, unless a flag passed for that render overrides the key. Onboarding offers this setting when your answers or your CV show under 2 years of experience, or when you target entry-level roles.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Why does career-ops refuse to use a number from my story bank?
 
 Because a plausible number is not necessarily a verified one. Interview-prep documents are often drafted to match a particular job description, and their phrasing can later be absorbed into `interview-prep/story-bank.md`. Without a provenance check, a figure invented in one prep session can be repeated in the next, gradually turning into an apparent fact.
@@ -74,6 +81,7 @@ node story-provenance-check.mjs --summary
 
 The checker classifies each numeric claim as `existing`, `supportedByResume`, `derived-unverified`, or `user-cannot-confirm`. It is read-only: for a flagged claim, verify it against a primary source, provide the correct figure, remove the number and keep the story as narrative, or say "I don't know." That last answer is intentionally first-class — a `**Provenance:** user-cannot-confirm` marker keeps the number from being treated as verified on a later scan, so an honest unknown is never laundered into a confident fact through repetition.
 
+<<<<<<< HEAD
 ## How do I stop a company from showing up in scans?
 
 Copy `templates/blacklist.example.md` to `data/blacklist.md`, delete its example rows, and add one table row per company:
@@ -90,6 +98,19 @@ The scanner reads only table rows, so a plain list of names, one per line, filte
 
 Copy `templates/blacklist.example.md` to `data/blacklist.md`, then list one company per line.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+## How do I stop a company from showing up in scans?
+
+Copy `templates/blacklist.example.md` to `data/blacklist.md`, delete its example rows, and add one table row per company:
+
+```markdown
+| Company | Since | Scope | Reason |
+|---------|-------|-------|--------|
+| Acme Corp | 2026-01-15 | company | what happened |
+```
+
+The scanner reads only table rows, so a plain list of names, one per line, filters nothing. `Scope` is `company` (match the company name, ignoring case and punctuation) or `domain` (put a hostname such as `ibm.com` in the Company column to match postings on `jobs.ibm.com`).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 If a listed company is encountered, the scan reports that it was skipped (never silently). You can bypass the filter with `--include-blacklisted` if you want to audit matching postings.
 
@@ -133,7 +154,11 @@ Comment on it and we'll assign it (this is in CONTRIBUTING.md). A PR with no pri
 ## Can I use career-ops without a terminal?
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 Yes: see [`docs/COWORK.md`](COWORK.md) which covers running it inside Claude Cowork, verified end to end. One step people trip on: Cowork's shell has no npm network access, so clone and `npm install` in a terminal *before* opening the folder.
 =======
 Yes: see [`docs/COWORK.md`](COWORK.md) which covers running it inside Claude Cowork, verified end to end. One step people trip on: Cowork's shell has no npm network access, so clone and `npm install` in a terminal *before* opening the folder.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Yes: see [`docs/COWORK.md`](COWORK.md) which covers running it inside Claude Cowork, verified end to end. One step people trip on: Cowork's shell has no npm network access, so clone and `npm install` in a terminal *before* opening the folder.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

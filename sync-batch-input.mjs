@@ -16,6 +16,7 @@
  * Each new row is assigned the next unused numeric id (source is "pipeline").
  *
  * Deduplicates against existing batch-input.tsv entries and batch-state.tsv
+<<<<<<< HEAD
  * (already-processed URLs). Before ids are assigned it also drops an aggregator
  * row (LinkedIn, Indeed, ...) whose company and title exactly match another
  * Pending row, so one job is not scored twice (#7259). Idempotent: safe to run repeatedly.
@@ -62,6 +63,24 @@ import { writeFileAtomic } from './tracker-utils.mjs';
 import { isAggregatorUrl } from './url-key.mjs';
 import { acquirePipelineLock } from './pipeline-lock.mjs';
 import { releaseOrWarn } from './lib/dir-lock.mjs';
+=======
+ * (already-processed URLs). Idempotent: safe to run repeatedly.
+ * Read-only over the pipeline; the only write is appending to batch-input.tsv.
+ *
+ * The "Pending" section heading is read in every language a mode writes it
+ * in (lib/pipeline-sections.mjs, shared with reconcile-pipeline.mjs and scan.mjs).
+ *
+ * Run: node sync-batch-input.mjs [--dry-run] [--pipeline <path>] [--input <path>] [--state <path>]
+ */
+
+import { readFileSync, writeFileSync, existsSync, appendFileSync, mkdirSync } from 'fs';
+import { join, dirname, resolve, relative, isAbsolute } from 'path';
+import { fileURLToPath } from 'url';
+import { isIP } from 'net';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { sectionKind } from './lib/pipeline-sections.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CAREER_OPS = getCareerOpsRoot();
 const CHECKOUT_ROOT = dirname(fileURLToPath(import.meta.url));
@@ -69,6 +88,7 @@ const CHECKOUT_ROOT = dirname(fileURLToPath(import.meta.url));
 /** Batch source label written into the source column. */
 export const SOURCE = 'pipeline';
 
+<<<<<<< HEAD
 /** Exit statuses of a --url run besides 0 (queued) and 1 (error). */
 export const URL_EXIT = Object.freeze({ ALREADY_QUEUED: 3, NOT_PENDING: 4 });
 
@@ -88,6 +108,8 @@ export function batchInputLockTarget(inputPath) {
   return join(realpathSync(tmpdir()), `career-ops-batch-input-locks${uid}`, identity);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const SECTION_RE = /^##\s+/;
 const PENDING_ITEM_RE = /^- \[ \]\s+/;
 
@@ -125,22 +147,90 @@ function parseIpv4Hostname(host) {
   return nums;
 }
 
+<<<<<<< HEAD
 // An IP literal is judged by the providers' address list
 // (providers/_ip-guard.mjs isBlockedAddress), the one the batch prefetch and
 // every fetcher use, so a URL this lets into batch-input.tsv is one they would
 // fetch. Names keep this file's stricter rules.
+=======
+function ipv4FromLow32(high, lowBits) {
+  if (high > 0xffff || lowBits > 0xffff) return null;
+  return [(high >>> 8) & 255, high & 255, (lowBits >>> 8) & 255, lowBits & 255];
+}
+
+function parseIpv4MappedIpv6(host) {
+  const normalized = String(host || '').toLowerCase();
+  const dotted = normalized.match(/^(?:0:0:0:0:0:ffff:|::ffff:)(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (dotted) return parseIpv4Hostname(dotted[1]);
+  const hex = normalized.match(/^(?:0:0:0:0:0:ffff:|::ffff:)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (!hex) return null;
+  return ipv4FromLow32(Number.parseInt(hex[1], 16), Number.parseInt(hex[2], 16));
+}
+
+// IPv4-compatible IPv6 (::a.b.c.d or ::h1:h2), where the low 32 bits encode an
+// IPv4 address. Rejects loopback/private destinations that new URL() normalizes
+// into this form (e.g. http://[::127.0.0.1]/ -> [::7f00:1] -> 127.0.0.1).
+function parseIpv4CompatibleIpv6(host) {
+  const bounded = String(host || '').toLowerCase();
+  const dotted = bounded.match(/^::(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (dotted) return parseIpv4Hostname(dotted[1]);
+  const hex = bounded.match(/^::([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (!hex) return null;
+  return ipv4FromLow32(Number.parseInt(hex[1], 16), Number.parseInt(hex[2], 16));
+}
+
+function isPrivateIpv4(parts) {
+  const [a, b] = parts;
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224
+  );
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function isPrivateOrInternalHostname(hostname) {
   const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
   if (!host) return true;
   if (host === ':' || host === '::') return true;
+<<<<<<< HEAD
+=======
+  // Reject the unspecified IPv6 address (::), including hex form.
+  if (host === '::' || host === '0:0:0:0:0:0:0:0') return true;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (host === 'localhost' || host.endsWith('.localhost')) return true;
   if (!host.includes('.') && isIP(host) === 0) return true;
   if (/\.(?:local|internal|lan|home|test|invalid)$/i.test(host)) return true;
 
   const ipv4 = parseIpv4Hostname(host);
+<<<<<<< HEAD
   if (ipv4) return isBlockedAddress(ipv4.join('.'));
   if (isIP(host) === 6) return isBlockedAddress(new URL(`http://[${host}]/`).hostname.slice(1, -1));
   return false;
+=======
+  if (ipv4) return isPrivateIpv4(ipv4);
+
+  const version = isIP(host);
+  if (version !== 6) return false;
+  if (host === '::1' || host === '0:0:0:0:0:0:0:1') return true;
+
+  const mappedIpv4 = parseIpv4MappedIpv6(host);
+  if (mappedIpv4) return isPrivateIpv4(mappedIpv4);
+
+  const compatIpv4 = parseIpv4CompatibleIpv6(host);
+  if (compatIpv4) return isPrivateIpv4(compatIpv4);
+
+  const firstHextet = host.split(':')[0];
+  if (/^f[cd][0-9a-f]{0,2}$/i.test(firstHextet)) return true;
+  const first = Number.parseInt(firstHextet, 16);
+  return Number.isFinite(first) && first >= 0xfe80 && first <= 0xfebf;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -164,11 +254,19 @@ export function isSafePublicHttpUrl(raw) {
 /**
  * Extract labeled segments from a pipeline row body ("| label: value").
  * @param {string} body - Raw pipeline row body.
+<<<<<<< HEAD
  * @returns {{note?: string, trust?: string, yrs?: string, rank?: string, posted?: string}}
  */
 export function extractLabels(body) {
   const labels = {};
   const labelRe = /\|\s*(posted|trust|yrs|note|rank):\s*([^|]+)/g;
+=======
+ * @returns {{note?: string, trust?: string, rank?: string, posted?: string}}
+ */
+export function extractLabels(body) {
+  const labels = {};
+  const labelRe = /\|\s*(posted|trust|note|rank):\s*([^|]+)/g;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let m;
   while ((m = labelRe.exec(body)) !== null) {
     labels[m[1]] = m[2].trim();
@@ -176,9 +274,12 @@ export function extractLabels(body) {
   return labels;
 }
 
+<<<<<<< HEAD
 // A labeled segment (see extractLabels) is never a positional company or title cell.
 const LABEL_CELL_RE = /^(?:posted|trust|yrs|note|rank):/;
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Extract the company name (positional 2nd cell) from a pipeline row body.
  * @param {string} body - Raw pipeline row body.
@@ -186,6 +287,7 @@ const LABEL_CELL_RE = /^(?:posted|trust|yrs|note|rank):/;
  */
 export function lineCompany(body) {
   const parts = body.split('|').map((s) => s.trim());
+<<<<<<< HEAD
   return parts.length > 1 && !LABEL_CELL_RE.test(parts[1]) ? parts[1] : '';
 }
 
@@ -197,11 +299,18 @@ export function lineCompany(body) {
 export function lineTitle(body) {
   const parts = body.split('|').map((s) => s.trim());
   return parts.length > 2 && !LABEL_CELL_RE.test(parts[2]) ? parts[2] : '';
+=======
+  return parts.length > 1 ? parts[1] || '' : '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
  * Build the batch `notes` field from labeled segments.
+<<<<<<< HEAD
  * @param {{note?: string, trust?: string, yrs?: string, rank?: string, posted?: string}} labels - Label dictionary from extractLabels.
+=======
+ * @param {{note?: string, trust?: string, rank?: string, posted?: string}} labels - Label dictionary from extractLabels.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @returns {string}
  */
 export function buildNotes(labels) {
@@ -211,6 +320,7 @@ export function buildNotes(labels) {
 /**
  * Parse pending entries out of raw pipeline.md text (mirrors reconcile-pipeline.mjs).
  * @param {string} text - Raw pipeline.md contents.
+<<<<<<< HEAD
  * @param {{includeUnsafe?: boolean}} [options] - `includeUnsafe` keeps every
  *   parseable URL, including those the public-URL safety filter rejects; the
  *   prune keep-set uses it so a row is never dropped for failing that filter.
@@ -219,6 +329,12 @@ export function buildNotes(labels) {
 export function parsePending(text, { includeUnsafe = false } = {}) {
   // A BOM on the first line would hide a `## Pending` heading placed there.
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+=======
+ * @returns {Array<{url:string, company:string, notes:string}>}
+ */
+export function parsePending(text) {
+  const lines = text.split(/\r?\n/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let pendStart = -1;
   for (let i = 0; i < lines.length; i++) {
     if (sectionKind(lines[i]) === 'pending') { pendStart = i; break; }
@@ -235,19 +351,28 @@ export function parsePending(text, { includeUnsafe = false } = {}) {
     if (!PENDING_ITEM_RE.test(lines[i])) continue;
     const body = lines[i].replace(PENDING_ITEM_RE, '');
     const raw = lineUrl(body);
+<<<<<<< HEAD
     if (!includeUnsafe && !isSafePublicHttpUrl(raw)) continue;
     let url;
     try { url = new URL(raw).href; } catch { continue; }
     out.push({ url, company: lineCompany(body), title: lineTitle(body), notes: buildNotes(extractLabels(body)) });
+=======
+    if (!isSafePublicHttpUrl(raw)) continue;
+    const url = new URL(raw).href;
+    out.push({ url, company: lineCompany(body), notes: buildNotes(extractLabels(body)) });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return out;
 }
 
+<<<<<<< HEAD
 // The canonical form parsePending stores, so a hand-typed host case or default port still matches.
 function tsvUrlKey(url) {
   try { return new URL(url).href; } catch { return url; }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Collect URLs already in an existing TSV (batch-input.tsv or batch-state.tsv).
  * Handles the header/# comments and whitespace-only rows.
@@ -262,7 +387,11 @@ export function urlsFromTsv(text, urlCol) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('id\t')) continue;
     const url = line.split('\t')[urlCol];
+<<<<<<< HEAD
     if (url) set.add(tsvUrlKey(url.trim()));
+=======
+    if (url) set.add(url.trim());
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return set;
 }
@@ -291,6 +420,7 @@ export function maxTsvId(text) {
 }
 
 /**
+<<<<<<< HEAD
  * Drop every Pending row whose URL is on an aggregator, so a job is queued for
  * scoring only from an employer or ATS URL. An aggregator page often cannot be
  * read (bot challenge, 403) and some hide the employer. Employer rows are never
@@ -335,6 +465,8 @@ export function pruneBatchInput(text, pendingUrls) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Build the final batch-input.tsv rows for the pending entries not already queued
  * or processed. Each row is id<tab>url<tab>source<tab>notes with a numeric id
  * allocated sequentially starting at `startId`.
@@ -360,6 +492,7 @@ export function planBatchRows(pending, existingUrls, startId = 1) {
 // ── CLI entry point ────────────────────────────────────────────────────────
 
 if (isMainModule(import.meta.url)) {
+<<<<<<< HEAD
   const args = process.argv.slice(2);
   const USAGE = 'Usage: node sync-batch-input.mjs [--dry-run] [--prune] [--url <url>] [--pipeline <path>] [--input <path>] [--state <path>]\n'
     + '  Syncs pipeline.md "Pending" entries into batch/batch-input.tsv.\n'
@@ -378,6 +511,21 @@ if (isMainModule(import.meta.url)) {
     if (!hasFlag(args, flag)) return null;
     const value = flagValue(args, flag);
     if (value === undefined || value === '') {
+=======
+  const DRY_RUN = process.argv.includes('--dry-run');
+
+  if (process.argv.includes('-h') || process.argv.includes('--help')) {
+    console.log('Usage: node sync-batch-input.mjs [--dry-run] [--pipeline <path>] [--input <path>] [--state <path>]');
+    console.log('  Syncs pipeline.md "Pending" entries into batch/batch-input.tsv.');
+    process.exit(0);
+  }
+
+  function argValue(flag) {
+    const i = process.argv.indexOf(flag);
+    if (i < 0) return null;
+    const value = process.argv[i + 1];
+    if (value === undefined || value === '' || value.startsWith('--')) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       console.error(`Missing value for ${flag}`);
       process.exit(1);
     }
@@ -400,6 +548,7 @@ if (isMainModule(import.meta.url)) {
     ? join(CAREER_OPS, 'data/pipeline.md')
     : join(CAREER_OPS, 'pipeline.md');
   const PIPELINE_FILE = resolveInsideRepo(argValue('--pipeline'), defaultPipeline, '--pipeline');
+<<<<<<< HEAD
   const inputPath = resolveInsideRepo(argValue('--input'), join(CHECKOUT_ROOT, 'batch', 'batch-input.tsv'), '--input', CHECKOUT_ROOT);
   const INPUT_FILE = canonicalInputPath(inputPath);
   const STATE_FILE = resolveInsideRepo(argValue('--state'), join(CHECKOUT_ROOT, 'batch', 'batch-state.tsv'), '--state', CHECKOUT_ROOT);
@@ -430,10 +579,17 @@ if (isMainModule(import.meta.url)) {
       console.error(`--prune refused: ${PIPELINE_FILE} does not exist, so every row would look stale.`);
       process.exit(1);
     }
+=======
+  const INPUT_FILE = resolveInsideRepo(argValue('--input'), join(CHECKOUT_ROOT, 'batch', 'batch-input.tsv'), '--input', CHECKOUT_ROOT);
+  const STATE_FILE = resolveInsideRepo(argValue('--state'), join(CHECKOUT_ROOT, 'batch', 'batch-state.tsv'), '--state', CHECKOUT_ROOT);
+
+  if (!existsSync(PIPELINE_FILE)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.log('No pipeline.md found — nothing to sync.');
     process.exit(0);
   }
 
+<<<<<<< HEAD
   const pipelineText = readFileSync(PIPELINE_FILE, 'utf-8');
   if (PRUNE && !hasPendingSection(pipelineText)) {
     console.error(`--prune refused: ${PIPELINE_FILE} has no Pending section, so every row would look stale.`);
@@ -451,10 +607,15 @@ if (isMainModule(import.meta.url)) {
   if (pending.length === 0 && !PRUNE) {
     droppedNotice();
     if (ONLY_URL) notPending();
+=======
+  const pending = parsePending(readFileSync(PIPELINE_FILE, 'utf-8'));
+  if (pending.length === 0) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.log('No valid pending entries found — nothing to sync.');
     process.exit(0);
   }
 
+<<<<<<< HEAD
   // Allocation, deduplication and append share one snapshot across syncs.
   const lock = DRY_RUN ? null : await acquirePipelineLock(batchInputLockTarget(INPUT_FILE));
   const release = () => { if (lock) releaseOrWarn(lock); };
@@ -541,4 +702,51 @@ if (isMainModule(import.meta.url)) {
     release();
     process.off('exit', release);
   }
+=======
+  const existingUrls = new Set();
+  let startId = 1;
+  if (existsSync(INPUT_FILE)) {
+    const inputText = readFileSync(INPUT_FILE, 'utf-8');
+    for (const u of urlsFromTsv(inputText, 1)) existingUrls.add(u);
+    startId = Math.max(startId, maxTsvId(inputText) + 1);
+  }
+  if (existsSync(STATE_FILE)) {
+    const stateText = readFileSync(STATE_FILE, 'utf-8');
+    for (const u of urlsFromTsv(stateText, 1)) existingUrls.add(u);
+    startId = Math.max(startId, maxTsvId(stateText) + 1);
+  }
+
+  const newRows = planBatchRows(pending, existingUrls, startId);
+  if (newRows.length === 0) {
+    console.log(`All ${pending.length} pending entries already in batch-input.tsv or batch-state.tsv — nothing to sync.`);
+    process.exit(0);
+  }
+
+  console.log('=== Sync pipeline.md -> batch-input.tsv ===');
+  console.log(`📋 Pipeline pending: ${pending.length} entries`);
+  console.log(`⏭️  Already queued/processed: ${pending.length - newRows.length}`);
+  console.log(`➕ New entries to add: ${newRows.length}`);
+  for (const e of newRows) {
+    const label = e.company ? ` (${e.company})` : '';
+    console.log(`   ${e.url}${label}`);
+  }
+
+  if (DRY_RUN) {
+    // Print where a real run would write. The defaults depend on which root
+    // the install resolved (data root vs checkout), and that difference is the
+    // one a dry run cannot otherwise show: it exits before touching either file.
+    console.log(`(dry-run — no changes written; would append to ${relative(process.cwd(), INPUT_FILE) || INPUT_FILE})`);
+    process.exit(0);
+  }
+
+  if (!existsSync(INPUT_FILE)) {
+    mkdirSync(dirname(INPUT_FILE), { recursive: true });
+    writeFileSync(INPUT_FILE, `# batch-input.tsv — generated by sync-batch-input.mjs\n# id<tab>url<tab>source<tab>notes\n`);
+  }
+
+  appendFileSync(INPUT_FILE, newRows.map((e) => e.row).join('\n') + '\n');
+
+  console.log(`✅ ${newRows.length} entries appended to ${relative(process.cwd(), INPUT_FILE) || INPUT_FILE}`);
+  console.log('   Run `./batch/batch-runner.sh` to evaluate them.');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

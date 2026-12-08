@@ -118,6 +118,7 @@ func TestFindRepoRootReturnsEmptyWhenThereIsNoCheckout(t *testing.T) {
 		t.Logf("FindRepoRoot() found %s via the executable path, which is the intended second source", root)
 	}
 }
+<<<<<<< HEAD
 
 func TestRelativeTrackerOverrideResolvesAgainstTheCheckoutFromAnyDepth(t *testing.T) {
 	// CAREER_OPS_TRACKER=data/applications.md must name the checkout's
@@ -140,3 +141,5 @@ func TestRelativeTrackerOverrideResolvesAgainstTheCheckoutFromAnyDepth(t *testin
 		}
 	}
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

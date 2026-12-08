@@ -1,13 +1,19 @@
 // Atomic replacement alone must not lose another confirmed source.
 import assert from 'node:assert/strict';
+<<<<<<< HEAD
 import { createHash } from 'node:crypto';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pathToFileURL } from 'node:url';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { ROOT, pass, fail } from './helpers.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const root = mkdtempSync(join(tmpdir(), 'career-ops-state-writers-'));
 mkdirSync(join(root, 'data'), { recursive: true });
 const hook = join(root, 'slow-ledger-read.mjs');
@@ -52,24 +58,40 @@ writeFileSync(statePath, JSON.stringify({ ingested: { 'cv/old.md': previous } })
 try {
   const writers = await Promise.all(sources.map(s => child('intake.mjs', ['--commit', s])));
   check('all concurrent per-source confirmations and old entries persist', () => {
+<<<<<<< HEAD
     for (const r of writers) assert.equal(r.status, 0, describeSpawn(r));
+=======
+    for (const r of writers) assert.equal(r.status, 0, r.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const state = JSON.parse(readFileSync(statePath, 'utf8')).ingested;
     for (const s of sources) assert.ok(state[s]?.hash, `lost confirmation ${s}`);
     assert.deepEqual(state['cv/old.md'], previous);
   });
   const scan = spawnSync(process.execPath, [join(ROOT, 'intake.mjs')], { env, encoding: 'utf8' });
   check('the next scan never proposes confirmed documents again', () => {
+<<<<<<< HEAD
     assert.equal(scan.status, 0, describeSpawn(scan));
+=======
+    assert.equal(scan.status, 0, scan.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     for (const s of JSON.parse(scan.stdout).sources) assert.equal(s.status, 'ingested', s.path);
   });
   const again = await Promise.all([child('intake.mjs', ['--commit', sources[0]]), child('intake.mjs', ['--commit', sources[0]])]);
   check('a repeated confirmation is recomputed against the guarded ledger', () => {
+<<<<<<< HEAD
     for (const r of again) { assert.equal(r.status, 0, describeSpawn(r)); assert.match(r.stdout, /Recorded 0 source/); }
+=======
+    for (const r of again) { assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /Recorded 0 source/); }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   const before = readFileSync(statePath, 'utf8');
   const empty = await child('intake.mjs', ['--commit', '--summary']);
   check('an empty confirmation remains rejected without a ledger write', () => {
+<<<<<<< HEAD
     assert.equal(empty.status, 1, describeSpawn(empty));
+=======
+    assert.equal(empty.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.equal(readFileSync(statePath, 'utf8'), before);
   });
   const ready = join(root, 'scan-ready'), resume = join(root, 'scan-resume');
@@ -83,18 +105,27 @@ try {
     }
     writeFileSync(join(root, 'documents', sources[0]), '# Newly confirmed fictional source\n');
     const updated = await child('intake.mjs', ['--commit', sources[0]]);
+<<<<<<< HEAD
     assert.equal(updated.status, 0, describeSpawn(updated));
+=======
+    assert.equal(updated.status, 0, updated.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(updated.stdout, /Recorded 1 source/);
     newer = JSON.parse(readFileSync(statePath, 'utf8')).ingested;
   } finally { writeFileSync(resume, 'resume'); }
   const staleResult = await stale;
   check('a source already ingested at scan time cannot replace a newer confirmation', () => {
+<<<<<<< HEAD
     assert.equal(staleResult.status, 0, describeSpawn(staleResult));
+=======
+    assert.equal(staleResult.status, 0, staleResult.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.deepEqual(JSON.parse(readFileSync(statePath, 'utf8')).ingested, newer);
   });
   check('a stale ingested scan records no source after waiting for a newer writer', () => {
     assert.match(staleResult.stdout, /Recorded 0 source/);
   });
+<<<<<<< HEAD
   // The snapshot is written in the same guarded branch as the ledger entry, so
   // the stale writer that recorded nothing must not have replaced the newer
   // text either: --diff trusts a snapshot only while it hashes to the ledger.
@@ -103,4 +134,6 @@ try {
     assert.equal(snap, '# Newly confirmed fictional source\n');
     assert.equal(createHash('sha256').update(snap).digest('hex'), newer[sources[0]].hash);
   });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } finally { rmSync(root, { recursive: true, force: true, maxRetries: 10 }); }

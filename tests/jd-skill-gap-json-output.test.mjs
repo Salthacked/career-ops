@@ -36,6 +36,9 @@ try {
 
   const runJson = (fixture) => {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // CAREER_OPS_ROOT, not just cwd: cv.md is a user-layer file and is now
     // resolved from the data root rather than the working directory, so the
     // fixture has to be pointed at as the data root for the CLI to find it.
@@ -44,9 +47,12 @@ try {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });
+<<<<<<< HEAD
 =======
     const out = run(NODE, [join(ROOT, 'jd-skill-gap.mjs'), fixture], { cwd: dir });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (out === null) return null;
     try {
       return JSON.parse(out);

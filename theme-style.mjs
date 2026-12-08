@@ -1,17 +1,26 @@
 #!/usr/bin/env node
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
  * theme-style.mjs — presentation settings read from config/profile.yml for the
  * PDF pipeline: dynamic CV/cover-letter theming (#1837) and CV section order
  * (#2533).
 =======
  * theme-style.mjs — dynamic CV/cover-letter theming from config/profile.yml (#1837)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * theme-style.mjs — presentation settings read from config/profile.yml for the
+ * PDF pipeline: dynamic CV/cover-letter theming (#1837) and CV section order
+ * (#2533).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Users declare a `style:` block in config/profile.yml:
  *
  *   style:
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *     accent_color:     "#2563eb"
  *     secondary_color:  "#111827"
  *     tag_color:        "#0e7490"   # competency-tag text
@@ -21,12 +30,15 @@
  *     font_size:        "10pt"
  *     margin:           "0.5in"
  *     job_break_inside: "avoid"
+<<<<<<< HEAD
 =======
  *     accent_color: "#2563eb"
  *     font_family:  "Outfit, Inter, sans-serif"
  *     font_size:    "10pt"
  *     margin:       "0.5in"
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * These are injected as CSS custom properties into the rendered HTML before it
  * hits the PDF pipeline. The templates read them via `var(--x, <default>)`, so a
@@ -34,12 +46,16 @@
  * *overrides* the template defaults, never changes the baseline.
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * `cv.sections` declares the order the CV's sections render in. Both live here
  * for the same reason: config/profile.yml is a user-layer file, so a setting
  * that lives in it survives `update-system.mjs apply`, while the same
  * customization made in templates/cv-template.html (a SYSTEM_PATHS file) is
  * reverted by every release.
  *
+<<<<<<< HEAD
  * Pure + dependency-light (js-yaml only) so it's unit-testable without Playwright.
  */
 import { readFileSync, existsSync } from 'fs';
@@ -51,11 +67,21 @@ import { getProfilePath } from './path-resolver.mjs';
 import { readFileSync, existsSync } from 'fs';
 import * as yaml from 'js-yaml';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * Pure + dependency-light (js-yaml only) so it's unit-testable without Playwright.
+ */
+import { readFileSync, existsSync } from 'fs';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { getProfilePath } from './path-resolver.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Recognized style tokens → the CSS custom property each maps to. Anything not
 // listed here is ignored, so a typo or an unrelated `style:` key is inert.
 export const STYLE_VAR_MAP = {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   accent_color:     '--accent-color',
   secondary_color:  '--secondary-color',
   tag_color:        '--tag-color',
@@ -87,12 +113,15 @@ export const STYLE_VAR_MAP = {
   // page before it — and on a CV already near its page budget, that gap can
   // cost a page. That trade is why this is opt-in rather than a new default.
   project_break_inside: '--project-break-inside',
+<<<<<<< HEAD
 =======
   accent_color: '--accent-color',
   font_family:  '--font-family',
   font_size:    '--font-size',
   margin:       '--page-margin',
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 };
 
 /**
@@ -101,6 +130,7 @@ export const STYLE_VAR_MAP = {
  * @param {string} [profilePath]
  * @returns {Record<string,string>}
  */
+<<<<<<< HEAD
 <<<<<<< HEAD
 export function readStyleTokens(profilePath = getProfilePath()) {
   try {
@@ -112,6 +142,12 @@ export function readStyleTokens(profilePath = 'config/profile.yml') {
     if (!existsSync(profilePath)) return {};
     const raw = yaml.load(readFileSync(profilePath, 'utf-8')) || {};
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+export function readStyleTokens(profilePath = getProfilePath()) {
+  try {
+    if (!existsSync(profilePath)) return {};
+    const raw = loadYaml(readFileSync(profilePath, 'utf-8')) || {};
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return styleTokensFrom(raw?.style);
   } catch {
     return {};
@@ -120,6 +156,9 @@ export function readStyleTokens(profilePath = 'config/profile.yml') {
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Read the `cv.locked_sections` array from a profile file, folding them into
  * canonical section keys. Missing file or absent/null section → []. File-read,
  * YAML-parse, and type errors propagate so invalid configurations fail loudly.
@@ -152,8 +191,11 @@ export function readLockedSections(profilePath = getProfilePath(), foldKey = (s)
 }
 
 /**
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Map a parsed `style:` object to { '--css-var': value }, keeping only the
  * recognized string tokens. Exported for tests.
  * @param {unknown} style
@@ -171,6 +213,9 @@ export function styleTokensFrom(style) {
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Read the declared CV section order from a profile file (#2533):
  *
  *   cv:
@@ -210,6 +255,7 @@ export function cvSectionOrderFrom(cv) {
 }
 
 /**
+<<<<<<< HEAD
  * Read the CV page budget from a profile file (#6325):
  *
  *   cv:
@@ -264,6 +310,8 @@ export function cvPageBudgetFrom(cv) {
 /**
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Build a `<style>` block declaring the custom properties on :root, or '' when
  * there is nothing to declare. Values containing CSS/HTML control characters
  * (`; { } < >`) are dropped — a custom-property value can't legitimately contain

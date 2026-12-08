@@ -4,7 +4,11 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+<<<<<<< HEAD
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
+=======
+import { mkdtempSync, rmSync } from 'node:fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,8 +16,12 @@ import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SCRIPT = join(ROOT, 'funnel-velocity.mjs');
+<<<<<<< HEAD
 // realpath: the tracker path is canonicalized, and macOS tmpdir is a /var -> /private/var symlink.
 const SANDBOX = realpathSync(mkdtempSync(join(tmpdir(), 'career-ops-funnel-flags-')));
+=======
+const SANDBOX = mkdtempSync(join(tmpdir(), 'career-ops-funnel-flags-'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const NO_TRACKER = join(SANDBOX, 'applications.md');
 const NO_BENCHMARKS = join(SANDBOX, 'benchmarks.yml');
 
@@ -55,28 +63,44 @@ test('help exits before reading report inputs', () => {
 
 test('an unknown flag exits 1 and names the flag', () => {
   const result = runFunnel('--bogus');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected exit 1, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected exit 1, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /unrecognized flag\(s\): --bogus/);
   assert.match(result.stderr, /Valid flags:/);
 });
 
 test('--help plus an unknown flag still fails', () => {
   const result = runFunnel('--help', '--bogus');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected exit 1, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected exit 1, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /unrecognized flag\(s\): --bogus/);
   assert.doesNotMatch(result.stdout, /Usage:/);
 });
 
 test('--benchmarks=value is recognized and reaches normal validation', () => {
   const result = runFunnel(`--benchmarks=${NO_BENCHMARKS}`);
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected missing benchmark to fail, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected missing benchmark to fail, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /Cannot read benchmarks/i);
   assert.doesNotMatch(result.stderr, /unrecognized flag/i);
 });
 
 test('--benchmarks without a value is rejected instead of using the default', () => {
   const result = runFunnel('--benchmarks');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected exit 1, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected exit 1, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /--benchmarks requires a value/);
 });
 

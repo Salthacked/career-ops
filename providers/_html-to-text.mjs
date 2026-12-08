@@ -6,7 +6,11 @@
 // drifted across four files (#1555/#1639/#2623).
 import { decodeEntities } from './_html-entities.mjs';
 
+<<<<<<< HEAD
 // Capped like alibaba full-text JDs: a 10 KB/posting body is
+=======
+// Capped like greenhouse/alibaba full-text JDs: a 10 KB/posting body is
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // normal on these boards, and scan payloads must stay sane.
 export const DESCRIPTION_CAP = 4000;
 
@@ -14,6 +18,7 @@ export const DESCRIPTION_CAP = 4000;
 // so the common `<[^>]+>` shortcut can stop midway through a tag and expose
 // the remaining attributes as description text. Requiring content between the
 // brackets preserves a literal `<>`, as the old matcher did.
+<<<<<<< HEAD
 //
 // A tag also has to START like one: `<` followed by a letter, `/`, `!` or `?`,
 // the only openers an HTML tokenizer reads as markup. Without that, every
@@ -193,6 +198,14 @@ function exactCloserSpans(text, kind) {
 /** @param {string} content */
 function stripMarkup(content) {
   return stripMediaBlocks(stripHtmlComments(content)).replace(HTML_TAG_RE, ' ');
+=======
+const HTML_TAG_RE = /<(?:[^>"']|"[^"]*"|'[^']*')+>/g;
+const HTML_MEDIA_RE = /<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>/gi;
+
+/** @param {string} content */
+function stripMarkup(content) {
+  return content.replace(HTML_MEDIA_RE, ' ').replace(HTML_TAG_RE, ' ');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -229,6 +242,7 @@ export function htmlToText(content, { cap = DESCRIPTION_CAP } = {}) {
     .trim()
     .slice(0, cap);
 }
+<<<<<<< HEAD
 
 /**
  * Collapse a markup fragment to its visible text.
@@ -251,3 +265,5 @@ export function visibleText(fragment) {
     .trim();
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

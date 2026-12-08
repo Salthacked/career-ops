@@ -38,21 +38,33 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../cv-templates.mjs';
+=======
+import { listTemplates } from '../cv-templates.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
  * Every HTML template that renders a contact row.
  *
+<<<<<<< HEAD
  * listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR }) discovers the CV templates and packs; resume-template.html
+=======
+ * listTemplates('cv') discovers the CV templates and packs; resume-template.html
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * is a separate kind but shares this header markup verbatim, and
  * templates/README.md requires it to be kept in sync with cv-template.html — so
  * it is held to the same invariant rather than left as the one place the bug
  * can survive.
  */
 function contactRowTemplates() {
+<<<<<<< HEAD
   const found = listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR })
+=======
+  const found = listTemplates('cv')
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .filter((t) => t.format === 'html')
     .map((t) => t.path);
   found.push(join(ROOT, 'templates', 'resume-template.html'));

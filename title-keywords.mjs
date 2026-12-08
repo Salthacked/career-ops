@@ -171,6 +171,7 @@ export function compileContentKeyword(kw) {
   return compilePrefixedKeyword(kw) ?? ((lower) => lower.includes(kw));
 }
 
+<<<<<<< HEAD
 // content_filter trait matching (#6020): see the "Trait matching" header in
 // scan.mjs for the semantics. Kept here so validate-portals.mjs can count
 // distinct traits without importing scan.mjs, which imports it.
@@ -240,6 +241,8 @@ export function compileNegativeKeyword(kw) {
   return (lower) => veto(lower) && !exceptions.some(m => m(lower));
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // An AND-group: " + " (whitespace-delimited) between terms means EVERY term
 // must appear in the title, in any order. `title_filter.positive` is otherwise
 // matched by compileKeyword — a plain substring, EXCEPT for a 2-3 letter
@@ -425,7 +428,11 @@ export function buildTitleFilter(titleFilter) {
   // is a veto, and " + " there would read as "reject when both appear", which
   // is a different and much easier thing to write as two entries.
   const positive = normalizeKeywords(titleFilter?.positive, compilePositiveKeyword);
+<<<<<<< HEAD
   const negative = normalizeKeywords(titleFilter?.negative, compileNegativeKeyword);
+=======
+  const negative = normalizeKeywords(titleFilter?.negative, compileKeyword);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   return (title) => {
     // String(), not `title || ''`: openrouter-runner used String(title ?? '')

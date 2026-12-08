@@ -1,8 +1,14 @@
 # Mod: project — Portfolyo Projesi Değerlendirmesi
 
 **URL:** {project-url}
+<<<<<<< HEAD
 
 6 boyutlu puanlama matrisi (1–5). "Hedef roller", `modes/_profile.md` içindeki Kuzey Yıldızı ve arketiplerdir; "JD becerisi", bu rollerin ilanlarının istediği bir beceri anlamına gelir.
+=======
+**Meşruiyet:** {Yüksek Güven | Dikkatli İlerle | Şüpheli}
+
+6 boyutlu puanlama matrisi (1–5):
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 | Boyut | Ağırlık | 5 = ... | 1 = ... |
 |-----------|------|---------|---------|

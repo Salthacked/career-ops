@@ -109,12 +109,19 @@ try {
   if (normalizeEchojobsJob({ title: 'X' }) === null) pass('normalizeEchojobsJob drops an item with no url');
   else fail('url-less item should be dropped');
 
+<<<<<<< HEAD
   // fetch() — pagination: accumulates across pages, stops on a short page, and
   // pins the feed request to echojobs.io with redirect:'error'.
   const page1 = { jobs: Array.from({ length: 100 }, (_, i) => ({ title: `Job ${i}`, url: `https://jobs.ashbyhq.com/acme/${i}`, company_name: 'Acme' })) };
   const page2 = { jobs: [{ title: 'Last', url: 'https://jobs.ashbyhq.com/acme/last', company_name: 'Acme' }] };
   const calls = [];
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // fetch() — retired (#2976): throws immediately, names the cause, and never
+  // touches the network (the feed sits behind a bot-protection checkpoint, and
+  // career-ops does not work around bot protection).
+  let networkCalls = 0;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const ctx = {
     transport: 'http',
     fetchJson: async (url) => {

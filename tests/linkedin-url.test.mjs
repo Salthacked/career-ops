@@ -10,9 +10,15 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
+<<<<<<< HEAD
 import { linkedInJobId, linkedInPathJobId, linkedInGuestUrl, linkedInCanonicalKey } from '../lib/linkedin-url.mjs';
 import { resolveAtsApi } from '../liveness-api.mjs';
 import { aggregatorPostingId, canonicalJobKey } from '../url-key.mjs';
+=======
+import { linkedInJobId, linkedInPathJobId, linkedInGuestUrl } from '../lib/linkedin-url.mjs';
+import { resolveAtsApi } from '../liveness-api.mjs';
+import { aggregatorPostingId } from '../url-key.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nlib/linkedin-url.mjs — LinkedIn job-URL parser');
 
@@ -47,11 +53,14 @@ for (const [desc, url] of ACCEPTS) {
 check('a /jobs/view/ id wins over a different ?currentJobId=',
   idOf(`https://www.linkedin.com/jobs/view/${ID}/?currentJobId=111`) === ID);
 
+<<<<<<< HEAD
 check('a bare short /jobs/view/ id is still that job',
   idOf('https://www.linkedin.com/jobs/view/2024') === '2024');
 check('a slug trailing id of seven digits is the job',
   idOf('https://www.linkedin.com/jobs/view/data-scientist-1234567') === '1234567');
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // -- 2. what must NOT yield an id --------------------------------------------
 const REJECTS = [
   ['a non-LinkedIn host', `https://example.com/jobs/view/${ID}`],
@@ -62,8 +71,11 @@ const REJECTS = [
   ['a company jobs page', 'https://www.linkedin.com/company/acme/jobs/'],
   ['/jobs/view/ with no id', 'https://www.linkedin.com/jobs/view/'],
   ['a slug with no trailing id', 'https://www.linkedin.com/jobs/view/staff-software-engineer-at-acme'],
+<<<<<<< HEAD
   ['a title slug that ends in a year', 'https://www.linkedin.com/jobs/view/data-scientist-2024'],
   ['a title slug whose trailing number is only six digits', 'https://www.linkedin.com/jobs/view/data-scientist-123456'],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ['a non-numeric job id', 'https://www.linkedin.com/jobs/view/not-a-number/'],
   ['/comm/ with a title slug (emails never carry one)', `https://www.linkedin.com/comm/jobs/view/staff-engineer-${ID}`],
   ['an id followed by more path', `https://www.linkedin.com/jobs/view/${ID}/apply`],
@@ -110,6 +122,7 @@ check('url-key folds a trailing-dot host', aggregatorPostingId(dotted)?.id === I
 check('linkedInJobId keeps the strict host test', idOf(dotted) === null);
 check('linkedInPathJobId reads the path without the host',
   linkedInPathJobId(new URL(`https://example.com/comm/jobs/view/${ID}`)) === ID);
+<<<<<<< HEAD
 check('linkedInCanonicalKey folds the spellings onto one id',
   linkedInCanonicalKey(`https://www.linkedin.com/jobs/view/title-at-co-${ID}?trk=x`) === `linkedin.com:${ID}`
   && linkedInCanonicalKey(`https://www.linkedin.com/comm/jobs/view/${ID}/`) === `linkedin.com:${ID}`
@@ -133,6 +146,8 @@ check('a year slug with currentJobId uses that id',
 check('two title years are not one LinkedIn job',
   canonicalJobKey('https://www.linkedin.com/jobs/view/data-scientist-2024')
     !== canonicalJobKey('https://www.linkedin.com/jobs/view/engineer-2024'));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // -- 6. loadable outside Node, and shipped by the updater --------------------
 // A browser bundle has to be able to load this file, so it must import nothing.

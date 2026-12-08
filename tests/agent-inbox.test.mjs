@@ -14,8 +14,13 @@
  *       truncating it in place, leaves no temp file behind, keeps the file's
  *       permissions, and writes through a symlinked inbox.
  *   5. An empty `add` fails loudly (exit 1) rather than queuing a blank line.
+<<<<<<< HEAD
  *   6. Where the default queue lives, and the .gitignore self-heal, are in
  *      tests/agent-inbox-data-root.test.mjs.
+=======
+ *   6. On the default path, a first `add` self-heals .gitignore (idempotent) so
+ *      the personal queue isn't accidentally tracked.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   7. Concurrent `add` calls all survive — the queue is appended to, never
  *      rewritten, so simultaneous writers cannot clobber each other.
  *   7c. When a writer in 7 dies, the line 7 prints names the cause. It did not:
@@ -251,6 +256,23 @@ console.log('5. empty add fails (exit 1), does not queue a blank line');
 }
 
 // ---------------------------------------------------------------------------
+<<<<<<< HEAD
+=======
+console.log('6. first add on the default path self-heals .gitignore (idempotent)');
+{
+  const repo = tmp('inbox-repo-');
+  writeFileSync(join(repo, '.gitignore'), 'node_modules\noutput/*\n');
+  const addOnce = () => execFileSync(NODE, [CLI, 'add', 'queue a scan'], {
+    cwd: repo, env: { ...process.env, CAREER_OPS_INBOX: '' }, stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  addOnce(); addOnce();
+  const gi = readFileSync(join(repo, '.gitignore'), 'utf8');
+  const ruleCount = gi.split('\n').filter((l) => l.trim() === 'data/agent-inbox.md').length;
+  check('.gitignore gains exactly one data/agent-inbox.md rule', ruleCount === 1, `count=${ruleCount}`);
+}
+
+// ---------------------------------------------------------------------------
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 console.log('7. concurrent adds do not lose items (append, not rewrite)');
 {
   // The queue's whole point is that anything — a dashboard, a script, cron —
@@ -659,7 +681,11 @@ console.log('12. --expect guards the target');
   // bare one after it and the command resolved.
   const trailing = runFail(inbox, ['resolve', '2', '--expect', 'Change.org', '--expect', '--result', 'oops']);
   check('a bare --expect after a valid one still exits 1', trailing.status === 1, `exit=${trailing.status}`);
+<<<<<<< HEAD
   check('error names the missing substring', /--expect requires a value/.test(trailing.stderr), trailing.stderr.trim());
+=======
+  check('error names the missing substring', /--expect needs a substring/.test(trailing.stderr), trailing.stderr.trim());
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const last = runFail(inbox, ['resolve', '2', '--result', 'oops', '--expect', 'Change.org', '--expect']);
   check('a bare --expect at the end of the line exits 1', last.status === 1, `exit=${last.status}`);
   const both = runFail(inbox, ['resolve', '2', '--expect', 'Change.org', '--expect', 'Dana-Farber', '--result', 'oops']);

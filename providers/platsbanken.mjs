@@ -64,11 +64,17 @@
 // in the payload (`external_id` / `original_id` were null throughout), so
 // `requisitionId` and `language` are left unset rather than guessed.
 
+<<<<<<< HEAD
 import { closesAtIso } from '../lib/posting-close.mjs';
 import { fetchJsonWithRetry, BROWSER_LIKE_USER_AGENT, sleep } from './_http.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { resolveProfileKeywords } from './_profile-keywords.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+import { fetchJsonWithRetry, BROWSER_LIKE_USER_AGENT, sleep } from './_http.mjs';
+import { safeEncodeURIComponent } from './_safe-url.mjs';
+import { resolveProfileKeywords } from './_profile-keywords.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const SEARCH_URL = 'https://jobsearch.api.jobtechdev.se/search';
 
@@ -157,6 +163,7 @@ function toEpochMs(value) {
   return Number.isNaN(parsed) ? undefined : parsed;
 }
 
+<<<<<<< HEAD
 /**
  * `{place}, {region}, {country}` from whichever parts the ad carries, where
  * place is `city`, else `municipality`. The region and country are kept, not
@@ -176,6 +183,16 @@ function formatLocation(address) {
     seen.add(key);
     return true;
   }).join(', ');
+=======
+/** `city` → `municipality` → `region` → country, whichever the ad carries. */
+function formatLocation(address) {
+  if (!address || typeof address !== 'object') return '';
+  for (const field of ['city', 'municipality', 'region', 'country']) {
+    const value = address[field];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -201,7 +218,11 @@ export function rawHitCount(json) {
  *   - one malformed row (no id / no headline)                   → skipped
  *
  * @param {any} json
+<<<<<<< HEAD
  * @returns {{title: string, url: string, company: string, location: string, description?: string, postedAt?: number, closesAt?: string, externalId?: string}[]}
+=======
+ * @returns {{title: string, url: string, company: string, location: string, description?: string, postedAt?: number, externalId?: string}[]}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 export function parsePlatsbankenResponse(json) {
   const rows = json && Array.isArray(json.hits) ? json.hits : null;
@@ -224,7 +245,10 @@ export function parsePlatsbankenResponse(json) {
     const description = row.description && typeof row.description === 'object' ? row.description : null;
     const descriptionText = description && typeof description.text === 'string' ? description.text.trim() : '';
     const postedAt = toEpochMs(row.publication_date);
+<<<<<<< HEAD
     const closesAt = closesAtIso(row.application_deadline);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const externalId = row.id === null || row.id === undefined ? '' : String(row.id).trim();
 
     jobs.push({
@@ -234,7 +258,10 @@ export function parsePlatsbankenResponse(json) {
       location: formatLocation(row.workplace_address),
       ...(descriptionText ? { description: descriptionText } : {}),
       ...(postedAt === undefined ? {} : { postedAt }),
+<<<<<<< HEAD
       ...(closesAt ? { closesAt } : {}),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       ...(externalId ? { externalId } : {}),
     });
   }
@@ -304,11 +331,14 @@ export default {
     const byUrl = new Map();
     const errors = [];
     let succeeded = 0;
+<<<<<<< HEAD
     // Why the walk stopped short of a keyword's own end, if it did: the
     // returned array says so (`jobs.truncated`) so scan.mjs logs the board
     // `partial` instead of `reachable`. The first cause seen wins.
     /** @type {'page-cap'|'source-cap'|'fetch-error'|null} */
     let truncatedReason = null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     for (const keyword of keywords) {
       let keywordFailed = false;
@@ -334,6 +364,7 @@ export default {
           if (page === 1) {
             keywordFailed = true;
             errors.push(`"${keyword}": ${(err && /** @type {Error} */ (err).message) || err}`);
+<<<<<<< HEAD
             // This keyword's share of the board was never read. When another
             // keyword answered, the board is partial (#6820); when none did,
             // the outage check below throws before this is used.
@@ -344,6 +375,11 @@ export default {
             // is then only partly read.
             truncatedReason ??= 'fetch-error';
           }
+=======
+          }
+          // A later page failing keeps the pages already collected: recall-first,
+          // the same trade arbeitsagentur.mjs and jobbankca.mjs make.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           break;
         }
 
@@ -361,9 +397,19 @@ export default {
           // ceiling, not on the source. Which ceiling decides which advice is
           // useful — raising max_pages cannot buy a page the source does not
           // serve.
+<<<<<<< HEAD
           const ceiling = maxPages >= MAX_PAGES_CAP ? 'source' : 'entry';
           warnTruncated(keyword, maxPages, keywordRows, ceiling, entryName);
           truncatedReason ??= ceiling === 'source' ? 'source-cap' : 'page-cap';
+=======
+          warnTruncated(
+            keyword,
+            maxPages,
+            keywordRows,
+            maxPages >= MAX_PAGES_CAP ? 'source' : 'entry',
+            entryName,
+          );
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         }
       }
       if (!keywordFailed) succeeded++;
@@ -375,6 +421,7 @@ export default {
     if (succeeded === 0 && errors.length) {
       throw new Error(`platsbanken: all ${keywords.length} keyword request(s) failed — ${errors[0]}`);
     }
+<<<<<<< HEAD
     // Some keywords answered and some did not. The fetch-error marker below only
     // reaches scan.mjs, so name the unread keywords for the person scanning too,
     // as arbeitsagentur.mjs does.
@@ -385,5 +432,9 @@ export default {
     const jobs = [...byUrl.values()];
     if (truncatedReason) markTruncated(jobs, truncatedReason, { fetched: jobs.length });
     return jobs;
+=======
+
+    return [...byUrl.values()];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 };

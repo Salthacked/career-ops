@@ -12,6 +12,7 @@ supported sources lives in
 [docs/SUPPORTED_JOB_BOARDS.md](../docs/SUPPORTED_JOB_BOARDS.md).
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## Adding a provider
 
 [**ADDING_A_PROVIDER.md**](ADDING_A_PROVIDER.md) is the full guide — the
@@ -25,11 +26,17 @@ login-required sources belong in the plugin layer instead (see
 [ARCHITECTURE.md](../ARCHITECTURE.md) and `CONTRIBUTING.md`).
 =======
 ## Module contract
+=======
+## Adding a provider
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-The authoritative contract is the JSDoc type catalog in
-[`_types.js`](_types.js). Every provider is the **default export** of its
-file:
+[**ADDING_A_PROVIDER.md**](ADDING_A_PROVIDER.md) is the full guide — the
+module contract, the mandatory guards (SSRF hardening, defensive parsing, the
+shared HTML-entity decoder, the absolute page ceiling), the test
+requirements, and the pre-PR checklist. Start there. The authoritative type
+catalog is [`_types.js`](_types.js).
 
+<<<<<<< HEAD
 ```js
 /** @typedef {import('./_types.js').Provider} Provider */
 
@@ -69,6 +76,11 @@ carrying `.status`, `.body`, and `.retryAfter`. Paginating providers should
 honor the optional `ctx.maxPages` hint (the portal health probe passes 1) and
 use the optional `ctx.sleep(ms)` pacing hook when present.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Core providers must be zero-auth against public endpoints; auth-gated or
+login-required sources belong in the plugin layer instead (see
+[ARCHITECTURE.md](../ARCHITECTURE.md) and `CONTRIBUTING.md`).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Loading and routing
 
@@ -96,6 +108,7 @@ helpers in detail.
 =======
 Underscore-prefixed files are shared helpers, never loaded as providers:
 `_types.js` (contract typedefs), `_registry.mjs` (loader/router),
+<<<<<<< HEAD
 `_http.mjs` (HTTP transport), `_html-entities.mjs`, `_trust-validator.mjs`.
 
 ## Security conventions
@@ -127,3 +140,7 @@ Core providers must be zero-auth against public endpoints; auth-gated or
 login-required sources belong in the plugin layer instead (see
 [ARCHITECTURE.md](../ARCHITECTURE.md) and `CONTRIBUTING.md`).
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+`_http.mjs` (HTTP transport), `_html-entities.mjs`, `_html-to-text.mjs`
+(description HTML → plain text), `_config-utils.mjs`, `_trust-validator.mjs`.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

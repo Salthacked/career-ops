@@ -127,8 +127,11 @@ try {
     out = await neogov.fetch(entry, ctx);
     if (out.length === 10 && calls.length === 2) pass('neogov.fetch() stops when a page repeats what it already has (no runaway loop)');
     else fail(`neogov.fetch() repeating page: ${calls.length} calls, ${out.length} jobs`);
+<<<<<<< HEAD
     if (out.truncated === undefined) pass('neogov.fetch() leaves a board that stopped on a repeated page unmarked');
     else fail(`neogov.fetch() repeating page was marked: ${JSON.stringify(out.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     // every page brings new postings forever → the provider's OWN ceiling (30) stops it and warns
     calls = [];
@@ -139,13 +142,17 @@ try {
     else fail(`neogov.fetch() ceiling: ${calls.length} calls, ${out.length} jobs`);
     if (warnings.some((w) => /raise max_pages/.test(w))) pass('neogov.fetch() warns "raise max_pages" when its ceiling truncated the board');
     else fail(`neogov.fetch() ceiling warning missing: ${JSON.stringify(warnings)}`);
+<<<<<<< HEAD
     // The warned cut is also marked, so scan.mjs logs the board partial, not reachable.
     if (out.truncated?.reason === 'page-cap' && out.truncated.fetched === 300) pass('neogov.fetch() marks the board page-cap when its ceiling truncated it');
     else fail(`neogov.fetch() ceiling cut: truncated = ${JSON.stringify(out.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     calls = [];
     await neogov.fetch({ ...entry, max_pages: 2 }, ctx);
     if (calls.length === 2) pass('neogov.fetch() honours entry.max_pages');
     else fail(`neogov.fetch() max_pages:2 made ${calls.length} calls`);
+<<<<<<< HEAD
     // a short page at the ceiling is the board's end, not a cap: no warning, no mark
     calls = [];
     warnings.length = 0;
@@ -166,6 +173,8 @@ try {
     } else {
       fail(`neogov.fetch() full page with a malformed card: ${calls.length} calls, ${malformedFull.length} jobs, warnings ${JSON.stringify(warnings)}, truncated = ${JSON.stringify(malformedFull.truncated)}`);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     calls = [];
     await neogov.fetch({ ...entry, max_pages: 1_000_000 }, ctx);
     if (calls.length === 200) pass('neogov.fetch() caps a user max_pages at MAX_PAGES_CAP (200)');
@@ -174,11 +183,16 @@ try {
     // ctx.maxPages (health probe): one list request, and no max_pages blame
     calls = [];
     warnings.length = 0;
+<<<<<<< HEAD
     const probed = await neogov.fetch(entry, { ...ctx, maxPages: 1 });
+=======
+    await neogov.fetch(entry, { ...ctx, maxPages: 1 });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (calls.length === 1) pass('neogov.fetch() stops after ctx.maxPages (1) list request');
     else fail(`neogov.fetch() ctx.maxPages:1 made ${calls.length} calls`);
     if (!warnings.some((w) => /raise max_pages/.test(w))) pass('neogov.fetch() does not blame max_pages for a ctx.maxPages probe cap');
     else fail('neogov.fetch() warned about max_pages during a probe');
+<<<<<<< HEAD
     if (probed.truncated === undefined) pass('neogov.fetch() leaves the ctx.maxPages probe unmarked');
     else fail(`neogov.fetch() probe was marked: ${JSON.stringify(probed.truncated)}`);
 
@@ -201,6 +215,8 @@ try {
     } else {
       fail(`neogov.fetch() scan at max_pages: 1 made ${calls.length} calls, truncated=${JSON.stringify(scannedAtCap.truncated)}, warnings ${JSON.stringify(warnings)}`);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     // unwrapped rejection while probing
     class ProbeSentinel extends Error {}

@@ -1,5 +1,6 @@
 # Mod: email — Başvuru E-posta Taslakları
 
+<<<<<<< HEAD
 Adayın e-posta istemcisine yapıştırabileceği resmi bir başvuru e-postası gövdesi oluştur. Bu mod; doğrudan başvuru e-postaları, CV eklenmiş işe alım uzmanı takip e-postaları, referans talebi e-postaları, soğuk başvuru e-postaları ve başvuru mekanizmasının kendisi bozulduğunda (gönderilmeyen bir form, çalışmayan bir planlama sayfası, ölü bir değerlendirme bağlantısı) e-postanın yedek kanal olduğu süreç takılması kurtarma e-postaları içindir.
 
 Şunlar için DEĞİLDİR:
@@ -8,11 +9,22 @@ Adayın e-posta istemcisine yapıştırabileceği resmi bir başvuru e-postası 
 - `apply`: canlı başvuru formu doldurma.
 
 **Asla gönderme. Asla e-posta yollama. Asla gönder butonuna tıklama.** Yalnızca taslak oluştur. Aday incelemeli ve elle göndermelidir.
+=======
+Adayın (candidate) e-posta istemcisine yapıştırabileceği resmi bir başvuru e-postası gövdesi (body) oluştur. Bu mod; doğrudan başvuru e-postaları, CV eklenmiş işe alım uzmanı (recruiter) takip e-postaları (follow-up), referans talebi e-postaları ve soğuk başvuru e-postaları (cold application emails) içindir.
+
+Şunlar için DEĞİLDİR:
+- `contacto`: kısa LinkedIn / BOSS Zhipin / sohbet tarzı (chat-style) erişim (outreach).
+- `cover`: tam bir ön yazı PDF'i.
+- `apply`: canlı başvuru formu doldurma.
+
+**Asla gönderme (submit/send). Asla gönder butonuna tıklama.** Yalnızca taslak oluştur. Aday incelemeli ve manuel olarak göndermelidir.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
 ## Çağrı (Invocation)
 
+<<<<<<< HEAD
 Desteklenen girdiler:
 
 1. `/career-ops email {report-number-or-slug}`
@@ -38,6 +50,23 @@ Desteklenen girdiler:
    - Şirket ve rol bağlamı için eşleşen `reports/{NNN}-*.md` dosyasını yükle.
    - Onaylanmış saatte gerçekleşmeyen görüşme için bir takip e-postası hazırla (aşağıdaki ayrı bölüme bak).
    - Kullanıcı iki taraflı bir planlama onayından sonra kaçırılan bir aramayı anlattığında bu varyantı sohbetten de tetikle; örn. "{interviewer} ile {time} görüşmem olmadı", "14:00'te anlaşmıştık, kimse aramadı", "işe alım uzmanı hiç bağlanmadı". Belirsizse taslaktan önce varyantı onaylat; bu, `modes/followup.md` içindeki takvime dayalı takiplerden farklıdır (aşağıdaki kapsam notuna bak).
+=======
+Desteklenen girdiler (inputs):
+
+1. `/career-ops email {report-number-or-slug}`
+   - Eşleşen `reports/{NNN}-*.md` dosyasını yükle.
+   - Rapor başlığını (header), puanını (score), arketipini (archetype), PDF durumunu ve değerlendirme (evaluation) içeriğini kullan.
+   - Eğer `data/pdf-index.tsv` içerisinde o rapor için bir PDF varsa, bundan CV eki adayı olarak bahset. Eğer indekslenmiş bir PDF yoksa, öncelikle `/career-ops pdf {slug}` ile CV'nin oluşturulması veya manuel olarak eklenmesi gerektiğini söyle.
+
+2. `/career-ops email {pasted JD}`
+   - Yapıştırılan iş tanımını (JD) doğrudan kullan.
+   - Rapor, takipçi (tracker) satırı, PDF veya ön yazı oluşturma.
+   - Eğer JD'de şirket adı eksikse ve aksi takdirde e-posta çok genel geçer (generic) duracaksa şirket adını sor.
+
+3. `/career-ops email`
+   - Eğer en son değerlendirilen (evaluated) bir takipçi satırı varsa, taslağı o satırdan oluşturmayı teklif et.
+   - Kullanılabilir bir bağlam yoksa, bir rapor numarası, slug veya JD iste.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
@@ -46,6 +75,7 @@ Desteklenen girdiler:
 Şunları oku:
 - `config/profile.yml`
 - `cv.md`
+<<<<<<< HEAD
 - Varsa `article-digest.md`
 - `modes/_writing.md`: paylaşılan yazım kılavuzu (Voice DNA koruması, Writing Style kalibrasyonu, Professional Writing kuralları). Bir başvuru e-postası adaya yönelik metindir, yani o modülün yönettiği kategoriye girer (#2006)
 - Varsa `modes/_profile.md`
@@ -72,6 +102,22 @@ Uyarlanmış HTML bir **hizalama kılavuzudur, yeni bir gerçek kaynağı değil
 ### Profil alanları
 
 Mevcut olduğunda bu isteğe bağlı alanları kullan:
+=======
+- Eğer varsa `article-digest.md`
+- Eğer varsa `modes/_profile.md`
+- Eğer varsa `modes/_custom.md`
+- Eğer varsa `voice-dna.md` (yalnızca yazı stili (writing style) için)
+- Rapor numarası veya slug ile çağrıldıysa seçili rapor
+- Varsa oluşturulmuş PDF eklerini bulmak için `data/pdf-index.tsv`
+
+`modes/_custom.md` dosyasını yalnızca; iletişim bloğunun eklenip eklenmeyeceği, eklenti kontrol listesinin (attachment checklist) gösterilip gösterilmeyeceği veya e-postanın ne kadar kısa olması gerektiği gibi prosedürel çıktı tercihleri (procedural output preferences) için kullan. Asla iletişim bilgileri, iş deneyimi veya diğer somut iddialar (factual claims) eklememelidir.
+
+`voice-dna.md` dosyasını yalnızca bir yazım bariyeri/kılavuzu (writing guardrail) olarak kullan. Asla somut iddialar eklememelidir.
+
+### Profil alanları
+
+Mevcut olduğunda bu isteğe bağlı (optional) alanları kullan:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - `candidate.full_name`
 - `candidate.chinese_name`
 - `candidate.email`
@@ -88,12 +134,17 @@ Mevcut olduğunda bu isteğe bağlı alanları kullan:
 - `contact_preferences.preferred_channel`
 - `contact_preferences.note`
 
+<<<<<<< HEAD
 `candidate.wechat` yoksa WeChat'i çıkar. Bir tane uydurma.
+=======
+Eğer `candidate.wechat` yoksa WeChat'i atla (omit). Yeni bir tane uydurma.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
 ## Adım 2 — E-posta Türünü Sınıflandır
 
+<<<<<<< HEAD
 Kullanıcının ifadelerinden veya bağlamdan beş varyanttan birini seç:
 
 | Varyant | Ne zaman | Üslup |
@@ -109,11 +160,23 @@ Net değilse `hr_application` varsayılanını kullan.
 **Öncelik:** herhangi bir süreç hatası sinyali (bozuk bir adım, bir hata mesajı, ölü bir bağlantı, başarısız planlama) diğer varyantların yerine `process_stuck` seçer. Açık bir iki taraflı saat onayından sonra kaçırılan bir arama ise `confirmed_time_noshow` seçer; bu bir süreç hatası değildir (hiçbir şey bozulmadı, biri sadece aramadı), bu yüzden onu `process_stuck` üzerinden yönlendirme. Bir hata veya kaçırılan arama sinyali seziliyor ama niyet belirsizse onay iste; `hr_application` varsayılanına düşme. `hr_application` varsayılanı yalnızca hiçbir hata veya gelmeme belirtisi yokken geçerlidir.
 
 `process_stuck` ve `confirmed_time_noshow` için 3. adımı (uygunluk noktaları) ve 4. adımı (ek kontrol listesi) atla; okuyucuda başvuru zaten var, bu e-postalar satış yapmak için değil bir süreci açmak veya bir planlama boşluğunu yeniden açmak için vardır. 5. adımdaki yapılar yerine aşağıdaki ayrı bölümleri izle.
+=======
+Kullanıcının ifadelerinden veya bağlamdan üç varyanttan birini seç:
+
+| Varyant (Variant) | Ne Zaman (When) | Üslup (Tone) |
+|---|---|---|
+| `hr_application` | Varsayılan. İlan edilmiş bir rol için İK'ya/İşe alımcıya CV gönderirken. | Resmi, kısa ve öz, ön elemeye uygun (screening-friendly) |
+| `referral_request` | Kullanıcı bir referans, şirket içi kişi, arkadaş, mezun veya eski iş arkadaşından tavsiye (referral) istediğinde. | Sıcak, baskısız, yönlendirmesi/iletmesi kolay (easy to forward) |
+| `cold_application` | İlan edilmiş bir rol yok, spekülatif erişim, "soğuk e-posta" (cold email). | Doğrudan, önce değer (value-first) sunan, çaresizlik içermeyen |
+
+Eğer net değilse, `hr_application` varsayılanını kullan.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
 ## Adım 3 — Uygunluk Noktalarını (Fit Points) Çıkar
 
+<<<<<<< HEAD
 Rapordan/JD'den ve gerçek kaynağı dosyalarından 2-3 uygunluk noktası seç. Uyarlanmış CV hizalama kaynağı kullanılabilir bir HTML eşi çözümlediyse, gövde eklenen CV'yi anlatsın diye o çıktıdaki kanıt noktalarını ve vurguyu tercih et. Aksi halde seçim kaynağı olarak `cv.md` kullan ve taslağı sunmadan önce HTML hizalamasının kullanılamadığını ve `cv.md`'nin kullanıldığını söyle. HTML hizalama kaynağının olmaması tek başına uyarlanmış PDF'in olmadığı anlamına gelmez.
 
 - Bir rol-profil eşleşmesi: teknoloji yığını, alan, iş akışı, ürün tipi veya teslimat tarzı.
@@ -144,45 +207,105 @@ Kurallar:
 - Rapora dayalı bir çağrıda, PDF adayını seçilen manifest satırından al. O satırın kullanılabilir bir HTML eşi varsa 3. adımı o yönlendirsin. Yoksa yukarıda anlatıldığı gibi 3. adım için `cv.md` kullan, ama çözümlenen PDF yolu varsa o satırın PDF'ini yine göster. Metin kaynağını ve eki farklı satırlardan seçme.
 - Yalnızca var olan veya indekslenmiş dosyalardan bahset. Gerçekten yoksa bir ön yazı olduğunu iddia etme.
 - Dosya ekleme veya herhangi bir şey gönderme.
+=======
+Rapordan/JD'den ve tek-gerçek-kaynak (source-of-truth) dosyalarından 2-3 uygunluk noktası (fit points) seç:
+
+- Bir adet rol-profil eşleşmesi: teknoloji yığını (stack), alan (domain), iş akışı (workflow), ürün tipi veya teslimat tarzı (delivery style).
+- Bir adet kanıt noktası (proof point): proje, metrik, açık kaynak katkısı veya canlıya alınmış (shipped) sistem.
+- Bir adet farklılaştırıcı (differentiator): iş sahipliği (business ownership), alan bilgisi (domain knowledge), iletişim, açık kaynak ekosistemi veya canlıya devir (production handover).
+
+Yalnızca tek-gerçek-kaynak dosyalarındaki gerçekleri (facts) kullan. JD'deki anahtar kelimeleri yeniden formüle et; asla uydurma (fabricate).
+
+Eğer raporun bir puanı (score) varsa:
+- `>= 4.5`: kendine güvenen (confident), öncelikli (priority) başvuru.
+- `4.0-4.4`: iyi eşleşme, başvurmaya değer.
+- `< 4.0`: ölçülü (restrained); abartarak satmaya (oversell) çalışma. 4.0'ın altındaysa, taslağı hazırlamadan önce career-ops'un normalde başvurmamayı önerdiği konusunda kullanıcıyı uyar.
+
+---
+
+## Adım 4 — Eklenti (Attachment) Kontrol Listesi
+
+Taslaktan önce, şunu çıktı ver:
+
+```text
+Eklenecek dosyalar (Attachments to include):
+- CV: {PDF yolu veya "uyarlanmış CV'nizi ekleyin"}
+- Ön yazı (Cover letter): {biliniyorsa dosya yolu, aksi takdirde "isteğe bağlı / oluşturulmadı"}
+```
+
+Kurallar:
+- Eğer `application_email.include_attachment_checklist` `false` ise, bu kontrol listesini atla.
+- Yalnızca var olan veya indekslenmiş dosyalardan bahset. Gerçekten var olmadığı sürece bir ön yazı olduğunu iddia etme.
+- Dosyaları (attachments) ekleme veya herhangi bir şey gönderme.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
 ## Adım 5 — Taslak Yapısı
 
+<<<<<<< HEAD
 Her zaman şunu yaz:
 
 ```text
 Konu: {subject}
+=======
+Daima şunu çıktı ver:
+
+```text
+Konu (Subject): {subject}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 {email body}
 ```
 
 ### İK başvuru yapısı
 
+<<<<<<< HEAD
 1. Selamlama
 2. Rol niyeti ve ek cümlesi
 3. Tek bir kısa paragrafta veya sıkı maddeler halinde 2-3 uygunluk noktası
 4. JD dilini kullanarak bu rolün neden ilgili olduğu
+=======
+1. Selamlama (Greeting)
+2. Rol niyeti ve eklenti (attachment) cümlesi
+3. Tek bir kısa paragrafta veya sıkıştırılmış maddeler (bullets) halinde 2-3 uygunluk noktası
+4. JD dilini kullanarak bu rolün neden alakalı olduğu
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 5. İletişim bloğu ve imza
 
 ### Referans talebi yapısı
 
+<<<<<<< HEAD
 1. Selamlama
 2. Tek satırlık bağlam: rol ve şirket
 3. İletmesi kolay 2 kısa kanıt noktası
 4. Baskısız istek: "Uygun görünüyorsa, bana referans olmanız veya beni doğru kişiye yönlendirmeniz mümkün olur mu?"
+=======
+1. Selamlama (Greeting)
+2. Tek satırlık bağlam: rol ve şirket
+3. Yönlendirmesi/iletmesi kolay (easy to forward) 2 kısa ve öz (concise) kanıt noktası
+4. Düşük baskılı istek (Low-pressure ask): "Eğer bu uygun görünüyorsa, bana referans olmanız veya beni doğru kişiye yönlendirmeniz mümkün olur mu?"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 5. İletişim bloğu ve imza
 
 ### Soğuk başvuru yapısı
 
+<<<<<<< HEAD
 1. Selamlama
 2. Önce değer önerisi, "İş arıyorum" değil
 3. Şirkete/alana bağlı 2 kanıt noktası
 4. Belirli bir istek: kısa bir görüşme, doğru kişi veya CV göndermek için izin
+=======
+1. Selamlama (Greeting)
+2. Önce değer teklifi (Value proposition first), "İş arıyorum" değil
+3. Şirkete/alana (domain) bağlı 2 kanıt noktası
+4. Belirli bir istek (Specific ask): kısa bir görüşme (short call), doğru kişi (right contact) veya CV göndermek için izin
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 5. İletişim bloğu ve imza
 
 ---
 
+<<<<<<< HEAD
 ## Süreç Takılması Kurtarma E-postası (`process_stuck`)
 
 Normal kanal ATS'dir; bu e-posta, kanal bozulduğu için vardır. Okuyucu çoğu zaman adayı daha sonra değerlendirecek aynı işe alım uzmanıdır, bu yüzden taslak bir şikâyet gibi değil, yetkin bir olay raporu gibi okunmalıdır.
@@ -333,19 +456,37 @@ Best,
 - JD Çince ise Basitleştirilmiş Çince kullan.
 - Şirketin/işe alımcının dili bilinmiyorsa varsayılan olarak kullanıcının dilini kullan.
 - Kullanıcı aksini istemedikçe konu satırını gövdeyle aynı dilde tut.
+=======
+## Dil (Language)
+
+- JD/rapor diliyle eşleştir.
+- Eğer JD Çince ise, Basitleştirilmiş Çince (Simplified Chinese) kullan.
+- Şirket/işe alımcı dili bilinmiyorsa, varsayılan olarak kullanıcının dilini kullan.
+- Kullanıcı aksini istemedikçe konu satırını (subject) e-posta gövdesiyle aynı dilde tut.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
 ## İletişim Bloğu (Contact Block)
 
+<<<<<<< HEAD
 Varsayılan davranış:
 - Doğrudan başvuru e-postalarına iletişim bloğunu ekle.
 - Kısa sosyal erişimlerde telefonu çıkar; ama bu mod kısa sosyal erişim modu değildir.
+=======
+Varsayılan davranış (Default behavior):
+- Doğrudan başvuru e-postaları için iletişim bloğunu dahil et.
+- Kısa sosyal erişimlerde (short social outreach) telefonu atla; ancak bu mod kısa sosyal erişim modu değildir.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Şunu kullan:
 
 ```text
+<<<<<<< HEAD
 İletişim:
+=======
+İletişim (Contact):
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 {if candidate.wechat}WeChat: {candidate.wechat}{/if}
 {if candidate.phone}Telefon: {candidate.phone}{/if}
 {if candidate.email or application_email.default_sender_note}E-posta: {candidate.email or application_email.default_sender_note}{/if}
@@ -360,6 +501,7 @@ Contact:
 {if candidate.email or application_email.default_sender_note}Email: {candidate.email or application_email.default_sender_note}{/if}
 ```
 
+<<<<<<< HEAD
 Çince için:
 
 ```text
@@ -374,6 +516,13 @@ Contact:
 `application_email.include_contact_block` değeri `false` ise yalnızca normal bir imza kullan.
 
 **İletişim kanalı tercihi:** `application_email.include_contact_block` değeri `true` ise (veya yoksa/varsayılansa), `config/profile.yml` içindeki `contact_preferences.preferred_channel` değerini kontrol et. Yoksa veya `"either"` ise iletişim bloğu yukarıdakiyle aynı kalır, değişiklik yok. `"email"` veya `"phone"` ise iletişim bloğunun hemen altına o tercihi belirten kısa bir satır ekle, örn.:
+=======
+Eğer `config/profile.yml` dosyasında `application_email.default_sender_note` ayarı "bu mesajı göndermek için kullanılan e-posta" gibi bir ifadeye (phrase) ayarlanmışsa, somut bir e-posta adresi yerine bu ifadeyi kullan.
+
+Eğer `application_email.include_contact_block` `false` ise, yalnızca normal bir imza kullan.
+
+**İletişim kanalı tercihi (Contact channel preference):** Eğer `application_email.include_contact_block` `true` ise (veya yoksa/varsayılansa), `config/profile.yml` içindeki `contact_preferences.preferred_channel` ayarını kontrol et. Eğer yoksa veya `"either"` (farketmez) olarak ayarlanmışsa, iletişim bloğu yukarıdakiyle tamamen aynı kalır — değişiklik yok. Eğer `"email"` veya `"phone"` olarak ayarlanmışsa, doğrudan iletişim bloğunun altına o tercihi (preference) belirten kısa bir satır ekle, örn.:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```text
 İletişim:
@@ -382,12 +531,17 @@ Telefon: +1-555-0123
 (Öncelikle e-posta tercih edilir.)
 ```
 
+<<<<<<< HEAD
 `contact_preferences.note` ayarlıysa, genel bir ifade yerine o satır için onun sözcüklerini (veya yakın bir yeniden ifadesini) kullan. Tek satırda tut, kalın yazı veya ekstra vurgu yok; bir talep değil, pratik bir not gibi okunmalıdır.
+=======
+Eğer `contact_preferences.note` ayarlanmışsa, genel geçer bir ifade yerine o satır için oradaki kelimeleri (veya yakın bir yorumlamasını) kullan. Tek satırda tut, kalınlaştırma (bold) veya ekstra vurgu yapma -- bir talep (demand) olarak değil, pratik bir not olarak okunmalıdır.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
 ## Stil Kuralları (Style Rules)
 
+<<<<<<< HEAD
 `_writing.md` → Professional Writing & ATS Compatibility, paylaşılan klişe listesini ve soyutlama yerine somutluk kuralını taşır. Aşağıdakiler e-postaya özgü eklerdir.
 
 - Kurumsal dil yok.
@@ -397,11 +551,21 @@ Telefon: +1-555-0123
 - Kanıtları taranması kolay tut.
 - Kullanıcı istemedikçe maaş ekleme.
 - Özel referanslar, kimlik numaraları veya desteklenmeyen iddialar ekleme.
+=======
+- Kurumsal dil (Corporate-speak) yok.
+- "Passionate about", "perfect fit", "unique opportunity" veya muğlak övgüler (vague praise) yok.
+- Abartılı yazarlık/sahiplik iddiaları (exaggerated authorship claims) yok.
+- Kısa paragraflar. İK başvuruları (HR applications) için 150-250 kelimeyi tercih et.
+- Kanıtları taranması kolay (easy to scan) tut.
+- Kullanıcı istemediği sürece maaşı (salary) dahil etme.
+- Özel referanslar, kimlik numaraları (ID numbers) veya desteklenmeyen iddialar (unsupported claims) dahil etme.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
 ## Çıktı (Output)
 
+<<<<<<< HEAD
 Şu sırayla döndür:
 
 1. Bağlam satırı:
@@ -413,3 +577,16 @@ Telefon: +1-555-0123
 4. Eksik girdileri veya varsayımları belirten tek satırlık bir not
 
 Kullanıcı taslağı kaydetmeyi açıkça istemedikçe hiçbir dosya yazma. Tek istisna, Adım 1'deki Writing Style kalibrasyonudur; o `modes/_profile.md` dosyasını yazar.
+=======
+Şu sırayla (order) döndür (Return):
+
+1. Bağlam (Context) satırı:
+   - `Source: report {NNN}` veya `Source: pasted JD`
+   - Varyant (Variant)
+   - Dil (Language)
+2. Eklenti kontrol listesi (Attachment checklist), devre dışı bırakılmadıkça
+3. Konu (Subject) ve e-posta gövdesi (email body)
+4. Varsa eksik girdiler veya varsayımlar içeren tek satırlık bir not
+
+Kullanıcı açıkça taslağı kaydetmeyi istemediği sürece herhangi bir dosya yazma.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

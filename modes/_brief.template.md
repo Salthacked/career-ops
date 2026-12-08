@@ -2,12 +2,17 @@
 
 <!-- ============================================================
 <<<<<<< HEAD
+<<<<<<< HEAD
      THIS FILE IS YOURS. Copy it to `modes/_brief.md` and fill in the placeholders.
      Onboarding can copy it with `node doctor.mjs --json --init-templates`.
 =======
      THIS FILE IS YOURS. Copy it to `modes/_brief.md` (doctor.mjs
      auto-copies it on first run) and fill in the placeholders.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+     THIS FILE IS YOURS. Copy it to `modes/_brief.md` and fill in the placeholders.
+     Onboarding can copy it with `node doctor.mjs --json --init-templates`.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
      It is USER LAYER — never auto-updated by `node update-system.mjs`.
 
      PURPOSE: Compact context for first-pass triage agents

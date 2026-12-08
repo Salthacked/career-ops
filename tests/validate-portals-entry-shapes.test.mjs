@@ -92,6 +92,7 @@ tracked_companies:
   const listsOut = validate(lists);
   if (listsOut !== null && listsOut.includes('0 errors, 0 warnings')) pass('list-valued title_filter keys stay clean');
   else fail(`list-valued title_filter keys were flagged:\n${listsOut}`);
+<<<<<<< HEAD
 
   const entryTitleFilterValid = writeYml('entry-title-filter-valid.yml', `
 title_filter:
@@ -125,6 +126,8 @@ tracked_companies:
   } else {
     fail(`unknown key typo was not rejected as expected (exit ${entryTypoRes.status}):\n${entryTypoRes.output}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

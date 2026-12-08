@@ -62,13 +62,18 @@
  *   node scan-dayforce.mjs --tenant gnghcm   # scan a single configured tenant
  */
 
+<<<<<<< HEAD
 import { chromium } from './lib/hardened-chromium.mjs';
+=======
+import { chromium } from 'playwright';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { loadYaml } from './lib/yaml-document.mjs';
 import {
   appendToPipeline,
   appendToScanHistory,
+<<<<<<< HEAD
   appendUnrecordedToScanHistory,
   BROWSER_PROCESS_ENV,
   DATA_ROOT as SCAN_DATA_ROOT,
@@ -79,6 +84,13 @@ import {
   buildLocationFilter,
   buildContentFilterOrExit,
   buildTitleGate,
+=======
+  loadSeenUrls,
+  normalizeUrlForDedup,
+  buildTitleFilter,
+  buildLocationFilter,
+  buildContentFilter,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   buildCountryEligibilityFilter,
   buildVisaFilter,
   loadCandidateCountry,
@@ -93,10 +105,14 @@ import { isMainModule } from './lib/is-main-module.mjs';
 import { htmlToText } from './providers/_html-to-text.mjs';
 import { decodeEntities } from './providers/_html-entities.mjs';
 import { BOT_CHALLENGE_PATTERNS } from './liveness-core.mjs';
+<<<<<<< HEAD
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { browserLaunchOptions } from './lib/browser-launch.mjs';
 import { printScanSummaryHeader } from './lib/scan-summary-marker.mjs';
 import { exitIfEveryTargetFailed } from './lib/scan-exit.mjs';
+=======
+import { validateFlags } from './lib/cli-flags.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── Constants ────────────────────────────────────────────────────────
 
@@ -351,6 +367,7 @@ export function buildJobDescriptionText(content) {
  * @param {string[]} [argv]
  */
 export function parseArgs(argv = process.argv.slice(2)) {
+<<<<<<< HEAD
   // Every --tenant is read, left to right, in both `--tenant gnghcm` and
   // `--tenant=gnghcm` forms. flagValue() returns only the first one, so a later
   // bare `--tenant`, `--tenant=` or `--tenant --debug` was never looked at and
@@ -375,6 +392,16 @@ export function parseArgs(argv = process.argv.slice(2)) {
     dryRun: argv.includes('--dry-run'),
     debug: argv.includes('--debug'),
     singleTenant: tenant ?? null,
+=======
+  const tenantIdx = argv.indexOf('--tenant');
+  if (tenantIdx !== -1 && (argv[tenantIdx + 1] === undefined || argv[tenantIdx + 1].startsWith('--'))) {
+    throw new Error('--tenant requires a value, e.g. --tenant gnghcm');
+  }
+  return {
+    dryRun: argv.includes('--dry-run'),
+    debug: argv.includes('--debug'),
+    singleTenant: tenantIdx !== -1 ? argv[tenantIdx + 1] : null,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -401,6 +428,7 @@ export function loadConfig(portalsPath = PORTALS_PATH, singleTenant = null) {
   const validBoards = normalizedBoards.filter(Boolean)
     .filter(board => !blacklist.has(normalizeCompany(board.name)));
   const boards = validBoards.filter(b => !singleTenant || b.tenant === singleTenant);
+<<<<<<< HEAD
   const titleFilter = buildTitleFilter(config.title_filter);
   const contentFilter = buildContentFilterOrExit(config.content_filter);
   const filters = {
@@ -410,6 +438,12 @@ export function loadConfig(portalsPath = PORTALS_PATH, singleTenant = null) {
     titleGate: buildTitleGate(config.title_filter, contentFilter, titleFilter),
     locationFilter: buildLocationFilter(config.location_filter),
     contentFilter,
+=======
+  const filters = {
+    titleFilter: buildTitleFilter(config.title_filter),
+    locationFilter: buildLocationFilter(config.location_filter),
+    contentFilter: buildContentFilter(config.content_filter),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     countryEligibilityFilter: buildCountryEligibilityFilter(
       config.country_eligibility_filter,
       loadCandidateCountry(),
@@ -418,8 +452,12 @@ export function loadConfig(portalsPath = PORTALS_PATH, singleTenant = null) {
     matchedTitleKeywords: (title) => matchedTitleKeywords(title, config.title_filter),
   };
 
+<<<<<<< HEAD
   // The recheck window scan.mjs applies to the same seen set.
   return { boards, invalidCount, filters, historyPolicy: scanHistoryPolicy(config) };
+=======
+  return { boards, invalidCount, filters };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // ── Fetch helpers (all run through page.request — same context, same cookies) ──
@@ -488,7 +526,11 @@ async function fetchDetail(page, boardCfg, jobPostingId) {
 /**
  * @param {import('playwright').Page} page
  * @param {{ name: string, tenant: string, board: string, culture: string, jobBoardId: string }} boardCfg
+<<<<<<< HEAD
  * @param {{ titleFilter: Function, titleGate?: Function, locationFilter: Function, contentFilter: Function, countryEligibilityFilter: Function, visaFilter: Function, matchedTitleKeywords: Function }} [filters]
+=======
+ * @param {{ titleFilter: Function, locationFilter: Function, contentFilter: Function, countryEligibilityFilter: Function, visaFilter: Function, matchedTitleKeywords: Function }} [filters]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {{ debug?: boolean }} [options]
  */
 export async function scanBoard(page, boardCfg, filters = {}, { debug = false } = {}) {
@@ -501,10 +543,13 @@ export async function scanBoard(page, boardCfg, filters = {}, { debug = false } 
     matchedTitleKeywords: () => [],
     ...filters,
   };
+<<<<<<< HEAD
   // Without a titleGate (callers that predate #6020), the title decision is
   // titleFilter alone: no posting is rescued.
   const titleGate = filters.titleGate
     ?? ((t) => (filters.titleFilter(t) ? 'match' : 'reject'));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const found = [];
   const boardUrl = buildBoardUrl(boardCfg.culture, boardCfg.tenant, boardCfg.board);
 
@@ -570,6 +615,7 @@ export async function scanBoard(page, boardCfg, filters = {}, { debug = false } 
     const url = buildJobUrl(boardCfg.culture, boardCfg.tenant, boardCfg.board, jobPostingId);
 
     const skipped = { title, url, location: listLocation };
+<<<<<<< HEAD
     // #6020. A rescued title miss passes only on its list description, and a
     // failure there is booked as a title skip, as scan.mjs books it. A filter
     // in between that drops it first books it as its own.
@@ -579,6 +625,11 @@ export async function scanBoard(page, boardCfg, filters = {}, { debug = false } 
     if (verdict === 'rescue') {
       if (!filters.contentFilter(listDescription, [], { titleMissed: true })) { titleSkipped.push(skipped); continue; }
     } else if (!filters.contentFilter(listDescription, filters.matchedTitleKeywords(title))) { contentSkipped.push(skipped); continue; }
+=======
+    if (!filters.titleFilter(title)) { titleSkipped.push(skipped); continue; }
+    if (!filters.locationFilter(listLocation, url, title)) { locationSkipped.push(skipped); continue; }
+    if (!filters.contentFilter(listDescription, filters.matchedTitleKeywords(title))) { contentSkipped.push(skipped); continue; }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!filters.countryEligibilityFilter(listDescription)) { countryEligibilitySkipped.push(skipped); continue; }
     if (!filters.visaFilter(listDescription)) { visaSkipped.push(skipped); continue; }
 
@@ -592,18 +643,25 @@ export async function scanBoard(page, boardCfg, filters = {}, { debug = false } 
 
     const description = buildJobDescriptionText(detail.jobPostingContent) || item.listDescription;
     const location = joinLocations(detail.postingLocations) || item.listLocation;
+<<<<<<< HEAD
     const title = decodeEntities(String(detail.jobTitle || item.title));
     const detailPolicy = filters.locationFilter.workplacePolicyOnly;
     if (typeof detailPolicy === 'function' && !detailPolicy(location, item.url, title, { description })) {
       locationSkipped.push({ title, url: item.url, location });
       continue;
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const postedAt = detail.postingStartTimestampUTC ? Date.parse(detail.postingStartTimestampUTC) : undefined;
 
     found.push({
       url: item.url,
       company: boardCfg.name,
+<<<<<<< HEAD
       title,
+=======
+      title: decodeEntities(String(detail.jobTitle || item.title)),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       location,
       source: 'dayforce',
       description,
@@ -638,10 +696,14 @@ export async function scanBoard(page, boardCfg, filters = {}, { debug = false } 
  */
 export async function scanBoardWithRetry(boardCfg, filters, {
   debug = false,
+<<<<<<< HEAD
   launch = () => chromium.launch(browserLaunchOptions(
     { headless: true },
     { projectRoot: SCAN_DATA_ROOT, processEnv: BROWSER_PROCESS_ENV },
   )),
+=======
+  launch = () => chromium.launch({ headless: true }),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   retryDelayMs = RETRY_DELAY_MS,
 } = {}) {
   let lastError = null;
@@ -675,7 +737,11 @@ export async function scanBoardWithRetry(boardCfg, filters, {
 async function main() {
   const { dryRun, debug, singleTenant } = parseArgs();
   mkdirSync(join(DATA_ROOT, 'data'), { recursive: true });
+<<<<<<< HEAD
   const { boards, invalidCount, filters, historyPolicy } = loadConfig(PORTALS_PATH, singleTenant);
+=======
+  const { boards, invalidCount, filters } = loadConfig(PORTALS_PATH, singleTenant);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (invalidCount > 0) {
     console.log(`  Skipping ${invalidCount} malformed dayforce_boards entr${invalidCount === 1 ? 'y' : 'ies'} (bad tenant/board/culture/jobBoardId)`);
@@ -686,11 +752,18 @@ async function main() {
     return;
   }
 
+<<<<<<< HEAD
   const { seen } = loadSeenUrls(historyPolicy);
   const date = localToday();
 
   let totalFound = 0;
   let boardsRead = 0;
+=======
+  const { seen } = loadSeenUrls();
+  const date = localToday();
+
+  let totalFound = 0;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const newOffers = [];
   const titleSkipped = [];
   const locationSkipped = [];
@@ -711,6 +784,7 @@ async function main() {
       continue;
     }
 
+<<<<<<< HEAD
     boardsRead++;
 
     totalFound += result.totalFound;
@@ -724,6 +798,19 @@ async function main() {
 
     for (const offer of result.found) {
       const key = seenJobKey(offer.url);
+=======
+    totalFound += result.totalFound;
+    process.stdout.write(`${result.totalFound} found, ${result.found.length} passed filters\n`);
+
+    for (const skip of result.titleSkipped) { seen.add(normalizeUrlForDedup(skip.url)); titleSkipped.push({ ...skip, source: 'dayforce', company: boardCfg.name }); }
+    for (const skip of result.locationSkipped) { seen.add(normalizeUrlForDedup(skip.url)); locationSkipped.push({ ...skip, source: 'dayforce', company: boardCfg.name }); }
+    for (const skip of result.contentSkipped) { seen.add(normalizeUrlForDedup(skip.url)); contentSkipped.push({ ...skip, source: 'dayforce', company: boardCfg.name }); }
+    for (const skip of result.countryEligibilitySkipped) { seen.add(normalizeUrlForDedup(skip.url)); countryEligibilitySkipped.push({ ...skip, source: 'dayforce', company: boardCfg.name }); }
+    for (const skip of result.visaSkipped) { seen.add(normalizeUrlForDedup(skip.url)); visaSkipped.push({ ...skip, source: 'dayforce', company: boardCfg.name }); }
+
+    for (const offer of result.found) {
+      const key = normalizeUrlForDedup(offer.url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (seen.has(key)) { dupeSkipped.push(offer); continue; }
       seen.add(key);
       newOffers.push(offer);
@@ -733,6 +820,7 @@ async function main() {
   if (!dryRun) {
     if (newOffers.length > 0) await appendToPipeline(newOffers);
     if (newOffers.length > 0) await appendToScanHistory(newOffers, date, 'added');
+<<<<<<< HEAD
     // Every run hands the same skipped postings back, so each is recorded
     // once per status, not once per run (#2695, as scan.mjs records its own).
     await appendUnrecordedToScanHistory(titleSkipped, date, 'skipped_title');
@@ -744,6 +832,19 @@ async function main() {
   }
 
   printScanSummaryHeader('Dayforce Scan', date);
+=======
+    if (titleSkipped.length > 0) await appendToScanHistory(titleSkipped, date, 'skipped_title');
+    if (locationSkipped.length > 0) await appendToScanHistory(locationSkipped, date, 'skipped_location');
+    if (contentSkipped.length > 0) await appendToScanHistory(contentSkipped, date, 'skipped_content');
+    if (countryEligibilitySkipped.length > 0) await appendToScanHistory(countryEligibilitySkipped, date, 'skipped_country_eligibility');
+    if (visaSkipped.length > 0) await appendToScanHistory(visaSkipped, date, 'skipped_visa');
+    if (dupeSkipped.length > 0) await appendToScanHistory(dupeSkipped, date, 'skipped_dup');
+  }
+
+  console.log(`\n${'━'.repeat(45)}`);
+  console.log(`Dayforce Scan — ${date}`);
+  console.log(`${'━'.repeat(45)}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   console.log(`Boards scanned:     ${boards.length}`);
   console.log(`Total found:        ${totalFound}`);
   console.log(`Filtered by title:  ${titleSkipped.length}`);
@@ -772,9 +873,12 @@ async function main() {
   }
 
   console.log('\n→ Run /career-ops pipeline to evaluate new offers.');
+<<<<<<< HEAD
 
   // A run that read no board at all is an outage: exit 2 like scan.mjs (#5720).
   exitIfEveryTargetFailed({ attempted: boards.length, read: boardsRead, unit: 'Dayforce board', thing: 'board' });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Guarded like every sibling scanner (scan-hn.mjs, scan-interamt.mjs,
@@ -794,6 +898,7 @@ browser via Playwright.
   --dry-run       scan and report, write nothing to the pipeline or history
   --debug         keep the browser visible and log each navigation
   --help, -h      show this message
+<<<<<<< HEAD
 
 Exit status: 0 when the scan ran, 1 on a configuration or fatal error, 2 when every board failed.
 `;
@@ -812,5 +917,24 @@ if (isMainModule(import.meta.url)) {
     // process.exitCode, not process.exit(): on Windows Node 24 aborts when
     // process.exit() runs right after a request (nodejs/node#56645, #3788).
     process.exitCode = 1;
+=======
+`;
+
+if (isMainModule(import.meta.url)) {
+  // No `valueFlags` for --tenant, deliberately. Declaring it would accept
+  // `--tenant=gnghcm`, and parseArgs() reads the value by `indexOf('--tenant')`
+  // plus the next argv slot — so the `=` form is silently ignored and the run
+  // scans every board instead of the one asked for. A tenant name never starts
+  // with `-`, which is the only case valueFlags exists to protect, so the space
+  // form needs nothing here.
+  //
+  // It also keeps parseArgs()'s own message for a missing value ("--tenant
+  // requires a value, e.g. --tenant gnghcm"), which says more than
+  // requireOperand's generic line — the trade lib/cli-flags.mjs documents.
+  validateFlags(process.argv.slice(2), KNOWN_FLAGS, USAGE);
+  main().catch(err => {
+    console.error('Fatal:', err.message);
+    process.exit(1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
 }

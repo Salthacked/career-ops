@@ -1,6 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg"><img src="docs/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 <p align="center">オープンソースの AI 求職エージェント。</p>
 
 <p align="center">
@@ -43,6 +44,39 @@
 <p align="center">
   <a href="https://x.com/santifer"><img src="docs/hero-banner.jpg" alt="career-ops マルチエージェント求職システム" width="800"></a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+<p align="center">オープンソースの AI 求職エージェント。</p>
+
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.pt-BR.md">Português (Brasil)</a> |
+  <a href="README.ko-KR.md">한국어</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.cn.md">简体中文</a> |
+  <a href="README.zh-TW.md">繁體中文</a> |
+  <a href="README.ua.md">Українська</a> |
+  <a href="README.ru.md">Русский</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.da.md">Dansk</a> |
+  <a href="README.ta.md">தமிழ்</a> |
+  <a href="README.ar.md">العربية</a> |
+  <a href="README.hi.md">हिन्दी</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.vi.md">Tiếng Việt</a> |
+  <a href="README.id.md">Bahasa Indonesia</a>
+</p>
+
+<!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
+
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;作成者: <a href="https://github.com/santifer"><strong>@santifer</strong></a></p>
+
+<p align="center">
+<strong>何か月も履歴書を送り続けて、返&#8288;事&#8288;は&#8288;沈&#8288;黙。</strong><br>
+だから、自分に必要なフ&#8288;ィ&#8288;ル&#8288;タ&#8288;ー&#8288;を&#8288;作&#8288;っ&#8288;た。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -52,6 +86,7 @@
 
 <p align="center">
 <<<<<<< HEAD
+<<<<<<< HEAD
 求人を貼り付ける。あなたのマ&#8288;シ&#8288;ン&#8288;上&#8288;で、ま&#8288;だ&#8288;募&#8288;集&#8288;中&#8288;か、自&#8288;分&#8288;に&#8288;合&#8288;う&#8288;か&#8288;を&#8288;教&#8288;え&#8288;て&#8288;く&#8288;れ&#8288;る。<br>
 履歴書を求人に合わせ、回&#8288;答&#8288;を&#8288;下&#8288;書&#8288;き&#8288;す&#8288;る。<strong>送&#8288;信&#8288;ボ&#8288;タ&#8288;ン&#8288;を&#8288;押&#8288;す&#8288;の&#8288;は、&#8288;あ&#8288;な&#8288;た。</strong>
 =======
@@ -59,6 +94,10 @@
   &nbsp;&nbsp;
   <a href="https://www.producthunt.com/products/santifer-io?utm_source=badge-featured&utm_medium=badge" target="_blank"><img src="docs/press/producthunt.svg" alt="career-ops on Claude | Product Hunt" style="width: 206px; height: 54px; vertical-align: middle;" width="206" height="54"/></a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+求人を貼り付ける。あなたのマ&#8288;シ&#8288;ン&#8288;上&#8288;で、ま&#8288;だ&#8288;募&#8288;集&#8288;中&#8288;か、自&#8288;分&#8288;に&#8288;合&#8288;う&#8288;か&#8288;を&#8288;教&#8288;え&#8288;て&#8288;く&#8288;れ&#8288;る。<br>
+履歴書を求人に合わせ、回&#8288;答&#8288;を&#8288;下&#8288;書&#8288;き&#8288;す&#8288;る。<strong>送&#8288;信&#8288;ボ&#8288;タ&#8288;ン&#8288;を&#8288;押&#8288;す&#8288;の&#8288;は、&#8288;あ&#8288;な&#8288;た。</strong>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -78,11 +117,18 @@
 </p>
 
 <p align="center"><a href="#あなたの番">求人ひとつで試す&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">ス&#8288;ト&#8288;ー&#8288;リ&#8288;ー&#8288;の&#8288;全&#8288;文&#8288;を&#8288;読&#8288;む&nbsp;→</a></p>
+<<<<<<< HEAD
 <p align="center"><sub>ターミナルは使いたくないですか？ <a href="https://career-ops.org/waitlist?ref=readme-ja">Web版のウェイトリストに登録する&nbsp;→</a></sub></p>
 
 <br>
 
 <p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Hired with career-ops: public stories on the record"></a></p>
+=======
+
+<br>
+
+<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Hired with career-ops: public stories on the record"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 <p align="center">私の後に来た人たちが、どうやって採用されたかを書き残してくれた。</p>
 
@@ -104,6 +150,7 @@
 
 <p align="center">
 <<<<<<< HEAD
+<<<<<<< HEAD
   <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
 =======
   <img src="docs/demo.gif" alt="career-ops デモ" width="800">
@@ -118,6 +165,9 @@
 <p align="center">
   <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Built_with-Claude_Code-000?style=for-the-badge&logo=anthropic&logoColor=white" alt="Built with Claude Code"></a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -128,6 +178,7 @@
 
 ## あなたの番
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 今夜応募しようとしていた求人をひとつ貼り付けてみてほしい。<em>応募しない</em>と返ってきたら、その夜を取り戻したということ。プランと一緒に返ってきたら、次にやることは分かっている。
 =======
@@ -166,6 +217,9 @@ career-opsはエージェンティックです: Claude CodeがPlaywrightで求�
 
 **最速の方法 — コマンド1つ:**
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+今夜応募しようとしていた求人をひとつ貼り付けてみてほしい。<em>応募しない</em>と返ってきたら、その夜を取り戻したということ。プランと一緒に返ってきたら、次にやることは分かっている。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```bash
 npx @santifer/career-ops init
@@ -194,13 +248,20 @@ npx @santifer/career-ops init
 
 採用は勝手には直らない。それをくぐり抜けている人たちなら直せる。そして彼らはもう同じ部屋にいて、メモを見せ合い、互いのセットアップを直している。
 
+<<<<<<< HEAD
 <a id="builders"></a>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=ja" alt="コントリビューターの GitHub アバターが 2026年4月 から参加順に埋まっていくアニメーションの壁。次のマスは空けてある。" width="100%"></a></p>
 
 [修正はここで書かれる](CONTRIBUTING.md)。クラブではなく、部屋。**一緒に作ろう。**
 
+<<<<<<< HEAD
 <p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord：career-ops サーバーのメンバー数（ライブ）"></a></p>
+=======
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord：career-ops サーバーのメンバー数（ライブ）"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## スポンサー
 
@@ -270,10 +331,13 @@ career-ops は求職者にとって永久に無料。以下の企業がこのプ
 
 </details>
 
+<<<<<<< HEAD
 ## 仕組み
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## クイックスタート
 
 **いちばん速い方法、コマンド 1 つで：**
@@ -318,8 +382,18 @@ claude   # or codex / opencode / qwen / agy / grok
 # "Update my profile with this CV I'm pasting"
 
 # 3. Start using
+<<<<<<< HEAD
 # 求人の URL または説明文を貼り付けると auto-pipeline が起動します。
 # それ以外のモードと、お使いの CLI での呼び出し方は、下の「使い方」を参照してください。
+=======
+# Paste a job URL or JD text to trigger auto-pipeline
+# If your CLI supports slash commands, use /career-ops (or its CLI-specific alias)
+# In Codex, ask for the same mode in plain language, e.g.:
+# "Run the career-ops scan mode"
+# "Run the career-ops pipeline mode for data/pipeline.md"
+# "Run the career-ops pdf mode for the latest evaluated role"
+# "Run the career-ops tracker mode and summarize the current statuses"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ```
 
 </details>
@@ -336,17 +410,21 @@ npm i -g @santifer/career-ops
 - `npx @santifer/career-ops init`：初回利用に最適。専用のプロジェクトフォルダを作ります。
 - `npm i -g @santifer/career-ops`：`npx` 形式より `career-ops init` と打ちたい場合に。ほかのコマンドは増えません。
 
+<<<<<<< HEAD
 ### そのほかの実行方法
 
 - **任意のフォルダから、Claude Code プラグインとして：** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md)。
 - **AI CLI なしで：** スタンドアロンの Gemini、Ollama、OpenAI 互換スクリプトが、求人票を単独で評価します。[docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval) を参照してください。
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 > **このシステムは、あなたの AI コーディング CLI 自身がカスタマイズするように設計されています。** モード、アーキタイプ、スコアの重み、交渉スクリプト：変えてほしいと頼むだけです。CLI は自分が使っているファイルをそのまま読むので、何を編集すべきか正確に分かっています。
 
 完全なセットアップガイドは [docs/SETUP.md](docs/SETUP.md)、カスタムモデルやローカルモデルで career-ops を安く動かす方法は [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md)（Antigravity CLI の無料枠でコストゼロで動かす方法は [docs/FREE_TIER.md](docs/FREE_TIER.md)）、定期スキャンのスケジュールとトークンを使わない選別からショートリストまでのレシピは [docs/AUTOMATION.md](docs/AUTOMATION.md)、ATS 自動入力フローの詳細は [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md)、LinkedIn のつながりエクスポートをファネル内の企業と突き合わせる方法は [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md)、よくあるセットアップの質問への回答は [docs/FAQ.md](docs/FAQ.md) を参照してください（[ストーリーの出所管理がでっち上げの数字を防ぐ仕組み](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank)も含みます）。設計原則は [ARCHITECTURE.md](ARCHITECTURE.md) に、実行時のフローは [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) にあります。
 
 ## 使い方
 
+<<<<<<< HEAD
 求人の URL または説明文を AI CLI に貼り付けます。career-ops は、リンク付きの求人がまだ掲載中かを確認し（貼り付けたテキストには確認できるリンクがありません）、あなたの CV に照らしてスコアを付け、レポートを書き、CV を調整して（既定では PDF）、トラッカーに 1 行追加します。ほとんどの日はこれで足ります。それ以外はすべて、名前を指定して呼び出すモードです。求人を読み取れない場合、パイプラインは止まってテキストの貼り付けかスクリーンショットの共有を求めます。
 
 ### モードの呼び出し方
@@ -356,9 +434,60 @@ npm i -g @santifer/career-ops
 | Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops scan` |
 | Pi | `/skill:career-ops scan` |
 | Codex、Qwen、Cursor、その他の対応 CLI | 普通の言葉で：「Run the career-ops scan mode」 |
+=======
+career-ops は共有のコマンドルーターを使います。スラッシュコマンドを登録する CLI では、次のように見えます：
+
+```
+/career-ops           → 利用できるコマンドをすべて表示
+/career-ops {JD}      → 自動パイプライン：評価 + レポート + PDF + トラッカー（テキストまたは URL を貼り付け）
+/career-ops pipeline  → 受信箱の未処理 URL を処理（data/pipeline.md）
+/career-ops oferta    → 評価のみ、ブロック A〜H（自動 PDF なし）
+/career-ops ofertas   → 複数の求人を比較してランク付け
+/career-ops contacto  → LinkedIn の一手：連絡先を探してメッセージを下書き
+/career-ops deep      → 企業についての詳細リサーチ用プロンプト
+/career-ops interview-prep → 企業別の面接準備ドキュメントを生成
+/career-ops interview    → 対話形式のプロフィール／CV オンボーディング面談
+/career-ops master-profile → マスターキャリアプロフィールをインポート・確認・検証
+/career-ops eu-swe    → CV・応募・面接の前に欧州向け SWE 応募を調整
+/career-ops interview/plan → 今後の面接に向けた時間割型の準備プラン
+/career-ops interview/practice → 練習面接、フィードバック付きで 1 問ずつ
+/career-ops interview/debrief → 面接後の振り返り：ギャップを埋め、次のラウンドを予測
+/career-ops interview-redflag → 入社前に雇用主の警告サインを分析
+/career-ops pdf       → PDF のみ、ATS 最適化 CV
+/career-ops text      → 調整済みマークダウン CV（cv.md を反映、PDF なし）
+/career-ops latex     → CV を LaTeX/Overleaf の .tex にエクスポート
+/career-ops latex-tex → 自分の resume.tex をその場で調整（オプトイン。cv.md がデフォルトのまま）
+/career-ops cover     → カバーレター：求人票の単独貼り付け、または /career-ops cover {slug}
+/career-ops email     → 正式な応募メールの下書き（下書きのみ。送信・提出・クリックは決してしない）
+/career-ops add       → プロジェクト／論文／職務を CV に追加（取得 + プレビュー + 確認）
+/career-ops expand    → プロフィールのリンクから不足しているコンピテンシーを自動発見して追加
+/career-ops training  → コースや資格をノーススターに照らして評価
+/career-ops project   → ポートフォリオ用プロジェクト案を評価
+/career-ops tracker   → 応募状況の概要
+/career-ops agent-inbox → 次のセッション向けのリクエストをキューに追加／消化（data/agent-inbox.md）
+/career-ops apply     → ライブ応募アシスタント（フォームを読み取り、回答を生成）
+/career-ops scan      → ポータルをスキャンして新しい求人を発見
+/career-ops discover  → 企業リストをスキャン可能な ATS ボードに解決し、portals.yml に追記（トークン消費なし）
+/career-ops batch     → 並列ワーカーによるバッチ処理
+/career-ops patterns  → 不採用パターンを分析してターゲティングを改善
+/career-ops offer-prep → 受け取ったオファー／契約書を候補者と一緒に読む：条項の確認 + 弁護士への質問（法的助言ではありません）
+/career-ops titles    → 検索範囲を広げるため CV から隣接する職種名を提案
+/career-ops upskill   → 評価済みレポートからスキルギャップを集計して分析
+/career-ops followup  → フォローアップ間隔のトラッカー：期限超過を表示し、下書きを生成
+/career-ops reply-watch → 雇用主からの返信を分類し、トラッカーの更新を提案
+/career-ops outcome   → 応募結果を記録し、成果物をアーカイブ
+/career-ops calibrate → 参考レポート：あなたの評価スコアは実際の結果を予測しているか？ /outcome のデータを読み、スコアリングは決して変えない
+/career-ops update    → diff プレビュー + 互換性チェック付きで career-ops のシステムファイルを更新
+```
+
+あるいは求人の URL や説明文をそのまま貼るだけでも構いません。career-ops が自動検出して完全なパイプラインを実行します。
+
+Codex ではスラッシュコマンドは保証されません。代わりにプロンプトで同じモード名を使うか、`codex exec` から呼び出してください。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 `/career-ops` だけを入力するとコマンドメニューが表示されます（これを使う CLI の場合）。普通の言葉は対応するどの CLI でも使えます。Claude Code のプラグインとして使う場合、コマンドは `/career-ops:career-ops` です。
 
+<<<<<<< HEAD
 どの CLI も 1 つのルーター `.agents/skills/career-ops/SKILL.md` と同じ `modes/*.md` ファイルを共有しているため、どの CLI でもリクエストは同じように振り分けられます（ブラウザを多用するモードには Playwright ツールも必要です）。Codex ではスラッシュコマンドは保証されません。普通の言葉で頼むか、`codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"` でプロンプトを 1 つヘッドレス実行してください（[docs/CODEX.md](docs/CODEX.md)）。対応する各 CLI での実行方法、ヘッドレスコマンドがある CLI のそのコマンド、CLI ごとのセットアップ上の注意は [docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md) にあります。
 
 ### 日常的に使うコマンド
@@ -461,6 +590,150 @@ npm i -g @santifer/career-ops
 | [`update`](modes/update.md) | career-ops のシステムファイルを更新（差分プレビューと互換性チェック付き） |
 
 </details>
+=======
+```
+You paste a job URL or description
+        │
+        ▼
+┌──────────────────┐
+│  Archetype       │  Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation
+│  Detection       │
+└────────┬─────────┘
+         │
+┌────────▼─────────┐
+│  A-H Evaluation  │  Match, gaps, comp research, STAR stories, legitimacy
+│  (reads cv.md)   │
+└────────┬─────────┘
+         │
+    ┌────┼────┐
+    ▼    ▼    ▼
+ Report  PDF  Tracker
+  .md   .pdf  entry
+```
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
+
+## Antigravity CLI 連携
+
+career-ops は Claude Code や OpenCode と同じように、Antigravity CLI をネイティブにサポートしています。すべてのスラッシュコマンドは共有スキルのエントリポイント経由で使え、同じ `modes/*.md` の評価ロジックを使います。
+
+Google は一般ユーザー向けの Gemini CLI アクセスを Antigravity CLI に移行しました。`GEMINI.md` は今では何もしない互換性ガードで、Antigravity が `AGENTS.md` と `GEMINI.md` の両方を読んだときにプロジェクトの指示を二重に読み込まないようにしています。
+
+### ネイティブ Antigravity CLI
+
+```bash
+# 1. Run in the career-ops directory
+cd career-ops
+agy
+
+# 2. Use the unified /career-ops command with subcommands:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+スキルはオープン標準に従って `.agents/skills/career-ops/SKILL.md` に定義され、サポートされる各 CLI（例：`.claude/`、`.qwen/`、`.antigravitycli/`、`.grok/`）にシンボリックリンクまたは参照されています。 Cursor は `.agents/skills/` 内の共有スキルを自動的に検出します。
+
+## Codex 連携
+
+career-ops は同じ共有ルーター経由で Codex をサポートしますが、スラッシュコマンドを自動登録する CLI とは呼び出し方が異なります。完全なガイドは [docs/CODEX.md](docs/CODEX.md) を参照してください。
+
+### 対話型 Codex
+
+```bash
+cd career-ops
+codex
+```
+
+Codex ではスラッシュコマンドは保証されません。`/career-ops` が使えない場合は、Codex に自然言語でモードを直接実行するよう頼んでください：
+
+```text
+Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
+Run the career-ops scan mode and summarize new matches.
+Run the career-ops pipeline mode for data/pipeline.md.
+Run the career-ops pdf mode for the latest evaluated role.
+Run the career-ops tracker mode and summarize the current statuses.
+```
+
+### ワンショット Codex（`codex exec`）
+
+```bash
+codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+codex exec "Run career-ops scan mode in this repo and summarize new matches."
+codex exec "Run career-ops pipeline mode for data/pipeline.md."
+codex exec "Run career-ops pdf mode for the latest evaluated role."
+codex exec "Run career-ops tracker mode and summarize the current statuses."
+```
+
+## Grok Build CLI 連携
+
+career-ops は Claude Code や OpenCode と同じように、Grok Build CLI をネイティブにサポートしています。`AGENTS.md` がプロジェクトルールとして自動読み込みされ、すべてのスラッシュコマンドは共有スキルのエントリポイント経由で使えます。
+
+### ネイティブ Grok Build CLI
+
+```bash
+# 1. Run in the career-ops directory
+cd career-ops
+grok
+
+# 2. Use the unified /career-ops command with subcommands:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+ヘッドレスのバッチワーカーには `grok -p "prompt"` を使います（ツール実行を自動承認するには `--yolo` を追加）。
+
+## Pi 連携
+
+career-ops は [Pi](https://github.com/earendil-works/pi) をネイティブにサポートしており、メンテナンスの必要なラッパーファイルはありません：Pi はリポジトリのルートにある `AGENTS.md` をプロジェクトのコンテキストとして読み込み、`.agents/skills/career-ops/SKILL.md` の共有スキルを自分で見つけます。ルーターは `/skill:career-ops` として使えます。
+
+### ネイティブ Pi
+
+```bash
+# 1. Run in the career-ops directory
+cd career-ops
+pi
+
+# 2. Use the shared skill with subcommands:
+/skill:career-ops "Senior AI Engineer at Anthropic..."
+/skill:career-ops pipeline
+/skill:career-ops scan
+/skill:career-ops pdf
+/skill:career-ops tracker
+```
+
+### ワンショット Pi（`pi -p`）
+
+```bash
+pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+pi -p "Run career-ops scan mode and summarize new matches."
+pi -p "Run career-ops tracker mode and summarize the current statuses."
+```
+
+Pi のビルドがプロジェクトのリソースを使う前に信頼の確認を求める場合は、リポジトリ内で一度 `/trust` を実行してから `pi` を再起動し、プロジェクトのスキルを読み込ませてください（`/trust` は以降の Pi プロセスに適用されます）。あるいは `-a` を付けて起動すれば、その 1 回の実行だけを信頼するので再起動は不要です。
+
+### スタンドアロン Gemini API スクリプト（CLI のインストール不要）
+
+```bash
+# 1. Get a free API key at https://aistudio.google.com/apikey
+cp .env.example .env
+# Edit .env, set GEMINI_API_KEY=your_key_here
+
+# 2. Install dependencies
+npm install
+
+# 3. Evaluate a job description
+node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
+node gemini-eval.mjs --file ./jds/my-job.txt
+node agent-inbox.mjs add "..."   # queue a request for the next session
+npm run gemini:eval -- "JD text here"
+```
+
+> **無料枠：** どちらの方法も課金なしで動きます。ネイティブ CLI は Google OAuth を使い、API スクリプトは `gemini-3.6-flash` を使います（レート制限はモデルと階層によって異なります。現在の割り当ては Google AI のドキュメントを参照してください）。
 
 ## 事前設定済みポータル
 
@@ -577,7 +850,11 @@ Go のダッシュボード TUI、Node.js スクリプト、AI エージェン�
 - **データ**：Markdown テーブル + YAML 設定 + TSV バッチファイル
 
 <p align="center">
+<<<<<<< HEAD
   <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
+=======
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -658,7 +935,11 @@ Wikidata：[Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org
 ## コントリビューター
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
+<<<<<<< HEAD
   <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
+=======
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </a>
 
 コード、ドキュメント、翻訳、テストを提供したすべての人は
@@ -673,8 +954,11 @@ career-ops で採用された？ [あなたのストーリーを共有してく�
 ブランドは[商標ポリシー](TRADEMARK.md)に従います。コミュニティでの利用には
 寛容で、商用製品の命名と推奨には制限があります。
 
+<<<<<<< HEAD
 コードは MIT ライセンス、[`employers/`](employers/) のデータは [CC BY 4.0](employers/LICENSE) です。
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## スター履歴
 
 <p align="center">

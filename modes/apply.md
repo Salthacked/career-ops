@@ -29,17 +29,27 @@ Do not submit the form. Stop before Submit, Send, or Apply. Continue only after 
 1. DETECT      → Open the posting in this project's Playwright browser
 2. IDENTIFY    → Extract company + role from the page
 3. SEARCH      → Match against existing reports in reports/
+<<<<<<< HEAD
 4. LOAD        → Read the matched reports' headers; the full report + Section H / Application Answers (if they exist) once **Posting identity** holds
 4b. TAILORED   → Resolve the tailored CV for that report once its posting is confirmed; it, not cv.md, sources experience fields
 5. PREFLIGHT   → Confirm posting liveness + that the form is the report's posting (**Posting identity**) before drafting
+=======
+4. LOAD        → Read full report + Section H / Application Answers (if they exist)
+4b. TAILORED   → Resolve the tailored CV for that report; it, not cv.md, sources experience fields
+5. PREFLIGHT   → Confirm posting liveness + company/role match before drafting
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 5b. PRE-SCAN   → Scan page for knock-out questions (degree, experience, work authorization/visa, sponsorship, salary floors)
 5d. STATUS     → Warn if a form question screens for a specific immigration status rather than work authorization (warn-only; candidate decides)
 
 5c. PROHIBITED → Warn if a form field asks for content the candidate's jurisdiction prohibits (warn-only; candidate decides)
 <<<<<<< HEAD
+<<<<<<< HEAD
 5e. FIXED TERM → Surface any explicit fixed-term disclosure before drafting (warn-only; continue)
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+5e. FIXED TERM → Surface any explicit fixed-term disclosure before drafting (warn-only; continue)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 6. ANALYZE     → Identify ALL visible form questions
 7. GENERATE    → For each question, generate a personalized response
 7b. SWEEP      → Enumerate the step's required controls and assert each is non-empty before Save/Next/Continue/Submit
@@ -51,6 +61,7 @@ Do not submit the form. Stop before Submit, Send, or Apply. Continue only after 
 
 Before generating any application answers, verify that the form still points to the intended active job. This gate runs after the page has been detected, the company/role has been identified, and the matching report has been loaded.
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 **Blacklist check (#1742):** before any form filling starts, if `data/blacklist.md` exists, check both the visible company and posting URL against it. For `Scope: company` (also the default for blank or unsupported scopes), match the company case- and punctuation-insensitively. For `Scope: domain`, treat the Company cell as a hostname suffix: compare it with the posting URL's hostname, ignoring case and a trailing dot, and match only the exact host or a subdomain (`ibm.com` matches `jobs.ibm.com`, never `notibm.com`). Keep dots and hyphens distinct. If the URL is missing or invalid, domain rules cannot match; still check company rules. The file is the candidate's own do-not-apply list — on a hit, STOP and surface their own recorded decision: "{Company} is on your blacklist (since {Since}): *{Reason}*. Do you still want to apply?" Require an explicit yes before generating or filling anything — never silently refuse, never silently proceed; the candidate's call always wins. Absent file = skip this check.
 
@@ -74,6 +85,11 @@ A Rejected match is a warning, not a block; the candidate decides.
 =======
 **Blacklist check (#1742):** before any form filling starts, if `data/blacklist.md` exists, check the visible company against it (case- and punctuation-insensitive). The file is the candidate's own do-not-apply list — on a hit, STOP and surface their own recorded decision: "{Company} is on your blacklist (since {Since}): *{Reason}*. Do you still want to apply?" Require an explicit yes before generating or filling anything — never silently refuse, never silently proceed; the candidate's call always wins. Absent file = skip this check.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+**Blacklist check (#1742):** before any form filling starts, if `data/blacklist.md` exists, check both the visible company and posting URL against it. For `Scope: company` (also the default for blank or unsupported scopes), match the company case- and punctuation-insensitively. For `Scope: domain`, treat the Company cell as a hostname suffix: compare it with the posting URL's hostname, ignoring case and a trailing dot, and match only the exact host or a subdomain (`ibm.com` matches `jobs.ibm.com`, never `notibm.com`). Keep dots and hyphens distinct. If the URL is missing or invalid, domain rules cannot match; still check company rules. The file is the candidate's own do-not-apply list — on a hit, STOP and surface their own recorded decision: "{Company} is on your blacklist (since {Since}): *{Reason}*. Do you still want to apply?" Require an explicit yes before generating or filling anything — never silently refuse, never silently proceed; the candidate's call always wins. Absent file = skip this check.
+
+**Duplicate check:** once per new posting, before writing a CV, run `node precheck-duplicate.mjs --company "$COMPANY" --title "$TITLE" [--req "$REQ"] [--url "$URL"]` (read-only, advisory; set each variable from the posting with single quotes, or pass an argument array, and never paste posting text into the command string, since `$(...)` in a posting title would be expanded inside double quotes) and show any hit in one line, e.g. "Possible repost of #N (Applied, date)". A Rejected match is a warning, not a block; the candidate decides.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 **Cross-channel check (#1596):** before drafting — and ALWAYS before the user authorizes an agency to submit on their behalf — check `data/applications.md` for an existing row with the same company+role under a different Via (agency vs direct, or two agencies). A double submission burns the candidate with both the agency and the employer. If found, stop and ask the user which channel owns the candidacy. If the end employer is still unknown (Company `?`), the check still runs in degraded form — it is never silently skipped:
 
@@ -166,9 +182,15 @@ If a field matches, warn the candidate BEFORE generating or filling an answer fo
 - This step adds a warning before the answer is drafted; it changes nothing about the existing prepare-don't-submit flow, the Step 6 `needs_candidate_confirmation` contract, or the Step 5b knock-out handling.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## Step 5e — Fixed-term contract disclosure (#4534)
 
 Before drafting answers, read the matched report's Block G fixed-term finding and any visible JD text. On the **Draft without saving** path (Step 5), read only the visible JD text: the matched report was set aside, and its Block G describes another posting. If either explicitly describes the role as fixed-term — for example `18 month contract`, `6-month contract`, `fixed-term`, `fixed-term contract position`, `temporary position/role/assignment`, or `term position` — surface one reminder before the first answer:
+=======
+## Step 5e — Fixed-term contract disclosure (#4534)
+
+Before drafting answers, read the matched report's Block G fixed-term finding and any visible JD text. If either explicitly describes the role as fixed-term — for example `18 month contract`, `6-month contract`, `fixed-term`, `fixed-term contract position`, `temporary position/role/assignment`, or `term position` — surface one reminder before the first answer:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 > ℹ️ **Fixed-term role reminder:** [Render in {language.output}: quote the exact fixed-term phrase and preserve any stated duration verbatim. State that the role is explicitly time-limited, then suggest confirming renewal expectations, benefits, end-of-term/notice terms, and whether the total package reflects the finite term. If compensation comes up, say only that fixed-term roles can use different compensation structures and that current benchmarks for this market and role should be verified before choosing an anchor.]
 
@@ -179,8 +201,11 @@ Before drafting answers, read the matched report's Block G fixed-term finding an
 - Never invent a duration, percentage premium, market rate, entitlement, severance/notice rule, or legal conclusion. This is a role-term reminder and a negotiation prompt, not legal advice.
 - If the report already contains the same reminder, do not duplicate its full prose; surface a one-line apply-time reminder with a link/reference to that report section.
 
+<<<<<<< HEAD
 **Applying to several roles in one sitting?** This preflight verifies the single form in front of you. Before a multi-role session — especially with entries from a scan run without `--verify`, which never checked them — run the `pipeline` mode **Liveness sweep** first (`node check-liveness.mjs --file <urls>`). It drops the dead postings from `data/pipeline.md` in one batch so you never open a tab on an expired role.
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **Applying to several roles in one sitting?** This preflight verifies the single form in front of you. Before a multi-role session — especially against scanner entries marked `**Verification:** unconfirmed (batch mode)` — run the `pipeline` mode **Liveness sweep** first (`node check-liveness.mjs --file <urls>`). It drops the dead postings from `data/pipeline.md` in one batch so you never open a tab on an expired role.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
@@ -197,7 +222,11 @@ Before drafting answers, read the matched report's Block G fixed-term finding an
 
 1. Extract company name and role title from the page
 2. Search `reports/` under every root printed by `node apply-scope.mjs root` (this checkout, plus the configured data root when set) by company name (case-insensitive grep). Do not search only the checkout when the data root holds the reports.
+<<<<<<< HEAD
 3. If there is a match → read only the header of each matching report (company, role, `**URL:**`). If more than one report matches the company, first compare the posting URL or req ID with each report's `**URL:**`. A report whose posting matches is the one, even if its stored role differs: the posting may have been retitled, and Step 3 handles that. Use the role only to narrow reports that the URL or req ID could not decide. If more than one is still possible, ask the candidate which report belongs to this form before loading any of them: Step 8 writes into the report loaded here. Load the full report, its answers (item 4), its Section H and its tailored CV (Step 4b) only once Step 5 confirms the **Posting identity**: the header is all Step 5 compares. For a different posting, Step 5 offers **Evaluate as new** or **Draft without saving**, and nothing past the header is loaded.
+=======
+3. If there is a match → load the full report
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 4. If there is a `## Application Answers` section → recover it through the strict reader, never by re-reading the rendered markdown as prose:
 
    ```bash
@@ -206,7 +235,11 @@ Before drafting answers, read the matched report's Block G fixed-term finding an
 
    - **Exit 0** → the JSON on stdout is the base snapshot of previous answers. `null` means the report has no section; treat it as a fresh application.
    - **Non-zero exit** → the section is partially unreadable and strict mode refused it, naming every unreadable line on stderr. Do NOT fall back to reading the section as prose, and do NOT proceed with a partial base — a silently dropped answer looks like an answer the candidate never gave, and an absorbed one corrupts an answer they did give. Show the candidate the named lines and ask whether to fix the report first or continue without the affected answers.
+<<<<<<< HEAD
    - A **Section H** (`## H) Draft Application Answers (draft)`, drafted during evaluation before any form was seen) has its own reader, because its body is a convention rather than a format this repo writes. The reader finds the block by the trailing `(draft)` marker first, so a translated heading still resolves; reports written before the marker existed are found by the English name or the `H)` letter:
+=======
+   - A **Section H** (`## H) Draft Application Answers`, drafted during evaluation before any form was seen) has its own reader, because its body is a convention rather than a format this repo writes:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
      ```bash
      node application-answers.mjs --report reports/NNN-company-role-date.md --read-draft
@@ -244,6 +277,7 @@ tailoring that made the application relevant.
 
 1. **The bundle first, because its path needs no lookup.** An application with a
    bundle keeps its tailored CV at a path derived from the report number, the
+<<<<<<< HEAD
    company and the role, so nothing has to stay in sync for it to resolve. The
    company and role are posting text, so never type them into a command line, not
    even inside quotes: `$(...)` or a backtick in a name runs inside double quotes,
@@ -274,6 +308,15 @@ tailoring that made the application relevant.
    readable directly.
 2. Several tailoring versions? The bundle keys them `v001`, `v002`, and so on. Take
    the highest one that exists on disk, and add `"version": N` to the JSON file when you
+=======
+   company and the role, so nothing has to stay in sync for it to resolve:
+   `node application-artifacts.mjs --report {report#} --company "{company}" --role "{role}"`
+   prints every path as JSON, where `cv` → `tailored` → `html` holds the document's
+   path, `cv/tailored/vNNN/cv.html` on disk. That is where `modes/pdf.md` writes it. Read the `.html` and not the `.pdf`: same content,
+   readable directly.
+2. Several tailoring versions? The bundle keys them `v001`, `v002`, and so on. Take
+   the highest one that exists on disk, and pass it back as `--version N` when you
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
    want the other paths beside it.
 3. No bundle, so a flat `output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.html`.
    `data/pdf-index.tsv` can shorten the search here, but it is a hint and not an
@@ -370,11 +413,14 @@ For each question, generate the response following:
 6. **Recruiter-side risk map**: Use `modes/heuristics/recruiter-side.md` to identify what doubt the question is trying to resolve (motivation, stack fit, logistics, comp, work-auth, availability, seniority) and answer that doubt directly.
 7. **Disclosure discipline**: Answer logistics questions truthfully when asked, but do not volunteer sensitive or HR-only details in unrelated motivation/fit answers.
 
+<<<<<<< HEAD
 If opted in, add the AI-use note only to the close of an appropriate free-text
 field, such as a cover letter or a general application statement. Skip it when
 no field naturally fits or when the note cannot fit the confirmed limit without
 displacing the answer. Keep it out of the CV and leave uploaded files alone.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 Before marking any free-text answer ready for copy-paste, count the **final** response against that field's confirmed limit, including spaces and punctuation. For HTML `maxlength`, use the browser's JavaScript string length (UTF-16 code units), the same measure the control enforces. For a word limit, follow the form's displayed counter when available. Shorten and recount any over-limit answer; if it still cannot fit without losing essential facts, flag it for the candidate to revise instead of presenting it as ready. Recheck after every edit. Show `used/allowed characters` (or words) next to each answer with a confirmed limit; show `limit unknown` when no limit was confirmed. A missing limit is never proof that an answer fits.
 
 **Output format:**
@@ -482,6 +528,7 @@ Every step below acts on the report Step 8 wrote to, chosen by the same check (*
 
 If the candidate confirms that they submitted the application:
 <<<<<<< HEAD
+<<<<<<< HEAD
 1. Update status to Applied via the canonical CLI: `node set-status.mjs --report <report#> Applied` (never hand-edit the table). If the candidate submitted on a different day than today, add `--on YYYY-MM-DD` with the actual submission date — the status-log ledger should record when it happened, not when it was typed in.
 2. Seed the follow-up schedule: run `node followup-seed.mjs {num} --json` (where `{num}` is the tracker row number). If the candidate applied on a different day than today, pass `--date YYYY-MM-DD` with the actual submission date. It's idempotent, so re-running is safe. (`--on` and `--date` are the same concept — the real submission date — each under its own script's flag name; pass the same value to both.) Skip this step when `config/profile.yml` sets `follow_ups.enabled: false`.
 =======
@@ -496,10 +543,16 @@ If the candidate confirms that they submitted the application:
 - White-labeled ATS (SuccessFactors, UKG, Dayforce, and similar) are **not** detectable from the URL alone — the very vendor family this quirk was confirmed on falls in this bucket. For those, don't guess from the domain: ask the candidate directly which other in-flight rows (`Applied`, `Responded`, `Assessment`, `Interview`) went through the same portal, since neither the tracker nor the URL structurally exposes it.
 
 Once the same-vendor rows are identified (by URL match or candidate confirmation), surface that list and prompt the candidate to spot-check each one via that portal's preview/profile step if one exists. One confirmed silent-truncation case at a vendor raises the prior that it happened elsewhere in-flight through the same vendor too.
+=======
+1. Update status to Applied via the canonical CLI: `node set-status.mjs --report <report#> Applied` (never hand-edit the table). If the candidate submitted on a different day than today, add `--on YYYY-MM-DD` with the actual submission date — the status-log ledger should record when it happened, not when it was typed in.
+2. Seed the follow-up schedule: run `node followup-seed.mjs {num} --json` (where `{num}` is the tracker row number). If the candidate applied on a different day than today, pass `--date YYYY-MM-DD` with the actual submission date. It's idempotent, so re-running is safe. (`--on` and `--date` are the same concept — the real submission date — each under its own script's flag name; pass the same value to both.) Skip this step when `config/profile.yml` sets `follow_ups.enabled: false`.
+3. Refresh the report's `## Application Answers` section with the final field values and `**State:** submitted`
+4. Suggest next step: run the `contacto` mode (`/career-ops contacto` where available) for LinkedIn outreach. This is a first outreach, not a follow-up, so suggest it even when `follow_ups.enabled` is `false`.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 **Confirmed resume-verification failure at this vendor? Check the rest of the pipeline (#1870).** If the candidate confirms the ATS silently dropped or altered resume content that they had submitted (see the SuccessFactors-family quirk below), don't treat it as a one-off. Tracker rows in `data/applications.md` don't carry a canonical ATS-vendor field, so don't grep the tracker text for a vendor name — it will miss rows silently. Instead, resolve the vendor per row from its linked report's `**URL:**` field:
 - For clean-fingerprint vendors (Greenhouse, Lever, Ashby, Workday, iCIMS), match the URL's hostname the same way `detectVendor()` in `analyze-patterns.mjs` does — reuse that function/pattern rather than re-deriving it, so the two stay in sync.
-- White-labeled ATS (SuccessFactors, UKG, Dayforce, and similar) are **not** detectable from the URL alone — the very vendor family this quirk was confirmed on falls in this bucket. For those, don't guess from the domain: ask the candidate directly which other in-flight rows (`Applied`, `Responded`, `Interview`) went through the same portal, since neither the tracker nor the URL structurally exposes it.
+- White-labeled ATS (SuccessFactors, UKG, Dayforce, and similar) are **not** detectable from the URL alone — the very vendor family this quirk was confirmed on falls in this bucket. For those, don't guess from the domain: ask the candidate directly which other in-flight rows (`Applied`, `Responded`, `Assessment`, `Interview`) went through the same portal, since neither the tracker nor the URL structurally exposes it.
 
 Once the same-vendor rows are identified (by URL match or candidate confirmation), surface that list and prompt the candidate to spot-check each one via that portal's preview/profile step if one exists. One confirmed silent-truncation case at a vendor raises the prior that it happened elsewhere in-flight through the same vendor too.
 

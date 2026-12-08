@@ -14,10 +14,14 @@ try {
   const greenhouseModule = await import(pathToFileURL(join(ROOT, 'providers/greenhouse.mjs')).href);
   const greenhouse = greenhouseModule.default;
 <<<<<<< HEAD
+<<<<<<< HEAD
   const { isWorkModelOnly, officesUrlFor, buildOfficeMap, extractSortedOfficeNames, contentToText } = greenhouseModule;
 =======
   const { isWorkModelOnly, officesUrlFor, buildOfficeMap } = greenhouseModule;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const { isWorkModelOnly, officesUrlFor, buildOfficeMap, contentToText } = greenhouseModule;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (greenhouse.id === 'greenhouse') pass('greenhouse.id is "greenhouse"');
   else fail(`greenhouse.id is ${JSON.stringify(greenhouse.id)}`);
@@ -74,6 +78,7 @@ try {
     fail('greenhouse.detect() must not read ?for= from a non-Greenhouse URL');
   }
 
+<<<<<<< HEAD
   // The same for a path slug. The job-boards slug was a regex over the raw
   // string, so a careers_url that only MENTIONED a board (a redirect wrapper,
   // a path segment on another site) scanned othercorp's board under this
@@ -89,6 +94,8 @@ try {
     fail(`greenhouse.detect() resolved a board from another site's URL: ${JSON.stringify(mentions)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // detect() — legacy boards[.eu].greenhouse.io host. It still 301s to
   // job-boards[.eu] with the same slug, so an entry written in that form must
   // resolve instead of being silently skipped as "no provider matched".
@@ -295,6 +302,7 @@ try {
     pass('greenhouse.fetch() does not leak the raw content field into the normalized job');
   else fail('greenhouse.fetch() leaked raw content');
 
+<<<<<<< HEAD
   // No cap. The visa line usually closes a JD, and most Greenhouse bodies run
   // past 4,000 characters, so a cut there hid it from visa_filter.
   const visaLine = 'Visa sponsorship is not offered for this role.';
@@ -305,6 +313,17 @@ try {
   if (longBody[0]?.description?.length > 5000 && longBody[0].description.endsWith(visaLine))
     pass('greenhouse.fetch() keeps the whole stripped description, including a visa line past 4000 chars');
   else fail(`greenhouse.fetch() description length = ${longBody[0]?.description?.length}, ends with visa line = ${longBody[0]?.description?.endsWith(visaLine)}`);
+=======
+  // Cap: a full JD body is ~10 KB of HTML; the stripped text is sliced so scan
+  // payloads stay sane (same rationale as alibaba's 4000-char cap).
+  const longBody = await greenhouse.fetch(
+    { name: 'Acme', careers_url: 'https://job-boards.greenhouse.io/acme' },
+    { fetchJson: async () => ({ jobs: [{ id: 9, title: 'Long', absolute_url: 'https://job-boards.greenhouse.io/acme/jobs/9', content: '&lt;p&gt;' + 'x'.repeat(5000) + '&lt;/p&gt;' }] }) },
+  );
+  if (longBody[0]?.description?.length === 4000 && /^x+$/.test(longBody[0].description))
+    pass('greenhouse.fetch() caps the stripped description at 4000 chars');
+  else fail(`greenhouse.fetch() capped length = ${longBody[0]?.description?.length}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Unit: contentToText contract on the shapes the API can produce.
   if (contentToText(null) === '' && contentToText(undefined) === '' && contentToText(42) === '' && contentToText('') === '')
@@ -614,6 +633,7 @@ try {
   else fail(`greenhouse.fetch() enriched row 2 location = ${JSON.stringify(enriched[2]?.location)}`);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (JSON.stringify(enriched[0]?.locations) === JSON.stringify(['Austin, TX'])
       && JSON.stringify(enriched[1]?.locations) === JSON.stringify(['Austin, TX', 'Seattle, WA'])
       && !('locations' in enriched[2]))
@@ -645,6 +665,8 @@ try {
     fail(`greenhouse.fetch() hybrid fallback remote = location: ${JSON.stringify(hybridFallbackJob?.location)}, locations: ${JSON.stringify(hybridFallbackJob?.locations)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Order stability (#3750). The folded city list must not inherit the order
   // Greenhouse happened to return its offices in: that order is not promised to
   // be stable, and this string is what lands in scan-history.tsv AND what
@@ -662,20 +684,29 @@ try {
   const [reversed] = await greenhouse.fetch(
     { name: 'Cloudflare', careers_url: 'https://job-boards.greenhouse.io/cloudflare' },
     {
+<<<<<<< HEAD
       fetchJson: async (url) => {
         if (url.includes('content=true')) throw tooLargeErr();
         return url.endsWith('/offices') ? reversedOffices : {
           jobs: [{ id: 202, title: 'Staff SWE', absolute_url: 'https://job-boards.greenhouse.io/cloudflare/jobs/202', location: { name: 'Distributed; Hybrid' } }],
         };
       },
+=======
+      fetchJson: async (url) => (url.endsWith('/offices') ? reversedOffices : {
+        jobs: [{ id: 202, title: 'Staff SWE', absolute_url: 'https://job-boards.greenhouse.io/cloudflare/jobs/202', location: { name: 'Distributed; Hybrid' } }],
+      }),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     },
   );
   if (reversed?.location === 'Distributed; Hybrid · Austin, TX · Seattle, WA')
     pass('greenhouse.fetch() sorts the folded offices, so /offices ordering cannot rewrite the location');
   else fail(`greenhouse.fetch() office order leaked into the location: ${JSON.stringify(reversed?.location)}`);
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Cost guard: a board that already reports cities must not pay for /offices.
   const geoRequests = [];
   await greenhouse.fetch(

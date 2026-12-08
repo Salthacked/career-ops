@@ -2,9 +2,13 @@
 /** @typedef {import('./_types.js').Provider} Provider */
 import { decodeEntities } from './_html-entities.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { sleep } from './_http.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { sleep } from './_http.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Rheinmetall provider — single-company (like ibm.mjs / dassault.mjs). The
 // public vacancy list at https://www.rheinmetall.com/{lang}/career/vacancies is
@@ -47,12 +51,21 @@ export function resolveListUrl(entry) {
   if (!raw) return null;
   try {
     const u = new URL(raw);
+<<<<<<< HEAD
     if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password || u.port) return null;
     const host = u.hostname.replace(/\.+$/, '').toLowerCase();
     if (host !== 'rheinmetall.com' && !host.endsWith('.rheinmetall.com')) return null;
     // The apex 301s to www and http 301s to https (same registrable domain). Pin
     // both here so the transport's redirect:'error' never refuses a URL detect() accepts.
     u.hostname = host === 'rheinmetall.com' ? 'www.rheinmetall.com' : host;
+=======
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    const host = u.host.toLowerCase();
+    if (host !== 'rheinmetall.com' && !host.endsWith('.rheinmetall.com')) return null;
+    // The apex 301s to www and http 301s to https (same registrable domain). Pin
+    // both here so the transport's redirect:'error' never refuses a URL detect() accepts.
+    if (host === 'rheinmetall.com') u.host = 'www.rheinmetall.com';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     u.protocol = 'https:';
     if (/\/career\/vacancies\/?$/.test(u.pathname)) return `${u.origin}${u.pathname.replace(/\/$/, '')}`;
     // Any other rheinmetall.com URL (e.g. the branded career hub) → EN default.
@@ -127,8 +140,12 @@ export default {
     const origin = new URL(listUrl).origin;
     const company = typeof entry?.name === 'string' ? entry.name : '';
 
+<<<<<<< HEAD
     const probeCap = Number.isInteger(ctx?.maxPages) && ctx.maxPages > 0 ? ctx.maxPages : Infinity;
     const maxPages = Math.min(resolveMaxPages(entry), probeCap);
+=======
+    const maxPages = resolveMaxPages(entry);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const jobs = [];
     const seen = new Set();
 

@@ -270,18 +270,30 @@ test('direct API rejects accessors without reading them and rejects hidden unkno
 
 test('CLI help, computation and validation accept inline JSON', () => {
   const help = runCli('--help');
+<<<<<<< HEAD
   assert.equal(help.status, 0, describeSpawn(help));
+=======
+  assert.equal(help.status, 0, help.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(help.stdout, /usage:/i);
   assert.match(help.stdout, /--validate/);
 
   const input = { url: POSTING_URL, strong: STRONG };
   const compute = runCli(JSON.stringify(input));
+<<<<<<< HEAD
   assert.equal(compute.status, 0, describeSpawn(compute));
+=======
+  assert.equal(compute.status, 0, compute.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const record = JSON.parse(compute.stdout);
   assert.deepEqual(record, computeListingFingerprint(input));
 
   const validate = runCli('--validate', JSON.stringify(record));
+<<<<<<< HEAD
   assert.equal(validate.status, 0, describeSpawn(validate));
+=======
+  assert.equal(validate.status, 0, validate.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.deepEqual(JSON.parse(validate.stdout), { valid: true, errors: [] });
 });
 

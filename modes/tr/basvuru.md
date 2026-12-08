@@ -25,7 +25,11 @@ Formu gönderme. Submit, Send veya Apply düğmesinden önce dur. Ancak aday for
 1. TESPİT ET      → Aktif sekmeyi oku (ekran görüntüsü / URL / sayfa başlığı)
 2. TANI KOY       → Sayfadan şirket adını ve rolü çıkar
 3. RAPORU BUL     → reports/ klasöründe bu ilana ait raporu ara
+<<<<<<< HEAD
 4. YÜKLE          → Tam raporu oku (önceki değerlendirme + varsa Blok H / `## Application Answers`), **Posting identity** doğrulandıktan sonra
+=======
+4. YÜKLE          → Tam raporu oku (önceki değerlendirme + varsa Blok H / `## Application Answers`)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 5. KARŞILAŞTIR    → Ekrandaki rol raporla eşleşiyor mu? Farklıysa adayı uyar
 6. FORMU ANALİZ ET → Görünen tüm alanları ve soruları tespit et
 7. YANIT ÜRET     → Her alan için kişiselleştirilmiş yanıt oluştur
@@ -45,7 +49,11 @@ Formu gönderme. Submit, Send veya Apply düğmesinden önce dur. Ancak aday for
 
 1. Sayfadan şirket adını ve rol başlığını çıkar
 2. `reports/` klasöründe şirket adına göre Grep yap (büyük/küçük harf duyarsız)
+<<<<<<< HEAD
 3. Eşleşme bulunursa → eşleşen her raporun yalnızca başlığını oku (şirket, rol, `**URL:**`) ve URL'si veya req ID'si bu ilan olanı seç; belirsizse adaya sor. Tam raporu ve 4. maddeyi ancak **Posting identity** doğrulandıktan sonra yükle (`modes/apply.md` → Step 5); başka bir ilan için yüklemeden **Evaluate as new** veya **Draft without saving**'e geç
+=======
+3. Eşleşme bulunursa → tam raporu yükle
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 4. Blok H (taslak yanıtlar) veya `## Application Answers` varsa → önceki yanıtları temel olarak al
 5. Eşleşme bulunamazsa → adayı bilgilendirip hızlı auto-pipeline öner
 

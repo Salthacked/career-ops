@@ -22,15 +22,23 @@ import { chmodSync, existsSync, lstatSync, readFileSync, readlinkSync, realpathS
 import { fileURLToPath } from 'url';
 import * as yaml from 'js-yaml';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { hasYamlContent, loadYaml } from './lib/yaml-document.mjs';
 import { validateFlags, flagValue } from './lib/cli-flags.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { hasYamlContent, loadYaml } from './lib/yaml-document.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 import {
   discoverPlugins, pluginRoots, loadPluginConfig, pluginStatus,
   runHook, filterResultsForId, loadDotenvOnce, HOOK_KINDS, loadSkill, resolveSuccessorIds,
+<<<<<<< HEAD
   warnConfigLeftInCodeRoot, ID_RE, pluginSource,
+=======
+  warnConfigLeftInCodeRoot, ID_RE,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } from './plugins/_engine.mjs';
 import { loadRegistry, findInRegistry, classifySource, sourceBadge, successorFor } from './plugins/_registry.mjs';
 import { readLock, readLockForUpdate, writeLockEntry, removeLockEntry, hashPluginTree, consentSurface } from './plugins/_lock.mjs';
@@ -38,23 +46,34 @@ import { installFromRepo, scaffoldNew, parseRepoArg } from './plugin-install.mjs
 import { appendToPipeline, appendToScanHistory, PORTALS_PATH } from './scan.mjs';
 import { createAdmissionGate, formatSkipCounts } from './lib/admission-gate.mjs';
 import { localToday } from './lib/local-today.mjs';
+<<<<<<< HEAD
 import { canonicalJobKey } from './url-key.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
 import { resolveColumns, parseTrackerRow, isHeaderRow, isSeparatorRow } from './tracker-parse.mjs';
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
+=======
+import { postingKey } from './url-key.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
+import { resolveColumns, parseTrackerRow, isHeaderRow, isSeparatorRow } from './tracker-parse.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
 // The same read resolution as set-status.mjs and every other tracker reader:
 // CAREER_OPS_TRACKER, then data/applications.md, then the legacy root copy.
 const APPLICATIONS_PATH = resolveTrackerPath(DATA_ROOT);
+<<<<<<< HEAD
 // The same resolution as scan.mjs's PIPELINE_PATH, so the CAREER_OPS_PIPELINE
 // lane is honored by the de-dup read, the export snapshot, the write and the
 // log line alike (#6353). Passed to appendToPipeline() explicitly rather than
 // left to its default, so all four always agree on one file.
 const PIPELINE_PATH = process.env.CAREER_OPS_PIPELINE || path.join(DATA_ROOT, 'data', 'pipeline.md');
 const PIPELINE_LABEL = process.env.CAREER_OPS_PIPELINE ? PIPELINE_PATH : 'data/pipeline.md';
+=======
+const PIPELINE_PATH = path.join(DATA_ROOT, 'data', 'pipeline.md');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // A misbehaving plugin's stray rejection should be attributed and not silently
 // crash the host (the engine's per-hook try/catch handles the common case; this
@@ -136,9 +155,15 @@ function loadPortalsConfig() {
 
 /** Jobs whose posting is not in the pipeline yet, one per posting. */
 export function newPipelineJobs(found, pipelineUrls) {
+<<<<<<< HEAD
   const seen = new Set([...pipelineUrls].map((url) => canonicalJobKey(url) || url));
   return found.filter((j) => {
     const key = canonicalJobKey(j.url) || j.url;
+=======
+  const seen = new Set([...pipelineUrls].map(postingKey));
+  return found.filter((j) => {
+    const key = postingKey(j.url) || j.url;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -157,7 +182,11 @@ export function newPipelineJobs(found, pipelineUrls) {
  * interview events titled "Interview with Acme") would lose every row to a
  * title filter written for job titles, so they skip those filters.
  *
+<<<<<<< HEAD
  * @param {Array<object>} found - Hook results, validated before admission.
+=======
+ * @param {Array<object>} found - Sanitized hook results.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {object} options
  * @param {string} options.id - Plugin id, recorded as the posting's source.
  * @param {boolean} [options.jobPostings] - The manifest's jobPostings flag.
@@ -166,17 +195,24 @@ export function newPipelineJobs(found, pipelineUrls) {
  * @param {object} [options.gateOptions] - Overrides for createAdmissionGate (tests).
  */
 export function admitPluginJobs(found, { id, jobPostings = false, pipelineUrls = new Set(), config = {}, gateOptions = {} }) {
+<<<<<<< HEAD
   found = found.map(sanitizeJob).filter(Boolean);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const discoveryFilters = jobPostings
     ? { config }
     : { titleFilter: () => true, locationFilter: () => true, blacklist: new Map() };
   const gate = createAdmissionGate({ ...discoveryFilters, ...gateOptions });
+<<<<<<< HEAD
   // Dedup against the pipeline entries the gate still holds as seen. A
   // checked-off entry whose scan-history rows the recheck window released is
   // not one of them, so it comes back through plugin ingest as it does through
   // scan.mjs. A pending entry always is, and with no window every entry is.
   const pinned = new Set([...pipelineUrls].filter((url) => gate.isSeen({ url })));
   const { admitted } = gate.partition(newPipelineJobs(found, pinned).map(j => ({ ...j, source: `plugin:${id}` })));
+=======
+  const { admitted } = gate.partition(newPipelineJobs(found, pipelineUrls).map(j => ({ ...j, source: `plugin:${id}` })));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return { jobs: admitted, counts: gate.counts };
 }
 
@@ -196,6 +232,7 @@ function buildSnapshot() {
 }
 
 async function cmdList() {
+<<<<<<< HEAD
   const problem = readPluginConfigListError(DATA_ROOT);
   if (problem) {
     console.error(problem);
@@ -206,6 +243,13 @@ async function cmdList() {
   await loadDotenvOnce(DATA_ROOT);
   const overridden = resolveSuccessorIds(ROOT, DATA_ROOT); // ids where an installed successor is active
   const manifests = discoverPlugins(pluginRoots(ROOT, DATA_ROOT), overridden);
+=======
+  warnConfigLeftInCodeRoot(ROOT, DATA_ROOT);
+  const cfg = await loadPluginConfig(DATA_ROOT);
+  await loadDotenvOnce(DATA_ROOT);
+  const overridden = resolveSuccessorIds(ROOT); // ids where an installed successor is active
+  const manifests = discoverPlugins(pluginRoots(ROOT), overridden);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (manifests.length === 0) {
     console.log('No plugins discovered. Bundled plugins live in plugins/; your own in plugins.local/.');
     return;
@@ -241,12 +285,17 @@ async function cmdRun(args) {
 
   warnConfigLeftInCodeRoot(ROOT, DATA_ROOT);
   const cfg = await loadPluginConfig(DATA_ROOT);
+<<<<<<< HEAD
   const resolved = resolvePluginArg(token);
   if (!resolved.manifest) { console.error(resolved.message); process.exit(1); }
   const manifest = resolved.manifest;
   // Config keys, lock entries, and hook dispatch use the manifest id. The
   // token may be the longer registry name (`career-ops-plugin-<id>`).
   const id = manifest.id;
+=======
+  const manifest = discoverPlugins(pluginRoots(ROOT), resolveSuccessorIds(ROOT)).find(m => m.id === id);
+  if (!manifest) { console.error(`Unknown plugin "${id}". Run \`node plugins.mjs list\`.`); process.exit(1); }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Provider hooks ride scan, never this CLI.
   const runnable = manifest.hooks.filter(h => h !== 'provider');
@@ -276,6 +325,7 @@ async function cmdRun(args) {
   if (hook === 'ingest' || hook === 'search') {
     const payload = hook === 'search' ? positional.slice(hookArgStart).join(' ') : undefined;
     if (hook === 'search' && !payload) { console.error(`search needs a query: node plugins.mjs run ${id} search "<query>"`); process.exit(1); }
+<<<<<<< HEAD
     const admissionOptions = {
       id,
       jobPostings: manifest.jobPostings,
@@ -306,15 +356,35 @@ async function cmdRun(args) {
 <<<<<<< HEAD
     if (jobs.length) {
       await appendToPipeline(jobs, { pipelinePath: PIPELINE_PATH });
+=======
+    const results = filterResultsForId(await runHook(hook, payload, { root: ROOT, dataRoot: DATA_ROOT, dryRun, pluginId: id }), id);
+    const found = results.filter(r => r.ok && Array.isArray(r.result)).flatMap(r => r.result).map(sanitizeJob).filter(Boolean);
+    const { jobs, counts } = admitPluginJobs(found, {
+      id,
+      jobPostings: manifest.jobPostings,
+      pipelineUrls: existingPipelineUrls(),
+      config: manifest.jobPostings ? loadPortalsConfig() : {},
+    });
+    const skipped = formatSkipCounts(counts);
+    console.log(`${id} ${hook}: ${found.length} found, ${jobs.length} new${skipped ? ` (skipped: ${skipped})` : ''}.`);
+    if (dryRun) { jobs.slice(0, 20).forEach(j => console.log(`  • ${j.title} — ${j.url}`)); console.log('(--dry-run: pipeline not written)'); return; }
+    if (jobs.length) {
+      await appendToPipeline(jobs);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // Recorded so the next ingest, and every scanner, sees these as known.
       // Only postings: an interview event in scan-history would read as a
       // scanned job everywhere scan-history is counted.
       if (manifest.jobPostings) await appendToScanHistory(jobs, localToday(), 'added');
+<<<<<<< HEAD
       console.log(`→ Appended ${jobs.length} to ${PIPELINE_LABEL}. Run /career-ops pipeline to evaluate.`);
     }
 =======
     if (jobs.length) { await appendToPipeline(jobs); console.log(`→ Appended ${jobs.length} to data/pipeline.md. Run /career-ops pipeline to evaluate.`); }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      console.log(`→ Appended ${jobs.length} to data/pipeline.md. Run /career-ops pipeline to evaluate.`);
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return;
   }
 
@@ -326,8 +396,11 @@ async function cmdRun(args) {
     const rowCount = snapshot.applications.length;
     const timeoutMs = Math.min(120_000, Math.max(15_000, rowCount * 3_000));
     const results = filterResultsForId(await runHook('export', snapshot, { root: ROOT, dataRoot: DATA_ROOT, dryRun, timeoutMs, pluginId: id }), id);
+<<<<<<< HEAD
     exitIfPluginDidNotRun(results, id, 'export');
     let failed = false;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     for (const r of results) {
       // A dry run's count is what would be pushed: nothing left the machine.
       if (r.ok) console.log(dryRun
@@ -345,6 +418,7 @@ async function cmdRun(args) {
   if (hook === 'notify') {
     const message = positional.slice(hookArgStart).join(' ') || '(career-ops notification)';
     const results = filterResultsForId(await runHook('notify', { message }, { root: ROOT, dataRoot: DATA_ROOT, dryRun, pluginId: id }), id);
+<<<<<<< HEAD
     exitIfPluginDidNotRun(results, id, 'notify');
     let failed = false;
     for (const r of results) {
@@ -355,6 +429,9 @@ async function cmdRun(args) {
       }
     }
     if (failed) process.exit(1);
+=======
+    for (const r of results) console.log(r.ok ? `${r.id} notify: sent.` : `${r.id} notify: failed — ${r.error}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return;
   }
 }
@@ -479,10 +556,57 @@ function readPluginConfigListError(root) {
   return pluginConfigListError(raw, rel);
 }
 
+/**
+ * Parse an existing config/plugins.yml into the object setEnabled merges into.
+ *
+ * Split out and exported so the guard below is testable without driving the CLI
+ * at a real config file.
+ *
+ * THROWS rather than returning {} when the file will not parse. setEnabled's
+ * contract is "merging (never clobbering the user's other plugins or non-secret
+ * settings)", and a merge is only a merge if the read succeeded: a swallowed
+ * parse error left cfg as {}, and the write put that empty object back over the
+ * file. Every other plugin's enabled state and settings went with it, including
+ * any non-secret value stored there, and nothing was printed.
+ *
+ * The trigger is a YAML typo — the most likely reason a hand-edited config does
+ * not parse, and precisely when the file is most in need of not being replaced.
+ * config/plugins.yml is a USER path in update-system.mjs, so there is no copy to
+ * restore from.
+ *
+ * @param {string|null} raw - File contents, or null when the file does not exist.
+ * @param {string} file - Path, for the error message only.
+ * @returns {object} Parsed config; {} for an absent file.
+ */
+export function parsePluginConfig(raw, file) {
+  // Absent is not unreadable: no file means a first enable, which is the whole
+  // point of the function. Only an existing-but-unparseable file is a refusal.
+  if (raw == null) return {};
+  // An empty or comment-only file is "no config yet", not a corrupt one.
+  if (!hasYamlContent(raw)) return {};
+  let cfg;
+  try {
+    cfg = loadYaml(raw);
+  } catch (err) {
+    throw new Error(
+      `${file} is not valid YAML (${String(err.message).split('\n')[0]}) — refusing to overwrite it. `
+      + 'Fix the file and re-run; nothing was changed.',
+    );
+  }
+  if (cfg == null) return {};   // empty file: same as absent
+  // A scalar or a list parses cleanly and is still not a config. Spreading one
+  // below would discard it just as silently as the empty object did.
+  if (typeof cfg !== 'object' || Array.isArray(cfg)) {
+    throw new Error(`${file} does not contain a YAML mapping — refusing to overwrite it. Nothing was changed.`);
+  }
+  return cfg;
+}
+
 // Write enabled:true/false into config/plugins.yml, merging (never clobbering
 // the user's other plugins or non-secret settings).
 export function setPluginEnabled(root, id, on, settings) {
   const file = path.join(root, 'config', 'plugins.yml');
+<<<<<<< HEAD
   // existsSync is false for ELOOP and EACCES as well as a missing file.
   // Read the path and keep every error except ENOENT, so a long symlink
   // chain is not replaced with an empty configuration.
@@ -493,10 +617,14 @@ export function setPluginEnabled(root, id, on, settings) {
     if (err?.code !== 'ENOENT') throw err;
   }
   const cfg = parsePluginConfig(raw, file);
+=======
+  const cfg = parsePluginConfig(existsSync(file) ? readFileSync(file, 'utf8') : null, file);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!cfg.plugins || typeof cfg.plugins !== 'object') cfg.plugins = {};
   const prev = (cfg.plugins[id] && typeof cfg.plugins[id] === 'object') ? cfg.plugins[id] : {};
   cfg.plugins[id] = { ...prev, ...(settings || {}), enabled: on };
   mkdirSync(path.join(root, 'config'), { recursive: true });
+<<<<<<< HEAD
   const text = '# career-ops plugin activation — see config/plugins.example.yml\n' + yaml.dump(cfg);
   // Node's default mode is 0o666, and the mode passed to writeFileSync is
   // still narrowed by the umask. chmod restores the exact bits, so a 0640
@@ -636,6 +764,11 @@ function resolveLinkTarget(parentDir, link, expanding = new Set(), intermediate 
   throw Object.assign(new Error(`directory: ${current}`), { code: 'EISDIR' });
 }
 
+=======
+  writeFileSync(file, '# career-ops plugin activation — see config/plugins.example.yml\n' + yaml.dump(cfg), 'utf8');
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const setEnabled = (id, on, settings) => setPluginEnabled(DATA_ROOT, id, on, settings);
 
 // The capability card a user must consent to before a plugin runs.
@@ -743,6 +876,7 @@ function cmdTrust(args) {
 }
 
 function cmdRemove(args) {
+<<<<<<< HEAD
   const token = args[0];
   if (!token) { console.error('Usage: node plugins.mjs remove <id>'); process.exit(1); }
   // The raw token reaches path.join before any name lookup. path.join
@@ -811,6 +945,18 @@ function cmdRemove(args) {
     console.error(`✗ could not delete ${hidden}: ${err.message}\n  The plugin is already unloadable and unpinned; fix the folder and run remove again.`);
     process.exit(1);
   }
+=======
+  const id = args[0];
+  if (!id) { console.error('Usage: node plugins.mjs remove <id>'); process.exit(1); }
+  // Ids reach path.join(ROOT, 'plugins.local', id) → rmSync recursive below;
+  // path.join normalizes `..`, so an unvalidated id escapes plugins.local
+  // (remove .. would take the checkout root with it). Same shape the engine
+  // already enforces for manifest ids (_engine.mjs ID_RE).
+  if (!ID_RE.test(id)) { console.error(`✗ Invalid plugin id ${JSON.stringify(id)} (need ^[a-z0-9][a-z0-9-]*$)`); process.exit(1); }
+  const dir = path.join(ROOT, 'plugins.local', id);
+  if (existsSync(dir)) rmSync(dir, { recursive: true, force: true });
+  removeLockEntry(ROOT, id);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The files and the lock entry are already gone, so a config problem must not
   // fail the command — but it must not be invisible either. This catch used to
   // swallow nothing worth seeing; now it can catch a real, actionable one, and
@@ -965,7 +1111,11 @@ async function main() {
 
 // Named exports for the test suite — not part of the CLI API.
 export const _testPaths = Object.freeze({ APPLICATIONS_PATH, PIPELINE_PATH });
+<<<<<<< HEAD
 export { buildSnapshot as _testBuildSnapshot, existingPipelineUrls as _testExistingPipelineUrls };
+=======
+export { buildSnapshot as _testBuildSnapshot };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 if (isMainModule(import.meta.url)) {
   main().catch(err => { console.error('Fatal:', err.message); process.exit(1); });

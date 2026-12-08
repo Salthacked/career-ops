@@ -54,6 +54,7 @@ test('generic filler may differ, distinctive tokens may not', () => {
   assert.equal(tier('New York Times', 'The New York Times'), 'strong');
 });
 
+<<<<<<< HEAD
 test('a dotted legal form is the same filler as the plain one (#7171)', () => {
   // The split on punctuation leaves single letters, which were distinctive, so
   // the dotted spelling demoted an exact employer to a weak (hidden) match.
@@ -74,6 +75,8 @@ test('a run of initials that spells no legal form stays as it was', () => {
   assert.equal(tier('Acme X Y', 'Acme'), 'weak');
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('nesting is not identity', () => {
   assert.equal(tier('Epic Systems', 'Epic Games'), 'weak');
   assert.equal(tier('Optimal Blue', 'Blue Cloud Ventures'), 'weak');

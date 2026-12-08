@@ -37,10 +37,16 @@ test('a fresh checkout is told setup is not finished, not that tools are ready',
   const dir = checkout({ withSetup: false });
   try {
     const { status, out } = runDoctor(dir);
+<<<<<<< HEAD
     assert.equal(status, 1, out);
     assert.match(out, /Setup is not finished \(4 files missing: cv\.md, config\/profile\.yml, modes\/_profile\.md, portals\.yml\)/);
     assert.match(out, /onboard-write\.mjs/);
     assert.match(out, /Result: 2 issues found/);
+=======
+    assert.equal(status, 0, out);
+    assert.match(out, /Setup is not finished \(4 files missing: cv\.md, config\/profile\.yml, modes\/_profile\.md, portals\.yml\)/);
+    assert.match(out, /\d+ warning/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.doesNotMatch(out, /Your tools are ready/);
     assert.doesNotMatch(out, /ready to go/);
     assert.doesNotMatch(out, /Personalization files customized/);
@@ -54,7 +60,11 @@ test('a checkout with every setup file still reads as ready', () => {
   try {
     const { status, out } = runDoctor(dir);
     assert.equal(status, 0, out);
+<<<<<<< HEAD
     assert.match(out, /You're ready to go! Open your AI CLI in this folder \(claude, codex, opencode, qwen, agy or grok\)/);
+=======
+    assert.match(out, /You're ready to go! Open your AI CLI in this folder \(claude, codex, gemini, opencode, qwen, agy or grok\)/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.doesNotMatch(out, /setup is not finished/i);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -67,10 +77,16 @@ test('a fresh checkout with a skill-entrypoint stub does not claim tools are rea
     mkdirSync(join(dir, '.claude', 'skills', 'career-ops'), { recursive: true });
     writeFileSync(join(dir, '.claude', 'skills', 'career-ops', 'SKILL.md'), '../../../.agents/skills/career-ops/SKILL.md\n');
     const { status, out } = runDoctor(dir);
+<<<<<<< HEAD
     assert.equal(status, 1, out);
     assert.match(out, /Setup is not finished \(4 files missing:/);
     assert.match(out, /onboard-write\.mjs/);
     assert.match(out, /Result: 2 issues found/);
+=======
+    assert.equal(status, 0, out);
+    assert.match(out, /Setup is not finished \(4 files missing:/);
+    assert.match(out, /\d+ warning/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.doesNotMatch(out, /Your tools are ready/);
     assert.doesNotMatch(out, /ready to go/);
   } finally {
@@ -85,16 +101,23 @@ test('a failing check still reports the missing setup files', () => {
     const { status, out } = runDoctor(dir);
     assert.equal(status, 1, out);
     assert.match(out, /✗ data\/pipeline\.md could not be created/);
+<<<<<<< HEAD
     assert.match(out, /✗ cv\.md not found/);
     assert.match(out, /✗ config\/profile\.yml not found/);
     assert.match(out, /Result: 3 issues found\./);
     assert.match(out, /onboard-write\.mjs/);
     assert.match(out, /Setup is not finished \(4 files missing: cv\.md, config\/profile\.yml, modes\/_profile\.md, portals\.yml\)\./);
     assert.match(out, /Open your AI CLI in the checkout \(claude, codex, opencode, qwen, agy or grok\) and it walks you through setup by chatting\./);
+=======
+    assert.match(out, /Result: 1 issue found\./);
+    assert.match(out, /Setup is not finished \(4 files missing: cv\.md, config\/profile\.yml, modes\/_profile\.md, portals\.yml\)\./);
+    assert.match(out, /Open your AI CLI in this folder \(claude, codex, gemini, opencode, qwen, agy or grok\) and it walks you through setup by chatting\./);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+<<<<<<< HEAD
 
 test('a missing cv.md exits non-zero and points at creating cv.md, not onboard-write', () => {
   const dir = checkout({ withSetup: true });
@@ -207,3 +230,5 @@ test('the onboard command quotes the script path and a data root that contains a
     rmSync(parent, { recursive: true, force: true });
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -80,6 +80,7 @@ The area owners at the bottom of `CODEOWNERS` (`tests/`, `dashboard/`, `provider
 ### Claiming a good first issue
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 Comment `/assign` on any [`good first issue`](https://github.com/career-ops-hq/career-ops/contribute) and it's yours: no waiting for a maintainer. How it stays fair:
 
 - **Claims free up on their own.** After 7 quiet days (with a friendly ping at day 3) the issue goes back to the window, so nothing stays stuck. `/extend` restarts the clock, no questions asked; `/unassign` lets go cleanly. An open PR always pauses the clock.
@@ -90,6 +91,12 @@ Comment `/assign` on any [`good first issue`](https://github.com/santifer/career
 - **Claims free up on their own.** After 7 quiet days (with a friendly ping at day 3) the issue goes back to the window, so nothing stays stuck. `/extend` restarts the clock, no questions asked; `/unassign` lets go cleanly. An open PR always pauses the clock.
 - **Reserved for newcomers.** Good-first-issues are for contributors with fewer than 3 merged PRs here (`first-timers-only` means exactly that: your very first), one at a time, so a first-time contributor always has a way in. Past that stage? [`help wanted`](https://github.com/santifer/career-ops/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) is your board.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Comment `/assign` on any [`good first issue`](https://github.com/career-ops-hq/career-ops/contribute) and it's yours: no waiting for a maintainer. How it stays fair:
+
+- **Claims free up on their own.** After 7 quiet days (with a friendly ping at day 3) the issue goes back to the window, so nothing stays stuck. `/extend` restarts the clock, no questions asked; `/unassign` lets go cleanly. An open PR always pauses the clock.
+- **Reserved for newcomers.** Good-first-issues are for contributors with fewer than 3 merged PRs here (`first-timers-only` means exactly that: your very first), one at a time, so a first-time contributor always has a way in. Past that stage? [`help wanted`](https://github.com/career-ops-hq/career-ops/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) is your board.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **No claim needed to contribute.** A PR straight onto any unassigned issue is always welcome.
 
 ## The contribution ladder
@@ -137,6 +144,9 @@ career-ops core is **local-first and human-in-the-loop** by design — it runs o
 Rule of thumb before you build: **provider modules, languages, CLI support, modes on the core path, dashboard, docs and fixes → the core.** Bigger centralized or automation ideas (a hosted layer, auto-apply, scraping infrastructure) → **start in that discussion**, so we can route them together instead of a large PR that can't merge.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### First-party and official surfaces
 
 Two words in this document mean different things.
@@ -149,8 +159,11 @@ The opt-in shared listings layer is first-party and free: nobody pays to appear 
 
 **Parity.** Anyone can self-host this code with their own AI provider. A hosted service may offer less than the open core does, and often will: a local install can run plugins, reach your own files, and use the model you choose. What a hosted service may not do is offer **more**. Nothing reaches a hosted user that a self-hosting user cannot reach. Convenience is not a feature: paying for inference so you do not have to is a service, not a capability. If an outside contract would ever force an exception, it is stated here before it ships, not after.
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### What belongs in core (the parallel-feature test)
 
 career-ops says yes to a lot: providers, languages, CLI support, fixes. Where we are deliberately picky is **parallel features**: things adjacent to the job-search path that would each be useful on their own. Every merged feature is a promise to maintain it forever (docs, tests, agent context, upgrade paths), so "is it well built?" is not the bar. Before proposing one, run it through the four questions we use ourselves:
@@ -171,6 +184,7 @@ career-ops reads job listings from public sources: ATSes, job boards, company ca
 2. **Canonical URL.** Each listing carries the shortest verifiable path to the employer the source exposes (the ATS or direct application URL when available). The source's own page may travel as secondary attribution.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 3. **Paid placement doesn't reach the candidate.** Promoted content cannot buy position in career-ops. In the local core, ranking happens on each user's machine. When a user opts into the shared listings layer, scoring happens on the server, because scoring one CV against millions of listings is not work a laptop can do: the client sends a vector derived from the user's CV, never the CV itself, and the server returns listings with their scores. What is sent is stated at the moment of the opt-in. The scoring function is published and deterministic, so anyone can recompute a score and check it. Providers traverse their source's complete inventory, and the maintainer audits sources for response bias (API totals vs site totals, page distribution). career-ops itself carries no sponsored placements of any kind. This is manifesto right 8, "Your agent works for you. Not for a platform, not for an employer," enforced at the data layer.
 
 4. **Indexing is not endorsement, and distribution is not owed.** Presence in the registry places listings in front of the installed base (as of August 2026, a single network's launch post drove 15,626 unique machines to clone the repo in a day). Real, measurable, channel-dependent, and no source is owed placement, traffic, or permanence. Sources are listed with their operator declared. The operator is whoever decides that the listings are in the registry and benefits from their being there, not the software that hosts them: a company whose job board runs on an applicant tracking system is the operator of that board, and the system is not; a job board or a talent network is the operator of everything it lists. No single operator may exceed 40% of the registry. The cap exists so that no one who benefits from being listed can fill the registry. The share of each hosting system is published as well: it says how much the registry depends on one system, and it carries no cap while the registry is being filled. Both figures are published, with their date, on the status page of the shared listings layer from the day that layer is running. Sponsoring the project changes neither count. If this definition changes, the change is published here with its date and the reason. The project's own aggregation layer is not a source and does not count toward this cap (see rule 5).
@@ -190,15 +204,24 @@ To see how the rules have actually been applied, read the [Source Indexing Log](
 To propose a source (yours or anyone's): [open a source proposal](https://github.com/career-ops-hq/career-ops/issues/new?template=source-proposal.yml) walking through these six rules. A direct PR with the provider is welcome too: the same six rules apply before merge. Operator declarations are verified out-of-band before listing — a contact reachable at the source's own domain, or equivalent proof of domain control. Operators proposing their own board are welcome — that's what rule-based gates are for.
 =======
 3. **Paid placement doesn't reach the candidate.** Promoted content cannot buy position in career-ops: ranking happens on each user's machine, providers traverse their source's complete inventory, and the maintainer audits sources for response bias (API totals vs site totals, page distribution). career-ops itself carries no sponsored placements of any kind. This is manifesto right 8 — *"Your agent works for you. Not for a platform, not for an employer."* — enforced at the data layer.
+=======
+3. **Paid placement doesn't reach the candidate.** Promoted content cannot buy position in career-ops. In the local core, ranking happens on each user's machine. When a user opts into the shared listings layer, scoring happens on the server, because scoring one CV against millions of listings is not work a laptop can do: the client sends a vector derived from the user's CV, never the CV itself, and the server returns listings with their scores. What is sent is stated at the moment of the opt-in. The scoring function is published and deterministic, so anyone can recompute a score and check it. Providers traverse their source's complete inventory, and the maintainer audits sources for response bias (API totals vs site totals, page distribution). career-ops itself carries no sponsored placements of any kind. This is manifesto right 8, "Your agent works for you. Not for a platform, not for an employer," enforced at the data layer.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-4. **Indexing is not endorsement, and distribution is not owed.** Presence in the registry places listings in front of the installed base (as of August 2026, a single network's launch post drove 15,626 unique machines to clone the repo in a day). Real, measurable, channel-dependent — and no source is owed placement, traffic, or permanence. Sources are listed with their operator declared, and no single source may exceed 40% of the registry.
+4. **Indexing is not endorsement, and distribution is not owed.** Presence in the registry places listings in front of the installed base (as of August 2026, a single network's launch post drove 15,626 unique machines to clone the repo in a day). Real, measurable, channel-dependent — and no source is owed placement, traffic, or permanence. Sources are listed with their operator declared, and no single source may exceed 40% of the registry. The project's own aggregation layer is not a source and does not count toward this cap (see rule 5).
 
-5. **The aggregation layer belongs to the project.** A provider reads its own source. Cross-source aggregation, ranking, matching and the registry live in core and are never delegated to a source.
+5. **The aggregation layer belongs to the project.** A provider reads its own source. Cross-source aggregation, ranking, matching and the registry are the project's own and are never delegated to a source. They are first-party wherever they run: on your machine in the local core, or in the opt-in shared layer the project governs (see "First-party and official surfaces").
+
+6. **The source's own `robots.txt`.** Checked before a provider is written, and read the way a crawler reads it: per path, under the group that binds career-ops's own client (`User-agent: *`, or a token the scanner actually sends). A `Disallow` counts only when it covers a path the provider would fetch — a rule on `/api`, `/data`, a subscribe form or any route the parser never requests is not an obstacle (precedent: ITviec, CareerViet, both carrying disallows they route around). A `Disallow` that does cover the listing paths the provider needs is a stop: the source is not indexed, and the finding goes in the [Evaluated, not supported](docs/SUPPORTED_JOB_BOARDS.md#evaluated-not-supported) table (precedent: Lagou — `Disallow: /*?*` under `User-agent: *`, and every usable request carries a query string). A `robots.txt` rule scoped to a named AI or agent crawler (`ClaudeBot`, `anthropic-ai`, `Claude-Web`, a generic managed AI-bot block) does **not** name this client — the scanner is a distinct, bounded, `career-ops`-identified fetcher, not that crawler — but a scan can still be the first step toward a model reading the posting in a later `pipeline` / `triage` run. Whether the operator's intent reaches it is therefore a maintainer decision on a [source proposal](https://github.com/career-ops-hq/career-ops/issues/new?template=source-proposal.yml), not something the rule settles by itself. Anything ambiguous takes the same route.
 
 To see how the rules have actually been applied, read the [Source Indexing Log](docs/SOURCE_INDEXING_LOG.md): one entry per listed source, with what was checked and how.
 
+<<<<<<< HEAD
 To propose a source (yours or anyone's): [open a source proposal](https://github.com/santifer/career-ops/issues/new?template=source-proposal.yml) walking through these five rules. A direct PR with the provider is welcome too: the same five rules apply before merge. Operator declarations are verified out-of-band before listing — a contact reachable at the source's own domain, or equivalent proof of domain control. Operators proposing their own board are welcome — that's what rule-based gates are for.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+To propose a source (yours or anyone's): [open a source proposal](https://github.com/career-ops-hq/career-ops/issues/new?template=source-proposal.yml) walking through these six rules. A direct PR with the provider is welcome too: the same six rules apply before merge. Operator declarations are verified out-of-band before listing — a contact reachable at the source's own domain, or equivalent proof of domain control. Operators proposing their own board are welcome — that's what rule-based gates are for.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Guidelines
 
@@ -216,17 +239,23 @@ To propose a source (yours or anyone's): [open a source proposal](https://github
 - **PRs that add external API dependencies** without prior discussion in an issue.
 - **Feature PRs against bundled plugins** (`plugins/apify`, `plugins/gmail`, `plugins/notion`). Bundled plugins are stable *reference seeds* — to extend one, publish your own `career-ops-plugin-<id>` and we'll register it as the maintained successor that takes precedence once installed (see [docs/PLUGINS.md](docs/PLUGINS.md)). Bundled plugins only take security/compat fixes.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **PRs that add centralized or hosted infrastructure to the core** (proxies, aggregation services, shared Workers). That's the separate opt-in service, not the open-core — bring it to the [direction discussion](https://github.com/career-ops-hq/career-ops/discussions/904) first.
 - **Universal aggregation indexes as a dependency** — integrating a single third-party service that unifies listings across many sources into one pipe career-ops reads from. Reading individual boards where employers post is exactly what `providers/` is for and stays welcome; the *unified offers-aggregation layer itself* is first-party, the same boundary that keeps the web experience first-party ([#904](https://github.com/career-ops-hq/career-ops/discussions/904) / [#156](https://github.com/career-ops-hq/career-ops/discussions/156)). This boundary applies to the plugin registry as well as core.
 - **Integrations that send your data to a third-party service** — providers or sync features that require a third-party account or push your CV, pipeline, or notes out to an external service. career-ops is local-first and zero-keys: your job-search data stays on your machine unless you opt into a first-party shared surface, and what leaves is stated at that opt-in. Reading *public* job-listing APIs locally is welcome (that's how the built-in providers work); routing your personal data through someone else's service is not.
 - **Integrations whose primary consumer is a third-party product or service** — a module, contract or adapter whose main caller is someone else's product (a bot, a SaaS, an external orchestrator) belongs in a plugin or a separate project, never in core, even when the code itself is generic. The project's own first-party surfaces are the exception: the official web experience and the opt-in shared service described in [#904](https://github.com/career-ops-hq/career-ops/discussions/904) and [#156](https://github.com/career-ops-hq/career-ops/discussions/156) are designed and governed by the project, are always opt-in, and are run either by the project or by an operator licensed under TRADEMARK.md and disclosed by name. The client code that talks to them lands here as a first-party change; the infrastructure they run on does not (see Scope). See "First-party and official surfaces" above.
 - **PRs that add third-party hosted entry-points or service badges to the README** — links or embeds that route users' resumes or job data through a service that is not one of the project's own. The README stays to surfaces the project governs. The official online experience is first-party and stays so; who runs it is disclosed under TRADEMARK.md (see [The Vision](https://github.com/career-ops-hq/career-ops/discussions/156)). Projects built on career-ops are welcome — share them in the [Discord](https://discord.gg/8pRpHETxa4) or Discussions, just not on the front page.
+<<<<<<< HEAD
 =======
 - **PRs that add centralized or hosted infrastructure to the core** (proxies, aggregation services, shared Workers). That's the separate opt-in service, not the open-core — bring it to the [direction discussion](https://github.com/santifer/career-ops/discussions/904) first.
 - **Universal aggregation indexes as a dependency** — integrating a single third-party service that unifies listings across many sources into one pipe career-ops reads from. Reading individual boards where employers post is exactly what `providers/` is for and stays welcome; the *unified offers-aggregation layer itself* is first-party, the same boundary that keeps the web experience first-party ([#904](https://github.com/santifer/career-ops/discussions/904) / [#156](https://github.com/santifer/career-ops/discussions/156)). This boundary applies to the plugin registry as well as core.
 - **Integrations that send your data to a third-party service** — providers or sync features that require a third-party account or push your CV, pipeline, or notes out to an external service. career-ops is local-first and zero-keys: your job-search data stays on your machine. Reading *public* job-listing APIs locally is welcome (that's how the built-in providers work); routing your personal data through someone else's service is not.
 - **PRs that add third-party hosted entry-points or service badges to the README** — links or embeds that route users' resumes or job data through a service the project doesn't operate. The README stays to assets the project controls, and the official online experience is something we keep first-party (see [The Vision](https://github.com/santifer/career-ops/discussions/156)). Projects built on career-ops are welcome — share them in the [Discord](https://discord.gg/8pRpHETxa4) or Discussions, just not on the front page.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **PRs containing personal data** (real CVs, emails, phone numbers). Use `examples/` with fictional data instead.
 
 ## Development
@@ -250,6 +279,9 @@ node test-all.mjs --quick --jobs 4           # Run at most 4 test files at a tim
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **The test files under `tests/` run in parallel**, one process each, as many at
 a time as the machine has CPUs, and the inline sections of `test-all.mjs` run
 alongside them in one of those slots. `--jobs N` changes that for one run and
@@ -259,9 +291,12 @@ passes alone and fails in a full run (or the reverse), rerun with `--jobs 1`
 and see "Parallel runs" in [`tests/README.md`](tests/README.md) for what a
 suite may not rely on.
 
+<<<<<<< HEAD
 =======
 **Adding a test for a new scanner provider:** add one file at
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **Any new test belongs in its own file** under `tests/`, not as a numbered
 section inside `test-all.mjs`. Anything matching `tests/**/*.test.mjs` is
 auto-discovered, so there is nothing to register and no section number to pick.
@@ -270,10 +305,14 @@ A new file also collides with nobody: several contributors adding sections to
 a rebase on the rest.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **Adding a scanner provider?** See
 [`providers/ADDING_A_PROVIDER.md`](providers/ADDING_A_PROVIDER.md) — the full
 contract, the mandatory guards, and what `tests/providers/{name}.test.mjs`
 must cover.
+<<<<<<< HEAD
 
 **Adding a test for the web app:** web suites live under `web/tests/`. A suite
 that covers one module mirrors that module's path below `web/src/` and takes its
@@ -290,14 +329,20 @@ The naming is a convention, not a checked contract.
 `tests/providers/{name}.test.mjs` — it's auto-discovered (`tests/**/*.test.mjs`),
 no registration needed. Do not add a section to `test-all.mjs` for this.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-**Adding a test for the web app:** web suites live under `web/tests/`, mirroring
-the tested module's path below `web/src/` (`src/lib/clean-chips.mjs` →
-`tests/lib/clean-chips.test.mjs`), named `{module}.test.mjs`. `web/`'s own
-`npm test` glob-discovers them, so no registration is needed there either — but
-keep them out of `web/src/` (Next.js scans that tree) and write them as `.mjs`,
-since there is no TypeScript loader for `node --test`. `web/README.md` has the
-detail; `tests/web-test-layout.test.mjs` enforces it on every PR.
+**Adding a test for the web app:** web suites live under `web/tests/`. A suite
+that covers one module mirrors that module's path below `web/src/` and takes its
+name (`src/lib/clean-chips.mjs` → `tests/lib/clean-chips.test.mjs`); a suite that
+pins a behaviour across modules is named for the behaviour instead, which is what
+roughly half of `web/tests/` does. `web/`'s own `npm test` glob-discovers them
+either way, so no registration is needed there either — but keep them out of
+`web/src/` (Next.js scans that tree) and write them as `.mjs`, since there is no
+TypeScript loader for `node --test`. `web/README.md` has the detail;
+`tests/web-test-layout.test.mjs` enforces the *discovery* half on every PR — that
+the glob reaches every suite on disk and that `web/`'s engines floor can run it.
+The naming is a convention, not a checked contract.
 
 **`--only` is a dev convenience, not a PR gate:** it runs *only* the discovered
 `tests/` files matching the given substring and skips every inline core
@@ -305,6 +350,7 @@ section (syntax, scripts, dashboard, data contract, personal data, paths,
 etc.). A green `--only` run is **not** a green suite — always run the full
 `node test-all.mjs` before pushing.
 
+<<<<<<< HEAD
 **A test that needs a real Chromium or a TeX engine** skips (or warns) where
 the tool is missing, and the `test` CI job installs neither. Declare the tool so
 that CI still runs it: call `toolRequired('browser')` in a node:test `skip`
@@ -316,13 +362,19 @@ it.
 `tests/required-tools-declared.test.mjs` fails a suite that launches Chromium
 without declaring it.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### Checking translated mode structure
 
 Run `node i18n-drift.mjs --lang tr` (repeat `--lang` for several languages),
 or omit `--lang` to check every locale. `--json` emits machine-readable results;
 `--summary` prints language totals. The checker runs offline with Node alone and
+<<<<<<< HEAD
 reports drift without failing; `--fail-under N` is the opt-in exception, exiting
 1 when any selected locale's coverage is below N%, for a CI gate you configure.
+=======
+reports drift without failing.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 It checks existing mode files, including nested interview modes, and files
 promised in each locale's README. Languages shipping only the core subset are
 not penalized for modes they have not translated.

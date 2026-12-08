@@ -47,7 +47,11 @@ import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
+<<<<<<< HEAD
 import { findExperienceSections, headingText, parseCompanyHeading, EXPERIENCE_HEADING_NAMES } from './lib/cv-markdown.mjs';
+=======
+import { findExperienceSections, parseCompanyHeading, EXPERIENCE_HEADING_NAMES } from './lib/cv-markdown.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SOURCE = 'cv.md';
@@ -77,6 +81,7 @@ export function parseCvMdExperience(cvMdText) {
 }
 
 /**
+<<<<<<< HEAD
  * parseCvMdExperience()'s entries, each with the lines written under its
  * heading (titles, dates, bullets) up to the next level-3 heading. A cv.md
  * that lists one employer twice, for someone who went back to an earlier
@@ -189,6 +194,8 @@ function entryLabel(entry, cvMdExperience, payloadExperience) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Match a payload experience entry's `company` field to a cv.md entry.
  * Payload company names are sometimes a superset (e.g. cv.md's "Early
  * Career" becomes "Early Career — Acme Systems, Globex Inc, Initech" when a
@@ -253,9 +260,15 @@ function findCompanyIndex(entries, company, sourceEntries = []) {
  */
 export function checkExperienceOrder(payloadExperience, cvMdExperience) {
   const violations = [];
+<<<<<<< HEAD
   const pairing = pairExperience(payloadExperience, cvMdExperience);
   const resolved = payloadExperience
     .map((e, payloadIndex) => ({ payloadIndex, company: entryLabel(e, cvMdExperience, payloadExperience), cvMdIndex: pairing[payloadIndex] }))
+=======
+  const cvMdIndexOf = (company) => findCompanyIndex(cvMdExperience, company, payloadExperience);
+  const resolved = payloadExperience
+    .map((e, payloadIndex) => ({ payloadIndex, company: e.company, cvMdIndex: cvMdIndexOf(e.company) }))
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .filter((e) => e.cvMdIndex !== -1);
   for (let i = 0; i < resolved.length; i++) {
     for (let j = i + 1; j < resolved.length; j++) {
@@ -284,6 +297,7 @@ export function checkExperienceOrder(payloadExperience, cvMdExperience) {
  */
 export function checkLocationDescriptors(payloadExperience, cvMdExperience) {
   const violations = [];
+<<<<<<< HEAD
   const pairing = pairExperience(payloadExperience, cvMdExperience);
   for (const [cvMdIndex, cvMdEntry] of cvMdExperience.entries()) {
     const descriptorMatch = cvMdEntry.location.match(/·\s*(.+)$/);
@@ -294,6 +308,13 @@ export function checkLocationDescriptors(payloadExperience, cvMdExperience) {
     const payloadIndex = sameCompanyHeadings(cvMdExperience, cvMdEntry.company).length > 1
       ? pairing.indexOf(cvMdIndex)
       : findCompanyIndex(payloadExperience, cvMdEntry.company, cvMdExperience);
+=======
+  for (const cvMdEntry of cvMdExperience) {
+    const descriptorMatch = cvMdEntry.location.match(/·\s*(.+)$/);
+    if (!descriptorMatch) continue; // cv.md itself has no descriptor for this entry — nothing to lose
+    const descriptor = descriptorMatch[1].trim();
+    const payloadIndex = findCompanyIndex(payloadExperience, cvMdEntry.company, cvMdExperience);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const payloadEntry = payloadIndex === -1 ? undefined : payloadExperience[payloadIndex];
     if (!payloadEntry) continue; // entry omitted entirely from this tailored CV — a legitimate choice, not this check's concern
     const payloadLocation = String(payloadEntry.location || '');
@@ -322,12 +343,19 @@ export function checkLocationDescriptors(payloadExperience, cvMdExperience) {
  *
  * @param {object} payload the parsed JSON payload build-cv-html.mjs consumes
  * @param {string} cvMdText raw cv.md content
+<<<<<<< HEAD
  * @returns {{ verdict: 'pass'|'warn'|'unverified', reason?: 'no-match', orderViolations: string[], descriptorViolations: string[] }}
  *   `reason: 'no-match'` marks the unverified case where cv.md parsed but no
  *   payload experience entry matched one of its entries.
  */
 export function verifyStructure(payload, cvMdText) {
   const cvMdExperience = parseCvMdEntriesWithText(cvMdText);
+=======
+ * @returns {{ verdict: 'pass'|'warn'|'unverified', orderViolations: string[], descriptorViolations: string[] }}
+ */
+export function verifyStructure(payload, cvMdText) {
+  const cvMdExperience = parseCvMdExperience(cvMdText);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (cvMdExperience.length === 0) {
     return { verdict: 'unverified', orderViolations: [], descriptorViolations: [] };
   }
@@ -352,6 +380,7 @@ export function verifyStructure(payload, cvMdText) {
     return { verdict: 'unverified', orderViolations: [], descriptorViolations: [] };
   }
   const payloadExperience = Array.isArray(payload.experience) ? payload.experience : [];
+<<<<<<< HEAD
   // Nothing compared is not a pass either. Both checks look only at entries
   // they can match across the two sides (the order check from the payload,
   // the descriptor check from cv.md), so a payload that matches none of
@@ -362,6 +391,8 @@ export function verifyStructure(payload, cvMdText) {
   if (!compared) {
     return { verdict: 'unverified', reason: 'no-match', orderViolations: [], descriptorViolations: [] };
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const orderViolations = checkExperienceOrder(payloadExperience, cvMdExperience);
   const descriptorViolations = checkLocationDescriptors(payloadExperience, cvMdExperience);
   return {
@@ -474,6 +505,7 @@ function runSelfTest() {
     verifyStructure({ experience: correctOrder }, cvMd),
     { verdict: 'pass', orderViolations: [], descriptorViolations: [] });
 
+<<<<<<< HEAD
   // A payload that matches nothing in cv.md compared nothing: no violations
   // there means nothing was looked at, not that the structure held.
   const nothingMatched = verifyStructure({ experience: [] }, cvMd);
@@ -487,6 +519,8 @@ function runSelfTest() {
     verifyStructure({ experience: [{ company: 'Acme Corp', location: 'Austin, TX · Series B fintech' }] }, cvMd).verdict,
     'pass');
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const swappedOrder = [
     { company: 'Acme Corp', location: 'Austin, TX · Series B fintech' },
     { company: 'Beta Industries', location: 'Chicago, IL · Series A last-mile logistics SaaS' },
@@ -829,11 +863,14 @@ export function runCli(args = process.argv.slice(2)) {
   const result = verifyStructure(payload, cvMdText);
   if (result.verdict === 'unverified') {
     console.warn(`⚠️  CV structure check UNVERIFIED: ${basename(targetPath)}`);
+<<<<<<< HEAD
     if (result.reason === 'no-match') {
       console.warn(`None of the tailored CV's experience entries matched a company in ${sourcePath} — nothing was compared.`);
       console.warn('An empty experience list, or companies renamed beyond recognition, leaves the order and descriptor checks nothing to look at; review the tailored CV structure manually.');
       return 0;
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.warn(`Could not find supported company/location headers in ${sourcePath} — nothing was checked.`);
     console.warn(`Expected a ${EXPERIENCE_HEADING_NAMES.map((name) => `"## ${name}"`).join(' / ')} section with "### Company — Location" headers (em dash, en dash, or hyphens); review the tailored CV structure manually.`);
     return 0;

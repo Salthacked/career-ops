@@ -1,10 +1,14 @@
 {
   "projectName": "career-ops",
 <<<<<<< HEAD
+<<<<<<< HEAD
   "projectOwner": "career-ops-hq",
 =======
   "projectOwner": "santifer",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  "projectOwner": "career-ops-hq",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   "repoType": "github",
   "repoHost": "https://github.com",
   "files": [
@@ -924,13 +928,19 @@
       "profile": "https://github.com/LayerC0de",
       "contributions": [
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         "code",
         "doc",
         "plugin",
         "test"
+<<<<<<< HEAD
 =======
         "doc"
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       ]
     },
     {
@@ -1991,6 +2001,9 @@
         "test"
       ]
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     },
     {
       "login": "AdilAzhari",
@@ -2081,6 +2094,7 @@
         "bug",
         "ideas"
       ]
+<<<<<<< HEAD
     },
     {
       "login": "vliggio",
@@ -2158,6 +2172,8 @@
       ]
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   ]
 }

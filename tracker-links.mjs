@@ -24,6 +24,7 @@ import { join, relative, sep } from 'path';
  * @returns {string} The same text with report links normalized.
  */
 export function normalizeReportLink(reportField, trackerDir, repoRoot) {
+<<<<<<< HEAD
   const text = String(reportField ?? '');
   let out = '';
   let i = 0;
@@ -54,6 +55,9 @@ export function normalizeReportLink(reportField, trackerDir, repoRoot) {
     }
     const linkPath = text.slice(open + 2, j - 1);
     out += text.slice(i, open + 2);
+=======
+  return reportField.replace(/\]\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, (whole, linkPath) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const m = linkPath.match(/^(?:\.\.\/)*(reports\/.+)$/);
     if (!m) {
       out += linkPath; // not a report path — leave untouched

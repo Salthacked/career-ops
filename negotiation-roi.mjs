@@ -12,6 +12,7 @@
  *
  *   A story-bank.md numeric claim is used ONLY if the same number, with a
 <<<<<<< HEAD
+<<<<<<< HEAD
  *   matching unit, ALSO appears verbatim in cv.md — for a before/after claim,
  *   both numbers in the SAME cv.md sentence. If it doesn't, the claim is
  *   EXCLUDED from output entirely — not flagged, not included with a
@@ -19,12 +20,20 @@
  *   matching unit, ALSO appears verbatim in cv.md. If it doesn't, the claim
  *   is EXCLUDED from output entirely — not flagged, not included with a
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ *   matching unit, ALSO appears verbatim in cv.md — for a before/after claim,
+ *   both numbers in the SAME cv.md sentence. If it doesn't, the claim is
+ *   EXCLUDED from output entirely — not flagged, not included with a
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   caveat. Pulling an unverified figure into words a candidate will say out
  *   loud in a negotiation is a higher-stakes place for a fabrication to land
  *   than an interview answer: if challenged and it doesn't hold up, the
  *   damage is to credibility and the offer, not just to one interview
  *   answer. This is deliberately the narrowest possible check — direct
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   substring match, no fuzzy scoring, no new infrastructure.
  *
  *   A story whose `**Provenance:**` marker reads `user-cannot-confirm` is
@@ -36,6 +45,7 @@
  *   inside the story) is honoured here too. That checker's four-bucket
  *   classification is not used as the gate itself: its `existing` bucket
  *   accepts a context match this gate deliberately does not.
+<<<<<<< HEAD
 =======
  *   substring match, no fuzzy scoring, no new infrastructure. A richer
  *   four-tier provenance classifier for story-bank.md claims is in progress
@@ -45,6 +55,8 @@
  *   that is a future upgrade, not a dependency: this file has zero import
  *   from that branch and ships standalone.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Second invariant: wage basis and task frequency are NEVER guessed. Both
  * must come from either (a) explicit text in the story-bank entry itself
@@ -75,6 +87,7 @@
  *      node negotiation-roi.mjs --self-test
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
  * Issue #2949 — github.com/career-ops-hq/career-ops
  */
 
@@ -99,19 +112,37 @@ const STORY_BANK_PATH = join(DATA_ROOT, 'interview-prep', 'story-bank.md');
 const CV_PATH = join(DATA_ROOT, 'cv.md');
 =======
  * Issue #2949 — github.com/santifer/career-ops
+=======
+ * Issue #2949 — github.com/career-ops-hq/career-ops
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 
 import { readFileSync, existsSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { join } from 'path';
+import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
-import { parseStories } from './match-star.mjs';
+import { parseStories } from './lib/story-bank.mjs';
+import { parseStoryBlocks } from './story-provenance-check.mjs';
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
 
+<<<<<<< HEAD
 const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
 const STORY_BANK_PATH = join(CAREER_OPS, 'interview-prep', 'story-bank.md');
 const CV_PATH = join(CAREER_OPS, 'cv.md');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const DATA_ROOT = getCareerOpsRoot();
+// BOTH from the data root, because the v1 safety gate compares them: a claim
+// survives only if its number also appears verbatim in cv.md. Resolving the
+// story bank from the CODE root and cv.md from the DATA root pointed the two
+// halves of one comparison at two different installs — so for any configured
+// data root the gate read a story bank that is not there, found no claims, and
+// produced an empty draft that looks like "you have no quantified stories".
+const STORY_BANK_PATH = join(DATA_ROOT, 'interview-prep', 'story-bank.md');
+const CV_PATH = join(DATA_ROOT, 'cv.md');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── Frequency vocabulary ─────────────────────────────────────────────
 // Occurrences per year, business-cadence convention (matches how a candidate
@@ -251,6 +282,9 @@ function anyVariantInText(variants, text) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // A sentence ends at a line break or at `.`/`!`/`?` followed by whitespace,
 // so "1.5 hours" stays in one piece.
 function cvSentences(text) {
@@ -262,10 +296,13 @@ function cvSentences(text) {
  * A time reduction needs both numbers in ONE cv.md sentence: "8 hours of
  * on-call coverage" in one bullet and "a 2 hours workshop" in another are two
  * unrelated facts, not a reduction from 8 hours to 2.
+<<<<<<< HEAD
 =======
 /**
  * Verify a claim's number(s) appear verbatim (with a matching unit) in cv.md.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Returns { verified: boolean, checkedVariants: string[] } — never mutates
  * the claim, never partially includes an unverified figure.
  * @param {object} claim
@@ -282,10 +319,16 @@ export function verifyClaim(claim, cvText) {
     return { verified, checkedVariants: [...beforeVariants, ...afterVariants] };
 =======
     const afterVariants = numberVariants(claim.after.value, HOUR_UNIT_FAMILY);
+<<<<<<< HEAD
     const beforeOk = anyVariantInText(beforeVariants, text);
     const afterOk = anyVariantInText(afterVariants, text);
     return { verified: beforeOk && afterOk, checkedVariants: [...beforeVariants, ...afterVariants] };
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const verified = cvSentences(text).some((sentence) =>
+      anyVariantInText(beforeVariants, sentence) && anyVariantInText(afterVariants, sentence));
+    return { verified, checkedVariants: [...beforeVariants, ...afterVariants] };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   if (claim.type === 'percent-reduction') {
     const variants = [`${claim.percent}%`, `${claim.percent} %`];
@@ -418,18 +461,27 @@ export function buildDraftParagraph(claim, calc) {
 export function analyze(storyBankText, cvText, opts = {}) {
   const stories = parseStories(storyBankText);
 <<<<<<< HEAD
+<<<<<<< HEAD
   const provenanceAt = new Map(parseStoryBlocks(storyBankText)
     .filter((e) => e.kind === 'story').map((e) => [e.line, e.provenance]));
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const provenanceAt = new Map(parseStoryBlocks(storyBankText)
+    .filter((e) => e.kind === 'story').map((e) => [e.line, e.provenance]));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const warnings = [];
 
   let claimsFound = 0;
   let excludedUnverified = 0;
 <<<<<<< HEAD
+<<<<<<< HEAD
   let excludedCannotConfirm = 0;
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  let excludedCannotConfirm = 0;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const calculable = [];
   const uncalculable = [];
 
@@ -441,6 +493,9 @@ export function analyze(storyBankText, cvText, opts = {}) {
     claimsFound += claims.length;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Before the cv.md gate, not after it: a figure the user said they can't
     // confirm stays out even when cv.md happens to carry the same numbers.
     if (provenanceAt.get(story.line) === 'user-cannot-confirm') {
@@ -448,8 +503,11 @@ export function analyze(storyBankText, cvText, opts = {}) {
       continue;
     }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     for (const claim of claims) {
       const { verified } = verifyClaim(claim, cvText);
       if (!verified) { excludedUnverified += 1; continue; } // v1 safety gate — silently excluded, not flagged
@@ -473,11 +531,17 @@ export function analyze(storyBankText, cvText, opts = {}) {
     warnings.push(`${excludedUnverified} quantified claim${excludedUnverified === 1 ? '' : 's'} found in story-bank.md ${excludedUnverified === 1 ? 'was' : 'were'} excluded: no matching figure found verbatim in cv.md (v1 safety gate).`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (excludedCannotConfirm > 0) {
     warnings.push(`${excludedCannotConfirm} quantified claim${excludedCannotConfirm === 1 ? '' : 's'} ${excludedCannotConfirm === 1 ? 'was' : 'were'} excluded: the story is marked **Provenance:** user-cannot-confirm, so its figures are never used as a talking point.`);
   }
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (excludedCannotConfirm > 0) {
+    warnings.push(`${excludedCannotConfirm} quantified claim${excludedCannotConfirm === 1 ? '' : 's'} ${excludedCannotConfirm === 1 ? 'was' : 'were'} excluded: the story is marked **Provenance:** user-cannot-confirm, so its figures are never used as a talking point.`);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (stories.length === 0) {
     warnings.push('No stories found in story-bank.md.');
   }
@@ -488,9 +552,13 @@ export function analyze(storyBankText, cvText, opts = {}) {
     verified: calculable.length + uncalculable.length,
     excludedUnverified,
 <<<<<<< HEAD
+<<<<<<< HEAD
     excludedCannotConfirm,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    excludedCannotConfirm,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     calculable,
     uncalculable,
     warnings,
@@ -732,9 +800,13 @@ function printSummary(result) {
   console.log(`  Verified against cv.md: ${result.verified}`);
   console.log(`  Excluded (no verbatim match in cv.md): ${result.excludedUnverified}`);
 <<<<<<< HEAD
+<<<<<<< HEAD
   console.log(`  Excluded (story marked user-cannot-confirm): ${result.excludedCannotConfirm}`);
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  console.log(`  Excluded (story marked user-cannot-confirm): ${result.excludedCannotConfirm}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (result.calculable.length) {
     console.log('\n  Draft talking points:\n');
@@ -841,11 +913,16 @@ function main() {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Derived from the flags this file actually accepts, so `--help` cannot
 // describe an option that does not exist.
 const KNOWN_FLAGS = ['--summary', '--wage', '--frequency', '--occurrences', '--self-test', '--help', '-h'];
 const VALUE_FLAGS = ['--wage', '--frequency', '--occurrences'];
 
+=======
+// Derived from the flags this file actually accepts, so `--help` cannot
+// describe an option that does not exist.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const USAGE = `Usage:
   node negotiation-roi.mjs [--summary] [--wage <n>] [--frequency <unit>] [--occurrences <n>] [--self-test]
 
@@ -857,6 +934,7 @@ const USAGE = `Usage:
   --help, -h   print this and exit`;
 
 if (isMainModule(import.meta.url)) {
+<<<<<<< HEAD
   // BEFORE any work, and before --help: `--help --bogus` must still error
   // rather than exit 0. validateFlags rejects unknown flags first and then
   // handles --help itself.
@@ -866,5 +944,14 @@ if (isMainModule(import.meta.url)) {
 =======
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // BEFORE any work. Unhandled, `--help` fell through to the analysis: this
+  // script printed a full report for it, which is not what the flag asks for
+  // and hides that it was never recognised.
+  if (process.argv.slice(2).some((a) => a === '--help' || a === '-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   main();
 }

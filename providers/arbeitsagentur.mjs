@@ -1,6 +1,7 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
 
+<<<<<<< HEAD
 import { intInRange } from './_config-utils.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
@@ -8,6 +9,15 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 
 // Arbeitsagentur (Bundesagentur für Arbeit) provider — an aggregator (one entry,
 // many employers), so it goes in the `job_boards:` list of portals.yml.
+=======
+import { safeEncodeURIComponent } from './_safe-url.mjs';
+
+// Arbeitsagentur (Bundesagentur für Arbeit) provider — hits the public Jobsuche
+// REST API (the same endpoint arbeitsagentur.de uses), so it lives in-process
+// alongside the other JSON-API providers (greenhouse/ashby shape). One or more
+// keywords are queried; scan.mjs applies title_filter + location_filter + dedup
+// afterwards, so this provider over-fetches (recall-first).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // Hits the public Jobsuche REST API (the same endpoint arbeitsagentur.de uses),
 // so it lives in-process alongside the other JSON-API providers
@@ -224,6 +234,7 @@ export function normalizeJob(job) {
   // degraded-but-kept value would collide malformed postings. Drop this one.
   const encodedRefnr = safeEncodeURIComponent(refnr);
   if (encodedRefnr === null) return null;
+<<<<<<< HEAD
   // The employer stated 100 % home office (homeofficetyp ANGABE_IN_PROZENT).
   // `stellenlokationen` names the company's city even then, so a fully remote
   // role from Augsburg would read as Augsburg-only to scan.mjs's location_filter.
@@ -240,6 +251,11 @@ export function normalizeJob(job) {
     location,
 =======
     url: DETAIL_BASE + encodeURIComponent(String(refnr)),
+=======
+  return {
+    title,
+    url: DETAIL_BASE + encodedRefnr,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     company: String((job && job.firma) || '').trim(),
     location: buildLocation(job && job.stellenlokationen),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

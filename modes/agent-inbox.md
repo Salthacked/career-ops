@@ -41,7 +41,11 @@ node agent-inbox.mjs resolve 1 --expect "Acme" --result "scored 4.3 — report 0
 ```
 
 **Item numbers are stable file positions, not positions in the pending list.**
+<<<<<<< HEAD
 `add` only appends (with `--supersede` it also ticks older items in place, never moving them), so a number never changes meaning once printed: you can read
+=======
+`add` only appends, so a number never changes meaning once printed: you can read
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 a whole batch off a single `list` and resolve them in any order. `list` shows
 gaps as items get resolved (1, 3, 5) — that is the receipt that something was
 already handled, not a display bug.
@@ -52,10 +56,14 @@ unless the target item contains that substring (case-insensitive). Prefer
 `--expect` whenever you know what you mean to resolve — it turns "right command,
 wrong row" into an error instead of a plausible-looking wrong result line.
 
+<<<<<<< HEAD
 `data/agent-inbox.md` is user-layer (gitignored) and lives under the data root,
 like the rest of `data/`: `CAREER_OPS_ROOT` / `CAREER_OPS_DATA_DIR`, the
 `.career-ops-data` marker, or `~/career-ops-data` for a plugin install. Set
 `CAREER_OPS_INBOX` to put the queue somewhere else. Items look like:
+=======
+`data/agent-inbox.md` is user-layer (gitignored). Items look like:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```markdown
 - [ ] 2026-06-21 09:30 — evaluate https://acme.com/jobs/42

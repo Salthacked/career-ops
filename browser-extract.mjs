@@ -38,13 +38,18 @@
  * to the MCP path silently). An empty/near-empty jd-mode extraction is one of
  * those hard errors (`code: "empty_text"`) rather than a successful-looking
  * empty JD — the documented silent fallback only fires if the tool actually
+<<<<<<< HEAD
  * reports failure. So is a Cloudflare challenge or block page served in place
  * of the posting (`code: "bot_challenge"`). Reuses liveness-browser.mjs's SSRF host guard and
+=======
+ * reports failure. Reuses liveness-browser.mjs's SSRF host guard and
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * realistic-UA context so it isn't instantly bot-walled.
  */
 
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
@@ -69,6 +74,20 @@ import { DEFAULT_USER_AGENT } from './user-agent.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { browserLaunchOptions } from './lib/browser-launch.mjs';
+=======
+import { fileURLToPath } from 'url';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { LIVENESS_CONTEXT_OPTIONS, rejectPrivateOrInvalid } from './liveness-browser.mjs';
+import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { resolveAtsApi, JD_TEXT_API_ATS } from './liveness-api.mjs';
+import { classifyLiveness } from './liveness-core.mjs';
+import { decodeEntities } from './providers/_html-entities.mjs';
+import { isWorkModelOnly } from './providers/greenhouse.mjs';
+import { isZohoRecordClosed, parseZohoDetailPage } from './providers/zoho-recruit.mjs';
+import { DEFAULT_USER_AGENT } from './user-agent.mjs';
+import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CAREER_OPS = getCareerOpsRoot();
 
@@ -137,6 +156,9 @@ export function compactText(s, cap = JD_TEXT_CAP) {
  */
 export function normalizeJd(raw, finalUrl, textCap = JD_TEXT_CAP) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A schema.org JobPosting, when the page ships one, beats the rendered DOM:
   // it is the posting body as the employer published it, not as their template
   // happened to lay it out. On Phenom boards (careers.roche.com) the rendered
@@ -160,6 +182,7 @@ export function normalizeJd(raw, finalUrl, textCap = JD_TEXT_CAP) {
   const domText = compactText(String(raw?.text || ''), Infinity);
   const text = ldText.length > domText.length ? ldText : domText;
 
+<<<<<<< HEAD
   const domTitle = compactText(String(raw?.title || ''), Infinity);
   // A title is plain text, not markup: decode entities (twice, as jdHtmlToText does,
   // since JSON-LD is often escaped again) but never strip tags, so a literal
@@ -181,6 +204,16 @@ export function normalizeJd(raw, finalUrl, textCap = JD_TEXT_CAP) {
     title: compactText(raw?.title || '', 300),
     text: compactText(raw?.text || '', textCap),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return {
+    url: finalUrl,
+    title: compactText(raw?.title || raw?.jsonLdTitle || '', 300),
+    text: compactText(text, textCap),
+    // For the liveness check in jdFailure() only. `text` has had nav/header/footer
+    // stripped, and an expired-posting banner often sits in one of them. Never
+    // emitted on the success path.
+    bodyText: compactText(raw?.bodyText || '', 4100),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -215,8 +248,13 @@ const BLOCK_END_RE = /<\/(p|div|ul|ol|h[1-6]|tr|section|article|blockquote)\s*>/
  * payloads and hard-caps at 4000 chars while collapsing ALL whitespace
  * (newlines included) into single spaces. A JD read for evaluation wants the
  * full body up to `--max-chars`, with its paragraph and bullet breaks intact.
+<<<<<<< HEAD
  * The entity decoder and the tag matcher ARE shared, so the two cannot drift on
  * the thing that has actually drifted historically (#1555/#1639/#2623).
+=======
+ * The entity decoder itself IS shared, so the two cannot drift on the thing
+ * that has actually drifted historically (#1555/#1639/#2623).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Double-decode for the same reason htmlToText does: payloads often carry
  * entity-escaped markup (`&lt;p&gt;`), and text-level entities only become
@@ -227,12 +265,20 @@ const BLOCK_END_RE = /<\/(p|div|ul|ol|h[1-6]|tr|section|article|blockquote)\s*>/
  */
 export function jdHtmlToText(html) {
   if (typeof html !== 'string' || !html) return '';
+<<<<<<< HEAD
   const stripped = stripHtmlComments(decodeEntities(html))
+=======
+  const stripped = decodeEntities(html)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<li[^>]*>/gi, '\n- ')
     .replace(BLOCK_END_RE, '\n')
+<<<<<<< HEAD
     .replace(HTML_TAG_RE, ' ');
+=======
+    .replace(/<[^>]+>/g, ' ');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return decodeEntities(stripped)
     .replace(/[ \t\u00a0]+/g, ' ')
     .replace(/ *\n */g, '\n')
@@ -282,6 +328,7 @@ export function normalizeWorkdayJob(json, postingUrl, textCap = JD_TEXT_CAP) {
   if (str(info.jobReqId)) meta.push(`Req ID: ${str(info.jobReqId)}`);
   if (info.canApply === false) meta.push('Applications closed (canApply: false)');
 
+<<<<<<< HEAD
   // Retain bounded facts from this SAME parsed response. Missing or malformed
   // canApply is unknown, never true; no canonical path is made from the input.
   const hasCanApply = Object.hasOwn(info, 'canApply');
@@ -295,15 +342,21 @@ export function normalizeWorkdayJob(json, postingUrl, textCap = JD_TEXT_CAP) {
   const sourceFacts = { type: 'workday-cxs', canApplyState: !hasCanApply ? 'absent'
     : typeof info.canApply === 'boolean' ? 'boolean' : 'invalid', jobPostingInfo };
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return {
     url: postingUrl,
     title: compactText(str(info.title), 300),
     text: compactText([meta.join('\n'), body].filter(Boolean).join('\n\n'), textCap),
+<<<<<<< HEAD
     sourceFacts,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
 /**
+<<<<<<< HEAD
  * Read the body of a response no fetcher will use, dropping each chunk as it
  * arrives, and return null. Left unread, a body still arriving keeps its
  * socket open, and with it the process: fetch-jd.mjs exits once nothing is
@@ -325,6 +378,8 @@ async function discard(res) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Fetch + shape one Workday posting from its CXS endpoint. Returns null for
  * ANY inconclusive outcome (blocked host, redirect, non-200, unparseable or
  * unexpected body, timeout) so the caller falls through to the browser path —
@@ -349,7 +404,11 @@ async function fetchWorkdayJd(apiUrl, postingUrl, textCap, timeoutMs) {
       redirect: 'error', // a redirect off the derived host is not one to follow
       signal: controller.signal,
     });
+<<<<<<< HEAD
     if (!res.ok) return await discard(res);
+=======
+    if (!res.ok) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return normalizeWorkdayJob(await res.json(), postingUrl, textCap);
   } catch {
     return null;
@@ -383,7 +442,11 @@ export function normalizeAshbyJob(json, jobId, postingUrl, textCap = JD_TEXT_CAP
   if (!job) return null;
 
   const str = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '');
+<<<<<<< HEAD
   const body = str(job.descriptionPlain) || jdHtmlToText(job.descriptionHtml);
+=======
+  const body = str(job.descriptionPlain);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!body) return null;
 
   const meta = [];
@@ -404,19 +467,25 @@ export function normalizeAshbyJob(json, jobId, postingUrl, textCap = JD_TEXT_CAP
   else if (job.isRemote === true) meta.push('Work model: Remote');
   if (job.isListed === false) meta.push('Not currently listed (isListed: false)');
 
+<<<<<<< HEAD
   // Preserve the actual field from this same parsed job, not an inferred
   // status from wording in the JD. Missing/invalid is never listed=true.
   const hasIsListed = Object.hasOwn(job, 'isListed');
   const sourceFacts = { type: 'ashby-listing', isListedState: !hasIsListed ? 'absent'
     : typeof job.isListed === 'boolean' ? 'boolean' : 'invalid',
     ...(hasIsListed && typeof job.isListed === 'boolean' ? { isListed: job.isListed } : {}) };
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return {
     url: postingUrl,
     title: compactText(str(job.title), 300),
     text: compactText([meta.join('\n'), body].filter(Boolean).join('\n\n'), textCap),
+<<<<<<< HEAD
     // An unlisted posting can still accept applications. Preserve the observed
     // value as evidence, not a closure verdict.
     sourceFacts,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -447,7 +516,11 @@ async function fetchAshbyJd(apiUrl, jobId, postingUrl, textCap, timeoutMs) {
       redirect: 'error',
       signal: controller.signal,
     });
+<<<<<<< HEAD
     if (!res.ok) return await discard(res);
+=======
+    if (!res.ok) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const json = await res.json();
     return normalizeAshbyJob(json, jobId, postingUrl, textCap);
   } catch {
@@ -532,7 +605,11 @@ async function fetchGreenhouseJd(apiUrl, postingUrl, textCap, timeoutMs) {
       redirect: 'error',
       signal: controller.signal,
     });
+<<<<<<< HEAD
     if (!res.ok) return await discard(res);
+=======
+    if (!res.ok) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const json = await res.json();
     return normalizeGreenhouseJob(json, postingUrl, textCap);
   } catch {
@@ -583,10 +660,16 @@ export function normalizeLeverJob(json, postingUrl, textCap = JD_TEXT_CAP) {
         .filter(Boolean)
         .join('\n\n')
     : '';
+<<<<<<< HEAD
   // Lever can leave the plain-text fields empty while still serving the HTML.
   const intro = str(json.descriptionPlain) || jdHtmlToText(json.description);
   const closing = str(json.additionalPlain) || jdHtmlToText(json.additional);
   const body = [intro, lists, closing].filter(Boolean).join('\n\n');
+=======
+  // Lever can leave descriptionPlain empty while description holds the HTML.
+  const intro = str(json.descriptionPlain) || jdHtmlToText(json.description);
+  const body = [intro, lists, str(json.additionalPlain)].filter(Boolean).join('\n\n');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!body) return null;
 
   const meta = [];
@@ -624,7 +707,11 @@ async function fetchLeverJd(apiUrl, postingUrl, textCap, timeoutMs) {
       redirect: 'error',
       signal: controller.signal,
     });
+<<<<<<< HEAD
     if (!res.ok) return await discard(res);
+=======
+    if (!res.ok) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const json = await res.json();
     return normalizeLeverJob(json, postingUrl, textCap);
   } catch {
@@ -652,7 +739,10 @@ async function fetchGreenhouseEmbeddedJd(resolved, postingUrl, textCap, timeoutM
       signal: controller.signal,
     });
     jobApiUrl = await resolved.followEmbed(res, resolved.parts);
+<<<<<<< HEAD
     await discard(res); // only its status and Location header are read
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch {
     return null;
   } finally {
@@ -691,10 +781,13 @@ export function normalizeSmartRecruitersJob(json, postingUrl, textCap = JD_TEXT_
   if (where) meta.push(`Location: ${where}`);
   if (loc.remote === true) meta.push('Work model: Remote');
   else if (loc.hybrid === true) meta.push('Work model: Hybrid');
+<<<<<<< HEAD
   // A closed posting can still ship its ad. The marker carries `active: false`
   // with the text the way Workday carries `canApply: false`, so the caller
   // reads the closure instead of falling back to a page that hides it.
   if (json?.active === false) meta.push('Applications closed (active: false)');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   return {
     url: postingUrl,
@@ -713,7 +806,11 @@ async function fetchSmartRecruitersJd(apiUrl, postingUrl, textCap, timeoutMs) {
       redirect: 'error',
       signal: controller.signal,
     });
+<<<<<<< HEAD
     if (!res.ok) return await discard(res);
+=======
+    if (!res.ok) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const json = await res.json();
     return normalizeSmartRecruitersJob(json, postingUrl, textCap);
   } catch {
@@ -768,7 +865,11 @@ async function fetchZohoJd(apiUrl, id, postingUrl, textCap, timeoutMs) {
       redirect: 'error',
       signal: controller.signal,
     });
+<<<<<<< HEAD
     if (!res.ok) return await discard(res);
+=======
+    if (!res.ok) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return normalizeZohoJob(await res.text(), id, postingUrl, textCap);
   } catch {
     return null;
@@ -777,6 +878,7 @@ async function fetchZohoJd(apiUrl, id, postingUrl, textCap, timeoutMs) {
   }
 }
 
+<<<<<<< HEAD
 /**
  * Shape one HireHive per-posting API answer into a jd-mode result. Pure, same
  * contract as the other normalizers. The body must be THIS posting's: another
@@ -1025,6 +1127,8 @@ async function fetchHibobJd(resolved, postingUrl, textCap, timeoutMs) {
   }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** Workable full-body JD, independent of liveness state and listing text caps. */
 export function normalizeWorkableJob(json, shortcode, postingUrl, textCap = JD_TEXT_CAP) {
   if (!json || typeof json !== 'object' || json.shortcode !== shortcode ||
@@ -1056,6 +1160,7 @@ async function fetchWorkableJd(resolved, postingUrl, textCap, timeoutMs) {
     redirect: 'error',
     signal: controller.signal,
   };
+<<<<<<< HEAD
   // The share link's redirect, of which only the status and Location header
   // are read. Its body is drained last: both requests share one timer, so a
   // slow body read first would spend the posting request's budget.
@@ -1064,20 +1169,34 @@ async function fetchWorkableJd(resolved, postingUrl, textCap, timeoutMs) {
     let apiUrl = resolved.apiUrl;
     if (resolved.followEmbed) {
       redirect = await fetch(apiUrl, { ...options, redirect: 'manual' });
+=======
+  try {
+    let apiUrl = resolved.apiUrl;
+    if (resolved.followEmbed) {
+      const redirect = await fetch(apiUrl, { ...options, redirect: 'manual' });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       apiUrl = await resolved.followEmbed(redirect, resolved.parts);
       if (!apiUrl || rejectPrivateOrInvalid(apiUrl)) return null;
     }
     const res = await fetch(apiUrl, options);
+<<<<<<< HEAD
     if (!res.ok) return await discard(res);
+=======
+    if (!res.ok) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return normalizeWorkableJob(await res.json(), resolved.parts.shortcode, postingUrl, textCap);
   } catch {
     return null;
   } finally {
+<<<<<<< HEAD
     if (redirect) await discard(redirect);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     clearTimeout(timer);
   }
 }
 
+<<<<<<< HEAD
 /** JD-only sources leave the liveness resolver and its classifications unchanged. */
 export function resolveJdApi(url) {
   const himalayas = resolveHimalayasPosting(url);
@@ -1132,6 +1251,8 @@ function isJobicyPosting(url) {
     && /^(?:www\.)?jobicy\.com$/.test(parsed.hostname) && /^\/jobs\/[a-z0-9-]+\/?$/.test(parsed.pathname);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * ats id → fetcher. THE routing table `fetchJdViaKnownApi` dispatches through,
  * exported so the owned test can assert its key set IS `JD_TEXT_API_ATS`.
@@ -1143,12 +1264,19 @@ function isJobicyPosting(url) {
  *
  * Every entry takes the same `(resolved, url, textCap, timeoutMs)` shape so
  * dispatch stays a lookup; the extra `parts` arguments (Ashby's `jobId`, Zoho
+<<<<<<< HEAD
  * Recruit's, UltiPro's and HireHive's `id`) are unpacked inside their own
  * entries rather than widening the shared signature.
  */
 export const JD_FETCHERS = {
   bamboohr: fetchBambooHrJd,
   himalayas: fetchHimalayasJd,
+=======
+ * Recruit's `id`) are unpacked inside their own entries rather than widening
+ * the shared signature.
+ */
+export const JD_FETCHERS = {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   workable: fetchWorkableJd,
   'workable-short': fetchWorkableJd,
   workday: (resolved, url, textCap, timeoutMs) =>
@@ -1165,11 +1293,14 @@ export const JD_FETCHERS = {
     fetchSmartRecruitersJd(resolved.apiUrl, url, textCap, timeoutMs),
   'zoho-recruit': (resolved, url, textCap, timeoutMs) =>
     fetchZohoJd(resolved.apiUrl, resolved.parts.id, url, textCap, timeoutMs),
+<<<<<<< HEAD
   ultipro: (resolved, url, textCap, timeoutMs) =>
     fetchUltiproJd(resolved.apiUrl, resolved.parts.id, url, textCap, timeoutMs),
   hirehive: (resolved, url, textCap, timeoutMs) =>
     fetchHireHiveJd(resolved.apiUrl, resolved.parts.id, url, textCap, timeoutMs),
   hibob: fetchHibobJd,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 };
 
 /**
@@ -1187,7 +1318,11 @@ export const JD_FETCHERS = {
  *   caller should fall through to a browser-backed read.
  */
 export async function fetchJdViaKnownApi(url, textCap = JD_TEXT_CAP, timeoutMs = WORKDAY_TIMEOUT_MS) {
+<<<<<<< HEAD
   const resolved = resolveJdApi(url);
+=======
+  const resolved = resolveAtsApi(url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!resolved || !JD_TEXT_API_ATS.has(resolved.ats)) return null;
   const fetcher = JD_FETCHERS[resolved.ats];
   if (!fetcher) return null;
@@ -1204,6 +1339,7 @@ export async function fetchJdViaKnownApi(url, textCap = JD_TEXT_CAP, timeoutMs =
 }
 
 /**
+<<<<<<< HEAD
  * A Cloudflare challenge or block page served in place of the posting, as a
  * jd-mode failure, or null. Pure — exported for tests.
  *
@@ -1223,6 +1359,8 @@ export function challengeFailure({ status = 0, pageTitle = '', url = '' } = {}) 
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Write a jd-mode result to stdout, or fail with `empty_text` when the
  * extraction came back empty enough to be useless.
  *
@@ -1239,6 +1377,7 @@ export function challengeFailure({ status = 0, pageTitle = '', url = '' } = {}) 
  * because the "no longer available" banner usually sits in a header or footer
  * that readDom() strips — so the unstripped body is checked too. A result at or
  * above the floor is never reclassified: a full JD may quote such a phrase.
+<<<<<<< HEAD
  *
  * `status` is the HTTP status of a document the page navigated to on its
  * own, when there is one: then a 403/429/503 or other 5xx stays uncertain
@@ -1246,6 +1385,10 @@ export function challengeFailure({ status = 0, pageTitle = '', url = '' } = {}) 
  * (0) the page is judged by its body alone, as it always has been.
  */
 export function jdFailure(result, maxChars, status = 0) {
+=======
+ */
+export function jdFailure(result, maxChars) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const floor = Math.min(MIN_JD_TEXT_CHARS, maxChars);
   if (result.text.length >= floor) return null;
   // The shared liveness classifier, not a second phrase list. Only its
@@ -1253,12 +1396,19 @@ export function jdFailure(result, maxChars, status = 0) {
   // page that has not rendered yet looks like (liveness-browser treats it the
   // same way), so it stays empty_text and remains worth retrying.
   const verdict = classifyLiveness({
+<<<<<<< HEAD
     status,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     requestedUrl: result.url,
     finalUrl: result.url,
     bodyText: `${result.text}\n${result.bodyText || ''}`,
   });
+<<<<<<< HEAD
   if (verdict.result === 'expired' && (verdict.code === 'http_gone' || verdict.code === 'expired_body' || verdict.code === 'expired_body_soft')) {
+=======
+  if (verdict.result === 'expired' && (verdict.code === 'expired_body' || verdict.code === 'expired_body_soft')) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return { error: `posting is no longer available (${verdict.reason})`, code: 'unavailable', url: result.url };
   }
   return {
@@ -1269,8 +1419,13 @@ export function jdFailure(result, maxChars, status = 0) {
   };
 }
 
+<<<<<<< HEAD
 function emitJd(result, maxChars, status = 0) {
   const failure = jdFailure(result, maxChars, status);
+=======
+function emitJd(result, maxChars) {
+  const failure = jdFailure(result, maxChars);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (failure) {
     console.error(JSON.stringify(failure));
     process.exitCode = 1;
@@ -1278,6 +1433,7 @@ function emitJd(result, maxChars, status = 0) {
   }
   // bodyText exists only for jdFailure(); drop it so the documented success
   // shape `{ url, title, text }` is unchanged.
+<<<<<<< HEAD
   const { bodyText: _bodyText, closed: _closed, evidence: _evidence, ...emitted } = result;
   process.stdout.write(JSON.stringify(emitted));
 }
@@ -1371,6 +1527,12 @@ export function landedPageFailure(postingUrl, result, status = 0, documentUrl = 
   return null;
 }
 
+=======
+  const { bodyText: _bodyText, ...emitted } = result;
+  process.stdout.write(JSON.stringify(emitted));
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Shape a listing-mode result: keep visible anchors that look like individual
  * job postings, deduped by resolved URL, capped at `max`. Pure — exported for
@@ -1437,6 +1599,9 @@ const USAGE = `Usage:
  */
 export function parseArgs(argv) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const args = Array.isArray(argv) ? argv : [];
 
   // A value token consumed by a space-separated flag is not the URL. Mirrors
@@ -1447,6 +1612,7 @@ export function parseArgs(argv) {
   args.forEach((a, i) => {
     if (VALUE_FLAGS.includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith('--')) {
       consumed.add(i + 1);
+<<<<<<< HEAD
 =======
   const FLAGS = new Set(['--mode', '--max', '--max-chars', '--timeout']);
   let url;
@@ -1466,6 +1632,8 @@ export function parseArgs(argv) {
     } else if (!tok.startsWith('--') && url === undefined) {
       url = tok;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   });
 
@@ -1476,14 +1644,21 @@ export function parseArgs(argv) {
     if (!tok.startsWith('-') && url === undefined) url = tok;
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Each numeric read keeps its own range rule: `--max` admits 0 (a listing
   // capped at nothing is a meaningful request), the other two do not.
   const num = (flag, ok, fallback) => {
     if (!hasFlag(args, flag)) return fallback;
+<<<<<<< HEAD
     const raw = flagValue(args, flag);
     if (raw == null || typeof raw === 'boolean' || String(raw).trim() === '') return fallback;
     const n = Number(raw);
+=======
+    const n = Number(flagValue(args, flag));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return Number.isInteger(n) && ok(n) ? n : fallback;
   };
 
@@ -1496,9 +1671,12 @@ export function parseArgs(argv) {
     maxChars: num('--max-chars', (n) => n > 0, JD_TEXT_CAP),
     timeout: num('--timeout', (n) => n > 0, DEFAULT_TIMEOUT_MS),
   };
+<<<<<<< HEAD
 =======
   return { url, mode, max, maxChars, timeout };
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Read the raw DOM inside the page: title, main visible text, and visible
@@ -1591,6 +1769,7 @@ export async function readDom(page) {
     const fullBody = document.body?.innerText || '';
     const bodyText = fullBody.length > 4000 ? `${fullBody.slice(0, 2000)}\n…\n${fullBody.slice(-2000)}` : fullBody;
 
+<<<<<<< HEAD
     // The URL this document was loaded from and its HTTP status, from its own
     // Navigation Timing entry: read in the same evaluate() as the text, so
     // they describe the document read even when it replaced the posting's
@@ -1607,11 +1786,17 @@ export async function readDom(page) {
     // The document's own title, which `title` above passes over for an <h1>:
     // challengeFailure() reads it.
     return { title, text, anchors, jsonLdDescription, jsonLdTitle, bodyText, pageTitle: document.title || '', document: documentInfo };
+=======
+    return { title, text, anchors, jsonLdDescription, jsonLdTitle, bodyText };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
 }
 
 async function main() {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const args = process.argv.slice(2);
 
   // Before anything launches a browser, because each of these used to fail in a
@@ -1629,6 +1814,7 @@ async function main() {
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
 
   const { url, mode, max, maxChars, timeout } = parseArgs(args);
+<<<<<<< HEAD
 
   if (!url) {
     console.error(JSON.stringify({ error: `usage: ${USAGE_SYNOPSIS}`, code: 'no_url' }));
@@ -1638,6 +1824,11 @@ async function main() {
   if (!url) {
     console.error(JSON.stringify({ error: 'usage: browser-extract.mjs <url> [--mode jd|listing] [--max N] [--max-chars N]', code: 'no_url' }));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+
+  if (!url) {
+    console.error(JSON.stringify({ error: `usage: ${USAGE_SYNOPSIS}`, code: 'no_url' }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     process.exit(1);
   }
   if (mode !== 'jd' && mode !== 'listing') {
@@ -1663,6 +1854,7 @@ async function main() {
       emitJd(apiResult, maxChars);
       return;
     }
+<<<<<<< HEAD
     // Jobicy exposes its description as structured data on the posting page.
     if (isJobicyPosting(url)) {
       const result = await fetchJdFromPage(url, maxChars, timeout);
@@ -1676,6 +1868,8 @@ async function main() {
         return;
       }
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   let chromium;
@@ -1759,6 +1953,7 @@ async function main() {
       && (!sameDocumentUrl(readDocument.url, postingUrl) || reloaded || readDocument.type === 'reload');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     if (mode === 'listing') {
       process.stdout.write(JSON.stringify(normalizeListing(raw.anchors, finalUrl, max)));
     } else {
@@ -1783,6 +1978,13 @@ async function main() {
       : normalizeJd(raw, finalUrl, maxChars);
     process.stdout.write(JSON.stringify(result));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    if (mode === 'listing') {
+      process.stdout.write(JSON.stringify(normalizeListing(raw.anchors, finalUrl, max)));
+    } else {
+      emitJd(normalizeJd(raw, finalUrl, maxChars), maxChars);
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     console.error(JSON.stringify({ error: `navigation error: ${String(err.message).split('\n')[0]}`, code: 'navigation_error' }));
     process.exitCode = 1;

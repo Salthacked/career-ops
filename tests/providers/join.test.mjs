@@ -397,6 +397,7 @@ try {
     fail(`join.fetch() truncation warning missing; captured = ${JSON.stringify(bigBoardWarnings)}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (bigBoardJobs.joinTruncated === true) pass('join.fetch() tags a cap-truncated board joinTruncated');
   else fail(`join cap-truncated board should carry joinTruncated, got ${bigBoardJobs.joinTruncated}`);
 
@@ -721,6 +722,10 @@ try {
     }
   }
 =======
+=======
+  if (bigBoardJobs.joinTruncated === true) pass('join.fetch() tags a cap-truncated board joinTruncated');
+  else fail(`join cap-truncated board should carry joinTruncated, got ${bigBoardJobs.joinTruncated}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // fetch() — entry.max_pages overrides the default, clamped at MAX_PAGES_CAP.
   let overrideCalls = 0;

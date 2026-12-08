@@ -200,10 +200,16 @@ report를 저장하고 tracker에 기록한 뒤, `modes/oferta.md` -> Cover Lett
 **Archetype:** {detected}
 **Score:** {X/5}
 **결정:** {지원 | 검토 | 먼저 조사 | 건너뛰기}
+<<<<<<< HEAD
 **Legitimacy:** {High Confidence | Proceed with Caution | Suspicious}
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
+=======
+**URL:** {job URL}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **PDF:** {path or pending}
 **GitHub evidence:** {검사의 `notice`를 `language.output`으로 번역; stale일 때만 이 줄}
+
+{지원 여부를 한 문장으로, 그대로 복사}
 
 {지원 여부를 한 문장으로, 그대로 복사}
 
@@ -312,6 +318,7 @@ num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\turl
 ```
 
 - 두 줄 모두 **위와 똑같이** 씁니다. 컬럼 이름은 영어로, 값은 **바로 위 이름과 같은 순서로** 씁니다. `merge-tracker.mjs`가 필드를 이름으로 해석하기 때문에 이름 줄은 반드시 그 아래 줄을 설명해야 합니다. 두 줄 중 하나만 순서를 바꾸면 `company`와 `role`이 소리 없이 뒤바뀝니다 (둘 다 자유 텍스트라 내용 검사로는 잡히지 않습니다).
+<<<<<<< HEAD
 - `company`는 실제 고용주입니다. 고용주가 밝혀지지 않은 에이전시 공고면 `?`를 쓰고 notes에 설명을 적습니다.
 - `score`는 report 헤더의 Global Score를 다시 계산하지 않고 그대로 씁니다. A-H는 섹션이지 평균 낼 점수가 아닙니다.
 - `pdf`는 PDF가 생성되면 `✅`, 아니면 `❌`
@@ -323,3 +330,9 @@ num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\turl
 ### 3. 연봉 관찰 기록(희망 금액만)
 
 사용자가 이 지원 건에 대해 희망 금액을 명시적으로 말한 경우에만, 병합 후 `data/salary-observations.tsv`에 `desired` 줄을 추가합니다. 방법은 `modes/oferta.md` -> Post-evaluation을 따릅니다. 공고, score, 이전 대화에서 추론하지 않습니다.
+=======
+- `pdf`는 PDF가 생성되면 `✅`, 아니면 `❌`
+- report 링크는 root-relative로 작성합니다: `[001](reports/001-company-2026-01-01.md)`
+- `url`은 공고 URL이며 **중복 판정의 결정적 키**입니다. `merge-tracker.mjs`는 이 값을 가장 먼저 대조하고, 없을 때만 company+role 유사 매칭으로 넘어갑니다. URL이 없으면 셀을 **비워 둡니다** — `N/A`나 `-`는 절대 쓰지 않습니다. 이런 placeholder는 버려지고 row는 키 없이 남습니다.
+- 이미 같은 company + role이 있으면 새 row를 만들지 말고 기존 entry 업데이트 흐름을 따릅니다.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

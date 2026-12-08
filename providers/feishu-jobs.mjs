@@ -44,7 +44,10 @@
 
 import { MACOS_BROWSER_LIKE_USER_AGENT, sleep } from './_http.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
+<<<<<<< HEAD
 import { markKeywordScope, markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const PAGE_SIZE = 100;
 const DEFAULT_KEYWORDS = [''];  // empty keyword = the whole board, no topical bias
@@ -73,11 +76,18 @@ function resolveFeishuOrigin(value) {
   if (typeof value !== 'string') return null;
   let url;
   try { url = new URL(value); } catch { return null; }
+<<<<<<< HEAD
   if (url.protocol !== 'https:' || url.username || url.password) return null;
   const hostname = url.hostname.replace(/\.$/, '').toLowerCase();
   const isByteDanceOwn = hostname === 'jobs.bytedance.com';
   const isSharedTenant = hostname.endsWith('.jobs.feishu.cn') && hostname.length > '.jobs.feishu.cn'.length && !hostname.startsWith('.');
   return isByteDanceOwn || isSharedTenant ? `https://${hostname}` : null;
+=======
+  if (url.protocol !== 'https:') return null;
+  const isByteDanceOwn = url.hostname === 'jobs.bytedance.com';
+  const isSharedTenant = url.hostname.endsWith('.jobs.feishu.cn');
+  return isByteDanceOwn || isSharedTenant ? url.origin : null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -93,9 +103,14 @@ export function parseFeishuJobsResponse(json, companyName, origin) {
 
   const jobs = [];
   for (const p of list) {
+<<<<<<< HEAD
     if (!p || typeof p !== 'object') continue;
     const title = typeof p.title === 'string' ? p.title.trim() : '';
     const id = p.id;
+=======
+    const title = p?.title;
+    const id = p?.id;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!title || id == null) continue;
     // A lone surrogate in id throws URIError out of encodeURIComponent and
     // aborts this loop, losing every job on the page. Drop just this one.
@@ -130,7 +145,10 @@ export default {
   id: 'feishu-jobs',
 
   detect(entry) {
+<<<<<<< HEAD
     if (!entry || typeof entry !== 'object') return null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const origin = resolveFeishuOrigin(entry.careers_url);
     return origin ? { url: origin } : null;
   },
@@ -177,20 +195,28 @@ export default {
       return json;
     };
     let firstRequest = true;
+<<<<<<< HEAD
     // Why part of the board went unread, first cause first; null while it is whole.
     /** @type {'page-cap' | null} */
     let partialReason = null;
 
     for (const [keywordIndex, keyword] of keywords.entries()) {
+=======
+
+    for (const keyword of keywords) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // Page 1 tells us the inventory size; the rest of the keyword's pages are
       // then fetched PAGE_CONCURRENCY at a time. Each request takes ~3s server
       // side, so a 5000-post board was ~150s sequential.
       let page = 1;
       let lastPage = 1;
       let total = 0;
+<<<<<<< HEAD
       // Raw rows of the last page read: an empty or short page is the end of
       // the board, not a cap stop.
       let lastRawRows = 0;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       while (page <= lastPage) {
         const batch = page === 1
           ? [1]
@@ -205,29 +231,42 @@ export default {
             const err = result.reason;
             if (seen.size === 0) throw err;
             console.error(`  ⚠ feishu-jobs: keyword "${keyword}" page ${batch[i]} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
+<<<<<<< HEAD
             // The rest of the board was never read: the result says so, so scan.mjs
             // logs it partial instead of reachable (ADDING_A_PROVIDER.md).
             return markKeywordScope(markTruncated([...seen.values()], partialReason ?? 'fetch-error', { fetched: seen.size }), 'keywords', keywords.slice(0, keywordIndex + 1));
+=======
+            return [...seen.values()];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           }
           const json = result.value;
           const sourcePage = Array.isArray(json?.data?.job_post_list) ? json.data.job_post_list : [];
           const parsed = parseFeishuJobsResponse(json, companyName, origin);
+<<<<<<< HEAD
           lastRawRows = sourcePage.length;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           if (sourcePage.length === 0) { exhausted = true; break; }
           for (const job of parsed.jobs) {
             if (!seen.has(job.url)) seen.set(job.url, job);
           }
           if (batch[i] === 1) {
             total = parsed.total;
+<<<<<<< HEAD
             // With no count the page budget stands; a short page then ends the
             // keyword below. A missing count used to leave a budget of zero pages.
             lastPage = total > 0 ? Math.min(maxPages, Math.ceil(total / PAGE_SIZE)) : maxPages;
           }
           if (total <= 0 && sourcePage.length < PAGE_SIZE) { exhausted = true; break; }
+=======
+            lastPage = Math.min(maxPages, Math.ceil(total / PAGE_SIZE));
+          }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         }
         if (exhausted) break;
         page = batch[batch.length - 1] + 1;
       }
+<<<<<<< HEAD
       // Postings left: the reported count says so, or, with no count, the page
       // budget ran out on a full page.
       const covered = Math.min(lastPage * PAGE_SIZE, total);
@@ -243,5 +282,14 @@ export default {
     // the result does too, so scan.mjs logs the board partial (lib/board-truncation.mjs).
     if (partialReason) markTruncated(result, partialReason, { fetched: result.length });
     return markKeywordScope(result, 'keywords', keywords);
+=======
+      const covered = Math.min(lastPage * PAGE_SIZE, total);
+      if (covered < total && lastPage === maxPages && probeMaxPages > entryMaxPages) {
+        console.error(`  ⚠ feishu-jobs: keyword "${keyword}" truncated at ${covered} of ${total} postings — raise max_pages for complete coverage`);
+      }
+    }
+
+    return [...seen.values()];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 };

@@ -1,6 +1,7 @@
 {
   "name": "career-ops",
 <<<<<<< HEAD
+<<<<<<< HEAD
   "version": "1.41.0",
   "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
   "private": true,
@@ -13,6 +14,13 @@
   "engines": {
     "node": ">=18"
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  "version": "1.38.0",
+  "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
+  "private": true,
+  "engines": {
+    "node": "^22.13.0 || >=23.4.0"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
   "scripts": {
     "doctor": "node doctor.mjs",
@@ -37,12 +45,15 @@
     "cover-letter": "node generate-cover-letter.mjs --payload",
     "cv:verify-facts": "node verify-cv-facts.mjs",
     "cv:verify-ats": "node verify-ats.mjs",
+<<<<<<< HEAD
     "cv:verify-all": "node verify-all.mjs",
 =======
     "img-to-pdf": "node img-to-pdf.mjs",
     "cover-letter": "node generate-cover-letter.mjs --payload",
     "cv:verify-facts": "node verify-cv-facts.mjs",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     "test:cv-visual": "playwright test --config=playwright.cv.config.mjs",
     "test:cv-visual:update": "playwright test --config=playwright.cv.config.mjs --update-snapshots",
     "sync-check": "node cv-sync-check.mjs",
@@ -54,7 +65,10 @@
     "capture": "node capture-jd.mjs",
     "capture:server": "node capture-server.mjs",
     "extract": "node browser-extract.mjs",
+<<<<<<< HEAD
     "posting-guard": "node posting-guard.mjs",
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     "scan:hn": "node scan-hn.mjs",
     "scan": "node scan.mjs",
     "scan:full": "node scan-ats-full.mjs",
@@ -62,9 +76,13 @@
     "scan:yc": "node scan-ats-full.mjs --seeds yc",
     "scan:interamt": "node scan-interamt.mjs",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "scan:dayforce": "node scan-dayforce.mjs",
     "scan:topdev": "node scan-topdev.mjs",
     "scan:seek": "node scan-seek.mjs",
+=======
+    "scan:dayforce": "node scan-dayforce.mjs",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     "company:funded": "node company-funded.mjs",
     "harvest:buildlist": "node harvest-buildlist.mjs",
 =======
@@ -82,6 +100,7 @@
     "career-profile": "node career-profile.mjs",
     "add": "node add-entry.mjs",
     "reposts": "node detect-reposts.mjs",
+<<<<<<< HEAD
 <<<<<<< HEAD
     "filter-audit": "node filter-audit.mjs --summary",
     "interview-jd-terms": "node interview-jd-terms.mjs",
@@ -104,10 +123,17 @@
     "pii:status": "node pii-workspace.mjs status",
     "privacy:status": "node privacy-status.mjs",
 =======
+=======
+    "filter-audit": "node filter-audit.mjs --summary",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     "digest": "node weekly-digest.mjs",
     "freshness": "node check-table-freshness.mjs",
+    "jd-archive": "node check-jd-archive.mjs",
     "rejection-latency": "node rejection-latency.mjs",
+    "closing-soon": "node closing-soon.mjs",
+    "reeval-candidates": "node reeval-candidates.mjs",
     "invite-match": "node invite-match.mjs",
+    "ics-interview": "node ics-interview.mjs",
     "paste-reply": "node paste-reply.mjs",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     "gemini:eval": "node gemini-eval.mjs",
@@ -121,12 +147,17 @@
     "application:init": "node application-artifacts.mjs --init",
     "build:dashboard": "node build-dashboard.mjs",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "serve:dashboard": "cd dashboard && go run .",
     "postinstall": "node -e \"process.exit(['','0','false'].includes((process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD||'').toLowerCase())?1:0)\" || npx playwright install chromium || npx playwright install chromium || node -e \"console.warn('\\ncareer-ops: could not install Playwright Chromium. Everything else is installed; PDF generation and browser checks need it. Run: npx playwright install chromium')\"",
 =======
     "serve:dashboard": "cd dashboard && go run . --path ..",
     "postinstall": "npx playwright install chromium --with-deps || npx playwright install chromium --with-deps",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    "serve:dashboard": "cd dashboard && go run .",
+    "postinstall": "node -e \"process.exit(['','0','false'].includes((process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD||'').toLowerCase())?1:0)\" || npx playwright install chromium || npx playwright install chromium || node -e \"console.warn('\\ncareer-ops: could not install Playwright Chromium. Everything else is installed; PDF generation and browser checks need it. Run: npx playwright install chromium')\"",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     "manifesto": "node manifesto.mjs"
   },
   "keywords": [
@@ -156,6 +187,7 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "dotenv": "^18.0.4",
     "js-yaml": "^5.3.0",
     "pdfjs-dist": "6.5.438",
@@ -166,5 +198,11 @@
     "js-yaml": "^4.3.1",
     "playwright": "1.62.1"
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    "dotenv": "^18.0.4",
+    "js-yaml": "^5.3.0",
+    "playwright": "1.64.1",
+    "undici": "^6.28.1"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 }

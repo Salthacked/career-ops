@@ -43,7 +43,11 @@ if (process.platform === 'win32') {
  *   - gemini-2.5-flash-lite  deprecated 2026-07-22
  *   - gemini-3.5-flash       prior Flash generation (still available)
  *   - gemini-3.6-flash       current default (stable)
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ *
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Stable Gemini models follow a 12-month lifecycle from their release date.
  * Source: https://ai.google.dev/gemini-api/docs/models
  *
@@ -52,7 +56,7 @@ if (process.platform === 'win32') {
  */
 
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve, relative, isAbsolute } from 'path';
 import { fileURLToPath } from 'url';
 <<<<<<< HEAD
 import { TokenAccumulator, formatBreakdown, normalizeGeminiUsage } from './utils/token-tracker.mjs';
@@ -63,7 +67,13 @@ import {
 import { NO_INVENTED_PAY_RULE, normalizeEvaluationText } from './lib/eval-evidence.mjs';
 =======
 import { TokenAccumulator, formatBreakdown } from './utils/token-tracker.mjs';
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import {
+  isPostingUrl, normalizedTrackerScore, slugifyCompany, tsvSafe,
+} from './lib/tracker-addition.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const tracker = new TokenAccumulator();
 tracker.recordZeroToken('scan');
@@ -80,9 +90,13 @@ import {
 } from './reserve-report-num.mjs';
 import { buildBudgetedPrompt } from './lib/context-budget.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { untrustedInput } from './lib/untrusted-input.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { loadYaml } from './lib/yaml-document.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ---------------------------------------------------------------------------
 // Bootstrap: load .env before anything else
@@ -103,6 +117,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 // Paths
 // ---------------------------------------------------------------------------
 import { getCareerOpsRoot, getProfilePath, resolveTrackerPath } from './path-resolver.mjs';
+<<<<<<< HEAD
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { withJdArchiveSection } from './lib/jd-archive-section.mjs';
@@ -114,26 +129,56 @@ import { installPiiInterceptor } from './lib/pii-interceptor.mjs';
 // install is what covers its requests with no SDK-specific code. The explicit
 // gate at the generateContent() call site is the primary layer.
 installPiiInterceptor();
+=======
+import { localToday } from './lib/local-today.mjs';
+import { withJdArchiveSection } from './lib/jd-archive-section.mjs';
+import { TSV_ADDITION_HEADER } from './tracker-parse.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
 
 const PATHS = {
+<<<<<<< HEAD
+=======
+  // Primary evaluation logic lives in these two mode files (default values)
+  shared:      join(CODE_ROOT, 'modes', '_shared.md'),
+  oferta:      join(CODE_ROOT, 'modes', 'oferta.md'),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Canonical skill path referenced in Issue #344
   evaluate:    join(CODE_ROOT, '.claude', 'skills', 'career-ops', 'SKILL.md'),
   cv:          join(DATA_ROOT, 'cv.md'),
   profile:     join(DATA_ROOT, 'modes', '_profile.md'),
+<<<<<<< HEAD
   custom:      join(DATA_ROOT, 'modes', '_custom.md'),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   profileYml:  getProfilePath(),
   reports:     join(DATA_ROOT, 'reports'),
   tracker:     resolveTrackerPath(DATA_ROOT),
   trackerAdditions: join(DATA_ROOT, 'batch', 'tracker-additions'),
 };
 
+<<<<<<< HEAD
+=======
+// Determine the localization modes directory/directories and evaluation filename
+// dynamically from config/profile.yml. language.modes_dir may be a single string
+// (one declared market — the historical, still-default shape) or an array of
+// strings (multiple simultaneously-declared candidate markets, #3793). The FIRST
+// declared market is always "primary": it supplies the evaluation-mode file
+// (oferta.md/angebot.md/...), because Block A-F evaluation logic can only run
+// from one such file at a time. Every declared market's _shared.md is loaded
+// into context (see below) so the agent can judge, from the JD's own signals —
+// never from JD language alone — which declared market actually applies.
+let modesDirs = ['modes'];
+let evalFilename = 'oferta.md';
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function stripBom(str) {
   return str.charCodeAt(0) === 0xFEFF ? str.slice(1) : str;
 }
 
+<<<<<<< HEAD
 // language.modes_dir picks the market layers read on top of the English canon.
 // lib/eval-mode-files.mjs owns that resolution for every engine.
 const modeFiles = resolveEvalModeFiles(
@@ -141,6 +186,75 @@ const modeFiles = resolveEvalModeFiles(
   existsSync(PATHS.profileYml) ? parseModesDir(readFileSync(PATHS.profileYml, 'utf-8')) : undefined,
 );
 for (const warning of modeFiles.warnings) console.warn(`⚠️   ${warning}`);
+=======
+/** Validate one modes_dir candidate: must stay inside the project root and exist. */
+function resolveModesDirCandidate(customModesDir) {
+  if (typeof customModesDir !== 'string' || !customModesDir.trim()) return null;
+  const dirPath = resolve(CODE_ROOT, customModesDir);
+  const rel = relative(CODE_ROOT, dirPath);
+  if (rel.startsWith('..') || isAbsolute(customModesDir)) {
+    console.warn(`⚠️   modes_dir "${customModesDir}" escapes project root; skipping`);
+    return null;
+  }
+  if (!existsSync(dirPath)) {
+    console.warn(`⚠️   modes_dir "${customModesDir}" not found; skipping`);
+    return null;
+  }
+  return customModesDir;
+}
+
+if (existsSync(PATHS.profileYml)) {
+  try {
+    const yamlContent = stripBom(readFileSync(PATHS.profileYml, 'utf-8'));
+    const profile = loadYaml(yamlContent);
+    const rawModesDir = profile && profile.language && profile.language.modes_dir;
+    if (rawModesDir) {
+      const candidates = Array.isArray(rawModesDir) ? rawModesDir : [rawModesDir];
+      // AGENTS.md "Output Language vs Market Modes": the FIRST declared entry
+      // is always primary. Resolve IT first, before touching the rest — an
+      // unusable primary falls back to the DEFAULT evaluation mode, and must
+      // NEVER silently promote a later declared market into the primary slot
+      // (that would evaluate against the wrong market's A-F rules without
+      // anyone asking for it).
+      const primaryRaw = candidates[0];
+      const primaryDir = resolveModesDirCandidate(primaryRaw);
+      const candidateFiles = ['oferta.md', 'angebot.md', 'offre.md', 'fursah.md', 'kyujin.md', 'is-ilani.md', 'naukri.md'];
+      const primaryEvalFile = primaryDir && candidateFiles.find((file) => existsSync(join(CODE_ROOT, primaryDir, file)));
+      const extras = candidates.slice(1).map(resolveModesDirCandidate).filter(Boolean);
+      if (primaryDir && primaryEvalFile) {
+        // Primary resolved. Any further declared markets only need to exist —
+        // they contribute _shared.md context (below), never an evaluation
+        // mode file of their own.
+        modesDirs = [primaryDir, ...extras];
+        evalFilename = primaryEvalFile;
+      } else {
+        // Primary directory exists but has no recognizable evaluation-mode
+        // file in it — fall back to the default (modes/oferta.md), not to
+        // any secondary declared market.
+        if (primaryDir) {
+          console.warn(`⚠️   No matching evaluation file found in ${primaryDir}; using default modes/oferta.md`);
+        }
+        // The primary may still have useful _shared.md context even when its
+        // evaluation file is missing. Keep it after the default evaluation
+        // directory, then append valid secondary markets.
+        modesDirs = ['modes', ...(primaryDir && primaryDir !== 'modes' ? [primaryDir] : []), ...extras.filter((dir) => dir !== 'modes' && dir !== primaryDir)];
+      }
+      // else: resolveModesDirCandidate(primaryRaw) already warned why the
+      // primary itself could not be resolved; falling through to the default
+      // modes/oferta.md below.
+    }
+  } catch (err) {
+    console.warn(`⚠️   Could not parse config/profile.yml: ${err.message}`);
+  }
+}
+
+const modesDir = modesDirs[0];
+PATHS.shared = join(CODE_ROOT, modesDir, '_shared.md');
+PATHS.oferta = join(CODE_ROOT, modesDir, evalFilename);
+// Additional declared markets (modes_dir given as an array with 2+ entries):
+// their _shared.md files are read alongside the primary one further below.
+const extraModesDirs = modesDirs.slice(1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ---------------------------------------------------------------------------
 // CLI argument parsing
@@ -164,15 +278,21 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
     --file <path>    Read JD from a file instead of inline text
     --model <name>   Gemini model to use (default: gemini-3.6-flash)
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     --posting-url <url>  Posting URL, recorded in the report header and
                      used as the tracker's dedup key
     --no-save        Do not save report to reports/ directory
     --no-compress    Skip token budget compression (full context injection)
     --context-only   Print the resolved context/token budget and exit — never calls Gemini. Deterministic; used by automated tests to verify modes_dir resolution without live API calls.
+<<<<<<< HEAD
 =======
     --no-save        Do not save report to reports/ directory
     --no-compress    Skip token budget compression (full context injection)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     --help           Show this help
 
   SETUP
@@ -192,16 +312,22 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
 // Parse flags
 let jdText = '';
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 let postingUrl = '';
 let modelName = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 let saveReport = true;
 let noCompress = false;
 let contextOnly = false;
+<<<<<<< HEAD
 =======
 let modelName = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 let saveReport = true;
 let noCompress = false;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Value flags are read through lib/cli-flags.mjs, which sees both
 // `--flag value` and `--flag=value`. The loop that read them before matched each
@@ -247,15 +373,23 @@ for (let i = 0; i < args.length; i++) {
       process.exit(1);
     }
 <<<<<<< HEAD
+<<<<<<< HEAD
     jdText = stripBom(readFileSync(value, 'utf-8')).trim();
 =======
     jdText = readFileSync(filePath, 'utf-8').trim();
+=======
+    jdText = stripBom(readFileSync(filePath, 'utf-8')).trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else if (args[i] === '--model' && args[i + 1]) {
     modelName = args[++i];
+  } else if (args[i] === '--posting-url' && args[i + 1]) {
+    postingUrl = args[++i];
   } else if (args[i] === '--no-save') {
     saveReport = false;
   } else if (args[i] === '--no-compress') {
     noCompress = true;
+  } else if (args[i] === '--context-only') {
+    contextOnly = true;
   } else if (!args[i].startsWith('--')) {
     jdText += (jdText ? '\n' : '') + args[i];
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -303,10 +437,14 @@ function readFile(path, label) {
     return `[${label} not found — skipping]`;
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
   return stripBom(readFileSync(path, 'utf-8')).trim();
 =======
   return readFileSync(path, 'utf-8').trim();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return stripBom(readFileSync(path, 'utf-8')).trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 function validateEvaluationShape(text) {
@@ -355,11 +493,25 @@ function validateEvaluationShape(text) {
   }
 }
 
+<<<<<<< HEAD
+=======
+// Lazy import — only used when saving
+let readdirSync;
+try {
+  ({ readdirSync } = await import('fs'));
+} catch { /* already imported above via named exports */ }
+// Use named import fallback
+if (!readdirSync) {
+  readdirSync = (await import('fs')).readdirSync;
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ---------------------------------------------------------------------------
 // Load context files
 // ---------------------------------------------------------------------------
 console.log('\n📂  Loading context files...');
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 const { sharedContent: sharedContext, evaluationContent: ofertaPrompt } = assembleEvalModeText(
   modeFiles,
@@ -377,6 +529,23 @@ const customContent  = existsSync(PATHS.custom) ? stripBom(readFileSync(PATHS.cu
 =======
 const sharedContext  = readFile(PATHS.shared,      'modes/_shared.md');
 const ofertaLogic    = readFile(PATHS.oferta,      'modes/oferta.md');
+=======
+const sharedLabel = join(modesDir, '_shared.md').replace(/\\/g, '/');
+const ofertaLabel = join(modesDir, evalFilename).replace(/\\/g, '/');
+let sharedContext    = readFile(PATHS.shared,      sharedLabel);
+const ofertaLogic    = readFile(PATHS.oferta,      ofertaLabel);
+
+// Multi-market (#3793): fold in every OTHER declared market's _shared.md so the
+// agent has all declared candidates' vocabulary/legal-concept context, not just
+// the primary one. It must pick per-JD by market signal (hiring-entity
+// jurisdiction, currency, benefits/legal vocabulary), never by JD language alone
+// — see AGENTS.md "Output Language vs Market Modes".
+for (const extraDir of extraModesDirs) {
+  const extraLabel = join(extraDir, '_shared.md').replace(/\\/g, '/');
+  const extraContent = readFile(join(CODE_ROOT, extraDir, '_shared.md'), extraLabel);
+  sharedContext += `\n\n--- Additional declared market: ${extraDir} (${extraLabel}) ---\n${extraContent}`;
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const cvContent      = readFile(PATHS.cv,          'cv.md');
 const profileContent = readFile(PATHS.profile,     'modes/_profile.md');
 const profileYml     = readFile(PATHS.profileYml,  'config/profile.yml');
@@ -417,7 +586,15 @@ if (contextOnly) {
   maxTokens: 1_048_576, // gemini-2.5-flash context window
 });
 
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (contextOnly) {
+  const resolvedEvalMode = relative(CODE_ROOT, PATHS.oferta).replaceAll('\\', '/');
+  console.log(`🧭  Evaluation mode: ${resolvedEvalMode}`);
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Log token budget info
 if (budgetReport.compressed) {
   console.log(`📊  Token budget: ${budgetReport.beforeTokens} → ${budgetReport.afterTokens} tokens (saved ${budgetReport.beforeTokens - budgetReport.afterTokens})`);
@@ -462,6 +639,7 @@ LEGITIMACY: <High Confidence | Proceed with Caution | Suspicious>
 // budget without constructing a client or making a network request.
 if (!contextOnly) {
 
+<<<<<<< HEAD
 // ---------------------------------------------------------------------------
 // Ending a run after a request
 // ---------------------------------------------------------------------------
@@ -482,6 +660,8 @@ function exitWhenDrained(code) {
   return new Promise(() => {});
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ---------------------------------------------------------------------------
 // Call Gemini API
 // ---------------------------------------------------------------------------
@@ -584,6 +764,7 @@ if (saveReport) {
       }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
       reservedNumbers   = await reserveReportNumbers(1, { rootDir: DATA_ROOT, reportsDir: PATHS.reports });
       const num         = formatReportNumber(reservedNumbers[0]);
       // LOCAL calendar day (#3070). This one value becomes three things that have to
@@ -602,6 +783,21 @@ if (saveReport) {
       const num         = formatReportNumber(reservedNumbers[0]);
       const today       = new Date().toISOString().split('T')[0];
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      reservedNumbers   = await reserveReportNumbers(1, { rootDir: DATA_ROOT, reportsDir: PATHS.reports });
+      const num         = formatReportNumber(reservedNumbers[0]);
+      // LOCAL calendar day (#3070). This one value becomes three things that have to
+      // agree with each other and with the user's calendar: the report FILENAME
+      // ({num}-{slug}-{today}.md), the report's own `**Date:**` header, and the date
+      // column of the tracker row written for it.
+      //
+      // On the UTC day an evaluation run on a Sunday evening in the Americas produces
+      // 042-acme-2026-08-18.md, dated the 18th, in a tracker row dated the 18th —
+      // while every other date the user sees, and every date the other scripts now
+      // stamp, says the 17th. The filename is the part that cannot be corrected
+      // later: reports are addressed by it.
+      const today       = localToday();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const companySlug = slugifyCompany(company);
       const filename    = `${num}-${companySlug}-${today}.md`;
       const reportPath  = join(PATHS.reports, filename);
@@ -636,6 +832,9 @@ ${withJdArchiveSection(evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END
         'Gemini evaluation',
       ];
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // Optional `url` column, appended only when there is a real URL to put in
       // it. merge-tracker.mjs matches on the URL FIRST -- the one tier that can
       // prove two same-title rows are different openings -- so writing it here
@@ -649,9 +848,12 @@ ${withJdArchiveSection(evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END
       // Header row first: merge-tracker resolves the fields by name, so this
       // row cannot be ingested into the wrong columns (#3517).
       writeFileSync(trackerPath, `${trackerHeader}\n${trackerFields.join('\t')}\n`, 'utf-8');
+<<<<<<< HEAD
 =======
       writeFileSync(trackerPath, `${trackerFields.join('\t')}\n`, 'utf-8');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       console.log(`\n✅  Report saved: reports/${filename}`);
       console.log(`📊  Tracker addition saved: batch/tracker-additions/${num}-${companySlug}.tsv`);
       reportSaved = true;
@@ -662,6 +864,7 @@ ${withJdArchiveSection(evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END
 
     if (reportSaved) {
       try {
+<<<<<<< HEAD
 <<<<<<< HEAD
         const mergeOutput = execFileSync(process.execPath, [join(CODE_ROOT, 'merge-tracker.mjs')], {
           cwd: CODE_ROOT,
@@ -674,6 +877,13 @@ ${withJdArchiveSection(evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END
           encoding: 'utf-8',
           stdio: ['ignore', 'pipe', 'pipe'],
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+        const mergeOutput = execFileSync(process.execPath, [join(CODE_ROOT, 'merge-tracker.mjs')], {
+          cwd: CODE_ROOT,
+          encoding: 'utf-8',
+          stdio: ['ignore', 'pipe', 'pipe'],
+          timeout: 30000,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         });
         if (mergeOutput.trim()) console.log(mergeOutput.trim());
         console.log('📊  Tracker merged into data/applications.md.');
@@ -686,10 +896,14 @@ ${withJdArchiveSection(evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END
     if (reservedNumbers.length > 0) {
       try {
 <<<<<<< HEAD
+<<<<<<< HEAD
         await releaseReportNumbers(reservedNumbers, { rootDir: DATA_ROOT, reportsDir: PATHS.reports });
 =======
         await releaseReportNumbers(reservedNumbers, { rootDir: ROOT, reportsDir: PATHS.reports });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+        await releaseReportNumbers(reservedNumbers, { rootDir: DATA_ROOT, reportsDir: PATHS.reports });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       } catch (err) {
         console.warn(`⚠️   Could not release report reservation: ${err.message}`);
       }
@@ -703,6 +917,10 @@ console.log('─'.repeat(66) + '\n');
 
 console.log(formatBreakdown(tracker, modelName, 'gemini'));
 <<<<<<< HEAD
+<<<<<<< HEAD
 }
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

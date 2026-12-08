@@ -594,12 +594,27 @@ function workflowJobs() {
   for (const file of readdirSync(WORKFLOWS).filter((f) => /\.ya?ml$/i.test(f))) {
     const doc = yaml.load(readFileSync(join(WORKFLOWS, file), 'utf-8'));
     for (const [job, spec] of Object.entries(doc?.jobs ?? {})) {
+<<<<<<< HEAD
       out.push({ file, job, ...sweepSteps(spec?.steps ?? []) });
+=======
+      const steps = spec?.steps ?? [];
+      const sparse = steps.flatMap((s) => {
+        const declared = s?.with?.['sparse-checkout'];
+        const lines = Array.isArray(declared) ? declared : String(declared ?? '').split('\n');
+        return lines.map((p) => p.trim().replace(/^\/+|\/+$/g, '')).filter(Boolean);
+      });
+      // A step with its own working directory resolves its paths somewhere else.
+      // This sweep reads repo-root-relative paths only.
+      const run = steps.filter((s) => s?.run && !s['working-directory']).map((s) => s.run).join('\n');
+      const live = stripShellComments(run);
+      out.push({ file, job, sparse, invoked: paths(INVOKES, live), guarded: paths(GUARDS, live) });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
   return out;
 }
 
+<<<<<<< HEAD
 /**
  * The paths one job's steps name. `invoked`/`guarded` are repo-root paths, for
  * the on-disk and sparse-checkout checks; `invokedRaw`/`guardedRaw` are the
@@ -645,6 +660,8 @@ function sweepSteps(steps) {
 const asWritten = (ps) => JSON.stringify([...new Set(ps.map(dotless))].sort());
 const guardsWhatItRuns = (j) => asWritten(j.guardedRaw) === asWritten(j.invokedRaw);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Runs first on purpose. Every assertion below iterates what this sweep
 // collected. An empty collection passes all of them without reading a byte of
 // the workflow.
@@ -680,6 +697,7 @@ test('every script a workflow names is on disk', () => {
 test('an absent-means-pass guard tests the path its job runs', () => {
   for (const j of workflowJobs()) {
     if (!j.guarded.length) continue;
+<<<<<<< HEAD
     assert.ok(guardsWhatItRuns(j), `${j.file} (${j.job}) guards a different path than it runs`);
   }
 });
@@ -718,6 +736,12 @@ test('a guard on the root copy does not stand for a run of the base/ copy', () =
   assert.equal(guardsWhatItRuns(sweepSteps(steps)), true, 'a guard on the file it runs still passes');
 });
 
+=======
+    assert.deepEqual(j.guarded, j.invoked, `${j.file} (${j.job}) guards a different path than it runs`);
+  }
+});
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The script arrives through the sparse checkout. A sparse path that stops
 // covering it makes it absent on every run, which the guard reads as a pass.
 test('a sparse checkout covers every script its job names', () => {

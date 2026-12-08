@@ -30,7 +30,7 @@ system/user data-contract layers live in [../ARCHITECTURE.md](../ARCHITECTURE.md
      │                    Output Pipeline                      │
      │  ┌──────────┐  ┌────────────┐  ┌───────────────────┐  │
      │  │ Report.md│  │  PDF (HTML  │  │ Tracker TSV       │  │
-     │  │ (A-G eval)│  │  → Playwright)│ │ (merge-tracker)  │  │
+     │  │ (A-H eval)│  │  → Playwright)│ │ (merge-tracker)  │  │
      │  └──────────┘  └────────────┘  └───────────────────┘  │
      └────────────────────────────────────────────────────────┘
                                │
@@ -47,10 +47,14 @@ system/user data-contract layers live in [../ARCHITECTURE.md](../ARCHITECTURE.md
 2. **Extract**: Playwright/WebFetch extracts JD from URL
 3. **Classify**: Detect archetype (1 of 6 types)
 <<<<<<< HEAD
+<<<<<<< HEAD
 4. **Evaluate**: 8 blocks (A-H; H is conditional on scores ≥ 4.5):
 =======
 4. **Evaluate**: 7 blocks (A-G):
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+4. **Evaluate**: 8 blocks (A-H; H is conditional on scores ≥ 4.5):
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
    - A: Role summary
    - B: CV match (per-requirement importance + gaps + mitigation)
    - C: Level strategy
@@ -59,12 +63,18 @@ system/user data-contract layers live in [../ARCHITECTURE.md](../ARCHITECTURE.md
    - F: Interview prep (STAR stories)
    - G: Posting legitimacy (scam / ghost-job signals)
 <<<<<<< HEAD
+<<<<<<< HEAD
    - H: Draft application answers (only when the score is 4.5 or above)
 5. **Score**: One global score (1-5), a holistic judgment across 5 dimensions
    with no arithmetic formula; blocks A-H are not averaged (`modes/_shared.md` → Scoring System)
 =======
 5. **Score**: Weighted average across 5 dimensions (1-5)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+   - H: Draft application answers (only when the score is 4.5 or above)
+5. **Score**: One global score (1-5), a holistic judgment across 5 dimensions
+   with no arithmetic formula; blocks A-H are not averaged (`modes/_shared.md` → Scoring System)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 6. **Report**: Save as `reports/{num}-{company}-{date}.md`
 7. **PDF**: Generate ATS-optimized CV (`generate-pdf.mjs`)
 8. **Track**: New entries via TSV in `batch/tracker-additions/` merged by
@@ -77,10 +87,14 @@ The batch system processes multiple offers in parallel:
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="architecture-batch-processing-dark.svg"><img src="architecture-batch-processing-light.svg" alt="Batch processing: batch/batch-input.tsv lists the offers (id, url, source, notes). The orchestrator, batch/batch-runner.sh, records progress in batch/batch-state.tsv so a run can retry and resume, and hands each offer to one of N headless CLI workers running the self-contained prompt batch/batch-prompt.md. Workers are claude -p by default and run in parallel (--parallel, default 3); any other CLI runs one offer at a time. Each worker writes a report (reports/NNN-*.md), a PDF (output/*.pdf) and a tracker TSV line (batch/tracker-additions/). After the batch, merge-tracker.mjs merges the TSV lines into the canonical tracker, data/applications.md." width="760"></picture></p>
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 Each worker is a headless AI CLI instance. The bundled `batch-runner.sh` runs `claude -p` workers by default; `--cli opencode`, `--cli gemini`, `--cli qwen` or `--cli grok` selects another CLI. Only `claude` workers run in parallel (`--parallel`, default 3) and retry on rate limits; the other CLIs run one offer at a time, with a single attempt per run (a later run still retries a failed offer, up to `--max-retries`). The Headless / Batch Mode table in `AGENTS.md` is not the runner's `--cli` list: it includes CLIs the runner does not launch, and it has no Gemini row because Gemini CLI is now a legacy wrapper (see `docs/SUPPORTED_CLIS.md`). Workers produce:
 =======
 Each worker is a headless AI CLI instance — the bundled `batch-runner.sh` currently runs `claude -p` workers only. See the Headless / Batch Mode table in `AGENTS.md`. Workers produce:
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Each worker is a headless AI CLI instance. The bundled `batch-runner.sh` runs `claude -p` workers by default; `--cli opencode`, `--cli gemini`, `--cli qwen` or `--cli grok` selects another CLI. Only `claude` workers run in parallel (`--parallel`, default 3) and retry on rate limits; the other CLIs run one offer at a time, with a single attempt per run (a later run still retries a failed offer, up to `--max-retries`). The Headless / Batch Mode table in `AGENTS.md` is not the runner's `--cli` list: it includes CLIs the runner does not launch, and it has no Gemini row because Gemini CLI is now a legacy wrapper (see `docs/SUPPORTED_CLIS.md`). Workers produce:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Report .md
 - PDF
 - Tracker TSV line
@@ -121,8 +135,13 @@ Scripts maintain data consistency:
 
 The `dashboard/` directory contains a standalone Go TUI application that visualizes the pipeline:
 
+<<<<<<< HEAD
 - Filter tabs: Inbox, All, Evaluated, Speculative, Interview, Assessment, Responded, Applied, Top ≥4, Skip, Rejected, Discarded, Other. Inbox lists the Pending rows of `data/pipeline.md`; the dashboard opens on All. Other holds rows whose status does not normalize to a canonical one and is hidden while empty
 - Sort modes (tracker tabs): Score, Date, Company, Status, Location, Pay, Last contact, Posted. The Inbox keeps its own sort: Rank, Posted, Company, Location
+=======
+- Filter tabs: All, Evaluated, Interview, Assessment, Responded, Applied, Top ≥4, Skip, Rejected, Discarded
+- Sort modes: Score, Date, Company, Status, Location, Pay, Last contact, Posted
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Grouped/flat view
 - Lazy-loaded report previews
 - Inline status picker

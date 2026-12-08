@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { resolveColumns, parseTrackerRow, linkedReportNumbers, reportUrlForNumbers } from './tracker-parse.mjs';
 import { parseScanHistoryLine, scanHistoryDataLines } from './lib/scan-history-columns.mjs';
 import { sectionKind } from './lib/pipeline-sections.mjs';
@@ -6,6 +7,11 @@ import { applyInboxSkip, postingUrl } from './lib/inbox-skip.mjs';
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { resolveColumns, parseTrackerRow, linkedReportNumbers, reportUrlForNumbers } from './tracker-parse.mjs';
+import { parseScanHistoryLine } from './lib/scan-history-columns.mjs';
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Portals write closure banners with typographic punctuation and accents:
 // WTTJ renders "Cette offre n’est plus disponible." with U+2019, not ASCII "'".
 // A pattern spelled with a plain apostrophe silently never matches, so a clearly
@@ -13,14 +19,20 @@ import { applyInboxSkip, postingUrl } from './lib/inbox-skip.mjs';
 // Normalize once at the entry point and spell every pattern below in the
 // normalized alphabet: ASCII quotes, no diacritics, collapsed whitespace.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // keepLineBreaks collapses a run of whitespace that held a line break to "\n"
 // instead of " ". Every run becomes one character either way, so the two forms
 // of a text line up index for index.
 function normalizeForMatch(text = '', { keepLineBreaks = false } = {}) {
+<<<<<<< HEAD
 =======
 function normalizeForMatch(text = '') {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (typeof text !== 'string') return '';
   return text
     .replace(/[‘’ʼ′´`]/g, "'")
@@ -28,10 +40,14 @@ function normalizeForMatch(text = '') {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
 <<<<<<< HEAD
+<<<<<<< HEAD
     .replace(/\s+/g, (run) => (keepLineBreaks && run.includes('\n') ? '\n' : ' '));
 =======
     .replace(/\s+/g, ' ');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    .replace(/\s+/g, (run) => (keepLineBreaks && run.includes('\n') ? '\n' : ' '));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 const HARD_EXPIRED_PATTERNS = [
@@ -56,12 +72,17 @@ const HARD_EXPIRED_PATTERNS = [
   /\b(?:job|jobs|position|role|posting|opening|vacancy|requisition|req|listing)\b[\s\S]{0,60}?(?<!\b(?:application|form)\s)has been filled\b(?!\s+out)/i,
   /this job has expired/i,
   /job posting has expired/i,
+<<<<<<< HEAD
   // "no longer accepting applications from staffing agencies / via email" is
   // live copy about how to apply, not a closed posting.
   /no longer accepting applications?\b(?!\s+(?:from\b(?!\s+(?:new\s+|all\s+|further\s+)?(?:candidates?|applicants?|anyone|everyone|the\s+public)\b)|via\b|through\b|by\b|using\b|outside\b))/i,
   // Closure wording only. The bare /this role no longer/ also read live copy
   // such as "This role no longer requires on-call" as expired.
   /this (?:position|role|job) (?:is )?no longer (?:available(?!\s+(?:in\s+(?!this\b|the\s+role\b|you\b|your\b|our\b|a\b)|near\b|remotely\b|on[- ]?site\b|hybrid\b|in[- ]office\b|in[- ]person\b)|\s+at\s+(?!this\s+time\b))|open(?!\s+to\b(?!\s+(?:new\s+|all\s+|further\s+)?(?:applicants?|applications?|candidates?|submissions?|everyone|anyone|the\s+public)\b(?!\s+(?:outside|in|from|who|based|residing|living|located|within|except|other|without|that|with|currently|not)\b)))|active|accepting\s+(?:new\s+)?(?:(?:job\s+)?applications?|applicants?|candidates?)\b(?!\s+(?:(?:via|through|by|using|outside)\b(?!\s+(?:any|all|every|each)\b)|from\b(?!\s+(?:new\s+|all\s+|further\s+)?(?:candidates?|applicants?|anyone|everyone|the\s+public)\b))\b)|taking\s+(?:new\s+)?(?:applications?|applicants?|candidates?|submissions?)\b(?!\s+(?:via|through|by|using|outside)\b(?!\s+(?:any|all|every|each)\b))|being (?:accepted|considered|advertised)|exists?|offered(?![ \t]+in[ \t]+(?!the\b|this\b)[a-z])(?!\s+(?:remotely|on[- ]?site|hybrid|full|part|at this|in this)\b)|posted|listed|advertised(?!\s+(?:on|via|through|by)\b)|vacant|hiring)\b/i,
+=======
+  /no longer accepting applications/i,
+  /this (position|role|job) (is )?no longer/i,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Widened from /this job (listing )?is closed/i: agentic-engineering-jobs.com
   // writes "This role is closed" (111 of 111 uncertain postings measured in
   // one run, #4175), and other boards use "position". The three nouns are
@@ -75,6 +96,7 @@ const HARD_EXPIRED_PATTERNS = [
   // allows (d->- is word->non-word, so \b matches; the lookahead is what
   // catches closed-loop / closed-form / closed-source). "closedown" is
   // rejected by \b alone (d->o is word->word).
+<<<<<<< HEAD
   //
   // "now" is optional for NHS Jobs (jobs.nhs.uk), which keeps a closed advert's
   // whole page, attachments included, under "This job is now closed". An
@@ -104,6 +126,10 @@ const HARD_EXPIRED_PATTERNS = [
   // at 08:47 p.m. (UTC) on Wednesday, Oct 14, 2026" (#6327). The "sorry"
   // keeps a sibling listing's "Job removed" badge from matching.
   /\bsorry,? this job was removed\b/i,
+=======
+  /this (?:job|role|position)(?: listing)? is closed\b(?!-)/i,
+  /job (listing )?not found/i,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A closure page whose only content is the sentence itself (#5000 defect 3):
   // "You can't view this job because it's not available at this time". It sits
   // in the hard tier because the sentence is a statement about THIS posting,
@@ -111,6 +137,7 @@ const HARD_EXPIRED_PATTERNS = [
   // renders. Spelled in the normalized alphabet like every pattern here.
   /can't view this job because it's not available/i,
   /the page you are looking for doesn.t exist/i,
+<<<<<<< HEAD
   // Eightfold career sites (e.g. netapp.eightfold.ai) render a closed req as a
   // near-empty page whose only body is "The job you are looking for may have
   // closed." Without this it read as insufficient_content (uncertain). Anchored
@@ -121,6 +148,9 @@ const HARD_EXPIRED_PATTERNS = [
   // Phenom career sites (Truist) put "Applications closed? Don't see what you're
   // looking for?" on every search page, so the question form is boilerplate.
   /applications?\s+(?:(?:have|are|is)\s+)?closed(?!\s*\?)/i,
+=======
+  /applications?\s+(?:(?:have|are|is)\s+)?closed/i,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // "Was closed on 15 December" is a closure. "Will be closed on", "is to be
   // closed on" and "may be closed on" give a date still ahead, on a posting
   // that is open until then.
@@ -128,6 +158,9 @@ const HARD_EXPIRED_PATTERNS = [
   /(?<!\bbe\s)closed on (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2}/i,
   /diese stelle (ist )?(nicht mehr|bereits) besetzt/i,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // VDAB keeps a closed vacancy's page, "Solliciteer nu" button and all, under
   // this banner.
   /deze vacature is niet meer gepubliceerd/i,
@@ -136,8 +169,11 @@ const HARD_EXPIRED_PATTERNS = [
   // an FAQ button such as "Can I apply from anywhere?", which reads as an Apply
   // control, so this has to be a hard pattern.
   /\boferta cerrada el \d{1,2}\/\d{1,2}\/\d{4}/i,
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // French closure banners. Spelled accent-free on purpose: normalizeForMatch
   // strips diacritics, so "expiree" here matches "expirée" on the page.
   /offre (expiree|n'est plus disponible)/i,
@@ -148,6 +184,9 @@ const HARD_EXPIRED_PATTERNS = [
   /recrutement (termine|cloture)/i,
   /candidatures (closes|cloturees)/i,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Polish (pracuj.pl and boards on the same layout keep an archived offer
   // online, "Aplikuj" button included, and say it is closed only in a banner).
   // Spelled in the normalized alphabet: normalizeForMatch() folds ą/ń/ż but
@@ -157,6 +196,7 @@ const HARD_EXPIRED_PATTERNS = [
   /oferta (jest )?nieaktualna/i,
   /oferta archiwalna/i,
   /kandydaci nie sa juz akceptowani/i,
+<<<<<<< HEAD
   // Norwegian closure banners. arbeidsplassen.no, Jobbnorge and employer
   // career sites can keep a closed posting's "Søk her" link, so this has to be
   // a hard pattern (#6620). normalizeForMatch() folds å to a but not ø, hence
@@ -173,6 +213,8 @@ const HARD_EXPIRED_PATTERNS = [
   /\bo anuncio que procura expirou\b/i,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 
 const LISTING_PAGE_PATTERNS = [
@@ -208,10 +250,16 @@ const SOFT_EXPIRED_PATTERNS = [
 // Anti-bot interstitials (Cloudflare "Just a moment...", hCaptcha walls, etc.)
 // render a tiny challenge page instead of the posting. Headless Playwright trips
 // these on portals like pracuj.pl. They must NOT be read as expired: the body is
+<<<<<<< HEAD
 // short and lacks an apply control, so without this guard they fell through to
 // `insufficient_content`, which then read as expired, and scan --verify wrote
 // live jobs to scan-history and permanently filtered them out. Treat as
 // uncertain, with a code that names the wall.
+=======
+// short and lacks an apply control, so without this guard they fall through to
+// `insufficient_content` → expired, and scan --verify would write live jobs to
+// scan-history and permanently filter them out. Treat as uncertain instead.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Exported so browser scanners (scan-dayforce.mjs) recognise the same walls.
 export const BOT_CHALLENGE_PATTERNS = [
   /just a moment/i,
@@ -268,6 +316,9 @@ const APPLY_PATTERNS = [
   // Accent-free: apply controls go through normalizeForMatch too ("wyślij" → "wyslij").
   /wyslij (cv|aplikacj)/i,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Dutch (VDAB, Recruitee career sites in Dutch): "Solliciteer nu", "Solliciteren".
   /\bsollicit(?:eer|eren)\b/i,
   // Spanish (getManfred): "¡Apúntame!", "sign me up". Not the verb "aplicar":
@@ -277,12 +328,15 @@ const APPLY_PATTERNS = [
   // Spanish (HiringRoom): "Postularse". The label, not the verb: every HiringRoom
   // posting also links a help article, "¿Cómo me postulo?" ("how do I apply?").
   /\bpostularse\b/i,
+<<<<<<< HEAD
   // Spanish (Computrabajo): "Postularme". Only at the start of the label, like the
   // Bulgarian noun below: a help link such as "¿Cómo postularme?" is not Apply.
   // Without it every live Computrabajo posting read no_apply_control and
   // scan --verify dropped it (16 of 83 on 2026-11-18, most of them infrastructure
   // roles in Argentina).
   /^postularme\b/i,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Chinese MokaHR and Feishu Jobs detail pages use these exact control texts.
   // Keep them narrow: bare “申请” appears in descriptive prose, while longer
   // labels containing “投递” can be status/history controls rather than Apply.
@@ -294,6 +348,7 @@ const APPLY_PATTERNS = [
   // which is why the deadline check in classifyLiveness runs before the apply
   // control is read.
   /\bnop [dđ]on ung tuyen\b/i,
+<<<<<<< HEAD
   // Bulgarian (dev.bg, zaplata.bg, wherewework.bg): "Кандидатствай" /
   // "Кандидатствайте сега". normalizeForMatch strips the breve, so "й" arrives
   // as "и". \b only knows ASCII word characters, so Cyrillic edges use
@@ -313,6 +368,8 @@ const APPLY_PATTERNS = [
   /^s[øo]k (?:pa (?:denne |den )?(?:stillingen|jobben)|stillingen|her|na)(?![\p{L}\p{M}])/iu,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 
 // CareerViet prints the application deadline in the posting's info block as
@@ -381,6 +438,7 @@ function firstMatch(patterns, text = '') {
 //
 // Words are separated by a single space because normalizeForMatch() leaves one
 // character per run of whitespace; "\n" is not a space, so the clause stops there.
+<<<<<<< HEAD
 // The Norwegian openers are spelled as normalizeForMatch() leaves them (når →
 // "nar", så → "sa"; ø is kept): public-sector postings routinely say "Når
 // søknadsfristen er utløpt, blir søkerlisten offentliggjort", which describes
@@ -501,6 +559,33 @@ export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '',
   const bodyText = normalizeForMatch(rawBodyText);
   const applyControls = (Array.isArray(rawApplyControls) ? rawApplyControls : []).map(normalizeForMatch);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const TIME_OR_CONDITION_CLAUSE =
+  /\b(?:until|till|once|when|whenever|after|before|unless|if|whether|as soon as) (?:[^\s.,;:!?…|•·]+ ){0,9}[^\s.,;:!?…|•·]+$/i;
+
+// `lines` keeps its line breaks (normalizeForMatch with keepLineBreaks). The
+// patterns match on the joined text, as every other check here does, so a
+// banner broken over two lines still matches; only the clause test sees the
+// breaks.
+function firstStatedMatch(patterns, lines = '') {
+  const text = lines.replace(/\n/g, ' ');
+  return patterns.find((pattern) => {
+    for (const match of text.matchAll(new RegExp(pattern, `${pattern.flags}g`))) {
+      if (!TIME_OR_CONDITION_CLAUSE.test(lines.slice(0, match.index + match[0].length))) return true;
+    }
+    return false;
+  });
+}
+
+function hasApplyControl(controls = []) {
+  return controls.some((control) => APPLY_PATTERNS.some((pattern) => pattern.test(control)));
+}
+
+export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '', bodyText: rawBodyText = '', applyControls: rawApplyControls = [], now = new Date() } = {}) {
+  const bodyLines = normalizeForMatch(rawBodyText, { keepLineBreaks: true });
+  const bodyText = bodyLines.replace(/\n/g, ' ');
+  const applyControls = (Array.isArray(rawApplyControls) ? rawApplyControls : []).map((control) => normalizeForMatch(control));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (status === 404 || status === 410) {
     return { result: 'expired', code: 'http_gone', reason: `HTTP ${status}` };
@@ -601,7 +686,11 @@ export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '',
     return { result: 'expired', code: 'deadline_passed', reason: `application deadline passed: ${pastDeadline}` };
   }
 
+<<<<<<< HEAD
   if (hasApplyControl(applyControls, finalUrl)) {
+=======
+  if (hasApplyControl(applyControls)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return { result: 'active', code: 'apply_control_visible', reason: 'visible apply control detected' };
   }
 
@@ -642,17 +731,26 @@ const EXPIRED_HISTORY_STATUS = /expired/i;
 
 /**
  * True when a verdict means "the posting body could not be read", not "the
+<<<<<<< HEAD
  * posting is closed": `code: 'insufficient_content'` (nav/footer only, or a
  * body that sits in an unreadable iframe). classifyLiveness returns it as
  * `uncertain`; consumers that may also see an older or hand-built verdict
  * labelled `expired` with that code call this instead of repeating the code
  * string. Detection only: it does not change what classifyLiveness returns.
+=======
+ * posting is closed". Today that condition is carried inside
+ * `result: 'expired'` with `code: 'insufficient_content'` (nav/footer only, or
+ * a body that sits in an unreadable iframe). Consumers that must not treat such
+ * a verdict as closure call this instead of repeating the code string.
+ * Detection only: it does not change what classifyLiveness returns.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 export function isUnreadableVerdict(verdict) {
   return verdict?.code === 'insufficient_content';
 }
 
 /**
+<<<<<<< HEAD
  * Does this verdict prove the posting is CLOSED?
  *
  * `expired` alone does not. classifyLiveness now returns an
@@ -704,6 +802,8 @@ export function discardableExpiredUrls(verdicts) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Plan the `skipped_expired` scan-history rows for a batch of liveness verdicts.
  *
  * The pure half of recording a liveness sweep (#3891). Kept here rather than in
@@ -712,12 +812,21 @@ export function discardableExpiredUrls(verdicts) {
  *   - **Only `expired`.** `uncertain` is a timeout or a bot wall, never a death
  *     certificate; recording it would bury a live posting behind a network
  *     hiccup, a strictly worse failure than the one this closes.
+<<<<<<< HEAD
  *   - **Not an unrendered page.** A page under 300 characters with no
  *     closure notice and no apply control reads as `insufficient_content`,
  *     which is mostly a page that had not rendered yet. classifyLiveness
  *     returns it as `uncertain`, and the code is skipped here too, so a
  *     verdict built elsewhere with `expired` and that code still writes no
  *     row. AGENTS.md calls a loading placeholder unconfirmed, not closed.
+=======
+ *   - **Not an unrendered page.** The browser rung reads a page under 300
+ *     characters with no closure notice and no apply control as
+ *     `insufficient_content`, which is mostly a page that had not rendered yet.
+ *     AGENTS.md calls a loading placeholder unconfirmed, not closed, and
+ *     batch-evaluate-gemini.mjs skips the same code. A dead posting that reads
+ *     this way gets no row, as it did before this recorder existed.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   - **Only URLs the history already knows.** A liveness sweep is not a
  *     discovery channel: a URL scan-history never saw has no row to retire, and
  *     inventing one would put a posting nothing surfaced into the dedup set.
@@ -741,8 +850,13 @@ export function planExpiredHistoryRows(scanHistoryText = '', verdicts = [], norm
   const knownByKey = new Map(); // dedup key -> Map(verbatim url -> row fields)
   const recorded = new Set();   // verbatim urls that already carry an expired row
 
+<<<<<<< HEAD
   // Line 0 only when it is the header, as collectSeenUrls reads it.
   for (const line of scanHistoryDataLines(scanHistoryText)) {
+=======
+  // slice(1) skips the header, the same convention collectSeenUrls uses.
+  for (const line of String(scanHistoryText ?? '').split('\n').slice(1)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // parseScanHistoryLine undoes the formula escaping the writer applied. The
     // planned rows go back through appendToScanHistory, which escapes again, so
     // reading the stored cells raw added one more leading apostrophe to a title,
@@ -767,7 +881,11 @@ export function planExpiredHistoryRows(scanHistoryText = '', verdicts = [], norm
   const rows = [];
   const claimed = new Set();
   for (const verdict of verdicts ?? []) {
+<<<<<<< HEAD
     if (!isClosureEvidence(verdict)) continue;
+=======
+    if (verdict?.result !== 'expired' || isUnreadableVerdict(verdict)) continue;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const candidate = typeof verdict.url === 'string' ? verdict.url.trim() : '';
     if (!candidate) continue;
     const known = knownByKey.get(normalizeUrl(candidate));
@@ -851,6 +969,7 @@ export function planExpiredDiscards(trackerText, expiredUrls, { statuses = DEFAU
   }
   return rows;
 }
+<<<<<<< HEAD
 
 const PIPELINE_CHECKBOX = /^(\s*-\s*)\[([ xX])\](.*)$/;
 
@@ -916,3 +1035,5 @@ export function planPendingExpiry(pipelineText, closedUrls, day) {
   }
   return { text, closed: hit };
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

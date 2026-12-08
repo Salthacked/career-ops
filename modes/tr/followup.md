@@ -6,21 +6,30 @@
 
 Aktif başvurular için takip ritmini (cadence) izle. Gecikmiş (overdue) takipleri işaretle, notlardan kişileri çıkar ve rapor bağlamını kullanarak kişiselleştirilmiş Takip / Durum Kontrolü e-posta/LinkedIn taslakları oluştur.
 
+<<<<<<< HEAD
 **Bu modun kapsamında değil:** bir işe alım uzmanı/görüşmeci belirli bir arama saatini onaylayıp sonra aramadığında aynı gün yapılan takip. Bu, geçen süreye dayalı bir takvim durumu değildir; bunun yerine `modes/email.md` içindeki `confirmed_time_noshow` varyantına (`/career-ops email noshow`) bak.
 
 ## Girdiler
 
 - `data/applications.md` — Başvuru takipçisi
 - `data/active-interviews.md` — Mülakat turu tarihleri (Adım 1b okur)
+=======
+## Girdiler
+
+- `data/applications.md` — Başvuru takipçisi
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - `data/follow-ups.md` — Takip geçmişi (ilk kullanımda oluşturulur)
 - `reports/` — Değerlendirme raporları (taslaklarda bağlam için)
 - `config/profile.yml` — Kullanıcı profili (isim, kimlik)
 - `cv.md` — Taslaklardaki kanıt noktaları için CV
 
+<<<<<<< HEAD
 ## Adım 0: Takiplerin açık olduğunu kontrol et
 
 `config/profile.yml` dosyası `follow_ups.enabled: false` ayarlıyorsa burada dur. Kullanıcıya takiplerin kapalı olduğunu ve onları `config/profile.yml` içinde `follow_ups.enabled: true` ile veya web Config sayfasındaki "Track follow-ups" onay kutusuyla yeniden açabileceğini söyle. Ritim betiğini çalıştırma ve takip mesajı taslağı hazırlama. `contacto` modu bir takip değil ilk temastır, bu yüzden takipler kapalıyken de çalışır. Bu durumda `followup-cadence.mjs --json` da hiç giriş olmadan `"followupsEnabled": false` bildirir.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Adım 1 — Ritim (Cadence) Komut Dosyasını Çalıştır
 
 Şunu çalıştır:
@@ -35,11 +44,16 @@ JSON çıktısını ayrıştır. Şunları içerir:
 |-----|----------|
 | `metadata` | Analiz tarihi, toplam izlenen, eyleme dönüştürülebilir sayı, gecikmiş (overdue)/acil (urgent)/soğuk (cold)/bekleyen (waiting) sayıları |
 | `entries` | Başvuru başına: şirket, rol, durum, başvuru tarihinden itibaren geçen gün sayısı, takip sayısı, aciliyet, bir sonraki takip tarihi, çıkarılan kişiler, rapor yolu |
+<<<<<<< HEAD
 | `cadenceConfig` | Ritim kuralları (başvuruldu: 7 gün, yanıtlandı/değerlendirme: 3 gün, mülakat: 1 gün) |
+=======
+| `cadenceConfig` | Ritim kuralları (başvuruldu: 7 gün, yanıtlandı: 3 gün, mülakat: 1 gün) |
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Eğer eyleme dönüştürülebilir giriş yoksa, kullanıcıya şunu söyle:
 > "Takip edilecek aktif başvuru yok. Önce `/career-ops` ile bazı rollere başvurun ve beklemeye geçtiklerinde tekrar gelin."
 
+<<<<<<< HEAD
 **Kalibrasyon çapraz kontrolü:** `node funnel-velocity.mjs --summary`, süreçteki hangi başvuruların tipik ilk yanıt penceresini aştığını bildirir (`waiting` bloğu). Bu satırlar doğal takip adaylarıdır; beklemenin kendisini bir karar olarak ele almak yerine onları bu ritim görünümüne aktar (pencerenin ötesindeki sessizlik yaygındır, ret değildir). Kullanıcı burada bir durum değişikliği bildirdiğinde ("yanıt verdiler", "reddedildi"), bunu `node set-status.mjs --report <report#> <state>` üzerinden yönlendir ve kullanıcı olayın gerçek gününü söylediğinde `--on YYYY-MM-DD` ver.
 
 ## Adım 1b — İşveren Yanıt Gecikmesi Kontrolü
@@ -62,6 +76,8 @@ Onaylandıktan sonra Adım 2 paneliyle birlikte tek bir hatırlatma satırı gö
 
 Kullanıcı onaylanmış bir işaret için ne yapması gerektiğini sorarsa, işaretin hazır `blacklistSuggestion` satırını göster ve ([{language.output} dilinde yaz]) bunu `data/blacklist.md` dosyasına kendisinin kopyalayabileceğini söyle; bu yalnızca bir öneridir. `language.output` İngilizce değilse, hatırlatma metnini (ve kullanıcı kara liste gerekçelerini başka bir dilde tutuyorsa satırın Reason hücresini) İngilizce `reason` dizesini olduğu gibi aktarmak yerine işaretin yapılandırılmış alanlarından (`reasonCode`, `daysSinceLastInterview`, `thresholdDays`, `lastInterviewDate`) oluştur; tablonun sütun düzeni ve değişmez `company` kapsam değeri sabit kalır (`data/blacklist.md` dosya biçimiyle eşleşmeleri gerekir). **Bu adımdan `data/blacklist.md`, `data/applications.md` veya `data/active-interviews.md` dosyasına asla yazma** (#1742 isteğe bağlılık güvencesi, `modes/interview-redflag.md` ile aynı yalnızca öneri köprüsü).
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Adım 2 — Kontrol Panelini Göster
 
 Aciliyete (urgent > overdue > waiting > cold) göre sıralanmış bir ritim kontrol paneli göster:
@@ -79,8 +95,11 @@ Görsel göstergeler kullan:
 - **waiting (X days) (bekleniyor)** — yolunda, takip planlandı
 - **COLD (SOĞUK)** — 2+ takip gönderildi, kapatmayı öner
 
+<<<<<<< HEAD
 `Assessment`, `Interview`'dan ayrı bir yaşam döngüsü aşamasıdır. Yanıtlandı ritmini kullanır: ilk kontrol 1 gün sonra gelir, ardından daha yeni bir takip kaydedilmediği sürece her 3 günde bir. Platform, konu, puan ve tamamlanma ayrıntıları için değerlendirme günlüğünü (`data/assessments.tsv`) kullan.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Adım 3 — Takip Taslakları Oluştur
 
 Yalnızca her **gecikmiş (overdue)** veya **acil (urgent)** giriş için:
@@ -89,6 +108,7 @@ Yalnızca her **gecikmiş (overdue)** veya **acil (urgent)** giriş için:
 2. Kanıt noktaları için `cv.md` dosyasını oku
 3. Aday ismi ve kimliği için `config/profile.yml` dosyasını oku
 
+<<<<<<< HEAD
 **Ajans aracılı başvurular (#1596):** girişin `via` alanı ayarlıysa (ritim JSON'u doğrudan başvurular için `via: null` verir), takip hedefi şirket değil **ajans kişisidir** (notlarda/kişilerde adı geçen işe alım uzmanı); müşteri ilişkisinin sahibi odur ve yanıt vermek için kendi nedeni vardır. Role ajansın çerçevesiyle atıfta bulun.
 
 **Son işveren bilinmiyorsa (şirket `?`), bu dal aşağıdaki çerçeve kurallarının YERİNE GEÇER; onlara düşme.** Anılacak bir şirket adı ve şirkete özel atıfta bulunulacak bir şey yoktur, bu yüzden bunun yerine:
@@ -98,6 +118,8 @@ Yalnızca her **gecikmiş (overdue)** veya **acil (urgent)** giriş için:
 
 `via` ayarlı ama işveren BİLİNİYORSA, alıcı dışında aşağıdaki çerçeveyi değiştirmeden kullan: işe alım uzmanına hitap et, müşteri şirketi adıyla an.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### E-posta Takip Çerçevesi (ilk takip, followupCount == 0)
 
 3-4 cümlelik bir e-posta oluştur:
@@ -141,20 +163,29 @@ Yalnızca her **gecikmiş (overdue)** veya **acil (urgent)** giriş için:
 - İlk takibin içeriğini tekrar etme
 - Yine de spesifik olarak role atıfta bulun
 
+<<<<<<< HEAD
 ### Soğuk Başvuru (Cold Application) (urgency `cold`)
 
 Takip betiği yalnızca `Applied` satırlarını, aşağıdaki takip tablosundaki sınıra (varsayılan olarak 2 takip) ulaştıklarında soğuk olarak işaretler. `Responded`, `Assessment` ve `Interview` satırlarında sınır yoktur; onlar için taslak oluşturmaya devam et.
 
 Soğuk bir satır için başka bir takip taslağı OLUŞTURMA. Bunun yerine şunu öner:
+=======
+### Soğuk Başvuru (Cold Application) (followupCount >= 2)
+
+Başka bir takip taslağı OLUŞTURMA. Bunun yerine şunu öner:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 > "Bu başvuruya yanıt alınamayan {N} adet takip yapıldı. Şunları düşünebilirsiniz:
 > - Rol dolmuş gibi görünüyorsa durumu `Discarded` olarak güncellemek
 > - `/career-ops contacto` üzerinden farklı bir kişi denemek
 > - `Applied` durumunda bırakıp ancak önceliğini düşürmek"
 
+<<<<<<< HEAD
 ### Şirket geçmişi bağlamı (isteğe bağlı)
 
 Taslaktan önce şirketin kartını kontrol et. Takipçinin şirket alanı `?` ise (bilinmeyen işveren işareti; getirilecek anlamlı bir kart yoktur) bu sorguyu tamamen atla. Aksi halde şirket adını asla bir komut satırına yazma, tırnak içinde bile: ad ilandan gelir ve tırnak, `$`, ters tırnak veya `;` içerebilir. Adı dosya aracınla bir JSON dosyasına yaz (`{"company": "…"}`) ve `node company-history.mjs --input {json-file}` çalıştır. `responsiveness.label` değeri `silent-on-you` ise takibi caydırmak yerine beklentiyi ayarla: birçok süreç gerçekten yavaştır, bu yüzden bunu açıkça söyle ve bu denemeden sonra da sessiz kalırsa bu şirkete daha fazla zaman ayırmayı sınırlamayı öner. Gönderme kararı (ve kaç kez daha) kullanıcıya aittir; bu etiket yüzünden bir takibi asla atlama veya düşürme. Takibe uyum asla cezalandırılmaz.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Adım 4 — Taslakları Sun
 
 Her taslak için şunu göster:
@@ -190,11 +221,19 @@ Kullanıcı inceleyip bir takip gönderdiğini söyledikten sonra, bunu kaydet:
    - `date` = bugünün tarihi (YYYY-MM-DD)
    - `company` = şirket adı
    - `role` = rol başlığı
+<<<<<<< HEAD
    - `channel` = Email / LinkedIn / Phone / Other
    - `contact` = kime gönderildiği
    - `notes` = kısa not (örn. "İlk takip, Barbeiro.app belirtildi")
 
 3. İsteğe bağlı olarak satırın notlarına `node set-status.mjs --report {report#} {current status} --note "Follow-up {N} sent {YYYY-MM-DD}"` ile "Follow-up {N} sent {YYYY-MM-DD}" ekle. Satırın mevcut durumunu vermek durumu değiştirmeden notu ekler; `data/applications.md` dosyasını elle düzenleme
+=======
+   - `channel` = Email / LinkedIn / Other
+   - `contact` = kime gönderildiği
+   - `notes` = kısa not (örn. "İlk takip, Barbeiro.app belirtildi")
+
+3. İsteğe bağlı olarak `data/applications.md` dosyasındaki Notes sütununu "Follow-up {N} sent {YYYY-MM-DD}" şeklinde güncelle
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 **ÖNEMLİ:** Sadece kullanıcının gerçekten gönderdiğini onayladığı takipleri kaydet. Asla bir taslağı gönderildi olarak kaydetme.
 
@@ -229,7 +268,10 @@ Tüm taslakları gösterdikten sonra özetle:
 |--------|----------------|------------|-------------|
 | Applied | Başvurudan 7 gün sonra | Her 7 günde bir | 2 (sonra soğuk (cold) işaretle) |
 | Responded | 1 gün (acil yanıt) | Her 3 günde bir | Sınır yok |
+<<<<<<< HEAD
 | Assessment | 1 gün (değerlendirme daveti/teslimi) | Her 3 günde bir | Sınır yok |
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 | Interview | 1 gün sonra (teşekkür) | Her 3 günde bir | Sınır yok |
 
 Bu varsayılanlar `node followup-cadence.mjs --applied-days N` komutu ile geçersiz kılınabilir (override).

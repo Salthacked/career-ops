@@ -25,16 +25,24 @@ Because the work is close to what I already do.
 None.
 `;
 
+<<<<<<< HEAD
 // The shipped market modes that translate the Block H title. Each pair is
 // (mode file, heading title) and is checked against the mode file itself
 // below, so this list cannot drift from the modes without the drift test
 // failing. The last eleven wrote these titles under `G)` until #5843.
+=======
+// The five shipped market modes that translate the Block H title, plus the
+// three that keep it in English. Each pair is (mode file, heading title) and
+// is read from the mode file itself below, so this list cannot drift from the
+// modes without the drift test failing.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const LOCALIZED = [
   ['modes/es/oferta.md', 'Borradores de respuestas para la candidatura'],
   ['modes/ru/oferta.md', 'Черновики ответов на форму'],
   ['modes/tr/is-ilani.md', 'Başvuru Formu Taslak Yanıtları'],
   ['modes/zh/oferta.md', '开放性问题拟答草稿'],
   ['modes/zh-TW/oferta.md', '開放式問題擬答草稿'],
+<<<<<<< HEAD
   ['modes/da/oferta.md', 'Udkast til svar til ansøgningen'],
   ['modes/de/angebot.md', 'Draft-Antworten für die Bewerbung'],
   ['modes/fr/offre.md', 'Brouillons de reponses pour la candidature'],
@@ -47,6 +55,8 @@ const LOCALIZED = [
   ['modes/pl/oferta.md', 'Szkice odpowiedzi do aplikacji'],
   ['modes/pt/oferta.md', 'Rascunhos de Respostas para Candidatura'],
   ['modes/ua/oferta.md', 'Чернетки відповідей на форму'],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 
 for (const [mode, title] of LOCALIZED) {

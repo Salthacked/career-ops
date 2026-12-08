@@ -19,7 +19,11 @@ console.log('\nProvider — workday multi-location placeholders');
 
 const workdayModule = await import(pathToFileURL(join(ROOT, 'providers/workday.mjs')).href);
 const workday = workdayModule.default;
+<<<<<<< HEAD
 const { isMultiLocationPlaceholder, locationsFromDetail, postedAtFromDetail, parseWorkdayResponse } = workdayModule;
+=======
+const { isMultiLocationPlaceholder, locationsFromDetail, postedAtFromDetail } = workdayModule;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ENTRY = { name: 'CrowdStrike', careers_url: 'https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers' };
 const JOB_BASE = 'https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers';
@@ -68,11 +72,19 @@ const mkCtx = (fetchJson, extra = {}) => ({
 // Every one of these was observed live except the negatives, which are the
 // boundary this regex has to hold: a real place may contain a digit and the
 // word "Locations" without being a count.
+<<<<<<< HEAD
 for (const yes of ['3 Locations', '51 Locations', '2 locations', ' 4 Locations ', '1 Location', '5 Locations · Remote', '3 Locations · Remote']) {
   if (isMultiLocationPlaceholder(yes)) pass(`isMultiLocationPlaceholder(${JSON.stringify(yes)})`);
   else fail(`isMultiLocationPlaceholder(${JSON.stringify(yes)}) should be true`);
 }
 for (const no of ['USA - Austin, TX', '100 Locations Plaza', 'Locations', '3 Locations, TX', 'USA - Austin, TX · Remote', '100 Locations Plaza · Remote', '', null, undefined, 51]) {
+=======
+for (const yes of ['3 Locations', '51 Locations', '2 locations', ' 4 Locations ', '1 Location']) {
+  if (isMultiLocationPlaceholder(yes)) pass(`isMultiLocationPlaceholder(${JSON.stringify(yes)})`);
+  else fail(`isMultiLocationPlaceholder(${JSON.stringify(yes)}) should be true`);
+}
+for (const no of ['USA - Austin, TX', '100 Locations Plaza', 'Locations', '3 Locations, TX', '', null, undefined, 51]) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!isMultiLocationPlaceholder(no)) pass(`isMultiLocationPlaceholder(${JSON.stringify(no)}) is false`);
   else fail(`isMultiLocationPlaceholder(${JSON.stringify(no)}) should be false`);
 }
@@ -787,6 +799,7 @@ for (const [label, detailImpl] of [
     fail(`deduplicated placeholder location was ${JSON.stringify(dupeJob?.location)}`);
   }
 }
+<<<<<<< HEAD
 
 // --- remoteType "Fully Remote" ----------------------------------------------
 // The list endpoint's remoteType is a workplace flag, not a place. "Fully
@@ -939,3 +952,5 @@ for (const [label, detailImpl] of [
     fail(`Remote-tagged unresolved flags wrong: ${JSON.stringify(jobs.map((j) => [j.title, j.location, j.locationUnresolved]))}`);
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -202,10 +202,16 @@ Header के field names (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `P
 **Archetype:** {detected}
 **Score:** {X/5}
 **निर्णय:** {आवेदन करें | विचार करें | पहले जाँचें | छोड़ें}
+<<<<<<< HEAD
 **Legitimacy:** {High Confidence | Proceed with Caution | Suspicious}
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
+=======
+**URL:** {offer URL}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **PDF:** {path या pending}
 **GitHub evidence:** {check का `notice`, `language.output` में अनुवादित; यह पंक्ति सिर्फ़ stale होने पर}
+
+{आवेदन वाला वाक्य, ज्यों का त्यों}
 
 {आवेदन वाला वाक्य, ज्यों का त्यों}
 
@@ -304,7 +310,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ### 2. Tracker में Record करें
 
+<<<<<<< HEAD
 **हमेशा** tracker में record करें। एक TSV लिखें (`_shared.md` का rule 9) और उसे `node merge-tracker.mjs` से merge करें; `data/applications.md` में सीधे row कभी न लिखें। यदि company + role पहले से tracker में है, तो दूसरी row न बनाएँ: merge re-evaluation को पहचान लेता है, और status या notes `node set-status.mjs` से बदलते हैं। Fields:
+=======
+**हमेशा** tracker में record करें। एक TSV लिखें (`_shared.md` का rule 9) और उसे `node merge-tracker.mjs` से merge करें; `data/applications.md` में सीधे row कभी न लिखें। Fields:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - अगला sequential number
 - आज की date
 - Company (असली employer; agency के ज़रिए बिना ज्ञात employer के हो तो `?` और notes में description)

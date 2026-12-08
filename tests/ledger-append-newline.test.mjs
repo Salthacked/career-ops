@@ -16,7 +16,10 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+<<<<<<< HEAD
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 const href = (m) => pathToFileURL(join(ROOT, m)).href;
@@ -44,6 +47,7 @@ try {
     assert.equal(readFileSync(f, 'utf-8'), 'a\tb\nc\td\ne\tf\n');
   });
 
+<<<<<<< HEAD
   ok('a failed append puts the ledger back to the size it had before', () => {
     const f = join(root, 'rollback.tsv');
     writeFileSync(f, 'kept\n');
@@ -149,6 +153,8 @@ try {
     assert.match(readFileSync(f, 'utf-8'), /^kept\nnew\n$/);
   });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ok('appendLedgerRows leaves a terminated, CRLF, empty or missing file alone', () => {
     const cases = {
       terminated: ['a\n', 'a\nx\n'],
@@ -186,7 +192,11 @@ try {
     const r = spawnSync(NODE, [join(ROOT, 'set-status.mjs'), '--row', '1', 'Applied'], {
       cwd: root, encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: '' },
     });
+<<<<<<< HEAD
     assert.equal(r.status, 0, describeSpawn(r));
+=======
+    assert.equal(r.status, 0, r.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const rows = lines(readFileSync(log, 'utf-8')).map(l => l.split('\t'));
     assert.equal(rows.length, 2);
     assert.deepEqual(rows[0].slice(0, 5), ['7', '2026-01-05', '-', 'Evaluated', 'correction']);

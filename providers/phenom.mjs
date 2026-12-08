@@ -2,10 +2,14 @@
 /** @typedef {import('./_types.js').Provider} Provider */
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
 =======
 import { fetchJsonWithRetry } from './_http.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { fetchJsonWithRetry, sleep } from './_http.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Titles arrive HTML-escaped, so the tag strip below is not enough on its own:
 // an undecoded "R&amp;D Engineer" fails the user's own title_filter positive
 // "r&d" and is silently dropped, and a negative like "sales & marketing" never
@@ -13,10 +17,14 @@ import { fetchJsonWithRetry } from './_http.mjs';
 // radancy (#2487, #2921).
 import { decodeEntities } from './_html-entities.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { safeEncodeURIComponent } from './_safe-url.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Phenom People provider — the "CareerConnect" career sites many large
 // enterprises run (branded domains like careers.exampleco.com). The search
@@ -212,10 +220,14 @@ export default {
     let anyPageSucceeded = false;
     for (; page < pagesToFetch; page++) {
 <<<<<<< HEAD
+<<<<<<< HEAD
       if (page > 0) await sleep(PAGE_DELAY_MS, ctx);
 =======
       if (page > 0) await wait(PAGE_DELAY_MS);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      if (page > 0) await sleep(PAGE_DELAY_MS, ctx);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       let json;
       try {
         // Retries transient failures (429/5xx/timeout) with backoff before
@@ -328,6 +340,10 @@ export default {
       console.error(`⚠️  phenom: ${entry.name} truncated at max_pages=${maxPages} (${jobsSummary}) — raise max_pages on this entry for more`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     }
+
+    // A page cap or a failed page leaves the board partial; tag it (the workdayTruncated convention)
+    // so a caller can tell without reading stderr.
+    if (stopReason === 'cap' || stopReason === 'fetch-error') /** @type {any} */ (jobs).phenomTruncated = true;
 
     return jobs;
   },

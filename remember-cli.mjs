@@ -26,6 +26,7 @@ export function rememberCli(root, cli) {
   if (!AGENT_CLIS.includes(cli)) throw new Error(`"${cli}" is not a supported CLI. Use one of: ${AGENT_CLIS.join(', ')}.`);
   const file = join(root, '.env');
   const exists = existsSync(file);
+<<<<<<< HEAD
   const raw = exists ? readFileSync(file, 'utf8') : '';
   // A CRLF .env stays CRLF, so the new line does not leave mixed endings.
   const eol = raw.includes('\r\n') ? '\r\n' : '\n';
@@ -34,6 +35,13 @@ export function rememberCli(root, cli) {
   const kept = lines.filter((line) => !/^\s*(?:export\s+)?CAREER_OPS_CLI\s*=/.test(line));
   const mode = exists ? statSync(file).mode & 0o777 : undefined;
   writeFileAtomic(file, [...kept, `CAREER_OPS_CLI=${cli}`, ''].join(eol), { mode });
+=======
+  const lines = exists ? readFileSync(file, 'utf8').split('\n') : [];
+  if (lines.at(-1) === '') lines.pop();
+  const kept = lines.filter((line) => !/^\s*(?:export\s+)?CAREER_OPS_CLI\s*=/.test(line));
+  const mode = exists ? statSync(file).mode & 0o777 : undefined;
+  writeFileAtomic(file, [...kept, `CAREER_OPS_CLI=${cli}`, ''].join('\n'), { mode });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 const USAGE = `Usage: node remember-cli.mjs <cli>

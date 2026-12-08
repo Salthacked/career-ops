@@ -22,7 +22,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+<<<<<<< HEAD
 const { intInRange, hasControlChar, boundedPositiveInt } = await import(pathToFileURL(join(ROOT, 'providers', '_config-utils.mjs')).href);
+=======
+const { intInRange } = await import(pathToFileURL(join(ROOT, 'providers', '_config-utils.mjs')).href);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 test('a value inside the range is returned unchanged', () => {
   assert.equal(intInRange(50, 100, 1, 100), 50);
@@ -45,6 +49,7 @@ test('a value Number() cannot read falls back to the default', () => {
   }
 });
 
+<<<<<<< HEAD
 test('a blank, null or boolean value takes the default, not the minimum', () => {
   // Number(null), Number(''), Number([]) and Number(false) are all 0, and
   // Number(true) is 1. An empty YAML key (`size:`) is null, so letting those
@@ -58,6 +63,28 @@ test('a blank, null or boolean value takes the default, not the minimum', () => 
     );
   }
   assert.equal(intInRange(0, 42, 1, 100), 1, 'an explicit 0 is a number and still clamps to the minimum');
+=======
+test('a value Number() reads as 0 takes the MINIMUM, not the default', () => {
+  // Documenting real behaviour, which is not what the parameter name suggests.
+  // Number(null), Number('') and Number([]) are all 0 — not NaN — so these miss
+  // the NaN fallback and are clamped by the lower bound instead:
+  //
+  //     size:            # an empty YAML key -> null -> 0 -> size = 1
+  //
+  // One result per page rather than the default 100. The scan still runs, so
+  // nothing errors; it is just 100x the requests. That is arguably the
+  // "pathological query" this function exists to prevent, arrived at from the
+  // other side, but changing it would change three providers' behaviour on
+  // existing configs — so it is pinned here and raised in the PR rather than
+  // altered in a test-only change.
+  for (const zeroish of [null, '', []]) {
+    assert.equal(
+      intInRange(zeroish, 42, 1, 100), 1,
+      `${JSON.stringify(zeroish)} no longer clamps to the minimum — if this is now the default, the change is intended and this test should say so`,
+    );
+  }
+  assert.equal(intInRange(true, 42, 1, 100), 1, 'Number(true) is 1, which is in range');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 test('a numeric string is accepted — YAML quotes numbers more often than not', () => {
@@ -87,6 +114,7 @@ test('the real caller bounds hold', () => {
   assert.equal(intInRange(5000, 100, 1, 100), 100, 'vdab size');
   assert.equal(intInRange('none', 25, 1, 100), 25, 'smartrecruiters detailLimit');
 });
+<<<<<<< HEAD
 
 test('hasControlChar: plain text is false; a newline, a tab and DEL are true', () => {
   assert.equal(hasControlChar('python'), false);
@@ -123,3 +151,5 @@ test('boundedPositiveInt: the real caller bounds hold', () => {
   assert.equal(boundedPositiveInt(100, 5, 20), 20, 'magneto max_pages');
   assert.equal(boundedPositiveInt(0, 100, 500), 100, 'magneto max_jobs');
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

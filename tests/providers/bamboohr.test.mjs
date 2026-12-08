@@ -306,6 +306,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // listingIdentity (#6908): the id the payload already carries becomes the
   // strong ATS-native identity, next to the tenant subdomain.
   {
@@ -363,6 +364,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`bamboohr provider tests crashed: ${e.message}`);
 }

@@ -82,6 +82,7 @@ if (routedModes.length < 20) {
 } else {
   fail(`routed modes with no context-loading rule: ${withoutContextRule.join(', ')}`);
 }
+<<<<<<< HEAD
 
 // The discovery menu is what the agent prints for `/career-ops` with no
 // arguments. It had drifted from the routing table: `interview-redflag` and
@@ -146,3 +147,5 @@ if (/`gambit`/.test(delegatedModes)) {
 } else {
   pass('gambit runs in the interactive session, so its Step 3 checkpoint reaches the candidate');
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

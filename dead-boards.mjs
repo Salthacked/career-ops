@@ -2,9 +2,14 @@
 // Only a real HTTP 404 may advance a miss counter. Throttles, transport
 // failures and DNS errors mean "unknown", never "dead".
 
+<<<<<<< HEAD
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
+=======
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 export const DEAD_BOARD_HEADER = 'ats\tboard\tmisses\tlast_checked';
 export const DEAD_BOARD_MISSES = 3;
@@ -12,6 +17,7 @@ export const DEAD_BOARD_RECHECK_DAYS = 30;
 
 function key(ats, board) { return `${ats}\t${board}`; }
 
+<<<<<<< HEAD
 export const RECHECK_JITTER = 0.25;
 
 /**
@@ -32,6 +38,8 @@ export function recheckJitter(ats, board) {
   return 1 - RECHECK_JITTER + (h / 0xffffffff) * 2 * RECHECK_JITTER;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export function loadDeadBoards(file, now = Date.now()) {
   const rows = new Map();
   if (!existsSync(file)) return rows;
@@ -51,7 +59,11 @@ export function boardKey(entry) {
 
 export function shouldSkipDeadBoard(rows, ats, board, now = Date.now()) {
   const row = rows.get(key(ats, board));
+<<<<<<< HEAD
   return Boolean(row && row.misses >= DEAD_BOARD_MISSES && now - row.lastChecked < DEAD_BOARD_RECHECK_DAYS * 86_400_000 * recheckJitter(ats, board));
+=======
+  return Boolean(row && row.misses >= DEAD_BOARD_MISSES && now - row.lastChecked < DEAD_BOARD_RECHECK_DAYS * 86_400_000);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 export function recordBoardResult(rows, ats, board, status, now = Date.now()) {
@@ -103,5 +115,9 @@ export function saveDeadBoards(file, rows) {
     .map((row) => `${row.ats}\t${row.board}\t${row.misses}\t${new Date(row.lastChecked).toISOString()}`);
   const tmp = `${file}.tmp`;
   writeFileSync(tmp, `${DEAD_BOARD_HEADER}\n${body.length ? `${body.join('\n')}\n` : ''}`, 'utf8');
+<<<<<<< HEAD
   renameSyncWithRetry(tmp, file);
+=======
+  renameSync(tmp, file);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

@@ -42,6 +42,7 @@ test('currency codes and words fold onto the symbol form', () => {
   assert.deepEqual(invented('Managed a 300K USD budget.'), [], 'the source says $300K');
 });
 
+<<<<<<< HEAD
 test('a source with € or £ after the amount backs the code the text pass prints', async () => {
   // generate-pdf.mjs prints € as "EUR " and £ as "GBP ", and the gate reads the
   // printed text. French, German and Spanish write the symbol after the amount,
@@ -65,6 +66,8 @@ test('a source with € or £ after the amount backs the code the text pass prin
     'an allow_metrics entry written the same way');
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('lowercase currency codes and a bare "pounds" are not money', () => {
   assert.deepEqual(claims('Shipped 20 pounds of parts.'), []);
   assert.deepEqual(claims('Wrote 3 gbp converters.'), []);

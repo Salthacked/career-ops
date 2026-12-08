@@ -25,6 +25,7 @@ Most local parsers are company-specific: the script already knows the source URL
 
 ## Where the script lives
 
+<<<<<<< HEAD
 `providers/local-parser.mjs` only runs a script that resolves **inside the repository root** or **inside the data root's `local/` folder**. A whitelisted interpreter (`node`, `python3`, …) must take that script as its first argument, and any other path is rejected, including one that reaches outside through a symlink. This is a deliberate boundary: `portals.yml` is not fully trusted on a shared or template config, so the parser command cannot point at an arbitrary binary, or at a saved JD or report elsewhere in the data root.
 
 A relative path resolves against the repository root first, then against the data root. The scanner passes the parser the absolute path it checked. An in-repo parser runs with the repository root as its working directory; a parser from the data root's `local/` runs in the data root.
@@ -33,12 +34,22 @@ Put a parser you do not intend to contribute in `local/`:
 
 - In a git checkout, `local/` is gitignored by default, so `local/acme-jobs.mjs` is never staged. When the data root is the checkout (no `CAREER_OPS_ROOT`), it is the same folder.
 - In a Claude Code plugin install, Claude Code replaces the code root on every plugin update and deletes anything you put there. Keep the parser in `local/` under your data root (`~/career-ops-data/local/acme-jobs.mjs` by default) and point `portals.yml` at `local/acme-jobs.mjs`.
+=======
+`providers/local-parser.mjs` only runs a script that resolves **inside the repository root** — a whitelisted interpreter (`node`, `python3`, …) must take an in-repo script as its first argument, and a path that escapes the root is rejected. This is a deliberate boundary: `portals.yml` is not fully trusted on a shared or template config, so the parser command cannot point at an arbitrary binary or a file outside the checkout.
+
+Because the script has to sit in the tree, put a parser you do not intend to contribute under a path that Git ignores, so it is never staged:
+
+- `local/` is gitignored by default. `local/acme-jobs.mjs` is the simplest home for a one-off, company-specific parser.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - `portals.yml` is already a user-layer file (gitignored), so the `parser:` block that points at the script stays private too.
 
 Use `scripts/parsers/` only for a parser you plan to open a PR for. `career-ops` does not bundle company-specific parser scripts, so in practice that is rare.
 
+<<<<<<< HEAD
 In a Claude Code plugin install, the repository root is the plugin cache, which Claude Code replaces on every plugin update (see [CLAUDE_PLUGIN.md](CLAUDE_PLUGIN.md)). Claude Code deletes a parser in that copy's `local/` on the next update, and the provider refuses a script in `~/career-ops-data` because it sits outside the root. For now, run custom local parsers from a git checkout. [#7152](https://github.com/career-ops-hq/career-ops/issues/7152) tracks running a parser from the data root.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Token savings
 
 `scan.mjs` uses **0 LLM tokens** for discovery: parsers run locally and only normalized job rows enter the pipeline.
@@ -71,9 +82,13 @@ The parser must print one of these JSON shapes to stdout:
 }
 ```
 
+<<<<<<< HEAD
 `title` and `url` are required. A parser may send `name` instead of `title`, and `jobUrl`, `job_url`, `applyUrl` or `apply_url` instead of `url`; the scanner takes the first one set, in that order. `company` is optional; when omitted, the scanner uses the `tracked_companies` entry name. `location` is optional, and `locations` works as an alias. Either one can be a string, an array, or objects with a `name` or `text` field; the scanner joins a list with `, `. `postedAt` is optional — an epoch-milliseconds number or a `Date.parse`-able string (`"2026-09-08"`, an ISO timestamp); `posted_at` / `publishedAt` / `published_at` / `published_date` / `datePosted` / `date_posted` are accepted as aliases (the last is what a page's JSON-LD `JobPosting` block calls it). It feeds `--posted-after` / `--since` and the scan output's posting-date column; an unparseable value is dropped and the row is still kept. Relative URLs are resolved against `careers_url`.
 
 The scanner keeps any other key a parser prints, such as a department, a requisition id or an occupation code, and passes it through unchanged on the job row ([#4697](https://github.com/career-ops-hq/career-ops/pull/4697)).
+=======
+`title` and `url` are required. `company` is optional; when omitted, the scanner uses the `tracked_companies` entry name. `location` is optional. `postedAt` is optional — an epoch-milliseconds number or a `Date.parse`-able string (`"2026-09-08"`, an ISO timestamp); `posted_at` / `publishedAt` / `published_at` / `published_date` / `datePosted` / `date_posted` are accepted as aliases (the last is what a page's JSON-LD `JobPosting` block calls it). It feeds `--posted-after` / `--since` and the scan output's posting-date column; an unparseable value is dropped and the row is still kept. Relative URLs are resolved against `careers_url`.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Artifact Storage
 

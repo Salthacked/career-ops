@@ -91,6 +91,7 @@ for (let i = 0; i < args.length; i++) {
     console.log("  --host=<addr>   Host interface to bind to (default: 127.0.0.1)");
     console.log("  --no-open       Do not open the browser automatically");
     process.exit(0);
+<<<<<<< HEAD
   } else {
     console.error(`\x1b[31mError:\x1b[0m Unknown argument: "${arg}". Run with --help for usage.`);
     process.exit(1);
@@ -116,16 +117,25 @@ if (missingPackages.length > 0) {
   installCommands.push("npm install");
 }
 
+=======
+  }
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 try {
   createRequire(path.join(webDir, "package.json")).resolve("next/package.json");
 } catch (err) {
   if (err.code !== "MODULE_NOT_FOUND") throw err;
   console.error("\x1b[31mError:\x1b[0m Web UI dependencies are not installed (next was not found from web/).");
+<<<<<<< HEAD
   installCommands.push("npm --prefix web ci");
 }
 
 if (installCommands.length > 0) {
   console.error(`Install them once, then retry:\n  ${installCommands.join("\n  ")}\n`);
+=======
+  console.error("Install them once, then retry:  npm --prefix web ci\n");
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   process.exit(1);
 }
 

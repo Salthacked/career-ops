@@ -11,10 +11,14 @@
 // introduced without anyone deciding it should be there. Pin it.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 export const DEFAULT_USER_AGENT = 'Mozilla/5.0 (compatible; career-ops/1.0; +https://github.com/career-ops-hq/career-ops)';
 =======
 export const DEFAULT_USER_AGENT = 'Mozilla/5.0 (compatible; career-ops/1.0; +https://github.com/santifer/career-ops)';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+export const DEFAULT_USER_AGENT = 'Mozilla/5.0 (compatible; career-ops/1.0; +https://github.com/career-ops-hq/career-ops)';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Browser-like User-Agent for callers that must clear WAF/CDN bot management
@@ -26,6 +30,9 @@ export const DEFAULT_USER_AGENT = 'Mozilla/5.0 (compatible; career-ops/1.0; +htt
 export const BROWSER_LIKE_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36';
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * macOS browser User-Agent for providers whose WAF rejects the shared Windows
@@ -34,5 +41,8 @@ export const BROWSER_LIKE_USER_AGENT =
  */
 export const MACOS_BROWSER_LIKE_USER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

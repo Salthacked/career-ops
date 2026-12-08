@@ -262,6 +262,9 @@ try {
 </ul></section>`;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // search.jobs.barclays — card layout: title in <strong> inside the anchor,
   // location as a SIBLING <div class="job-location"> after it (not inside),
   // plus a job-date block whose <span> must not be mistaken for the location.
@@ -279,8 +282,11 @@ try {
 </div>
 </section>`;
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The modern parser must be untouched by the legacy addition.
   if (parseModernResults(html, 'https://careers.munichre.com').length === 2) pass('radancy.parseModernResults() still parses the search-results-list__item markup');
   else fail('radancy.parseModernResults() regressed on modern markup');
@@ -301,6 +307,9 @@ try {
   else fail(`radancy.parseLegacyResults() UHG title[1] = ${JSON.stringify(uhgRows[1]?.title)}`);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Barclays: the location element is a sibling <div>, not a <span> inside the anchor.
   const bcRows = parseLegacyResults(LEGACY_BARCLAYS, 'https://search.jobs.barclays');
   if (bcRows.length === 2 && bcRows[0]?.title === 'FCS Senior Analyst') pass('radancy.parseLegacyResults() parses the Barclays card layout (title from <strong>)');
@@ -310,6 +319,7 @@ try {
   if (parseModernResults(LEGACY_BARCLAYS, 'https://x').length === 0) pass('radancy.parseModernResults() does not claim the Barclays card layout');
   else fail('radancy.parseModernResults() wrongly matched Barclays markup');
 
+<<<<<<< HEAD
   // A posting link the page hands back as an ABSOLUTE `http:` URL keeps its own
   // scheme through `new URL(href, origin)`, so upgrading the board origin alone
   // never reaches it. Both parsers must still return an https: posting URL.
@@ -409,6 +419,8 @@ try {
   else fail(`radancy.parseLegacyResults() label-span rows = ${JSON.stringify(labelRows)}`);
 
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A <p class="job-location"> and a row with no location at all: the sibling
   // fallback must read the former and must not invent a location for the latter
   // (nor borrow the next row's).
@@ -425,6 +437,7 @@ try {
     fail(`radancy.parseLegacyResults() mixed locations = ${JSON.stringify(mixed)}`);
   }
 
+<<<<<<< HEAD
   // careers.arm.com: a job-card row whose location is a sibling
   // <span class="location"> (a bare `location` class, no `job-location`), next to
   // a category span that must not be read. A class that only starts with
@@ -454,6 +467,8 @@ try {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Legacy: Kaiser variant.
   const kpRows = parseLegacyResults(LEGACY_KP, 'https://www.kaiserpermanentejobs.org');
   if (kpRows.length === 1 && kpRows[0].title === 'Sales Representative II - Large Group' && kpRows[0].location === 'Denver, CO, Flexible, Full-time, Day') pass('radancy.parseLegacyResults() handles the Kaiser variant (no div / class / req span)');
@@ -610,8 +625,11 @@ try {
     fail(`radancy truncation warning: returned ${overshootJobs?.length}, warned "${warned}" (expected 4 / "4")`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (overshootJobs.truncated?.reason === 'page-cap' && overshootJobs.truncated.fetched === 4) pass('radancy.fetch() marks the board partial when max_jobs cuts the fragment walk');
   else fail(`radancy.fetch() max_jobs cut: truncated = ${JSON.stringify(overshootJobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // ══════════════════════════════════════════════════════════════════════════
   // ctx.maxPages / verify-portals probe handling (ADDING_A_PROVIDER.md's
@@ -762,8 +780,11 @@ try {
   } else {
     fail(`radancy.fetch() exact-max_jobs handling: jobs=${exactJobs?.length} warnings=${JSON.stringify(exactWarnings)}`);
   }
+<<<<<<< HEAD
   if (exactJobs.truncated === undefined) pass('radancy.fetch() leaves a naturally complete walk unmarked when max_jobs matches it exactly');
   else fail(`radancy.fetch() exact max_jobs was marked: ${JSON.stringify(exactJobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Every fetch call — both JSON fragment pages and the HTML fallback — must
   // refuse a redirect (#1440's mandatory SSRF guard, every peer provider
@@ -860,8 +881,11 @@ try {
   } else {
     fail(`radancy.fetch() overstated-total handling: ${overstateJobs?.length} jobs, warnings=${JSON.stringify(overstateWarnings)}`);
   }
+<<<<<<< HEAD
   if (overstateJobs.truncated === undefined) pass('radancy.fetch() leaves a natural end under an inflated total unmarked');
   else fail(`radancy.fetch() natural end was marked: ${JSON.stringify(overstateJobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // max_pages capping the walk short of the source's own LARGER totalPages IS
   // worth a warning — this is the one case where "raise max_pages" is
@@ -873,8 +897,12 @@ try {
     fetchJson: async () => {
       capPage++;
       return {
+<<<<<<< HEAD
         // Full pages: a short page is the board's end and takes precedence over a cap.
         results: `<section data-total-results="500" data-total-pages="5">${Array.from({ length: 100 }, (_, i) => rowFor(capPage * 1000 + i)).join('')}</section>`,
+=======
+        results: `<section data-total-results="500" data-total-pages="5">${rowFor(capPage * 10 + 1)}${rowFor(capPage * 10 + 2)}</section>`,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         hasJobs: true,
       };
     },
@@ -888,11 +916,16 @@ try {
     console.error = realConsoleError;
   }
   const genuineCapWarned = capWarnings.some((m) => /raise max_jobs\/max_pages/.test(m));
+<<<<<<< HEAD
   if (genuineCapJobs.length === 200 && capPage === 2 && genuineCapWarned) {
+=======
+  if (genuineCapJobs.length === 4 && capPage === 2 && genuineCapWarned) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     pass('radancy.fetch() warns when max_pages caps the walk short of a larger source-reported totalPages');
   } else {
     fail(`radancy.fetch() genuine cap handling: jobs=${genuineCapJobs?.length} pages=${capPage} warned=${genuineCapWarned}`);
   }
+<<<<<<< HEAD
   if (genuineCapJobs.truncated?.reason === 'page-cap' && genuineCapJobs.truncated.fetched === 200) pass('radancy.fetch() marks the board partial when max_pages cuts the fragment walk');
   else fail(`radancy.fetch() max_pages cut: truncated = ${JSON.stringify(genuineCapJobs.truncated)}`);
 
@@ -915,6 +948,8 @@ try {
   } else {
     fail(`radancy.fetch() short fragment page at max_pages: ${shortFragment.length} jobs, truncated = ${JSON.stringify(shortFragment.truncated)}, warnings ${JSON.stringify(shortFragmentWarnings)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // A mid-walk JSON fetch error must keep earlier pages and log why
   // pagination stopped, distinct from — and without — cap advice. Page 2
@@ -952,8 +987,11 @@ try {
   } else {
     fail(`radancy.fetch() mid-walk JSON error handling: jobs=${jsonErrorJobs?.length} warnings=${JSON.stringify(errWarnings)}`);
   }
+<<<<<<< HEAD
   if (jsonErrorJobs.truncated?.reason === 'fetch-error' && jsonErrorJobs.truncated.fetched === 1) pass('radancy.fetch() marks the board partial when a later fragment page fails');
   else fail(`radancy.fetch() later fragment page failure: truncated = ${JSON.stringify(jsonErrorJobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // The actual point of routing through fetchJsonWithRetry: a page that
   // fails once transiently (429/5xx/network) then succeeds must recover
@@ -993,8 +1031,11 @@ try {
   } else {
     fail(`radancy.fetch() transient-recovery handling: jobs=${transientJobs?.length} attempts=${attemptsOnPage2} warnings=${JSON.stringify(transientWarnings)}`);
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`radancy provider tests crashed: ${e.message}`);
 }

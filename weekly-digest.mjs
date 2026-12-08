@@ -35,14 +35,19 @@
  * `isoWeek` convention already used by `stats.mjs`'s scan-run trends.
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
  * Issue #2129 — github.com/career-ops-hq/career-ops
 =======
  * Issue #2129 — github.com/santifer/career-ops
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * Issue #2129 — github.com/career-ops-hq/career-ops
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 
 import { readFileSync, existsSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
@@ -62,15 +67,30 @@ const DEFAULT_QUESTION_BANK_PATH = join(DATA_ROOT, 'interview-prep', 'question-b
 =======
 import { fileURLToPath, pathToFileURL } from 'url';
 import * as yaml from 'js-yaml';
+=======
+import { fileURLToPath } from 'url';
+import { loadYaml } from './lib/yaml-document.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-// Only validateFlags: this module keeps its own flagValue (see below), so
-// importing the shared one too would shadow it.
-import { validateFlags } from './lib/cli-flags.mjs';
+import { validateFlags, flagValue } from './lib/cli-flags.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
 
+<<<<<<< HEAD
 const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SESSIONS_DIR = join(CAREER_OPS, 'interview-prep', 'sessions');
 const DEFAULT_QUESTION_BANK_PATH = join(CAREER_OPS, 'interview-prep', 'question-bank.md');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// The USER's data root. interview-prep/ is USER_PATHS in update-system.mjs, so
+// resolving it from this file's directory meant that with a data root configured
+// the digest looked in the checkout, found nothing, and said "no session files
+// fall inside this range" — blaming the dates for a directory it never opened.
+const DATA_ROOT = getCareerOpsRoot();
+const DEFAULT_SESSIONS_DIR = join(DATA_ROOT, 'interview-prep', 'sessions');
+const DEFAULT_QUESTION_BANK_PATH = join(DATA_ROOT, 'interview-prep', 'question-bank.md');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROUND_ENUM = ['screen', 'hiring-manager', 'technical', 'system-design', 'behavioral', 'onsite', 'final'];
 
@@ -87,6 +107,9 @@ function isValidDateStr(s) {
  * `now` is injectable so callers (and tests) never depend on wall-clock time
  * implicitly.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * WHICH day `now` falls on is read from the LOCAL calendar; the arithmetic that
  * follows stays anchored at UTC midnight. That is the split lib/local-today.mjs
@@ -95,6 +118,7 @@ function isValidDateStr(s) {
  * had not started yet: every session the user logged Mon–Sun fell outside
  * inRange() and the digest for the week just ended came back empty — which
  * reads as "a quiet week", not as a wrong window.
+<<<<<<< HEAD
  */
 export function computeDefaultRange(now = new Date()) {
   const d = new Date(`${localToday(now)}T00:00:00Z`);
@@ -103,6 +127,11 @@ export function computeDefaultRange(now = new Date()) {
 export function computeDefaultRange(now = new Date()) {
   const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ */
+export function computeDefaultRange(now = new Date()) {
+  const d = new Date(`${localToday(now)}T00:00:00Z`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const dayIdx = (d.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
   d.setUTCDate(d.getUTCDate() - dayIdx); // roll back to Monday
   const from = d.toISOString().slice(0, 10);
@@ -116,6 +145,7 @@ function inRange(dateStr, from, to) {
   return isValidDateStr(dateStr) && dateStr >= from && dateStr <= to;
 }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 /**
@@ -142,6 +172,8 @@ export function flagValue(args, flag) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── Session file parsing ────────────────────────────────────────────
 
 /**
@@ -163,10 +195,14 @@ export function parseSessionFile(content) {
   let front;
   try {
 <<<<<<< HEAD
+<<<<<<< HEAD
     front = loadYaml(match[1]) || {};
 =======
     front = yaml.load(match[1]) || {};
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    front = loadYaml(match[1]) || {};
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch {
     return null;
   }
@@ -462,6 +498,9 @@ async function runSelfTest() {
   // computeDefaultRange: a known Wednesday (2026-07-22) should yield Mon
   // 2026-07-20 .. Sun 2026-07-26.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   //
   // Built with the LOCAL Date constructor, not a Z instant. The range is the
   // week containing the caller's own calendar day, so `new Date('...T00:00:00Z')`
@@ -470,6 +509,7 @@ async function runSelfTest() {
   // noon on a named date is that date everywhere.
   const localNoon = (y, m, d) => new Date(y, m - 1, d, 12, 0, 0);
   const wed = computeDefaultRange(localNoon(2026, 7, 22));
+<<<<<<< HEAD
   check(wed.from === '2026-07-20' && wed.to === '2026-07-26', 'computeDefaultRange resolves the containing Mon-Sun week');
   const mon = computeDefaultRange(localNoon(2026, 7, 20));
   check(mon.from === '2026-07-20' && mon.to === '2026-07-26', 'computeDefaultRange handles Monday itself as the range start');
@@ -491,12 +531,31 @@ async function runSelfTest() {
   }
 =======
   const wed = computeDefaultRange(new Date('2026-07-22T12:00:00Z'));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   check(wed.from === '2026-07-20' && wed.to === '2026-07-26', 'computeDefaultRange resolves the containing Mon-Sun week');
-  const mon = computeDefaultRange(new Date('2026-07-20T00:00:00Z'));
+  const mon = computeDefaultRange(localNoon(2026, 7, 20));
   check(mon.from === '2026-07-20' && mon.to === '2026-07-26', 'computeDefaultRange handles Monday itself as the range start');
-  const sun = computeDefaultRange(new Date('2026-07-26T23:00:00Z'));
+  const sun = computeDefaultRange(localNoon(2026, 7, 26));
   check(sun.from === '2026-07-20' && sun.to === '2026-07-26', 'computeDefaultRange handles Sunday itself as the range end');
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // The two instants where reading getUTCDate() moves the answer a whole WEEK,
+  // rather than just a day: late on the local Sunday (west of Greenwich the UTC
+  // day is already Monday) and early on the local Monday (east of Greenwich it
+  // is still Sunday). One of the two fires in every non-UTC zone; in UTC both
+  // are no-ops, which is why tests/local-today-gates.test.mjs pins the same
+  // property under an explicit TZ.
+  for (const [now, label] of [
+    [new Date(2026, 6, 26, 23, 30, 0), 'Sunday 23:30 local'],
+    [new Date(2026, 6, 20, 0, 30, 0), 'Monday 00:30 local'],
+  ]) {
+    const r = computeDefaultRange(now);
+    check(r.from <= localToday(now) && localToday(now) <= r.to,
+      `computeDefaultRange contains the caller's own day (${label})`);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // flagValue: both CLI spellings must reach the same value. The `=` form used
   // to be invisible to indexOf(), so `--from=2020-01-01` silently produced the
@@ -772,8 +831,12 @@ if (isMainModule(import.meta.url)) {
 Both bounds are optional; supplying one without the other is rejected rather
 than silently widened.`;
 
+<<<<<<< HEAD
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const args = process.argv.slice(2);
 
   // The script had no --help and no unrecognized-flag check at all, so a
@@ -782,6 +845,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // the same silent discard #2402 already fixed here for the `--from=` form
   // (#2919). Inside the main-module guard so importers are unaffected.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // requireOperand: --from/--to already reject a swallowed flag indirectly
   // (isValidDateStr fails on e.g. "--dir" below), but --dir has no validation
   // at all — `--dir --from 2020-01-01` would silently scan a directory
@@ -790,6 +856,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // "Invalid --from/--to date" to "requires a value" — still a clear, non-zero
   // exit either way.
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+<<<<<<< HEAD
 
   // `--dir ""` (a shell variable that expanded to nothing) passes
   // requireOperand, which catches only `--dir=` and a swallowed flag. Read as
@@ -816,6 +883,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 =======
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (args.includes('--self-test')) {
     await runSelfTest();

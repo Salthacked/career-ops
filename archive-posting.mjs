@@ -14,6 +14,7 @@
  *   node archive-posting.mjs --dry-run <url>     Preview filename without saving
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
  * Output:    jds/YYYY-MM-DD_company-slug_role-slug_{sha256(url)[0:16]}.pdf
  *            jds/NNN-YYYY-MM-DD_company-slug_role-slug_{sha256(url)[0:16]}.pdf   (with --report)
  *            Add -2, -3, etc. before .pdf when the filename already exists.
@@ -21,6 +22,11 @@
  * Output:    jds/YYYY-MM-DD_company-slug_role-slug.pdf
  *            jds/NNN-YYYY-MM-DD_company-slug_role-slug.pdf   (with --report)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * Output:    jds/YYYY-MM-DD_company-slug_role-slug_{sha256(url)[0:16]}.pdf
+ *            jds/NNN-YYYY-MM-DD_company-slug_role-slug_{sha256(url)[0:16]}.pdf   (with --report)
+ *            Add -2, -3, etc. before .pdf when the filename already exists.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Reference: local:jds/{filename}  (paste into pipeline.md)
  *
  * Prefer --report. Without it the capture can only be found again by rebuilding
@@ -28,10 +34,15 @@
  * resolving the next day. outcome.mjs looks captures up by report number.
  */
 
+<<<<<<< HEAD
+=======
+import { chromium } from 'playwright';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { open, unlink, readFile } from 'fs/promises';
 import { createHash } from 'crypto';
 import { existsSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { getCareerOpsRoot } from './path-resolver.mjs';
@@ -48,6 +59,16 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { reportPrefix } from './jd-capture.mjs';
 import { rejectPrivateOrInvalid, validateUrlSecurity } from './liveness-browser.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { fileURLToPath } from 'url';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { captureSlug, reportPrefix } from './jd-capture.mjs';
+import { rejectPrivateOrInvalid, validateUrlSecurity } from './liveness-browser.mjs';
+import { validateFlags } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { detectNonContentMarker } from './check-jd-archive.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
@@ -67,6 +88,7 @@ const VALUE_FLAGS = ['--company', '--role', '--report'];
 // page IS essentially the wall, not when a real posting merely mentions one
 // nearby.
 const NON_CONTENT_PAGE_MAX_CHARS = 600;
+<<<<<<< HEAD
 
 export async function postingPdfText(bytes, { expectedText = '', title = '', company = '', expectedRole = '' } = {}) {
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -119,6 +141,8 @@ export async function postingPdfText(bytes, { expectedText = '', title = '', com
 // detectNonContentMarker knows ("Humans only", "Ray ID:"), so the body check
 // never fires on it (#6713). A challenge the browser passes reloads the real
 // posting under its own title, and that capture is kept.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── CLI parsing ──────────────────────────────────────────────────────────────
 
@@ -145,6 +169,7 @@ const HELP_TEXT = `
 
   OUTPUT
 <<<<<<< HEAD
+<<<<<<< HEAD
     jds/YYYY-MM-DD_company-slug_role-slug_{sha256(url)[0:16]}.pdf
     jds/NNN-YYYY-MM-DD_company-slug_role-slug_{sha256(url)[0:16]}.pdf     with --report
     Add -2, -3, etc. before .pdf when the filename already exists.
@@ -152,6 +177,11 @@ const HELP_TEXT = `
     jds/YYYY-MM-DD_company-slug_role-slug.pdf
     jds/NNN-YYYY-MM-DD_company-slug_role-slug.pdf     with --report
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    jds/YYYY-MM-DD_company-slug_role-slug_{sha256(url)[0:16]}.pdf
+    jds/NNN-YYYY-MM-DD_company-slug_role-slug_{sha256(url)[0:16]}.pdf     with --report
+    Add -2, -3, etc. before .pdf when the filename already exists.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   WHY --report
     Without it, a capture is only findable by rebuilding its filename from
@@ -181,6 +211,9 @@ let reportNum = null;
 // standard direct-run guard at the bottom is what invokes it.
 function parseCliArgs(args) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Reject a mistyped flag (--comany, --reprot) before any work, and handle
   // --help/-h wherever they appear. Inside the function, not at module scope:
   // this file is imported for its exports (test-all.mjs does), and a
@@ -192,9 +225,12 @@ function parseCliArgs(args) {
   });
 
   if (args.length === 0) {
+<<<<<<< HEAD
 =======
   if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.log(HELP_TEXT);
     process.exit(0);
   }
@@ -208,6 +244,9 @@ function parseCliArgs(args) {
     } else if (arg.startsWith('--company=')) {
       overrideCompany = arg.slice('--company='.length).trim();
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } else if (arg === '--company') {
       // The old `args[i + 1]` truthiness check consumed the NEXT flag as the
       // company name whenever --company was given with no value (e.g.
@@ -218,6 +257,7 @@ function parseCliArgs(args) {
         console.error('--company requires a value.');
         process.exit(1);
       }
+<<<<<<< HEAD
       overrideCompany = args[++i].trim();
     } else if (arg.startsWith('--role=')) {
       overrideRole = arg.slice('--role='.length).trim();
@@ -233,6 +273,16 @@ function parseCliArgs(args) {
       overrideRole = arg.slice('--role='.length).trim();
     } else if (arg === '--role' && args[i + 1]) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      overrideCompany = args[++i].trim();
+    } else if (arg.startsWith('--role=')) {
+      overrideRole = arg.slice('--role='.length).trim();
+    } else if (arg === '--role') {
+      if (args[i + 1] === undefined || args[i + 1].startsWith('--')) {
+        console.error('--role requires a value.');
+        process.exit(1);
+      }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       overrideRole = args[++i].trim();
     } else if (arg.startsWith('--report=')) {
       reportNum = arg.slice('--report='.length).trim();
@@ -274,6 +324,7 @@ function parseCliArgs(args) {
 // name is already stale at the moment it is created, before a single day passes.
 function today() {
   return localToday();
+<<<<<<< HEAD
 }
 
 /**
@@ -290,6 +341,8 @@ function captureFilename(company, role, url) {
   // archiving it, and archived it again on every run.
   const base = `${today()}_${captureSlug(company) || 'unknown'}_${captureSlug(role)}_${identity}.pdf`;
   return reportNum ? `${reportPrefix(reportNum)}-${base}` : base;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Whole words only (plural allowed), so a company like "Headway" is not read as a
@@ -302,8 +355,9 @@ const ROLE_KEYWORDS = /\b(?:engineer(?:s|ing)?|(?:manager|director|analyst|scien
  * report number, which is what makes the capture findable later: the date and
  * the scraped company/role all change between runs, the report number does not.
  */
-function captureFilename(company, role) {
-  const base = `${today()}_${slugify(company)}_${slugify(role)}.pdf`;
+function captureFilename(company, role, url) {
+  const identity = createHash('sha256').update(url).digest('hex').slice(0, 16);
+  const base = `${today()}_${captureSlug(company)}_${captureSlug(role)}_${identity}.pdf`;
   return reportNum ? `${reportPrefix(reportNum)}-${base}` : base;
 }
 
@@ -537,6 +591,36 @@ export async function archiveUrl(browser, url, { company: companyHint, role: rol
       throw new Error(`refusing to archive: page ${nonContentMarker.reason}`);
     }
 
+    // check-jd-archive.mjs already knows how to recognize a login wall, a 404
+    // shell, a paywall interstitial, or a "please enable JavaScript" page —
+    // but only at AUDIT time, well after the fact. Applying the same
+    // detection HERE, before anything is written, means a capture never
+    // silently reports success on a non-content page in the first place — a
+    // login-wall PDF sitting in jds/ is worse than no capture at all, since
+    // it reads as "archived" until someone happens to open it or run a
+    // separate audit (#4526). Checked against the rendered page's own text,
+    // not the report-section text detectNonContentMarker was written for —
+    // the same phrase patterns apply to either, and body innerText is what a
+    // login/paywall/404 shell actually renders as its visible content.
+    // Deliberately NOT `.catch(() => '')` here: an empty string is treated as
+    // "nothing to inspect, proceed" (matches on no marker pattern) — but a
+    // rejected evaluate() means the page's actual content is UNKNOWN, not
+    // confirmed empty. Silently coercing that to "proceed" would let a page
+    // whose content genuinely couldn't be inspected reach page.pdf() without
+    // ever having been checked — a capture-time gap in the exact protection
+    // this block exists to add. Fail closed: propagate the error, refusing
+    // to archive rather than archiving blind.
+    const bodyText = await page.evaluate(() => document.body?.innerText ?? '');
+    if (!bodyText.trim()) {
+      throw new Error('refusing to archive: page has no visible text');
+    }
+    const nonContentMarker = bodyText.length <= NON_CONTENT_PAGE_MAX_CHARS
+      ? detectNonContentMarker(bodyText)
+      : null;
+    if (nonContentMarker) {
+      throw new Error(`refusing to archive: page ${nonContentMarker.reason}`);
+    }
+
     // Parse page title first — it usually has "Role | Company" or "Company | Role".
     // Fall back to h1 for the role when the page title doesn't yield one cleanly.
     const detected = parsePageTitle(pageTitle);
@@ -552,14 +636,18 @@ export async function archiveUrl(browser, url, { company: companyHint, role: rol
     if (httpStatus === 404) {
       throw new Error('refusing to archive: HTTP 404');
     }
+<<<<<<< HEAD
     const interstitial = httpStatus >= 400 ? cloudflareInterstitial(pageTitle) : null;
     if (interstitial) {
       throw new Error(`refusing to archive: HTTP ${httpStatus} Cloudflare ${interstitial} ("${pageTitle.trim()}"), not a posting`);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (httpStatus && httpStatus >= 400) {
       console.log(`HTTP ${httpStatus} — page may be closed, archiving anyway`);
     }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
     const filename = captureFilename(company, role);
@@ -569,6 +657,8 @@ export async function archiveUrl(browser, url, { company: companyHint, role: rol
     console.log(`   Output:  jds/${filename}`);
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     mkdirSync(JDS_DIR, { recursive: true });
 
     await page.emulateMedia({ media: 'screen' });
@@ -648,10 +738,14 @@ async function main() {
       const resolvedCompany = overrideCompany || company || urlCompany || 'unknown';
       const resolvedRole = overrideRole || role || 'job';
 <<<<<<< HEAD
+<<<<<<< HEAD
       const filename = captureFilename(resolvedCompany, resolvedRole, url);
 =======
       const filename = captureFilename(resolvedCompany, resolvedRole);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      const filename = captureFilename(resolvedCompany, resolvedRole, url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const reference = `local:jds/${filename}`;
       console.log(`\n🔗  ${url}`);
       console.log(`   Company: ${resolvedCompany}`);
@@ -707,10 +801,14 @@ async function main() {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
 =======
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   parseCliArgs(process.argv.slice(2));
   main().catch(err => {
     console.error('❌  Fatal:', err.message);

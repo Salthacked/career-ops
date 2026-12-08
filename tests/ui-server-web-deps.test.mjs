@@ -1,11 +1,20 @@
+<<<<<<< HEAD
 // `npm run ui` on a checkout where the root or web/ has no dependencies
 // installed must say so before printing a URL, and a server that dies on
 // startup must not be blamed on the port.
+=======
+// `npm run ui` on a checkout where web/ has no dependencies installed must say
+// so before printing a URL, and a server that dies on startup must not be
+// blamed on the port.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // The launcher finds web/ next to its own directory, so each test copies it and
 // the modules it imports into a throwaway tree.
 import { test } from 'node:test';
+<<<<<<< HEAD
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,7 +22,10 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const COPIED = [
@@ -23,6 +35,7 @@ const COPIED = [
   'web/src/lib/origin-guard.mjs',
 ];
 
+<<<<<<< HEAD
 function installPackage(root, name) {
   const dir = join(root, 'node_modules', name);
   mkdirSync(dir, { recursive: true });
@@ -31,23 +44,34 @@ function installPackage(root, name) {
 }
 
 function launcherTree({ rootPackages = ['js-yaml', 'undici'], webPackages = ['next'] } = {}) {
+=======
+function launcherTree() {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const dir = mkdtempSync(join(tmpdir(), 'co-ui-server-'));
   for (const rel of COPIED) {
     mkdirSync(dirname(join(dir, rel)), { recursive: true });
     cpSync(join(ROOT, rel), join(dir, rel));
   }
+<<<<<<< HEAD
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'career-ops', dependencies: { 'js-yaml': '^5.0.0', undici: '^8.0.0' } }));
   writeFileSync(join(dir, 'web', 'package.json'), JSON.stringify({ name: 'web', dependencies: { next: '^15.0.0' } }));
   for (const name of rootPackages) installPackage(dir, name);
   for (const name of webPackages) installPackage(join(dir, 'web'), name);
   // Stands in for the real server: exit code 3 means the launcher got this far.
   writeFileSync(join(dir, 'web', 'server.mjs'), 'process.exitCode = 3;\n');
+=======
+  writeFileSync(join(dir, 'web', 'package.json'), JSON.stringify({ name: 'web', dependencies: { next: '^15.0.0' } }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return dir;
 }
 
 async function freePort() {
   const server = createServer();
+<<<<<<< HEAD
   await listenOnSafePort(server);
+=======
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { port } = server.address();
   await new Promise((resolve) => server.close(resolve));
   return port;
@@ -65,6 +89,7 @@ async function launch(dir) {
 }
 
 test('missing web dependencies are named, with the install command, before any URL', async () => {
+<<<<<<< HEAD
   const dir = launcherTree({ webPackages: [] });
   try {
     const run = await launch(dir);
@@ -72,6 +97,14 @@ test('missing web dependencies are named, with the install command, before any U
     assert.match(run.stderr, /Web UI dependencies are not installed/);
     assert.match(run.stderr, /npm --prefix web ci/);
     assert.doesNotMatch(run.stderr, /npm install/);
+=======
+  const dir = launcherTree();
+  try {
+    const run = await launch(dir);
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /Web UI dependencies are not installed/);
+    assert.match(run.stderr, /npm --prefix web ci/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.doesNotMatch(run.stdout, /Web UI:/);
     assert.doesNotMatch(run.stderr, /Port may be occupied/);
   } finally {
@@ -79,6 +112,7 @@ test('missing web dependencies are named, with the install command, before any U
   }
 });
 
+<<<<<<< HEAD
 test('missing root packages are named, with the install command, before any URL', async () => {
   const dir = launcherTree({ rootPackages: ['undici'] });
   try {
@@ -111,12 +145,24 @@ test('a server that exits during startup is not blamed on the port', async () =>
   try {
     const run = await launch(dir);
     assert.equal(run.status, 3, describeSpawn(run));
+=======
+test('a server that exits during startup is not blamed on the port', async () => {
+  const dir = launcherTree();
+  try {
+    const nextDir = join(dir, 'web', 'node_modules', 'next');
+    mkdirSync(nextDir, { recursive: true });
+    writeFileSync(join(nextDir, 'package.json'), JSON.stringify({ name: 'next', version: '15.0.0', bin: { next: 'cli.js' } }));
+    writeFileSync(join(dir, 'web', 'server.mjs'), 'process.exitCode = 3;\n');
+    const run = await launch(dir);
+    assert.equal(run.status, 3);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.doesNotMatch(run.stderr, /Port may be occupied/);
     assert.match(run.stderr, /exited with code 3 before it was ready/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+<<<<<<< HEAD
 
 test('an unknown or mistyped flag is rejected before anything starts', () => {
   for (const arg of ['--prot=4000', '--no-opne', 'extra']) {
@@ -126,3 +172,5 @@ test('an unknown or mistyped flag is rejected before anything starts', () => {
     assert.doesNotMatch(run.stdout, /Web UI:/);
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

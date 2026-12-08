@@ -1,5 +1,6 @@
 # Mod: tracker — Başvuru Takipçisi
 
+<<<<<<< HEAD
 Takipçi dosyasını oku ve görüntüle (veri köküne göre çözümlenir; varsayılan `{DATA_ROOT}/data/applications.md`, `CAREER_OPS_TRACKER` ile geçersiz kılınabilir).
 
 **Dosyanın tamamını değil, indeksi oku.** Arama ortasındaki takipçiler yüzlerce satıra ulaşır ve hepsini okuyup yeniden yazdırmak, birkaç satır gerektiren bir yanıt için on binlerce token harcar. Soruyu yanıtlayan en dar filtrelerle `node tracker.mjs query` kullan: `--status Applied`, `--company acme`, `--role engineer`, `--since 2026-09-01`, `--min-score 4`, `--id 42`, `--limit 20` veya alanlara ihtiyacın olduğunda `--json`. `applications.md` değiştiğinde indeksi kendisi yeniden eşitler, bu yüzden satırları asla eskimiş olmaz. `query` dokuz sütun döndürür (`id`, `date`, `company`, `role`, `score`, `status`, `pdf`, `report`, `notes`). Yanıt `Via`, `Location` veya `URL` gerektirdiğinde (örneğin ajans satırlarını ayırt etmek için), o satırları yukarıda çözümlenen takipçi dosyasında (`CAREER_OPS_TRACKER` ya da veri kökü varsayılanı) oku. Dosyanın tamamını yalnızca kullanıcı her satırı görmek istediğinde oku. Kullanıcı takipçiyi bir elektronik tabloda istediğinde, istediği filtrelerle `node tracker.mjs query --csv > output/tracker.csv` çalıştır ve dosya yolunu ver. `output/` gitignore kapsamındadır.
@@ -68,3 +69,32 @@ Tüm zamanların istatistik görünümü için (kümülatif huni, tarayıcı top
 Takipçideki herhangi bir şirket `silent-on-you` yanıt verme etiketi gösteriyorsa `node company-history.mjs --summary` de öner: şirket başına kanıt kartları (önce düzen hatırlatması, sonra önce sessiz olanlar), kullanıcı nasıl önceliklendireceğine karar vermeden önce ona temel bilgileri verir.
 
 **Adayın kanıtı değiştikten sonra:** `cv.md`, `article-digest.md`, `config/profile.yml` veya `modes/_profile.md` güncellendiğinde (örneğin `expand` veya `add` sonrasında), `node reeval-candidates.mjs --summary` çalıştır. Son değerlendirmesi bu değişiklikten önceye dayanan `Evaluated` satırları, her birinden sonra değişen dosyayla birlikte listeler (`--status Evaluated,Applied` kapsamı genişletir). Salt okunurdur ve yalnızca işaret eder: kullanıcının seçtiği satırları yeniden değerlendirmeyi öner ve bir puanı elle değiştirmek yerine her satırı birleştirmenin güncellemesine izin ver.
+=======
+`data/applications.md` dosyasını oku ve görüntüle.
+
+**Takip Formatı:**
+
+```markdown
+| # | Tarih | Şirket | Rol | Puan | Durum | PDF | Rapor | Notlar |
+```
+
+Olası durumlar (yerel dilde de kullanılabilir): `Evaluated` (`Değerlendirildi`) → `Applied` (`Başvuruldu`) → `Responded` (`Yanıt Verildi`) → `Interview` (`Mülakat`) → `Offer` (`Teklif`) / `Rejected` (`Reddedildi`) / `Discarded` (`İptal Edildi`) / `SKIP` (`Uygun Değil`)
+
+- `Evaluated` = teklif raporla değerlendirildi, karar bekleniyor
+- `Applied` = aday başvurusunu gönderdi
+- `Responded` = Şirket yanıt verdi (henüz mülakat değil)
+- `Interview` = aktif mülakat süreci
+- `Offer` = iş teklifi alındı
+- `Rejected` = şirket tarafından reddedildi
+- `Discarded` = aday tarafından reddedildi veya teklif kapandı
+- `SKIP` = uygun değil, başvurma
+
+Kullanıcı bir durumu güncellemeyi isterse, doğrudan satırı düzenlemeyin; bunun yerine `node set-status.mjs <company> <Yeni_Durum>` komutunu kullanın.
+
+Ayrıca istatistikleri de gösterin:
+- Toplam başvuru sayısı
+- Duruma göre dağılım
+- Ortalama puan
+- PDF oluşturulanların yüzdesi (%)
+- Rapor oluşturulanların yüzdesi (%)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

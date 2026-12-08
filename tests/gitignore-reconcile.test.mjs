@@ -11,6 +11,7 @@
 // is modified, reordered or removed.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -21,6 +22,13 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { execFileSync } from 'child_process';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { DEFAULT_SCRIPT_TIMEOUT_MS, pass, fail, rmSync, ROOT } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { reconcileGitignore } from '../update-system.mjs';
 
 console.log('\n🔁 .gitignore reconcile (append-if-missing)');
@@ -140,6 +148,9 @@ const ok = (cond, msg) => (cond ? pass(msg) : fail(msg));
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── An upstream negation keeps the precedence upstream gave it ──────────────
 // Upstream orders its own negations deliberately: `!test-fixtures/**` sits AFTER
 // `applications.md` so it wins. An install that already had the negation but not the
@@ -229,8 +240,11 @@ const ok = (cond, msg) => (cond ? pass(msg) : fail(msg));
   eq(lines.filter((l) => l === '!keep/**').length, 1, 'the earlier negation is not repeated');
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── The shipped .gitignore is self-consistent ────────────────────────────────
 // Reconciling the real file against itself must be a no-op. If it is not, the
 // reconciler would rewrite .gitignore on every single update forever.
@@ -261,6 +275,9 @@ const ok = (cond, msg) => (cond ? pass(msg) : fail(msg));
   else ok(!/\.trim\(\)/.test(body[0]), 'gitShowRaw() does not trim, so the blob reaches the reconciler byte-exact');
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── A directory re-inclusion negation is not silently defeated (#4189) ──────
 // A bare, unanchored appended pattern (`applications.md`) matches ANYWHERE in
@@ -353,5 +370,8 @@ const ok = (cond, msg) => (cond ? pass(msg) : fail(msg));
   ok(text.startsWith(local), 'with no directory negation to protect, the original file is still an unmodified prefix');
   ok(text.trim().endsWith('applications.md'), 'and the new pattern still lands at EOF, unaffected by the negation case above');
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

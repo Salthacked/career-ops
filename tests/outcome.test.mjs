@@ -1,6 +1,7 @@
 // tests/outcome.test.mjs — Unit test suite for outcome.mjs (#1722).
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync, realpathSync, symlinkSync, utimesSync } from 'fs';
 import { join, win32 as win32Path, posix as posixPath } from 'path';
 import { tmpdir } from 'os';
@@ -12,6 +13,13 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync, realpathSync, symlinkSync, utimesSync } from 'fs';
+import { join, win32 as win32Path, posix as posixPath } from 'path';
+import { tmpdir } from 'os';
+import { execFileSync } from 'child_process';
+import { pathIsInside } from '../tracker-utils.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const OUTCOME_SCRIPT = join(ROOT, 'outcome.mjs');
 
@@ -197,6 +205,9 @@ try {
   check('Original capture is left in place', existsSync(capture));
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Test 10: --clean-output — dry-run preview lists the output/ pair without touching them (#2653).
   writeFileSync(join(testDir, 'output', 'acme.html'), 'HTML-CV-CONTENT');
   writeFileSync(join(testDir, 'data', 'pdf-index.tsv'),
@@ -423,8 +434,11 @@ try {
     rmSync(symRoot, { recursive: true, force: true });
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } finally {
   rmSync(testDir, { recursive: true, force: true });
 }

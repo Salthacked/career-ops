@@ -3,22 +3,31 @@
 // mark-pdf-ready.mjs is the canonical write path for the tracker's PDF column
 // (❌→✅), used by the web dashboard's "pdf" mode after the backend confirms a
 <<<<<<< HEAD
+<<<<<<< HEAD
 // successful render. Same sandboxing pattern as tests/set-status.test.mjs /
 // tracker-columns.test.mjs: a throwaway tracker via the CAREER_OPS_TRACKER /
 =======
 // successful render. Same sandboxing pattern as set-status-tests.mjs /
 // tracker-columns-tests.mjs: a throwaway tracker via the CAREER_OPS_TRACKER /
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// successful render. Same sandboxing pattern as tests/set-status.test.mjs /
+// tracker-columns.test.mjs: a throwaway tracker via the CAREER_OPS_TRACKER /
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // CAREER_OPS_TRACKER_LOCK env overrides tracker-utils.mjs already respects.
 //
 // Auto-discovered by test-all.mjs (tests/**/*.test.mjs, #1440) — imported
 // in-process alongside every other discovered suite, so this file must NEVER
 // exit the process itself; only pass()/fail() from ./helpers.mjs.
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { pass, fail, NODE, ROOT, directoryDenyBinds } from './helpers.mjs';
 =======
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, NODE, ROOT, directoryDenyBinds } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join } from 'path';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync } from 'fs';
@@ -415,12 +424,18 @@ const TRACKER_DUP_REPORT = `# Applications Tracker
   if (process.platform !== 'win32' && process.getuid?.() === 0) {
     pass('write-failure: skipped (running as root — directory permissions are not enforced)');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else if (process.platform === 'win32' && !directoryDenyBinds()) {
     // Same escape hatch as root above. This suite mirrors set-status-tests.mjs's
     // write-failure test, and mirrored its Windows blind spot with it (#3423).
     pass('write-failure: skipped (an icacls write-deny does not bind this token - elevated shell)');
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else {
     // Given the tracker's directory is readable but not writable
     const dir = mkdtempSync(join(tmpdir(), 'co-markpdf-wf-'));
@@ -432,10 +447,14 @@ const TRACKER_DUP_REPORT = `# Applications Tracker
     // On Windows, directory read-only bits don't block file creation — deny
     // write-data/append-data for Everyone (*S-1-1-0) via icacls instead
 <<<<<<< HEAD
+<<<<<<< HEAD
     // (mirrors tests/set-status.test.mjs's write-failure test).
 =======
     // (mirrors set-status-tests.mjs's write-failure test).
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // (mirrors tests/set-status.test.mjs's write-failure test).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const denyWrite = () => process.platform === 'win32'
       ? execFileSync('icacls', [roDir, '/deny', '*S-1-1-0:(WD,AD)'])
       : chmodSync(roDir, 0o555);
@@ -462,6 +481,9 @@ const TRACKER_DUP_REPORT = `# Applications Tracker
   }
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── 15. Usage error honors --json ──
 {
@@ -509,5 +531,8 @@ const TRACKER_DUP_REPORT = `# Applications Tracker
     rmSync(sb.dir, { recursive: true, force: true });
   }
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

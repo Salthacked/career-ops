@@ -16,16 +16,23 @@ against the Company cell as a suffix). For `domain`, enter a hostname suffix wit
 a scheme or path, such as `ibm.com`: it matches `jobs.ibm.com`, not `notibm.com`.
 Domain scope is explicit; the scanner never infers parent/subsidiary relationships.
 
+<<<<<<< HEAD
 =======
 - The `auto-pipeline`, `oferta`, and `apply` modes stop on a match, quote your recorded reason, and ask for an explicit override before proceeding. Your call always wins.
 - A blacklist entry never changes any score anywhere — it is a gate, not a signal.
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 | Company | Since | Scope | Reason |
 |---------|-------|-------|--------|
 | Acme Corp | 2026-01-15 | company | example: post-interview process signals |
 | Globex | 2026-02-01 | company | example: repeated applications, zero conversion |
 <<<<<<< HEAD
+<<<<<<< HEAD
 | ibm.com | 2026-03-01 | domain | example: avoid postings on IBM-owned ATS hosts |
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+| ibm.com | 2026-03-01 | domain | example: avoid postings on IBM-owned ATS hosts |
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

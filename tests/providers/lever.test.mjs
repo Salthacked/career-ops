@@ -262,6 +262,7 @@ try {
     pass('lever.fetch() ignores a non-array allLocations and preserves the primary location');
   else fail(`lever.fetch() row 6 location = ${JSON.stringify(fetched[6]?.location)}`);
 
+<<<<<<< HEAD
   // Empty vs broken (#6906, ADDING_A_PROVIDER.md "Defensive parsing"): a bare
   // [] is an empty board. Any other body throws on the single-response path,
   // naming the keys (or the type) it got, as the paged path already does.
@@ -288,6 +289,17 @@ try {
       fail(`lever.fetch() body=${JSON.stringify(body)} should throw naming ${got}; got ${err ? JSON.stringify(msg) : `a return of ${JSON.stringify(out)}`}`);
       break;
     }
+=======
+  // Non-array response bodies → [], no crash.
+  const emptyCases = [null, {}, { postings: [] }, 'nope'];
+  let emptyOk = true;
+  for (const body of emptyCases) {
+    const out = await lever.fetch(
+      { name: 'Acme', careers_url: 'https://jobs.lever.co/acme' },
+      { fetchJson: async () => body },
+    );
+    if (!Array.isArray(out) || out.length !== 0) { emptyOk = false; fail(`lever.fetch() body=${JSON.stringify(body)} → ${JSON.stringify(out)}`); break; }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   if (leverBrokenOk) pass('lever.fetch() throws, naming what it got, for a body that is not an array of postings');
 

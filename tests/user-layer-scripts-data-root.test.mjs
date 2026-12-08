@@ -24,7 +24,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 // The node_modules that actually serves the repo's packages. A worktree has
@@ -40,10 +43,13 @@ const MODES = ['CAREER_OPS_ROOT', 'CAREER_OPS_DATA_DIR', 'marker'];
 const CLEARED_ENV = [
   'CAREER_OPS_ROOT', 'CAREER_OPS_DATA_DIR', 'CAREER_OPS_TRACKER', 'CAREER_OPS_PROFILE',
   'CAREER_OPS_BATCH_STATE', 'CAREER_OPS_MODEL', 'OPENROUTER_API_KEY',
+<<<<<<< HEAD
   // merge-tracker.mjs moves the TSVs it merges out of the additions directory,
   // and reserve-report-num.mjs writes a sentinel into the reports directory.
   'CAREER_OPS_ADDITIONS', 'CAREER_OPS_REPORTS_DIR', 'CAREER_OPS_FOLLOWUPS',
   'CAREER_OPS_PDF_INDEX', 'CAREER_OPS_TRACKER_LOCK',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 
 /** Relative-import closure of `entry` (static and literal dynamic imports). */
@@ -138,7 +144,11 @@ for (const mode of MODES) {
     env.PATH = join(f.dir, 'empty-bin');
 
     const result = run(f, 'batch-tailor.mjs', ['--min-score', '4.0'], env);
+<<<<<<< HEAD
     assert.equal(result.status, 1, describeSpawn(result));
+=======
+    assert.equal(result.status, 1, result.output);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.ok(result.output.includes(`Report: ${report}`),
       `expected the data-root report to be handed to the worker:\n${result.output}`);
     assert.doesNotMatch(result.output, /decoy/, `batch-tailor read reports/ from the code root:\n${result.output}`);
@@ -164,7 +174,11 @@ for (const mode of MODES) {
   test(`cv-templates.mjs reads config/profile.yml from the data root (${mode})`, (t) => {
     const f = cvTemplatesFixture(t);
     const result = run(f, 'cv-templates.mjs', ['resolve', 'cv'], envFor(mode, f));
+<<<<<<< HEAD
     assert.equal(result.status, 0, describeSpawn(result));
+=======
+    assert.equal(result.status, 0, result.output);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.equal(result.stdout.trim(), join(f.code, 'templates', 'cv-template.fancy.html'),
       'expected the data-root profile default, resolved against the code-root templates/');
   });
@@ -176,7 +190,11 @@ test('cv-templates.mjs: CAREER_OPS_PROFILE still overrides the data-root profile
   write(override, 'cv:\n  template: bold\n');
   const result = run(f, 'cv-templates.mjs', ['resolve', 'cv'],
     envFor('CAREER_OPS_ROOT', f, { CAREER_OPS_PROFILE: override }));
+<<<<<<< HEAD
   assert.equal(result.status, 0, describeSpawn(result));
+=======
+  assert.equal(result.status, 0, result.output);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(result.stdout.trim(), join(f.code, 'templates', 'cv-template.bold.html'));
 });
 
@@ -184,11 +202,16 @@ test('cv-templates.mjs: CAREER_OPS_PROFILE still overrides the data-root profile
 
 for (const mode of MODES) {
   test(`openrouter-runner.mjs reads reports/ and the model blacklist from the data root (${mode})`, (t) => {
+<<<<<<< HEAD
     // tracker-parse.mjs reads its alias table at import time; the runner reads
     // the English mode canon from the code root before any command.
     const f = fixture(t, 'openrouter-runner.mjs', {
       nodeModules: true, assets: ['tracker-aliases.json', 'modes/_shared.md', 'modes/oferta.md'],
     });
+=======
+    // tracker-parse.mjs reads its alias table at import time.
+    const f = fixture(t, 'openrouter-runner.mjs', { nodeModules: true, assets: ['tracker-aliases.json'] });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     write(join(f.data, 'data', 'model-blacklist.json'), JSON.stringify(['a/one:free', 'b/two:free']));
     write(join(f.code, 'data', 'model-blacklist.json'),
       JSON.stringify(['d/1:free', 'd/2:free', 'd/3:free', 'd/4:free', 'd/5:free'])); // decoy
@@ -199,7 +222,11 @@ for (const mode of MODES) {
 
     const result = run(f, 'openrouter-runner.mjs', ['apply', '9'],
       envFor(mode, f, { CAREER_OPS_MODEL: 'test/pinned:free' }), 'no\n');
+<<<<<<< HEAD
     assert.equal(result.status, 0, describeSpawn(result));
+=======
+    assert.equal(result.status, 0, result.output);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.doesNotMatch(result.output, /Report not found/, `apply looked for reports/ off the code root:\n${result.output}`);
     assert.match(result.output, /scored 2\.0\/5/, result.output);
     assert.match(result.output, /Aborted\./, result.output);
@@ -227,6 +254,7 @@ test('openrouter-runner.mjs reserves and releases report numbers under DATA_ROOT
   assert.doesNotMatch(src, /path\.join\(\s*__dirname\s*,\s*'(?:reports|data)'/,
     'openrouter-runner.mjs still joins a user-layer directory onto __dirname');
 });
+<<<<<<< HEAD
 
 // ── merge-tracker.mjs / reserve-report-num.mjs ───────────────────────────────
 //
@@ -300,3 +328,5 @@ test('reserve-report-num.mjs skips a number the data root batch-state.tsv record
   assert.equal(result.status, 0, describeSpawn(result));
   assert.equal(result.stdout.trim(), '002', `001 is recorded as failed in the data root and must not be handed out:\n${result.output}`);
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

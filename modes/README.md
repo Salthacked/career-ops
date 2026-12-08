@@ -14,7 +14,11 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 
 | File | Mode | Purpose |
 |---|---|---|
+<<<<<<< HEAD
 | `oferta.md` | `oferta` | Full evaluation of a single offer: Blocks A-G, plus Block H (draft application answers) for high-scoring offers |
+=======
+| `oferta.md` | `oferta` | Full A-G evaluation of a single offer |
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 | `ofertas.md` | `ofertas` | Multi-job comparison |
 | `auto-pipeline.md` | (paste a JD/URL) | Full automatic pipeline (evaluate + PDF + tracker) on a pasted JD/URL |
 | `pipeline.md` | `pipeline` | Process the URL inbox (`data/pipeline.md`) |
@@ -67,6 +71,7 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 | `_custom.template.md` | Seed for your `modes/_custom.md` (house rules, procedural preferences) |
 | `_brief.template.md` | Seed for your `modes/_brief.md` (compact context for `triage`) |
 | `_writing.md` | Shared writing guidance (Voice DNA, writing style, ATS rules) loaded by modes that write candidate-facing prose |
+<<<<<<< HEAD
 | `_community-asks.md` | The one-time star and manifesto asks, and the Hired Wall offer at a hire |
 | `_files.md` | The main scripts and data files with what each does, and the `jds/` capture filenames |
 | `_headless.md` | Headless command per CLI, headless worker permissions, report-number reservation for fan-outs |
@@ -76,6 +81,9 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 
 AGENTS.md is loaded into every session and stays under 40,000 characters, so reference only one workflow needs lives in these `_`-prefixed files and AGENTS.md points to them.
 
+=======
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 Your copies (`_profile.md`, `_custom.md`, `_brief.md`) are user-layer files: gitignored
 and never touched by `update-system.mjs` (see
 [DATA_CONTRACT.md](../DATA_CONTRACT.md)).
@@ -87,6 +95,7 @@ and never touched by `update-system.mjs` (see
 | `interview/` | Reusable interview skills: prep planner, practice interviewer, post-interview debrief (see [interview/README.md](interview/README.md)) |
 | `heuristics/` | Shared candidate-facing writing heuristics loaded by other modes — `recruiter-side.md` governs PDF summaries, bullets, cover letters, form answers, and outreach |
 <<<<<<< HEAD
+<<<<<<< HEAD
 | `oferta-signals/` | Block G posting-legitimacy signal checks that `oferta.md` reads on demand, not routable modes |
 | `pdf/` | Opt-in passes inside the `pdf` flow, not routable modes — `hm-audit.md` is the hiring-manager read of a tailored CV, run between the fact gate and PDF render when `--hm-audit` is passed |
 | `regional/` | Market calibration modes — `eu-swe.md` (routed as `eu-swe`) calibrates applications for European SWE roles (advisory only) |
@@ -96,6 +105,12 @@ and never touched by `update-system.mjs` (see
 | `regional/` | Market calibration modes — `eu-swe.md` calibrates applications for European SWE roles (advisory only) |
 | `ar/ da/ de/ es/ fr/ hi/ id/ it/ ja/ ko/ pl/ pt/ ru/ tr/ ua/ zh/` | Language modes: native translations of the core modes with market-specific vocabulary; each has its own README |
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+| `oferta-signals/` | Block G posting-legitimacy signal checks that `oferta.md` reads on demand, not routable modes |
+| `pdf/` | Opt-in passes inside the `pdf` flow, not routable modes — `hm-audit.md` is the hiring-manager read of a tailored CV, run between the fact gate and PDF render when `--hm-audit` is passed |
+| `regional/` | Market calibration modes — `eu-swe.md` (routed as `eu-swe`) calibrates applications for European SWE roles (advisory only) |
+| `ar/ da/ de/ es/ fr/ hi/ id/ it/ ja/ ko/ nl/ pl/ pt/ ru/ sg/ tr/ ua/ vi/ zh/ zh-TW/` | Language and market modes: the core modes translated or adapted for a market (`sg/` is English for Singapore), with market-specific vocabulary; each has its own README |
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Conventions
 

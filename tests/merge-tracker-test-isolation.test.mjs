@@ -26,7 +26,11 @@ test('merge-tracker fixtures ignore failed rows from an inherited batch-state', 
   const previousState = process.env.CAREER_OPS_BATCH_STATE;
   process.env.CAREER_OPS_BATCH_STATE = inheritedState;
   try {
+<<<<<<< HEAD
     const output = run(NODE, ['merge-tracker.mjs', '--allow-headerless'], {
+=======
+    const output = run(NODE, ['merge-tracker.mjs'], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       env: {
         ...process.env,
         CAREER_OPS_TRACKER: tracker,

@@ -16,6 +16,7 @@
  *   node scan-interamt.mjs --all            # skip date filter (use for first scan)
  *   node scan-interamt.mjs --keyword "Softwareentwickler"
 <<<<<<< HEAD
+<<<<<<< HEAD
  *   node scan-interamt.mjs --debug          # save a screenshot and the page HTML to output/
  */
 
@@ -55,18 +56,39 @@ import { browserLaunchOptions } from './lib/browser-launch.mjs';
 const SCAN_HISTORY    = SCAN_HISTORY_PATH;
 const DATA_ROOT       = getCareerOpsRoot();
 =======
+=======
+ *   node scan-interamt.mjs --debug          # save a screenshot and the page HTML to output/
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 
 import { chromium } from 'playwright';
 import { readFileSync, existsSync, mkdirSync } from 'fs';
-import * as yaml from 'js-yaml';
-import { appendToPipeline, appendToScanHistory, loadSeenUrls } from './scan.mjs';
+import { join } from 'path';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { appendToPipeline, appendToScanHistory, PORTALS_PATH, SCAN_HISTORY_PATH } from './scan.mjs';
+import { createAdmissionGate } from './lib/admission-gate.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { printScanSummaryHeader } from './lib/scan-summary-marker.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 
 // ── Config ───────────────────────────────────────────────────────────
 
+<<<<<<< HEAD
 const PORTALS_PATH    = 'portals.yml';
 const SCAN_HISTORY    = 'data/scan-history.tsv';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Both imported from scan.mjs (#3510). This scanner appends through
+// scan.mjs's appendToScanHistory — anchored to the data root — while reading its
+// own bare-relative copy to work out the last scan date, so within a single run
+// it could write one history file and read another. Its portals copy also
+// ignored CAREER_OPS_PORTALS, which #2271 added so a second search lane does not
+// poison the first one's dedup history.
+const SCAN_HISTORY    = SCAN_HISTORY_PATH;
+const DATA_ROOT       = getCareerOpsRoot();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const INTERAMT_HOME   = 'https://interamt.de/koop/app/';
 // Direct offer URL — constructed from StellenangebotId.
 // Wicket adds a session version number (?28&id=...) during live navigation,
@@ -88,6 +110,9 @@ const DEFAULT_KEYWORDS = [
 // ── Args ─────────────────────────────────────────────────────────────
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Checked by validateFlags() in the main-module block below, before main()
 // runs (#4599). Without it, --help or a mistyped --dryrun fell through to a
 // live scan that appended to data/pipeline.md.
@@ -100,22 +125,31 @@ const USAGE = `Usage:
   node scan-interamt.mjs --all            # skip date filter (use for first scan)
   node scan-interamt.mjs --keyword "Softwareentwickler"
   node scan-interamt.mjs --debug          # save a screenshot and the page HTML to output/
+<<<<<<< HEAD
   node scan-interamt.mjs --help|-h        # print this usage block and exit
 
 Exit status: 0 when the scan ran, 1 on a configuration or fatal error, 2 when every search failed.`;
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  node scan-interamt.mjs --help|-h        # print this usage block and exit`;
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const args = process.argv.slice(2);
 const DRY_RUN    = args.includes('--dry-run');
 const DEBUG      = args.includes('--debug');
 const NO_DATE_FILTER = args.includes('--all');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // flagValue/hasFlag rather than indexOf: validateFlags accepts --keyword=value
 // for a value flag, and indexOf() cannot see that form, so the scan would run
 // every keyword instead of the one asked for.
 const SINGLE_KEYWORD = flagValue(args, '--keyword') ?? null;
 if (hasFlag(args, '--keyword') && (!SINGLE_KEYWORD || SINGLE_KEYWORD.startsWith('--'))) {
+<<<<<<< HEAD
   console.error('Error: --keyword requires a value, e.g. --keyword "Softwareentwickler"');
   process.exit(1);
 }
@@ -127,16 +161,25 @@ if (kwIdx !== -1 && (args[kwIdx + 1] === undefined || args[kwIdx + 1].startsWith
 }
 const SINGLE_KEYWORD = kwIdx !== -1 ? args[kwIdx + 1] : null;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  console.error('Error: --keyword requires a value, e.g. --keyword "Softwareentwickler"');
+  process.exit(1);
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── Load portals.yml ─────────────────────────────────────────────────
 
 let config = {};
 if (existsSync(PORTALS_PATH)) {
 <<<<<<< HEAD
+<<<<<<< HEAD
   config = loadYaml(readFileSync(PORTALS_PATH, 'utf-8')) || {};
 =======
   config = yaml.load(readFileSync(PORTALS_PATH, 'utf-8')) || {};
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  config = loadYaml(readFileSync(PORTALS_PATH, 'utf-8')) || {};
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 const interamtSearches = config.interamt_searches || DEFAULT_KEYWORDS.map(k => ({ was: k }));
@@ -147,11 +190,15 @@ const keywords = SINGLE_KEYWORD
 // ── Filters ──────────────────────────────────────────────────────────
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // title_filter, location_filter, data/blacklist.md and the seen set all go
 // through the shared admission gate in main(), built from the same scan.mjs
 // matchers every other scanner uses. The private `includes()` matchers that
 // lived here read `word:Intern` as literal text, matched "KI" inside "Kita",
 // never matched an AND group and ignored always_allow/block_hard (#5478).
+<<<<<<< HEAD
 =======
 const titleFilter = config.title_filter || {};
 const positiveKw = (titleFilter.positive || []).map(k => k.toLowerCase());
@@ -176,6 +223,8 @@ function matchesLocation(loc) {
   return locAllow.some(k => lower.includes(k));
 }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── Date helpers ─────────────────────────────────────────────────────
 
@@ -326,6 +375,9 @@ async function searchInteramt(page, keyword, isFirst) {
 
   if (DEBUG) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // output/ is User Layer, so the debug dump follows the data root rather than
     // appearing in whatever directory the scan was launched from (#3510).
     const debugDir = join(DATA_ROOT, 'output');
@@ -333,6 +385,7 @@ async function searchInteramt(page, keyword, isFirst) {
     const debugHtml = join(debugDir, 'debug-interamt.html');
     mkdirSync(debugDir, { recursive: true });
     await page.screenshot({ path: debugPng, fullPage: true });
+<<<<<<< HEAD
     const { writeFileSync: wf } = await import('fs');
     wf(debugHtml, await page.content());
     console.log(`  [debug] screenshot → ${debugPng}`);
@@ -345,6 +398,12 @@ async function searchInteramt(page, keyword, isFirst) {
     console.log('  [debug] screenshot → output/debug-interamt.png');
     console.log('  [debug] html       → output/debug-interamt.html');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const { writeFileSync: wf } = await import('fs');
+    wf(debugHtml, await page.content());
+    console.log(`  [debug] screenshot → ${debugPng}`);
+    console.log(`  [debug] html       → ${debugHtml}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.log('  [debug] url:', page.url());
     const rowCount = await page.$$eval('tr', rows => rows.length);
     console.log(`  [debug] total <tr> on page: ${rowCount}`);
@@ -391,6 +450,7 @@ async function searchInteramt(page, keyword, isFirst) {
 
 async function main() {
 <<<<<<< HEAD
+<<<<<<< HEAD
   mkdirSync(join(DATA_ROOT, 'data'), { recursive: true });
 
   const gate = createAdmissionGate({ config });
@@ -401,6 +461,12 @@ async function main() {
   const { seen } = loadSeenUrls();
   const date = new Date().toISOString().slice(0, 10);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  mkdirSync(join(DATA_ROOT, 'data'), { recursive: true });
+
+  const gate = createAdmissionGate({ config });
+  const date = localToday();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const lastScanDate = NO_DATE_FILTER ? null : loadLastScanDate();
   if (NO_DATE_FILTER) {
@@ -421,11 +487,15 @@ async function main() {
   const dupeSkipped = [];
   const errors = [];
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Searches overlap, so one offer often comes back under several keywords.
   // Its first sighting already got the right verdict and scan-history row; a
   // repeat must not add a skipped_dup row, which pins the URL, on top of a
   // blacklist, location or date skip that is meant to be revisited later.
   const handledThisRun = new Set();
+<<<<<<< HEAD
 
   const browser = await chromium.launch(browserLaunchOptions(
     { headless: true },
@@ -441,6 +511,8 @@ async function main() {
     const page = await context.newPage();
 
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin' });
@@ -474,6 +546,9 @@ async function main() {
           };
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           if (handledThisRun.has(canonical.url)) continue;
           handledThisRun.add(canonical.url);
           const reason = gate.check(canonical);
@@ -483,6 +558,7 @@ async function main() {
           if (reason === 'blacklisted') continue;
           if (reason === 'title') { titleSkipped.push(canonical); continue; }
           if (reason === 'location') { locationSkipped.push(canonical); continue; }
+<<<<<<< HEAD
           // Same-day offers pass: lastScanDate is the day of the last run, and an
           // offer published later that same day should not be treated as stale.
           if (lastScanDate && pubDate && pubDate < lastScanDate) { dateSkipped.push(canonical); continue; }
@@ -508,11 +584,11 @@ async function main() {
 =======
           if (!matchesTitle(offer.title)) { seen.add(canonical.url); titleSkipped.push(canonical); continue; }
           if (!matchesLocation(location)) { seen.add(canonical.url); locationSkipped.push(canonical); continue; }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           // Same-day offers pass: lastScanDate is the day of the last run, and an
           // offer published later that same day should not be treated as stale.
-          if (lastScanDate && pubDate && pubDate < lastScanDate) { seen.add(canonical.url); dateSkipped.push(canonical); continue; }
-          if (seen.has(canonical.url)) { dupeSkipped.push(canonical); continue; }
-          seen.add(canonical.url);
+          if (lastScanDate && pubDate && pubDate < lastScanDate) { dateSkipped.push(canonical); continue; }
           newOffers.push(canonical);
         }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -555,18 +631,26 @@ async function main() {
   }
 
   // Summary
+<<<<<<< HEAD
   console.log(`\n${'━'.repeat(45)}`);
   console.log(`Interamt Scan — ${date}`);
   console.log(`${'━'.repeat(45)}`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  printScanSummaryHeader('Interamt Scan', date);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   console.log(`Keywords searched:  ${keywords.length}`);
   console.log(`Total found:        ${totalFound}`);
   console.log(`Filtered by title:  ${titleSkipped.length}`);
   console.log(`Filtered location:  ${locationSkipped.length}`);
 <<<<<<< HEAD
+<<<<<<< HEAD
   console.log(`Blacklisted:        ${gate.counts.blacklisted}`);
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  console.log(`Blacklisted:        ${gate.counts.blacklisted}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   console.log(`Filtered by date:   ${dateSkipped.length}`);
   console.log(`Duplicates:         ${dupeSkipped.length}`);
   console.log(`New offers:         ${newOffers.length}`);
@@ -613,8 +697,24 @@ if (isMainModule(import.meta.url)) {
 =======
 }
 
+<<<<<<< HEAD
 main().catch(err => {
   console.error('Fatal:', err.message);
   process.exit(1);
 });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Guarded like every sibling scanner (scan-hn.mjs:122, scan-ats-full.mjs:1115).
+// Unguarded, merely IMPORTING this module drove a live browser scan of
+// interamt.de and appended its results to the user's pipeline and scan history —
+// so the file could not be imported by a test, or by anything else, without
+// doing that. A module should not scan the internet as a side effect of being
+// loaded (#3510).
+if (isMainModule(import.meta.url)) {
+  validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+  main().catch(err => {
+    console.error('Fatal:', err.message);
+    process.exit(1);
+  });
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

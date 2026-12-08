@@ -36,6 +36,7 @@ JSON çıktısını ayrıştır. Şunları içerir:
 
 | Anahtar | İçerik |
 |-----|----------|
+<<<<<<< HEAD
 | `metadata` | Toplam giriş, tarih aralığı, analiz tarihi, sonuca göre sayılar ve `outcomeRates`: her döküm satırıyla aynı `submitted` / `decided` paydaları üzerinden tüm takipçi |
 | `funnel` | Durum aşamasına göre sayı (evaluated, applied, interview, offer, vb.) |
 | `scoreComparison` | Sonuç grubuna göre ortalama/min/maks puan (positive, awaiting, negative, discarded, self_filtered, pending) |
@@ -50,13 +51,29 @@ JSON çıktısını ayrıştır. Şunları içerir:
 | `techStackGaps` | Olumsuz / vazgeçilmiş sonuçlardaki en sık teknoloji eksikleri |
 | `discardReasonStats` | Kullanıcının kaydettiği atlama/vazgeçme gerekçeleri; her `percentage`, `discardReasonBase` değerinin bir payıdır |
 | `discardReasonBase` | Kendini eleyen, vazgeçilen veya olumsuz girişler; `discardReasonStats[].percentage` ve onun öneri eşiği için payda |
+=======
+| `metadata` | Toplam giriş, tarih aralığı, analiz tarihi, sonuca göre sayılar |
+| `funnel` | Durum aşamasına göre sayı (evaluated, applied, interview, offer, vb.) |
+| `scoreComparison` | Sonuç grubuna göre ortalama/min/maks puan (positive, negative, self_filtered, pending) |
+| `archetypeBreakdown` | Arketip başına: toplam, positive, negative, self_filtered, dönüşüm oranı |
+| `blockerAnalysis` | En sık görülen Kesin Engeller (hard blockers): coğrafi kısıtlama, stack uyumsuzluğu, kıdem, ofis (onsite) |
+| `remotePolicy` | Politika grubu başına: toplam, positive, negative, dönüşüm oranı |
+| `companySizeBreakdown` | Şirket boyutu grubu başına: startup, scaleup, enterprise |
+| `vendorAnalysis` | ATS kanal analizi: satıcı (vendor) başına ilerleme oranı + kapsama (aşağıya bak) |
+| `scoreThreshold` | Önerilen minimum puan + gerekçe |
+| `techStackGaps` | Olumsuz sonuçlardaki en sık görülen teknoloji eksikleri |
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 | `recommendations` | Gerekçeleri ve etki düzeyiyle birlikte en iyi 5 eyleme dönüştürülebilir madde |
 
 Eğer komut dosyası `error` döndürürse, hata mesajını göster ve çık.
 
 ### `vendorAnalysis` — nasıl sunulmalı (ÖNEMLİ: nedensel çıkarımlarda temkinli olmak)
 
+<<<<<<< HEAD
 `vendorAnalysis`, her raporun `**URL:**` alanından tespit edilen ATS satıcısına göre **gönderilmiş (submitted)** başvuruları gruplandırır (sadece temiz parmak izlerine sahip topluluk ATS'leri: Greenhouse, Lever, Ashby, Workday — beyaz etiketli (white-labeled) ATS'ler URL'den tespit edilemez ve raporlanmayan bir `unknown` grubuna düşer). `advanceRate` = `Responded`/`Assessment`/`Interview`/`Offer` aşamasına ulaşanların oranı (tek başına `Applied` sayılmaz).
+=======
+`vendorAnalysis`, her raporun `**URL:**` alanından tespit edilen ATS satıcısına göre **gönderilmiş (submitted)** başvuruları gruplandırır (sadece temiz parmak izlerine sahip topluluk ATS'leri: Greenhouse, Lever, Ashby, Workday — beyaz etiketli (white-labeled) ATS'ler URL'den tespit edilemez ve raporlanmayan bir `unknown` grubuna düşer). `advanceRate` = `Responded`/`Interview`/`Offer` aşamasına ulaşanların oranı (tek başına `Applied` sayılmaz).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Motivasyon: *İşe Alımda Algoritmik Monokültürler* (Bommasani vd., FAccT 2026, [arXiv:2605.27371](https://arxiv.org/abs/2605.27371)) — ortak bir eleyici (screener) aracılığıyla yapılan retler bağımsız değil birbiriyle ilişkilidir, bu nedenle yoğunlaşmış ölü bir kanalın getirisi azalır.
 
@@ -66,6 +83,7 @@ Bunu kullanıcıya anlatırken:
 - İstatistiklerin bir alt kümeyi kapsadığını kullanıcının bilmesi için kapsama oranını (`coveragePct`) her zaman belirt.
 - `recommendations` dizisi, eğer biri nitelikleri taşıyorsa zaten `high` etkili kanal eylemini içerir — daha güçlü bir iddia uydurmak yerine bunu kelimesi kelimesine sun.
 
+<<<<<<< HEAD
 ### `viaChannelAnalysis` — ajans başına ilerleme oranı (#1596)
 
 **Gönderilmiş** başvuruları `Via` kanalına (işe alım uzmanı/ajans firması) göre gruplar; isteğe bağlı Via sütununu gerektirir (#1596). Bu sütunu olmayan takipçiler boş gruplar üretir ve hiçbir iddiada bulunulmaz. `—` satırları `direct` sayılır; `breakdown` her ajansı total/advanced/`advanceRate`/`sufficientSample` ile listeler. Via hücresi *boş* olan gönderilmiş satırlar (eski takipçi veya boş hücre; açık `—` doğrudan işaretinden farklı) iki gruba da girmez ve `unknownVia` içinde sayılır. Sıfırdan farklıysa bunu belirt, böylece kullanıcı ajans/doğrudan ayrımının gönderimlerin bir alt kümesini kapsadığını bilir. Ajans aracılı bir aramada en yüksek etkili karar hangi işe alım uzmanı ilişkilerine yatırım yapılacağıdır; bu analiz hangilerinin gerçekten dönüştüğünü gösterir.
@@ -97,6 +115,8 @@ Takipçide Applied veya ötesinde satırlar varsa, ek bir mercek olarak `node fu
 - **n=20 başvurunun altında karşılaştırmalı çarpan iddiası yok.** Betik bunları zaten bastırır; ham sayılardan elle yeniden kurma.
 - **Hız medyanları**: betiğin yazdırdığı sansürlü sayıyı her zaman tekrarla ("n hâlâ bekliyor, hariç tutuldu"); o olmadan yalnızca yanıtlanmış başvurular üzerinden alınan bir medyan hayatta kalan yanlılığı taşır.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Adım 1b — Oturum-İçerik Hedefleme Sinyali (İsteğe bağlı)
 
 Sonuç verileri (Adım 1) size kazanıp kazanmadığınızı (*whether*) söyler. Mülakat oturumları (sessions) size odada *aslında hangi rolü sattığınızı* söyler — bu, maaş, zamanlama, kadro sayısı (headcount) ve uyumla ilgisi olmayan bir düzine nedenden dolayı birbirine karışan kazanma/kaybetme durumundan daha yüksek çözünürlüklü ve daha düşük gürültülü bir rol uyumu sinyalidir.

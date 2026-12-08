@@ -195,6 +195,7 @@ async function isLiveWithNoOpenings(origin, ctx) {
 }
 
 /**
+<<<<<<< HEAD
  * The posting's ATS-native identity: the tenant subdomain the board was fetched
  * at and the job's `id` from the payload, never parsed out of a URL. BambooHR
  * ids are positive integers, but the list payload carries them either as a
@@ -245,6 +246,8 @@ function locationOf(j) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Parse a BambooHR `/careers/list` response. Exported for unit tests.
  *
  * BambooHR returns:
@@ -290,9 +293,14 @@ export function parseBambooHRResponse(json, companyName, origin) {
       // null; the trailing .filter(Boolean) removes it.
       const encodedId = safeEncodeURIComponent(id);
       if (encodedId === null) return null;
+<<<<<<< HEAD
       const listingIdentity = bamboohrListingIdentity(tenant, j.id);
       return {
         title: j.jobOpeningName.trim(),
+=======
+      return {
+        title: String(j.jobOpeningName),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         url: `${origin}/careers/${encodedId}`,
         company: companyName,
         ...(listingIdentity ? { listingIdentity } : {}),

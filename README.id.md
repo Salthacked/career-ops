@@ -16,7 +16,10 @@
   <a href="README.ru.md">Русский</a> |
   <a href="README.pl.md">Polski</a> |
   <a href="README.da.md">Dansk</a> |
+<<<<<<< HEAD
   <a href="README.nb.md">Norsk (bokmål)</a> |
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   <a href="README.ta.md">தமிழ்</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.hi.md">हिन्दी</a> |
@@ -27,7 +30,11 @@
 
 <!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
 
+<<<<<<< HEAD
 <p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;Dibuat oleh <a href="https://github.com/santifer"><strong>@santifer</strong></a>, bersama&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.id.md#builders"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/builders-stack-dark.svg"><img src="docs/builders-stack-light.svg" alt="" height="32" align="middle"></picture></a>&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.id.md#builders">900+ kontributor</a></p>
+=======
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;Dibuat oleh <a href="https://github.com/santifer"><strong>@santifer</strong></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 <p align="center">
 <strong>Berbulan-bulan kirim CV tanpa&nbsp;kabar.</strong><br>
@@ -61,11 +68,18 @@ CV disesuaikan dan draf jawaban disiapkan. <strong>Anda&nbsp;yang&nbsp;menekan&n
 </p>
 
 <p align="center"><a href="#giliran-anda">Coba pada satu lowongan&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">Baca cerita&nbsp;lengkapnya&nbsp;→</a></p>
+<<<<<<< HEAD
 <p align="center"><sub>Lebih suka tidak memakai terminal? <a href="https://career-ops.org/waitlist?ref=readme-id">Gabung ke daftar tunggu versi web&nbsp;→</a></sub></p>
 
 <br>
 
 <p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Diterima kerja berkat career-ops: cerita publik yang tercatat"></a></p>
+=======
+
+<br>
+
+<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Diterima kerja berkat career-ops: cerita publik yang tercatat"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 <p align="center">Orang-orang setelah saya menuliskan bagaimana mereka berhasil diterima kerja.</p>
 
@@ -126,13 +140,20 @@ Heningnya kabar setelah Anda menekan tombol kirim bukanlah salah Anda. Cukup ban
 
 Proses rekrutmen tidak akan membaik dengan sendirinya. Orang-orang yang menjalaninyalah yang bisa memperbaikinya—dan mereka sudah berkumpul di sini, saling mencocokkan catatan dan membantu mengatur konfigurasi satu sama lain.
 
+<<<<<<< HEAD
 <a id="builders"></a>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=id" alt="Dinding animasi berisi avatar GitHub para kontributor, terisi sesuai urutan kedatangan sejak April 2026, dengan kotak berikutnya dibiarkan kosong." width="100%"></a></p>
 
 [Di sinilah perbaikan itu ditulis](CONTRIBUTING.md). Sebuah ruang bersama, bukan klub eksklusif. **Mari kita bangun bersama.**
 
+<<<<<<< HEAD
 <p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord: jumlah anggota langsung di server career-ops"></a></p>
+=======
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord: jumlah anggota langsung di server career-ops"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Sponsor
 
@@ -191,7 +212,11 @@ Alat ini menyusun ulang kalimat di CV Anda, tetapi pantang mengarang bebas. Peng
 | **Skrip Negosiasi** | Kerangka kerja negosiasi gaji, cara menanggapi potongan gaji berbasis lokasi geografis, serta pemanfaatan tawaran kerja lain (*competing offer*) |
 | **Draf Email Lamaran** | Draf email lamaran formal untuk jalur rekruter, *referral*, maupun *cold email* dari laporan atau teks JD, lengkap dengan subjek, daftar periksa lampiran, poin kecocokan berbasis sumber asli, dan blok kontak dari profil Anda. Hanya berupa draf -- career-ops tidak pernah mengirim, mengajukan, atau mengeklik apa pun. |
 | **Pemindai Portal** | Lebih dari 100 perusahaan sudah dikonfigurasi dari awal (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + kueri pencarian web kustom lintas Ashby, Greenhouse, Lever, Wellfound |
+<<<<<<< HEAD
 | **Penemuan Perusahaan yang Baru Mendapat Pendanaan** | Skrip `npm run company:funded` yang mengutamakan peninjauan (*review-first*) menampilkan perusahaan yang baru mendapat pendanaan beserta diagnostik sumber dari *feed* publik terstruktur tanpa mengubah data Anda |
+=======
+| **Penemuan Perusahaan yang Baru Mendapat Pendanaan** | Perintah `company:funded` yang mengutamakan peninjauan (*review-first*) menampilkan daftar perusahaan yang baru mendapat pendanaan beserta diagnostik sumber dari *feed* publik terstruktur tanpa mengubah data Anda |
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 | **Pemrosesan Batch** | Evaluasi paralel menggunakan *worker* CLI *headless* (`claude -p` / `opencode run`) |
 | **Dashboard TUI** | Antarmuka terminal (TUI) untuk menjelajahi, memfilter, dan mengurutkan *pipeline* lamaran Anda |
 | **Integritas Pipeline** | Penggabungan (*merge*) otomatis, penghapusan duplikat, normalisasi status, dan pemeriksaan kesehatan data |
@@ -202,10 +227,13 @@ Alat ini menyusun ulang kalimat di CV Anda, tetapi pantang mengarang bebas. Peng
 
 </details>
 
+<<<<<<< HEAD
 ## Cara Kerjanya
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-id-dark.svg"><img src="docs/how-it-works-id-light.svg" alt="Anda menempelkan URL atau deskripsi lowongan → Deteksi Arketipe (Mengklasifikasikan: LLMOps / Agentic / PM / SA / FDE / Transformation) → Evaluasi A-H (membaca cv.md; Kecocokan, gap, riset kompensasi, cerita STAR, keabsahan lowongan) → Laporan (reports/*.md), CV yang disesuaikan (PDF by default), Entri Tracker (data/applications.md)" width="760"></picture></p>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Mulai Cepat (Quick Start)
 
 **Cara tercepat, cukup satu perintah:**
@@ -215,7 +243,11 @@ npx @santifer/career-ops init
 ```
 
 > 💡 `npx` sudah sepaket dengan [Node.js](https://nodejs.org): perintah ini menjalankan *installer* satu kali tanpa perlu menginstal apa pun secara global. Belum punya Node? Instal terlebih dahulu.
+<<<<<<< HEAD
 > (Sudah memakai CLI Claude Code / Codex? Berarti Anda sudah memilikinya.)
+=======
+> (Sudah menggunakan CLI seperti Claude Code / Gemini / Codex? Berarti Anda sudah memilikinya.)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Perintah di atas akan mengkloning rilis terbaru ke dalam folder `./career-ops` dan menginstal semua dependensi. Selanjutnya:
 
@@ -249,15 +281,31 @@ claude   # atau codex / opencode / qwen / agy / grok
 # "Update my profile with this CV I'm pasting"
 
 # 3. Mulai gunakan
+<<<<<<< HEAD
 # Tempel URL lowongan atau teks JD untuk memicu auto-pipeline.
 # Mode lainnya, dan cara memintanya di CLI Anda: lihat Penggunaan di bawah.
+=======
+# Tempel URL lowongan atau teks JD untuk memicu auto-pipeline
+# Jika CLI Anda mendukung slash command, gunakan /career-ops (atau alias spesifik CLI tersebut)
+# Di Codex, minta mode yang sama menggunakan bahasa sehari-hari, misalnya:
+# "Run the career-ops scan mode"
+# "Run the career-ops pipeline mode for data/pipeline.md"
+# "Run the career-ops pdf mode for the latest evaluated role"
+# "Run the career-ops tracker mode and summarize the current statuses"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ```
 
 </details>
 
 ### Memindai melalui *outbound proxy*
 
+<<<<<<< HEAD
 Kalau Anda memindai dari *sandbox* yang hanya mengizinkan koneksi keluar lewat *proxy*, jalankan `CAREER_OPS_TRUST_PROXY_EGRESS=1 node scan.mjs`. Aktifkan *flag* ini **hanya jika *proxy* yang Anda konfigurasi memang memblokir alamat privat, *loopback*, dan metadata**. Langkah lengkapnya (dalam bahasa Inggris) ada di [docs/SETUP.md](docs/SETUP.md#scanning-through-an-outbound-proxy).
+=======
+Fungsi `fetch()` bawaan Node mungkin mengabaikan variabel `HTTP_PROXY`, `HTTPS_PROXY`, dan `NO_PROXY` di dalam *sandbox* yang hanya mengizinkan koneksi lewat *proxy*. Request ke penyedia layanan dapat memanfaatkan variabel-variabel tersebut dengan menjalankan `CAREER_OPS_TRUST_PROXY_EGRESS=1 node scan.mjs`. Cara ini menggunakan *proxy dispatcher* yang hanya berlaku per request; request lain yang tidak berkaitan tidak akan terpengaruh, dan tujuan yang tercantum di `NO_PROXY` tetap diperiksa oleh mekanisme perlindungan alamat privat lokal.
+
+Aktifkan *flag* ini **hanya jika *proxy* yang dikonfigurasi memang memblokir koneksi ke alamat privat, *loopback*, dan metadata**. Saat *proxy* melakukan resolusi alamat tujuan dari jarak jauh (*remote*), career-ops tidak dapat memverifikasi alamat akhir tersebut secara lokal; pihak *proxy*-lah yang harus menegakkan batas perlindungan SSRF tersebut. Tanpa pengaturan kepercayaan eksplisit ini, request ke penyedia layanan akan tetap menggunakan jalur transportasi langsung seperti biasa, dan jika terjadi kegagalan DNS, pesan error akan menyebutkan konfigurasi *proxy* yang diperlukan. URL *proxy* yang memuat kredensial wajib menggunakan HTTPS; *proxy* HTTP tanpa kredensial tetap didukung. Instalasi yang sudah ada akan tetap menggunakan jalur langsung setelah pembaruan sistem; variabel *environment* *proxy* saja tidak cukup untuk mengaktifkannya. Sebelum mengaktifkan *flag* ini, jalankan `npm install` di direktori career-ops untuk menginstal dependensi tambahan `undici`. Modul ini hanya dimuat ketika *flag* diaktifkan beserta *proxy* yang terkonfigurasi, sehingga pemindaian langsung tetap berfungsi normal meskipun dependensi tersebut belum terinstal.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ### Instalasi global
 
@@ -271,6 +319,7 @@ Perintah ini menginstal *binary* `career-ops` secara global sehingga Anda bisa m
 - `npx @santifer/career-ops init`: paling pas untuk penggunaan pertama kali; membuatkan folder proyek khusus.
 - `npm i -g @santifer/career-ops`: jika Anda lebih suka mengetik `career-ops init` daripada bentuk `npx`. Instalasi ini tidak menambahkan perintah lain.
 
+<<<<<<< HEAD
 ### Cara lain untuk menjalankannya
 
 - **Dari folder mana pun, sebagai plugin Claude Code:** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md).
@@ -396,6 +445,207 @@ Semuanya memakai satu router yang sama, `.agents/skills/career-ops/SKILL.md`, da
 | [`update`](modes/update.md) | Memperbarui berkas sistem career-ops, dengan pratinjau diff dan pemeriksaan kompatibilitas |
 
 </details>
+=======
+> **Sistem ini dirancang agar bisa dikustomisasi langsung oleh AI coding CLI Anda.** Mode, arketipe peran, bobot penilaian, hingga skrip negosiasi -- cukup minta AI CLI Anda untuk mengubahnya. Karena ia membaca file yang sama dengan yang ia gunakan, ia tahu persis bagian mana yang harus diedit.
+
+Lihat [docs/SETUP.md](docs/SETUP.md) untuk panduan instalasi lengkap, [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) untuk petunjuk menjalankan career-ops secara hemat memakai model kustom atau lokal (serta [docs/FREE_TIER.md](docs/FREE_TIER.md) untuk menjalankannya tanpa biaya di *free tier* Antigravity CLI), [docs/AUTOMATION.md](docs/AUTOMATION.md) untuk menjadwalkan pemindaian berkala dan resep penyaringan nol-token menjadi daftar incaran (*shortlist*), [docs/KEEPING_PORTALS_LIVE.md](docs/KEEPING_PORTALS_LIVE.md) untuk menjaga daftar perusahaan Anda tetap mutakhir, [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md) untuk detail alur pengisian formulir ATS otomatis, [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md) untuk mencocokkan ekspor koneksi LinkedIn dengan daftar perusahaan di *funnel* Anda, serta [docs/FAQ.md](docs/FAQ.md) untuk jawaban atas pertanyaan umum seputar instalasi, termasuk [bagaimana pelacakan sumber cerita (*story provenance*) mencegah munculnya angka karangan](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank). Prinsip desain dijelaskan di [ARCHITECTURE.md](ARCHITECTURE.md); alur kerja *runtime* dapat dilihat di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Penggunaan
+
+career-ops menggunakan *router* perintah bersama. Pada CLI yang mendukung *slash command*, tampilannya seperti ini:
+
+```
+/career-ops            → Menampilkan semua perintah yang tersedia
+/career-ops {JD}       → AUTO-PIPELINE: evaluasi + laporan + PDF + tracker (tempel teks atau URL)
+/career-ops pipeline   → Memproses URL yang tertunda di kotak masuk (data/pipeline.md)
+/career-ops oferta     → Hanya evaluasi, blok A sampai H (tanpa buat PDF otomatis)
+/career-ops ofertas    → Membandingkan dan mengurutkan beberapa lowongan/tawaran
+/career-ops contacto   → Langkah strategis LinkedIn: cari kontak + buat draf pesan
+/career-ops deep       → Prompt riset mendalam tentang perusahaan
+/career-ops interview-prep → Membuat dokumen persiapan wawancara khusus untuk perusahaan terkait
+/career-ops interview    → Wawancara interaktif untuk onboarding profil/CV awal
+/career-ops master-profile → Mengimpor, meninjau, dan memvalidasi Master Career Profile Anda
+/career-ops eu-swe     → Kalibrasi lamaran SWE pasar Eropa sebelum tahap CV/lamar/wawancara
+/career-ops interview/plan → Rencana persiapan berbasis blok waktu untuk wawancara mendatang
+/career-ops interview/practice → Latihan wawancara, satu pertanyaan tiap giliran beserta umpan balik
+/career-ops interview/debrief → Evaluasi pasca-wawancara: tutup celah kekurangan, prediksi ronde berikutnya
+/career-ops interview-redflag → Menganalisis tanda peringatan (red flag) perusahaan sebelum bergabung
+/career-ops pdf        → Hanya buat PDF, CV yang dioptimalkan untuk ATS
+/career-ops text       → CV Markdown yang disesuaikan (mengikuti format cv.md, tanpa PDF)
+/career-ops latex      → Mengekspor CV sebagai file .tex LaTeX/Overleaf
+/career-ops latex-tex  → Menyesuaikan file resume.tex milik Anda secara langsung (opsional; cv.md tetap menjadi bawaan)
+/career-ops cover      → Cover letter: tempel JD mandiri atau jalankan /career-ops cover {slug}
+/career-ops email      → Draf email lamaran formal (hanya draf; tidak pernah mengirim, submit, atau mengeklik)
+/career-ops add        → Menambahkan proyek/makalah/peran ke CV Anda (ambil data + pratinjau + konfirmasi)
+/career-ops expand     → Menemukan dan menambahkan kompetensi yang belum tercatat dari tautan profil secara otomatis
+/career-ops training   → Mengevaluasi kursus/sertifikasi terhadap tujuan utama (North Star) Anda
+/career-ops project    → Mengevaluasi ide proyek portofolio
+/career-ops tracker    → Ringkasan status seluruh lamaran
+/career-ops agent-inbox → Mengantrekan/memproses permintaan untuk sesi berikutnya (data/agent-inbox.md)
+/career-ops apply      → Asisten pengisian lamaran langsung (membaca formulir + menyiapkan jawaban)
+/career-ops scan       → Memindai portal kerja dan menemukan lowongan baru
+/career-ops discover   → Memetakan daftar perusahaan ke papan ATS yang bisa dipindai + menambahkannya ke portals.yml (nol-token)
+/career-ops batch      → Pemrosesan batch dengan worker paralel
+/career-ops patterns   → Menganalisis pola penolakan dan mempertajam target lamaran
+/career-ops offer-prep → Membaca surat tawaran/kontrak kerja bersama kandidat: bedah pasal + daftar pertanyaan untuk pengacara (bukan nasihat hukum)
+/career-ops titles     → Menyarankan nama posisi/jabatan serupa dari CV Anda untuk memperluas pencarian
+/career-ops upskill    → Analisis gabungan kesenjangan keahlian (skill-gap) dari laporan evaluasi Anda
+/career-ops followup   → Pelacak ritme follow-up: menandai yang lewat tenggat dan menyiapkan drafnya
+/career-ops reply-watch → Mengklasifikasikan balasan perusahaan dan menyarankan pembaruan status di tracker
+/career-ops outcome    → Mencatat hasil akhir lamaran & mengarsipkan dokumen terkait
+/career-ops calibrate  → Laporan tinjauan: apakah skor evaluasi Anda akurat memprediksi hasil di dunia nyata? Membaca data /outcome; tidak pernah mengubah rumus penilaian
+/career-ops update     → Memperbarui file sistem career-ops dengan pratinjau diff + pemeriksaan kompatibilitas
+```
+
+Atau cukup tempelkan URL maupun deskripsi lowongan kerja secara langsung -- career-ops akan mendeteksinya secara otomatis dan menjalankan seluruh rangkaian *pipeline*.
+
+Di Codex, ketersediaan *slash command* tidak selalu dijamin. Gunakan nama mode yang sama di dalam *prompt* biasa, atau panggil melalui `codex exec`.
+
+## Cara Kerjanya
+
+```
+Anda menempelkan URL atau deskripsi lowongan
+        │
+        ▼
+┌──────────────────┐
+│  Deteksi         │  Mengklasifikasikan: LLMOps / Agentic / PM / SA / FDE / Transformation
+│  Arketipe        │
+└────────┬─────────┘
+         │
+┌────────▼─────────┐
+│  Evaluasi A-H    │  Kecocokan, gap, riset kompensasi, cerita STAR, keabsahan lowongan
+│  (membaca cv.md) │
+└────────┬─────────┘
+         │
+    ┌────┼────┐
+    ▼    ▼    ▼
+ Laporan PDF Entri
+   .md  .pdf Tracker
+```
+
+## Integrasi Antigravity CLI
+
+career-ops mendukung Antigravity CLI secara bawaan (*native*), sama seperti dukungannya terhadap Claude Code dan OpenCode. Semua *slash command* tersedia melalui satu pintu masuk *skill* bersama dengan menggunakan logika evaluasi `modes/*.md` yang sama.
+
+Google telah mengalihkan akses Gemini CLI konsumen ke Antigravity CLI. File `GEMINI.md` kini berfungsi sebagai pelindung kompatibilitas (*no-op guard*) agar Antigravity tidak menduplikasi instruksi proyek secara ganda saat membaca `AGENTS.md` dan `GEMINI.md` sekaligus.
+
+### Antigravity CLI Native
+
+```bash
+# 1. Jalankan di dalam direktori career-ops
+cd career-ops
+agy
+
+# 2. Gunakan perintah terpadu /career-ops beserta sub-perintahnya:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+*Skill* ini didefinisikan menggunakan standar terbuka di `.agents/skills/career-ops/SKILL.md` dan dihubungkan (*symlink*/referensi) ke masing-masing CLI yang didukung (misalnya `.claude/`, `.qwen/`, `.antigravitycli/`, `.grok/`). Cursor secara otomatis mengenali *skill* bersama yang ada di dalam `.agents/skills/`.
+
+## Integrasi Codex
+
+career-ops mendukung Codex melalui *router* bersama yang sama, namun cara pemanggilannya sedikit berbeda dari CLI yang mendaftarkan *slash command* secara otomatis. Untuk panduan lengkapnya, lihat [docs/CODEX.md](docs/CODEX.md).
+
+### Codex Interaktif
+
+```bash
+cd career-ops
+codex
+```
+
+*Slash command* tidak selalu tersedia di Codex. Jika `/career-ops` tidak muncul, minta Codex menjalankan modenya secara langsung menggunakan kalimat biasa:
+
+```text
+Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
+Run the career-ops scan mode and summarize new matches.
+Run the career-ops pipeline mode for data/pipeline.md.
+Run the career-ops pdf mode for the latest evaluated role.
+Run the career-ops tracker mode and summarize the current statuses.
+```
+
+### Codex Sekali Jalan (`codex exec`)
+
+```bash
+codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+codex exec "Run career-ops scan mode in this repo and summarize new matches."
+codex exec "Run career-ops pipeline mode for data/pipeline.md."
+codex exec "Run career-ops pdf mode for the latest evaluated role."
+codex exec "Run career-ops tracker mode and summarize the current statuses."
+```
+
+## Integrasi Grok Build CLI
+
+career-ops mendukung Grok Build CLI secara *native*, sama seperti Claude Code dan OpenCode. `AGENTS.md` dimuat secara otomatis sebagai aturan proyek, dan semua *slash command* dapat diakses lewat pintu masuk *skill* bersama.
+
+### Grok Build CLI Native
+
+```bash
+# 1. Jalankan di dalam direktori career-ops
+cd career-ops
+grok
+
+# 2. Gunakan perintah terpadu /career-ops beserta sub-perintahnya:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+Untuk menjalankan *batch worker* secara *headless*, gunakan `grok -p "prompt"` (tambahkan `--yolo` untuk menyetujui eksekusi alat secara otomatis).
+
+## Integrasi Pi
+
+career-ops mendukung [Pi](https://github.com/earendil-works/pi) secara *native* tanpa memerlukan file pembungkus (*wrapper*) tambahan: Pi langsung membaca `AGENTS.md` dari *root* repositori sebagai konteks proyek dan mengenali *skill* bersama di `.agents/skills/career-ops/SKILL.md` secara mandiri. *Router* perintah kemudian dapat dipanggil lewat `/skill:career-ops`.
+
+### Pi Native
+
+```bash
+# 1. Jalankan di dalam direktori career-ops
+cd career-ops
+pi
+
+# 2. Gunakan skill bersama beserta sub-perintahnya:
+/skill:career-ops "Senior AI Engineer at Anthropic..."
+/skill:career-ops pipeline
+/skill:career-ops scan
+/skill:career-ops pdf
+/skill:career-ops tracker
+```
+
+### Pi Sekali Jalan (`pi -p`)
+
+```bash
+pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+pi -p "Run career-ops scan mode and summarize new matches."
+pi -p "Run career-ops tracker mode and summarize the current statuses."
+```
+
+Jika versi Pi yang Anda gunakan membatasi sumber daya proyek dengan persetujuan kepercayaan (*trust decision*), jalankan `/trust` satu kali di dalam repositori lalu mulai ulang `pi` agar *skill* proyek dimuat (`/trust` berlaku untuk proses Pi berikutnya), atau jalankan dengan opsi `-a` yang langsung memberikan izin untuk satu sesi tanpa perlu memulai ulang.
+
+### Skrip Mandiri Gemini API (Tanpa perlu instalasi CLI)
+
+```bash
+# 1. Dapatkan API key gratis di https://aistudio.google.com/apikey
+cp .env.example .env
+# Edit file .env, isi GEMINI_API_KEY=key_anda_di_sini
+
+# 2. Instal dependensi
+npm install
+
+# 3. Evaluasi deskripsi pekerjaan (JD)
+node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
+node gemini-eval.mjs --file ./jds/my-job.txt
+node agent-inbox.mjs add "..."   # antrekan permintaan untuk sesi berikutnya
+npm run gemini:eval -- "Teks JD di sini"
+```
+
+> **Free tier:** Kedua opsi di atas dapat berjalan tanpa perlu kartu kredit/penagihan (*billing*). CLI *native* menggunakan Google OAuth; sedangkan skrip API menggunakan `gemini-3.6-flash` (batas pemakaian/*rate limit* bergantung pada model dan tingkatan akun; lihat dokumentasi Google AI untuk kuota terbaru).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Portal yang Sudah Dikonfigurasi
 
@@ -514,7 +764,11 @@ Dashboard TUI Go, skrip Node.js, dan semua mode agen AI secara otomatis mematuhi
 - **Data**: Tabel Markdown + konfigurasi YAML + file *batch* TSV
 
 <p align="center">
+<<<<<<< HEAD
   <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Rilis terbaru"></a>
+=======
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Rilis terbaru"></a>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -595,7 +849,11 @@ Lihat [LEGAL_DISCLAIMER.md](LEGAL_DISCLAIMER.md) untuk detail selengkapnya. Pera
 ## Kontributor
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
+<<<<<<< HEAD
   <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
+=======
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </a>
 
 Setiap orang yang telah berkontribusi lewat kode, dokumentasi, terjemahan, maupun pengujian tercantum di dalam
@@ -607,8 +865,11 @@ Diterima kerja berkat career-ops? [Bagikan cerita Anda!](https://github.com/care
 
 Kode program dilisensikan di bawah [MIT](LICENSE). Nama dan merek "career-ops" diatur dalam [Kebijakan Merek Dagang](TRADEMARK.md), yang bersifat terbuka untuk penggunaan komunitas namun dilindungi untuk penamaan produk komersial dan *endorsement*.
 
+<<<<<<< HEAD
 Kode berlisensi MIT; data di [`employers/`](employers/) berlisensi [CC BY 4.0](employers/LICENSE).
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Riwayat Bintang (Star History)
 
 <p align="center">

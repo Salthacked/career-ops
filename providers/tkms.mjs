@@ -28,10 +28,15 @@
 // radancy (#2487, #2921).
 import { decodeEntities } from './_html-entities.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { sleep } from './_http.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { safeEncodeURIComponent } from './_safe-url.mjs';
+import { sleep } from './_http.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const MAX_PAGES = 60; // safety cap on request count (60*20 = 1200 postings)
 const MAX_JOBS = 1000; // cap total postings pulled
@@ -169,8 +174,12 @@ export default {
     const cfg = resolveConfig(entry);
     if (!cfg) throw new Error(`tkms: cannot resolve jobs host for ${entry?.name || 'tkms'}`);
 
+<<<<<<< HEAD
     const probeMax = Number(ctx?.maxPages) > 0 ? Math.max(1, Math.floor(Number(ctx.maxPages))) : MAX_PAGES;
     const maxPages = Math.min(resolveMaxPages(entry), probeMax);
+=======
+    const maxPages = resolveMaxPages(entry);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const jobs = [];
     const seen = new Set();
 

@@ -77,6 +77,7 @@ test('Arbeitsagentur confirms matching live detail but leaves 404 uncertain', as
   assert.equal(missing, null);
 });
 
+<<<<<<< HEAD
 test('Arbeitsagentur sends the real reference number for every path spelling', async () => {
   const detail = 'https://www.arbeitsagentur.de/jobsuche/jobdetail/';
   const b64 = (refnr) => Buffer.from(refnr).toString('base64url');
@@ -110,6 +111,8 @@ test('Arbeitsagentur sends the real reference number for every path spelling', a
   assert.equal(resolveAtsApi(`${detail}100%-remote`), null);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('We Work Remotely feed presence proves live, absence remains unknown', async () => {
   const rss = '<rss><channel><item><title>Acme: Engineer</title><link>https://weworkremotely.com/remote-jobs/acme-staff-engineer</link></item></channel></rss>';
   const live = await withFetch(async () => new Response(rss), () => checkLivenessViaApi(wwr));

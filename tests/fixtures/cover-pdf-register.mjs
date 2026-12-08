@@ -1,6 +1,7 @@
 import { register } from 'node:module';
 
 const stub = 'data:text/javascript,' + encodeURIComponent(
+<<<<<<< HEAD
   'export function normalizeTextForATS(html){return {html,replacements:{}};}'
   + 'export function reportAtsReplacements(){}'
   // CAREER_OPS_TEST_COVER_OVERFLOW=1: the render ran over a warn-only page
@@ -8,6 +9,9 @@ const stub = 'data:text/javascript,' + encodeURIComponent(
   + 'export async function renderHtmlToPdf(html,outputPath){'
   + 'if(process.env.CAREER_OPS_TEST_COVER_OVERFLOW==="1"){return {outputPath,draftPath:outputPath.replace(/\\.pdf$/,".overflow.pdf"),pageCount:2,size:0};}'
   + 'return {outputPath:"",pageCount:1,size:0};}',
+=======
+  'export async function renderHtmlToPdf(){return {outputPath:"",pageCount:1,size:0};}',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 );
 const hooks = 'data:text/javascript,' + encodeURIComponent(`
 export async function resolve(specifier, context, nextResolve) {

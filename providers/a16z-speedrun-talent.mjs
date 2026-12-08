@@ -58,6 +58,7 @@ const PER_PAGE = 50;
 const DEFAULT_MAX_PAGES = 6; // × PER_PAGE = the 300-job default scan
 // Runaway bound, not a coverage target: iteration already stops at the
 <<<<<<< HEAD
+<<<<<<< HEAD
 // feed's reported total_pages (or, when the feed omits it, a short page), so
 // on an honest feed the cap costs nothing and full-board sweeps keep working
 // as the board grows.
@@ -65,6 +66,11 @@ const DEFAULT_MAX_PAGES = 6; // × PER_PAGE = the 300-job default scan
 // feed's reported total_pages (or a short page), so on an honest feed the
 // cap costs nothing and full-board sweeps keep working as the board grows.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// feed's reported total_pages (or, when the feed omits it, a short page), so
+// on an honest feed the cap costs nothing and full-board sweeps keep working
+// as the board grows.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // It only bites a misbehaving feed or an absurd max_pages entry — so it
 // sits well above plausible board size (~353 pages / ~17.6k jobs as of
 // 2026-08), same policy as workday.mjs's cap.
@@ -465,6 +471,9 @@ export default {
         if (normalized) out.push(normalized);
       }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // Stop at the last page. Termination priority (#2547):
       //   1. An empty page always ends iteration — nothing left to read, and
       //      it bounds a feed that over-reports total_pages instead of burning
@@ -489,6 +498,7 @@ export default {
       } else if (json.jobs.length < PER_PAGE) {
         break;
       }
+<<<<<<< HEAD
       // Cap warning (same pattern as jibeapply/workday): the feed had more
       // pages than we were allowed to read — surface it, with the fix.
       if (!probing && page + 1 >= maxPages && Number.isInteger(json.total_pages) && json.total_pages > maxPages) {
@@ -496,6 +506,8 @@ export default {
       // Stop at the last page: a short page, or past the reported total_pages.
       if (json.jobs.length < PER_PAGE) break;
       if (Number.isInteger(json.total_pages) && page + 1 >= json.total_pages) break;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // Cap warning (same pattern as jibeapply/workday): the feed had more
       // pages than we were allowed to read — surface it, with the fix.
       if (page + 1 >= maxPages && Number.isInteger(json.total_pages) && json.total_pages > maxPages) {

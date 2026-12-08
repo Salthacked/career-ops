@@ -3,7 +3,11 @@
  * jd-rescue.mjs — recover a job description from a page whose *visible* text is
  * too thin to use, before the batch runner spends a worker on it.
  *
+<<<<<<< HEAD
  * Usage:  node batch/jd-rescue.mjs <url> <raw-html-file> <out-file> [stripped-words] [final-url]
+=======
+ * Usage:  node batch/jd-rescue.mjs <url> <raw-html-file> <out-file> [stripped-words]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Output: "<words>\t<method>" on stdout; exit 0 on success, 1 on failure.
  *         On success <out-file> is overwritten with clean plain text.
  *
@@ -53,6 +57,7 @@
  */
 
 import fs from 'node:fs';
+<<<<<<< HEAD
 import { isMainModule } from '../lib/is-main-module.mjs';
 import { fromLdJson, fromEmbeddedDescription, ldJsonBlocks, wordCount } from '../lib/jd-parse.mjs';
 import { pageClosureEvidence, inspectPage, sameDocument } from '../lib/jd-page-fetch.mjs';
@@ -60,6 +65,110 @@ import { renameSyncWithRetry } from '../lib/rename-retry.mjs';
 
 // Re-exported so existing importers of this module keep working.
 export { fromLdJson, fromEmbeddedDescription, ldJsonBlocks, wordCount };
+=======
+
+const HTML_ENTITIES = {
+  nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'",
+  '#160': ' ', '#xa0': ' ', '#x27': "'", '#38': '&', mdash: '—', ndash: '–',
+  rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', hellip: '…',
+};
+
+/** Strip HTML to visible text, matching the runner's own normalization. */
+function htmlToText(html) {
+  return String(html ?? '')
+    .replace(/<script[\s\S]*?<\/script[^>]*>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style[^>]*>/gi, ' ')
+    // Keep block boundaries as line breaks so requirement lists do not run
+    // together into one unreadable paragraph for the worker.
+    .replace(/<\/(p|div|li|h[1-6]|tr|section|article)>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&([a-z]+|#x?[0-9a-f]+);/gi, (m, e) => {
+      const k = e.toLowerCase();
+      if (HTML_ENTITIES[k] !== undefined) return HTML_ENTITIES[k];
+      const dec = /^#(\d+)$/.exec(k);
+      if (dec) return String.fromCodePoint(Number(dec[1]));
+      const hex = /^#x([0-9a-f]+)$/.exec(k);
+      if (hex) return String.fromCodePoint(parseInt(hex[1], 16));
+      return ' ';
+    })
+    .replace(/[ \t ]+/g, ' ')
+    .replace(/\n\s*\n\s*\n+/g, '\n\n')
+    .replace(/^[ \t]+|[ \t]+$/gm, '')
+    .trim();
+}
+
+const wordCount = (t) => t.split(/\s+/).filter(Boolean).length;
+
+/** Assemble a JD document from the structured fields an ATS exposes. */
+function composeJd({ title, company, location, description, employmentType }) {
+  const head = [
+    title && `# ${title}`,
+    company && `**Company:** ${company}`,
+    location && `**Location:** ${location}`,
+    employmentType && `**Employment type:** ${employmentType}`,
+  ].filter(Boolean).join('\n');
+  const body = htmlToText(description);
+  return [head, body].filter(Boolean).join('\n\n').trim();
+}
+
+/* ---------------------------------------------------------------- strategy 1
+ * schema.org JobPosting in <script type="application/ld+json">.
+ *
+ * This is the broadest single win available: Ashby, Lever, SmartRecruiters,
+ * Workable, Recruitee and many bespoke career sites all emit it for Google Jobs
+ * indexing, which means they emit it whether or not their UI needs JavaScript.
+ * A page can carry several ld+json blocks (BreadcrumbList, Organization), and
+ * a block may itself be an array or an @graph wrapper, so every shape is walked
+ * and only JobPosting nodes are kept.
+ */
+function fromLdJson(html) {
+  const re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script[^>]*>/gi;
+  // Collect every distinct JobPosting on the page. A listing page can carry
+  // several, and taking the first would hand the worker some other job's JD, so
+  // a rescue is only offered when exactly one posting qualifies.
+  const candidates = new Map();
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    let parsed;
+    // A malformed block is normal (trailing commas, HTML comments wrapping the
+    // JSON). Skip it and keep looking rather than aborting the whole strategy.
+    try { parsed = JSON.parse(m[1].trim()); } catch { continue; }
+
+    const queue = [parsed];
+    while (queue.length) {
+      const node = queue.shift();
+      if (!node || typeof node !== 'object') continue;
+      if (Array.isArray(node)) { queue.push(...node); continue; }
+      if (Array.isArray(node['@graph'])) queue.push(...node['@graph']);
+
+      const type = node['@type'];
+      const isJobPosting = Array.isArray(type)
+        ? type.includes('JobPosting')
+        : type === 'JobPosting';
+      if (!isJobPosting || !node.description) continue;
+
+      const loc = node.jobLocation;
+      const locNode = Array.isArray(loc) ? loc[0] : loc;
+      const addr = locNode?.address ?? locNode;
+      const location = [addr?.addressLocality, addr?.addressRegion, addr?.addressCountry]
+        .map((v) => (typeof v === 'object' ? v?.name : v))
+        .filter(Boolean).join(', ');
+
+      const text = composeJd({
+        title: node.title,
+        company: node.hiringOrganization?.name ?? node.hiringOrganization,
+        location: location || undefined,
+        description: node.description,
+        employmentType: Array.isArray(node.employmentType)
+          ? node.employmentType.join(', ') : node.employmentType,
+      });
+      if (wordCount(text) > 0) candidates.set(text, { text, method: 'ld+json' });
+    }
+  }
+  return candidates.size === 1 ? [...candidates.values()][0] : null;
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /* ---------------------------------------------------------------- strategy 2
  * The ATS's own public API, through upstream's fetchJdViaKnownApi().
@@ -73,6 +182,7 @@ export { fromLdJson, fromEmbeddedDescription, ldJsonBlocks, wordCount };
  * carrying a second copy of the per-ATS code. A URL it does not recognise
  * answers null without any network request.
  */
+<<<<<<< HEAD
 export async function fromKnownApi(url, fetchJd) {
   try {
     fetchJd ??= (await import('../browser-extract.mjs')).fetchJdViaKnownApi;
@@ -85,6 +195,13 @@ export async function fromKnownApi(url, fetchJd) {
     // is not the whole posting, and accepting it would beat the page's own full
     // JSON-LD description with a partial one, so it is a miss.
     if (result.text.length === 20_001 && result.text.endsWith('\u2026')) return null;
+=======
+async function fromKnownApi(url) {
+  try {
+    const { fetchJdViaKnownApi } = await import('../browser-extract.mjs');
+    const result = await fetchJdViaKnownApi(url, 20_000, 15_000);
+    if (!result?.text) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const text = result.title ? `${result.title}\n\n${result.text}` : result.text;
     return { text, method: `ats-api:${result.ats}` };
   } catch {
@@ -92,6 +209,7 @@ export async function fromKnownApi(url, fetchJd) {
   }
 }
 
+<<<<<<< HEAD
 /**
  * Run the rescue strategies in order. A closed ATS posting ends the chain at once
  * (`{ closed, evidence }`), so text another source holds for the same page is never
@@ -164,6 +282,35 @@ Options:
   }
   const [url, rawFile, outFile, strippedArg, finalUrl] = args;
   const minWords = Number(process.env.JD_RESCUE_MIN_WORDS || 80);
+=======
+/* ---------------------------------------------------------------- strategy 3
+ * Ashby's hydration payload.
+ *
+ * Fallback for the case where Ashby ships window.__appData but no ld+json.
+ * Rather than parse the whole bootstrap object (its shape is not contractual),
+ * pull the descriptionHtml/descriptionPlainText/jobDescriptionHtml string values
+ * directly (a bare `description` key is too generic: it also labels unrelated
+ * page content) and take the longest — the JD is by a wide margin the biggest such field on the page.
+ */
+function fromEmbeddedDescription(html) {
+  const re = /"(descriptionHtml|descriptionPlainText|jobDescriptionHtml)"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+  let best = '';
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    let raw;
+    try { raw = JSON.parse(`"${m[2]}"`); } catch { continue; }
+    const text = htmlToText(raw);
+    if (text.length > best.length) best = text;
+  }
+  if (!best) return null;
+  return { text: best, method: 'embedded-description' };
+}
+
+async function main() {
+  const [url, rawFile, outFile, strippedArg] = process.argv.slice(2);
+  const minWords = Number(process.env.JD_RESCUE_MIN_WORDS || 80);
+  const timeoutMs = Number(process.env.JD_RESCUE_TIMEOUT_MS || 12000);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const strippedWords = Number.isFinite(Number(strippedArg)) ? Number(strippedArg) : 0;
   const thin = strippedWords < minWords;
 
@@ -178,6 +325,7 @@ Options:
     process.exit(1);
   }
 
+<<<<<<< HEAD
   const chain = await rescueDecision(url, html, { minWords, strippedWords, thin, finalUrl });
   if (chain.closed) {
     // Terminal: exit 3 with the evidence on one line, whatever the other sources hold.
@@ -189,6 +337,28 @@ Options:
     // Off-document or ambiguous page and no JD from the API: the runner must not keep the page's text.
     process.stdout.write('0\tpage-unusable\n');
     process.exit(4);
+=======
+  // First strategy whose text clears the word floor AND, when the page is not
+  // thin, is longer than the page's own text, wins. A candidate that fails
+  // either test must not stop the chain: a later source may hold the full JD.
+  let found = null;
+  let thinFound = null;
+  let notBetter = null;
+  for (const run of [
+    () => fromLdJson(html),
+    () => fromKnownApi(url),
+    () => fromEmbeddedDescription(html),
+  ]) {
+    const candidate = await run();
+    if (!candidate) continue;
+    const w = wordCount(candidate.text);
+    if (w < minWords) { thinFound ??= candidate; continue; }
+    // Never replace a page that already had more JD than the rescue found —
+    // see "WHEN A RESCUE IS ACCEPTED" above.
+    if (!thin && w <= strippedWords) { notBetter ??= candidate; continue; }
+    found = candidate;
+    break;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   if (!found) {
@@ -207,7 +377,11 @@ Options:
   const tmp = `${outFile}.rescue-${process.pid}`;
   try {
     fs.writeFileSync(tmp, found.text);
+<<<<<<< HEAD
     renameSyncWithRetry(tmp, outFile);
+=======
+    fs.renameSync(tmp, outFile);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     try { fs.unlinkSync(tmp); } catch { /* nothing to clean */ }
     throw err;
@@ -215,6 +389,7 @@ Options:
   process.stdout.write(`${words}\t${found.method}\n`);
 }
 
+<<<<<<< HEAD
 // Importable for fetch-jd.mjs's page tier, so the parsers have one copy. The CLI
 // tail runs only when this file is the process entry.
 if (isMainModule(import.meta.url)) {
@@ -223,3 +398,9 @@ if (isMainModule(import.meta.url)) {
     process.exit(1);
   });
 }
+=======
+main().catch(() => {
+  process.stdout.write('0\terror\n');
+  process.exit(1);
+});
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

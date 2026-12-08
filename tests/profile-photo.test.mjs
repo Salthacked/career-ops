@@ -93,6 +93,7 @@ test('project-relative image is validated and inlined', () => {
   assert.match(html, /src="data:image\/png;base64,/);
 });
 
+<<<<<<< HEAD
 // The profile is a user-layer file, so a relative photo path in it is read
 // from the data root. It resolved against the checkout, so with the user layer
 // moved out (CAREER_OPS_ROOT) the photo kept next to the profile was never
@@ -127,6 +128,8 @@ test('the data root wins over the checkout when both have the relative path', ()
   assert.ok(html.includes(`src="data:image/png;base64,${ONE_PIXEL_PNG.toString('base64')}"`), 'the data-root image is inlined, not the checkout logo');
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('single-letter Windows drive paths reach local file handling', () => {
   const dir = mkdtempSync(join(tmpdir(), 'photo-windows-path-'));
   const input = join(dir, 'input.json');
@@ -166,7 +169,11 @@ test('a relative path that climbs out of the project is refused unless the profi
 
 test('http(s) photo URLs do not need the profile (#5094)', () => {
   const { result, output } = buildWith(payload('https://example.com/me.png'), undefined);
+<<<<<<< HEAD
   assert.equal(result.status, 0, describeSpawn(result));
+=======
+  assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(existsSync(output), true);
 });
 

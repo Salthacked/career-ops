@@ -47,7 +47,11 @@ function runMerge(opts = {}) {
     }
     let output = '';
     try {
+<<<<<<< HEAD
       output = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless', ...(opts.args ?? [])], {
+=======
+      output = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), ...(opts.args ?? [])], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         encoding: 'utf-8',
         timeout: 30000,
         stdio: ['ignore', 'pipe', 'pipe'],

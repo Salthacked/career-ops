@@ -59,7 +59,20 @@ export function captureSlug(text) {
 import { readdirSync, statSync } from 'fs';
 import { join, extname } from 'path';
 
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+/** Slug grammar used by archive-posting.mjs for capture name fields. */
+export function captureSlug(text) {
+  return String(text ?? '')
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** Zero-pad a report number to the 3-digit form used by reports/ filenames. */
 export function reportPrefix(num) {
   return String(num).padStart(3, '0');
@@ -72,10 +85,14 @@ export function reportPrefix(num) {
  * an optional capture date:
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
  *   {NNN}-{YYYY-MM-DD}_{company}_{role}_{sha256(url)[0:16]}[-2, -3, ...].pdf   archive-posting.mjs
 =======
  *   {NNN}-{YYYY-MM-DD}_{company}_{role}.pdf   archive-posting.mjs
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ *   {NNN}-{YYYY-MM-DD}_{company}_{role}_{sha256(url)[0:16]}[-2, -3, ...].pdf   archive-posting.mjs
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   {NNN}-{company}-{role}.{ext}              hand-named and plugin captures
  *
  * So the slug is anchored to that position and must end on a field boundary.

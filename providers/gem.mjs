@@ -19,6 +19,7 @@
 // not just inferred from field naming.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { htmlToText as sharedHtmlToText } from './_html-to-text.mjs';
 import { countryNameFromIso, hasWholeWord as containsWholeWord } from './_country.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
@@ -31,6 +32,13 @@ import { decodeEntities } from './_html-entities.mjs';
 const GEM_API_URL = 'https://jobs.gem.com/api/public/graphql/batch';
 const ALLOWED_GEM_HOSTS = new Set(['jobs.gem.com']);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { htmlToText as sharedHtmlToText } from './_html-to-text.mjs';
+import { countryNameFromIso } from './_country.mjs';
+
+const GEM_API_URL = 'https://jobs.gem.com/api/public/graphql/batch';
+const ALLOWED_GEM_HOSTS = new Set(['jobs.gem.com', 'api.gem.com']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const JOB_BOARD_LIST_QUERY = `query JobBoardList($boardId: String!) {
   oatsExternalJobPostings(boardId: $boardId) {
@@ -89,6 +97,9 @@ function toEpochMsFromSeconds(value) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // REST uses ISO timestamps (`first_published_at`); keep invalid/missing dates
 // as an omitted field so recency filters do not mistake them for epoch zero.
 function toEpochMs(value) {
@@ -103,6 +114,7 @@ function toEpochMs(value) {
 // everything up to the next ">" — the rest of the paragraph, visa wording
 // included. Uncapped, unlike the other providers: these sections used to reach
 // scan.mjs whole, and the description filters read the end of a JD too.
+<<<<<<< HEAD
 function htmlToText(html) {
   return sharedHtmlToText(html, { cap: Infinity });
 =======
@@ -112,6 +124,10 @@ function htmlToText(html) {
   if (typeof html !== 'string' || !html) return '';
   return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+function htmlToText(html) {
+  return sharedHtmlToText(html, { cap: Infinity });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Concatenate intro + body + outro in page order, then append compensationHtml
@@ -151,9 +167,30 @@ function assertGemUrl(url) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 /** Resolve an explicitly pinned URL for Gem's documented REST job-board API. */
 function resolveRestApiUrl(entry) {
   const raw = typeof entry?.api === 'string' ? entry.api.trim() : '';
+=======
+/** Resolve an explicitly pinned URL for Gem's documented REST job-board API. */
+function resolveRestApiUrl(entry) {
+  const raw = typeof entry.api === 'string' ? entry.api : '';
+  if (!raw) return null;
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:' || parsed.hostname !== 'api.gem.com') return null;
+  if (!/^\/job_board\/v0\/[^/?#]+\/job_posts\/?$/.test(parsed.pathname)) return null;
+  return parsed;
+}
+
+/** @param {import('./_types.js').PortalEntry} entry */
+function resolveBoardId(entry) {
+  const raw = typeof entry.careers_url === 'string' ? entry.careers_url : '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!raw) return null;
   let parsed;
   try {
@@ -193,6 +230,9 @@ function resolveBoardId(entry) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Canonical REST posting shape is exactly `/{vanity_path}/{id}` (see the
 // confirmed live example `jobs.gem.com/gem/4965519002`). Without this, any
 // HTTPS jobs.gem.com URL — including non-posting pages like `/login` — is
@@ -207,7 +247,14 @@ const GEM_POSTING_PATH_RE = /^\/[^/?#]+\/[^/?#]+\/?$/;
  * @param {string} text
  * @param {string} word
  */
+<<<<<<< HEAD
 
+=======
+function containsWholeWord(text, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Location name plus the country behind `isoCountry` when the name doesn't
@@ -217,6 +264,7 @@ const GEM_POSTING_PATH_RE = /^\/[^/?#]+\/[^/?#]+\/?$/;
  * breezy and recruitee.
  * @param {any} loc
  */
+<<<<<<< HEAD
 function formatLocation(loc) {
   const parts = [];
   let place = typeof loc?.name === 'string' ? loc.name.trim() : '';
@@ -229,6 +277,14 @@ function formatLocation(loc) {
   const parts = [];
   if (typeof loc?.name === 'string' && loc.name.trim()) parts.push(loc.name.trim());
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+function formatLocation(loc) {
+  const parts = [];
+  let place = typeof loc?.name === 'string' ? loc.name.trim() : '';
+  const country = countryNameFromIso(loc?.isoCountry);
+  if (country && !containsWholeWord(place, country)) place = place ? `${place}, ${country}` : country;
+  if (place) parts.push(place);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (loc?.isRemote) parts.push('Remote');
   return parts.join(' · ');
 }
@@ -239,16 +295,24 @@ export default {
 
   detect(entry) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     const restApiUrl = resolveRestApiUrl(entry);
     if (restApiUrl) return { url: restApiUrl.href };
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const restApiUrl = resolveRestApiUrl(entry);
+    if (restApiUrl) return { url: restApiUrl.href };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const boardId = resolveBoardId(entry);
     return boardId ? { url: `${GEM_API_URL}?board=${boardId}` } : null;
   },
 
   async fetch(entry, ctx) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Gem documents this unauthenticated REST surface for custom career pages.
     // Keep the existing GraphQL path for jobs.gem.com SPA boards, while
     // allowing operators to pin a verified REST URL from a captured page.
@@ -256,11 +320,16 @@ export default {
     if (restApiUrl) {
       assertGemUrl(restApiUrl.href);
       const json = /** @type {any} */ (await ctx.fetchJson(restApiUrl.href, { redirect: 'error' }));
+<<<<<<< HEAD
       return parseRestResponse(json, entry?.name);
     }
     const boardId = resolveBoardId(entry);
     if (!boardId) throw new Error(`gem: cannot derive board id for ${entry?.name}`);
 =======
+=======
+      return parseRestResponse(json, entry.name);
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const boardId = resolveBoardId(entry);
     if (!boardId) throw new Error(`gem: cannot derive board id for ${entry.name}`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -432,4 +501,62 @@ export function parseRestResponse(json, companyName) {
     }));
   },
 };
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+
+/**
+ * Extract the row array from Gem's documented GET response. The endpoint has
+ * appeared both as a bare array and wrapped in `job_posts`; accepting both
+ * keeps the provider tolerant. `[]`/`{}`/`null` are legitimately contentless
+ * (an empty board), so they resolve to no rows — but any OTHER nonempty
+ * object shape is undocumented and gets rejected loudly rather than silently
+ * read as "zero jobs," which would make a changed Gem response look like an
+ * empty board and drop every posting without a trace.
+ * @param {any} json
+ */
+function extractRestRows(json) {
+  if (Array.isArray(json)) return json;
+  if (json === null || json === undefined) return [];
+  if (typeof json === 'object') {
+    if (Array.isArray(json.job_posts)) return json.job_posts;
+    if (Object.keys(json).length === 0) return [];
+    throw new Error(
+      `gem: unsupported REST response envelope — expected an array or {job_posts: [...]}, got an object with keys: ${Object.keys(json).join(', ')}`
+    );
+  }
+  throw new Error(`gem: unsupported REST response envelope — expected an array or {job_posts: [...]}, got ${typeof json}`);
+}
+
+/**
+ * Parse Gem's documented GET response.
+ * @param {any} json
+ * @param {string} companyName
+ */
+export function parseRestResponse(json, companyName) {
+  const rows = extractRestRows(json);
+  return rows.filter(j => j && typeof j.title === 'string' && j.title.trim() && typeof j.absolute_url === 'string')
+    .map(j => {
+      let url;
+      try {
+        const parsed = new URL(j.absolute_url);
+        if (parsed.protocol !== 'https:' || parsed.hostname !== 'jobs.gem.com' || !GEM_POSTING_PATH_RE.test(parsed.pathname)) return null;
+        url = parsed.href;
+      } catch {
+        return null;
+      }
+      const description = typeof j.content_plain === 'string' && j.content_plain.trim()
+        ? j.content_plain.trim()
+        : htmlToText(j.content);
+      const postedAt = toEpochMs(j.first_published_at);
+      return {
+        title: j.title.trim(),
+        url,
+        company: companyName,
+        location: formatLocation(j.location),
+        ...(description ? { description } : {}),
+        ...(postedAt ? { postedAt } : {}),
+      };
+    }).filter(Boolean);
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

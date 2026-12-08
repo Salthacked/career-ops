@@ -112,6 +112,7 @@ Nothing important is stored inside the container. `./cops down` is safe.
 ./cops rollback       # undo the last update
 ```
 
+<<<<<<< HEAD
 `./cops` runs each command as the owner of the project directory as the
 container sees it. With Docker Engine's default (rootful) install on Linux that
 is your own user, so git accepts the checkout and the files an update writes
@@ -139,6 +140,11 @@ image already ships Chromium, and the browser comes with the image, not with
 the update. If an update changes `package.json` deps (Playwright included), run
 `./cops rebuild` once. It rebuilds the image and recreates the `node_modules`
 volume from it, so the container picks up the new packages.
+=======
+If `package.json` deps change, run `./cops rebuild` once. It rebuilds the image
+and recreates the `node_modules` volume from it, so the container picks up the
+new packages.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Troubleshooting
 

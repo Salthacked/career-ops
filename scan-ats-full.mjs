@@ -6,9 +6,15 @@
  * Where scan.mjs scans the companies you track in portals.yml, this script
  * inverts the direction: it walks public directories of companies per ATS
 <<<<<<< HEAD
+<<<<<<< HEAD
  * (Greenhouse, Lever, Ashby, Workday, iCIMS, BambooHR, Paylocity, join.com,
  * Workable) and surfaces fresh postings that match your portals.yml
  * `title_filter` / `location_filter` — no manual company curation needed.
+=======
+ * (Greenhouse, Lever, Ashby, Workday, iCIMS, BambooHR) and surfaces fresh
+ * postings that match your portals.yml `title_filter` / `location_filter` —
+ * no manual company curation needed.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Optional `title_filter_full` in portals.yml overrides `title_filter` for
  * THIS scanner only, so the keywords tuned for scan.mjs's curated company
@@ -26,6 +32,7 @@
  * industry, and is skipped entirely. Absent — the default — every board is
  * swept exactly as before. Not applied to --seeds: a VC portfolio is already a
  * curated corpus, so gating it would be redundant.
+<<<<<<< HEAD
  *
  * Optional `employment_type_filter` in portals.yml is read the way scan.mjs reads
  * it (#7746) and applies to the directory sweep and to --seeds. A posting that
@@ -35,6 +42,8 @@
  * your portals.yml `title_filter` / `location_filter` — no manual company
  * curation needed.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Company directories come from the public job-board-aggregator dataset
  * (github.com/Feashliaa/job-board-aggregator), except join.com's, which is
@@ -82,18 +91,29 @@ import { withConnectionScope, withAbortScope } from './providers/_connection-sco
  *   node scan-ats-full.mjs --help               # print this usage block and exit
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, renameSync, unlinkSync } from 'fs';
-import { pathToFileURL } from 'url';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, unlinkSync } from 'fs';
 import { createHash } from 'crypto';
 import path from 'path';
-import * as yaml from 'js-yaml';
+import { fileURLToPath } from 'url';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { renameSyncWithRetry } from './tracker-utils.mjs';
 
+<<<<<<< HEAD
 import { makeHttpCtx, fetchJson } from './providers/_http.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { makeHttpCtx, fetchJson, fetchTextHead } from './providers/_http.mjs';
+import { withConnectionScope, withAbortScope } from './providers/_connection-scope.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { isResolverFailure, dnsPacingStats } from './providers/_dns-cache.mjs';
 import greenhouse from './providers/greenhouse.mjs';
 import lever from './providers/lever.mjs';
 import ashby from './providers/ashby.mjs';
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> 4b13262 (add all)
 import workday, { WORKDAY_TRUNCATED_REASON } from './providers/workday.mjs';
 import icims from './providers/icims.mjs';
 import bamboohr from './providers/bamboohr.mjs';
@@ -121,12 +141,28 @@ import { browserLaunchOptions } from './lib/browser-launch.mjs';
 import { playwrightInstallHint } from './lib/playwright-install-hint.mjs';
 =======
 import workday from './providers/workday.mjs';
+=======
+import workday, { WORKDAY_TRUNCATED_REASON } from './providers/workday.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import icims from './providers/icims.mjs';
-import { buildTitleFilter, buildLocationFilter, buildContentFilter, matchedTitleKeywords, loadSeenUrls, normalizeUrlForDedup, appendToPipeline, appendToScanHistory, loadBlacklist, parseSinceDays } from './scan.mjs';
+import bamboohr from './providers/bamboohr.mjs';
+import { buildTitleFilter, buildTitleFilterOverrides, buildTitleFilterWithOverrides, buildLocationFilter, buildContentFilter, matchedTitleKeywords, loadSeenUrls, normalizeUrlForDedup, appendToPipeline, appendToScanHistory, findBlacklistEntry, loadBlacklist, parseSinceDays, PORTALS_PATH, PIPELINE_PATH, SCAN_HISTORY_PATH } from './scan.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { printScanSummaryHeader } from './lib/scan-summary-marker.mjs';
 import { SEED_SOURCES, toPortalEntry } from './seeds/vc-portfolios.mjs';
-import { normalizeCompany } from './tracker-utils.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { isMainModule } from './lib/is-main-module.mjs';
+import { boardKey, loadDeadBoards, recordBoardFailure, recordBoardResult, saveDeadBoards, shouldSkipDeadBoard } from './dead-boards.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { barePrefixDomainKeywords, buildDomainFilter } from './title-keywords.mjs';
+import { KNOWN_ATS_VENDORS } from './ats-vendor.mjs';
+import { loadHistoryAtsSeeds } from './history-ats-seeds.mjs';
+import { classifyUnknownHostSeeds, makeHeadProbe } from './branded-successfactors.mjs';
+import { loadProviders } from './providers/_registry.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── Config ──────────────────────────────────────────────────────────
 
@@ -194,10 +230,14 @@ const RESOLVER_FAILURE_LIMIT = 50;
 // checkpointed every CHECKPOINT_EVERY companies so --resume can continue a
 // dead run (with its ORIGINAL date window) instead of restarting from zero.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Anchored too (#3510): a sweep resumed from a different directory found no
 // checkpoint and silently restarted a multi-hour run from zero — the one failure
 // mode --resume exists to prevent.
 const CHECKPOINT_PATH = path.join(DATA_ROOT, 'data/cache/ats-full-checkpoint.json');
+<<<<<<< HEAD
 const CHECKPOINT_EVERY = 500;
 const DEAD_BOARDS_PATH = path.join(DATA_ROOT, 'data/dead-boards.tsv');
 const EMPTY_BOARDS_PATH = path.join(DATA_ROOT, 'data/empty-boards.tsv');
@@ -211,6 +251,10 @@ const SUSTAINED_429_LIMIT = 8;
 const CHECKPOINT_PATH = 'data/cache/ats-full-checkpoint.json';
 const CHECKPOINT_EVERY = 500;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const CHECKPOINT_EVERY = 500;
+const DEAD_BOARDS_PATH = path.join(DATA_ROOT, 'data/dead-boards.tsv');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 export function loadCheckpoint(file = CHECKPOINT_PATH) {
   if (!existsSync(file)) return null;
@@ -244,6 +288,7 @@ function validCheckpointCurrent(cur) {
   return typeof cur === 'object'
     && typeof cur.name === 'string'
     && Number.isInteger(cur.resumeAt) && cur.resumeAt >= 0
+<<<<<<< HEAD
 <<<<<<< HEAD
     && Number.isInteger(cur.datasetLen) && cur.datasetLen >= 0
     && (cur.deferred === undefined || validIndexList(cur.deferred))
@@ -309,6 +354,11 @@ export function checkpointMismatch(cp, opts) {
 =======
     && Number.isInteger(cur.datasetLen) && cur.datasetLen >= 0;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    && Number.isInteger(cur.datasetLen) && cur.datasetLen >= 0
+    && (cur.deferred === undefined
+      || (Array.isArray(cur.deferred) && cur.deferred.every((i) => Number.isInteger(i) && i >= 0)));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // A checkpoint written under different scan settings must not be resumed —
@@ -386,6 +436,41 @@ function assertNotSymlink(targetPath) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
+// Flags are not the only settings a resume can mix. The portals.yml filters
+// decide which boards and postings the swept part kept, so a filter edited
+// between a run and its --resume leaves the checkpointed matches judged by one
+// configuration and the rest by another. Each filter is fingerprinted under its
+// own key, so the refusal can name what changed. title_filter_full replaces
+// title_filter when present, so the pair is recorded under whichever key the
+// sweep actually read. Keys are sorted before hashing: reordering a YAML
+// mapping changes nothing the sweep does.
+export function filterFingerprints(config) {
+  const titleKey = config?.title_filter_full ? 'title_filter_full' : 'title_filter';
+  const fp = (v) => datasetFingerprint(sortKeys(v ?? null));
+  return {
+    [titleKey]: fp(resolveTitleFilterConfig(config)),
+    title_filter_overrides: fp(config?.title_filter_overrides),
+    location_filter: fp(config?.location_filter),
+    content_filter: fp(config?.content_filter),
+    domain_filter: fp(config?.domain_filter),
+  };
+}
+
+function sortKeys(v) {
+  if (Array.isArray(v)) return v.map(sortKeys);
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]));
+  }
+  return v;
+}
+
+// A checkpoint written before filters were recorded carries no fingerprints, so
+// there is nothing to compare and it resumes as it did before.
+export function changedFilterKeys(cp, fingerprints) {
+  if (!cp?.filters) return [];
+  return Object.keys(fingerprints).filter((k) => cp.filters[k] !== fingerprints[k]);
+}
+
 // Never throws: this runs from parallelEach's `finally`, so an escaping error
 // (ENOSPC, EACCES, read-only volume) would reject the whole sweep and discard
 // every in-memory match from a multi-hour run — the checkpoint killing the work
@@ -402,8 +487,12 @@ function writeCheckpoint(cp) {
     mkdirSync(CACHE_DIR, { recursive: true });
     const tmp = `${CHECKPOINT_PATH}.tmp`;
     writeFileSync(tmp, JSON.stringify(cp), 'utf-8');
+<<<<<<< HEAD
     renameSync(tmp, CHECKPOINT_PATH); // atomic: a crash mid-write can't corrupt the checkpoint
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    renameSyncWithRetry(tmp, CHECKPOINT_PATH); // atomic: a crash mid-write can't corrupt the checkpoint; retries Windows contention
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return true;
   } catch (err) {
     console.error(`\n⚠ checkpoint write failed (${err.message}) — sweep continues, --resume unavailable`);
@@ -412,6 +501,9 @@ function writeCheckpoint(cp) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Dead-board memory is useful resumability metadata, but a cache write must
 // never discard the matches from a long-running sweep. Keep it best-effort,
 // just like the main checkpoint write above.
@@ -425,6 +517,7 @@ function saveDeadBoardsBestEffort(rows) {
   }
 }
 
+<<<<<<< HEAD
 function saveEmptyBoardsBestEffort(rows) {
   try {
     saveEmptyBoards(EMPTY_BOARDS_PATH, rows);
@@ -456,6 +549,8 @@ async function saveProviderIdCacheBestEffort(idCaches) {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Cheap content fingerprint of a source's company list. --resume relies on the
 // dataset order being byte-for-byte reproducible; a same-length regeneration
 // with different members would pass a bare length check and silently resume at
@@ -628,6 +723,7 @@ export function icimsHostCandidates(slug) {
   return s.includes('careers') ? [asIs, prefixed] : [prefixed, asIs];
 }
 
+<<<<<<< HEAD
 // A Paylocity dataset row is a board GUID plus the company name. The dataset
 // stores names HTML-escaped ("A &amp; B"), so they are decoded here. An empty
 // name is kept empty: the provider then names the company from the board's
@@ -647,6 +743,8 @@ const WORKABLE_FEED_PROVIDER = Object.freeze({
   fetch: async (entry) => (Array.isArray(entry?.jobs) ? entry.jobs : []),
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Each source: the provider module that does the fetching, plus how to turn a
 // dataset entry into a synthetic PortalEntry the provider can detect/fetch.
 <<<<<<< HEAD
@@ -668,7 +766,13 @@ export const SOURCES = {
     provider: greenhouse,
     // Whole directory behind one host — see SINGLE_HOST_CONCURRENCY.
     concurrency: SINGLE_HOST_CONCURRENCY,
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // One host means one keep-alive pool, so per-board connection scopes would
+    // only add a TLS handshake per board (see boardScope below).
+    singleHost: true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     dataset: `${DATASET_BASE}/greenhouse_companies.json`,
     toEntry: (slug) => SLUG_RE.test(String(slug))
       ? entryOnHost(String(slug), `https://job-boards.greenhouse.io/${slug}`, h => h === 'job-boards.greenhouse.io')
@@ -679,11 +783,17 @@ export const SOURCES = {
     // Whole directory behind one host — see SINGLE_HOST_CONCURRENCY.
     concurrency: SINGLE_HOST_CONCURRENCY,
 <<<<<<< HEAD
+<<<<<<< HEAD
     // One host means one keep-alive pool, so per-board connection scopes would
     // only add a TLS handshake per board (see boardScope below).
     singleHost: true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // One host means one keep-alive pool, so per-board connection scopes would
+    // only add a TLS handshake per board (see boardScope below).
+    singleHost: true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     dataset: `${DATASET_BASE}/lever_companies.json`,
     toEntry: (slug) => SLUG_RE.test(String(slug))
       ? entryOnHost(String(slug), `https://jobs.lever.co/${slug}`, h => h === 'jobs.lever.co')
@@ -694,11 +804,17 @@ export const SOURCES = {
     // Whole directory behind one host — see SINGLE_HOST_CONCURRENCY.
     concurrency: SINGLE_HOST_CONCURRENCY,
 <<<<<<< HEAD
+<<<<<<< HEAD
     // One host means one keep-alive pool, so per-board connection scopes would
     // only add a TLS handshake per board (see boardScope below).
     singleHost: true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // One host means one keep-alive pool, so per-board connection scopes would
+    // only add a TLS handshake per board (see boardScope below).
+    singleHost: true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     dataset: `${DATASET_BASE}/ashby_companies.json`,
     toEntry: (slug) => SLUG_RE.test(String(slug))
       ? entryOnHost(String(slug), `https://jobs.ashbyhq.com/${slug}`, h => h === 'jobs.ashbyhq.com')
@@ -728,6 +844,9 @@ export const SOURCES = {
     provider: icims,
     dataset: `${DATASET_BASE}/icims_companies.json`,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     toEntry: (slug) => {
       if (!SLUG_RE.test(String(slug))) return null;
       const hosts = icimsHostCandidates(slug);
@@ -743,6 +862,7 @@ export const SOURCES = {
     // Per-tenant own host (<slug>.bamboohr.com), like workday/icims — default
     // CONCURRENCY is correct here, not SINGLE_HOST_CONCURRENCY.
     dataset: `${DATASET_BASE}/bamboohr_companies.json`,
+<<<<<<< HEAD
     toEntry: (slug) => SLUG_RE.test(String(slug))
       ? entryOnHost(String(slug), `https://${slug}.bamboohr.com/careers`, h => h === `${slug}.bamboohr.com`)
       : null,
@@ -811,8 +931,10 @@ export const SOURCES = {
       : null),
   },
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     toEntry: (slug) => SLUG_RE.test(String(slug))
-      ? entryOnHost(String(slug), `https://careers-${slug}.icims.com/jobs/search?ss=1&in_iframe=1`, h => h === `careers-${String(slug).toLowerCase()}.icims.com`)
+      ? entryOnHost(String(slug), `https://${slug}.bamboohr.com/careers`, h => h === `${slug}.bamboohr.com`)
       : null,
   },
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -822,11 +944,15 @@ export const SOURCES = {
 
 const KNOWN_FLAGS = [
 <<<<<<< HEAD
+<<<<<<< HEAD
   '--since', '--limit', '--ats', '--vendors', '--skip-vendors', '--seeds', '--history-seeds', '--probe-unknown-hosts', '--dry-run', '--liveness',
   '--verbose', '--md-out', '--json', '--include-undated', '--include-blacklisted',
   '--shuffle', '--resume', '--resume-if-compatible', '--help', '-h',
 =======
   '--since', '--limit', '--ats', '--seeds', '--dry-run', '--liveness',
+=======
+  '--since', '--limit', '--ats', '--seeds', '--history-seeds', '--probe-unknown-hosts', '--dry-run', '--liveness',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   '--verbose', '--md-out', '--json', '--include-undated', '--include-blacklisted',
   '--shuffle', '--resume', '--help', '-h',
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -840,8 +966,11 @@ const USAGE = `Usage:
   node scan-ats-full.mjs                      # scan all ATS directories, last 3 days
   node scan-ats-full.mjs --since 7            # postings from the last 7 days
   node scan-ats-full.mjs --ats greenhouse,workday  # subset of sources
+<<<<<<< HEAD
   node scan-ats-full.mjs --vendors paylocity   # same as --ats: only these sources
   node scan-ats-full.mjs --skip-vendors paylocity # every source except these
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   node scan-ats-full.mjs --history-seeds       # also scan boards from local application history
   node scan-ats-full.mjs --history-seeds --ats successfactors # history-derived boards for this ATS
   node scan-ats-full.mjs --history-seeds --probe-unknown-hosts # also detect branded SuccessFactors hosts (one GET per unknown host)
@@ -970,6 +1099,7 @@ export function parseArgs(argv) {
     ? atsArg.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
     : (seeds.length > 0 ? [] : Object.keys(SOURCES));
   const validAts = new Set([...Object.keys(SOURCES), ...KNOWN_ATS_VENDORS]);
+<<<<<<< HEAD
   const skipArg = valueOf('--skip-vendors');
   const skipped = hasFlag(args, '--skip-vendors')
     ? String(skipArg ?? '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
@@ -995,6 +1125,13 @@ export function parseArgs(argv) {
     console.error(`Error: unknown ATS source(s): ${unknown.join(', ')}. Valid: ${[...validAts].join(', ')}`);
     process.exit(1);
   }
+=======
+  const unknown = ats.filter(a => !validAts.has(a));
+  if (unknown.length) {
+    console.error(`Error: unknown ATS source(s): ${unknown.join(', ')}. Valid: ${[...validAts].join(', ')}`);
+    process.exit(1);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const historySeeds = args.includes('--history-seeds');
   const historyOnly = ats.filter(a => !SOURCES[a]);
   if (!historySeeds && historyOnly.length) {
@@ -1008,7 +1145,10 @@ export function parseArgs(argv) {
     limit,
     ats,
     atsExplicit: Boolean(atsArg),
+<<<<<<< HEAD
     skipVendors: skipped,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     historySeeds,
     probeUnknownHosts: args.includes('--probe-unknown-hosts') && historySeeds,
     seeds,
@@ -1281,6 +1421,7 @@ export function classifyPostingDate(job, cutoff) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // #6020. content_filter.rescue_title_misses is not applied here.
 // listingMayMatch() below skips a whole board when no title on it matches,
 // before any posting body is downloaded; that precheck is what makes a sweep of
@@ -1291,6 +1432,8 @@ export function warnRescueTitleMissesIgnored(contentFilter, warn = console.error
   if (contentFilter?.rescueTitleMisses === true) warn(RESCUE_TITLE_MISSES_IGNORED_WARNING);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Can this board hold a match? Asked of a provider's cheap listing (titles and
 // dates, no posting bodies) before its full fetch. Only the two checks that
 // need no body run here, the same ones processJobs() starts with, so a board
@@ -1310,8 +1453,11 @@ export function undatedInListing(listing, cutoff) {
     && classifyPostingDate(job, cutoff) === 'undated').length;
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Apply the same user-owned do-not-apply gate as scan.mjs to reverse-scan
 // results. Absent/empty blacklist is a no-op. Default skips are counted and
 // never silent; --include-blacklisted keeps matches but marks them for audit.
@@ -1326,10 +1472,14 @@ export function filterBlacklistedOffers(offers, blacklist, { includeBlacklisted 
 
   for (const offer of offers) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     const entry = findBlacklistEntry(blacklist, offer.company || '', offer.url);
 =======
     const entry = blacklist.get(normalizeCompany(offer.company || ''));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const entry = findBlacklistEntry(blacklist, offer.company || '', offer.url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!entry) {
       kept.push(offer);
       continue;
@@ -1355,6 +1505,9 @@ export function filterBlacklistedOffers(offers, blacklist, { includeBlacklisted 
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // `title_filter` is written for scan.mjs, whose corpus is the curated
 // tracked_companies list. That corpus is what makes a broad keyword safe:
 // "Backend" at a company you already vetted is a real lead, and dropping it
@@ -1488,14 +1641,18 @@ export function retryGateDecision(jobs, domainFilter, wasDeferred) {
   return boardGateDecision(jobs, domainFilter) === 'gate' ? 'gate' : 'process';
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Title/location/content filter chain for one posting, used by runSeedScan().
 // The main ATS-directory loop below inlines the same three checks (it tracks
 // a droppedContent counter per stage for the run summary), but this shared,
 // pure, exported helper keeps the content_filter.by_title_keyword wiring
 // (#1846) unit-testable without mocking providers or duplicating the rule
 // order in two places for the caller that doesn't need per-stage counts.
+<<<<<<< HEAD
 <<<<<<< HEAD
 // employment_type_filter for scan:full, built from the same predicate scan.mjs
 // uses so both scanners read the type one way. `dropped` counts every posting
@@ -1592,6 +1749,10 @@ export function providerForSource(source) {
 =======
 export function passesFilters(job, { titleFilter, locationFilter, contentFilter, titleFilterConfig }) {
   if (!titleFilter(job.title)) return false;
+=======
+export function passesFilters(job, { titleFilter, locationFilter, contentFilter, titleFilterConfig, companySlug }) {
+  if (!titleFilter(job.title, companySlug)) return false;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // job.url is passed so the location filter can fall back to the URL's own
   // location segment when the provider reports a rolled-up "N Locations" string;
   // job.title so a title-stated remote role survives a city-only location.
@@ -1600,7 +1761,31 @@ export function passesFilters(job, { titleFilter, locationFilter, contentFilter,
   return true;
 }
 
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Prefer a provider's own scoped dedup key over URL normalization when the
+// provider can derive one — e.g. workday.mjs's requisition ID, which
+// collapses the same posting served under several sites of one tenant
+// (different paths, sometimes different hosts) that normalizeUrlForDedup
+// can't recognize as duplicates (#3439). `provider` is optional so this stays
+// safe to call for seed-pass offers, which carry no SOURCES entry to look one
+// up from. Falls back to the pre-#3439 behavior whenever no key is derived.
+export function dedupTokenFor(job, provider) {
+  return provider?.dedupKey?.(job) || normalizeUrlForDedup(job.url);
+}
+
+// Resolve an offer's provider from its recorded `source` string — shared by
+// the checkpoint-resume reseed below and by loadSeenUrls' extraTokensFor
+// hook. `source` is "{sourcesKey}-full" for the main sweep and
+// "{seedId}-seed" for seed offers; SOURCES has no seed entries, so a seed
+// offer's lookup misses and callers fall back to URL-only dedup, unchanged
+// from before #3439.
+export function providerForSource(source) {
+  return SOURCES[String(source || '').replace(/(?:-history)?-full$/, '')]?.provider;
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Cap-aware company sampling. Default: the dataset's natural (alphabetical)
 // prefix. With --shuffle: a random sample of `limit` companies, so a capped
 // scan isn't always biased to the same alphabetical-first slice. Pure; returns
@@ -1629,7 +1814,10 @@ export function formatLiveOfferLine(job, source) {
     title: job.title,
     url: job.url,
     location: job.location || null,
+<<<<<<< HEAD
     ...(job.geographyEvidence ? { geographyEvidence: job.geographyEvidence } : {}),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     postedAt,
     source: source || job.source || '',
   });
@@ -1657,7 +1845,11 @@ export function emitLiveOffer(job, source, { json } = {}) {
 }
 
 export function keepAndMaybeEmit(job, source, sink, blacklist, opts) {
+<<<<<<< HEAD
   const kept = { ...job, ...(opts.workplacePolicy ? { geographyEvidence: captureWorkplaceEvidence(job) } : {}), source, dateStatus: job.postedAt ? 'dated' : 'unknown' };
+=======
+  const kept = { ...job, source, dateStatus: job.postedAt ? 'dated' : 'unknown' };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   sink.push(kept);
   const live = filterBlacklistedOffers([kept], blacklist, { includeBlacklisted: opts.includeBlacklisted });
   if (live.offers.length) emitLiveOffer(live.offers[0], source, { json: opts.json });
@@ -1794,6 +1986,7 @@ export async function runSeedScan(seedId, opts, ctx, seenUrls, label, idCaches, 
         locationFilter: opts.locationFilter,
         contentFilter: opts.contentFilter,
 <<<<<<< HEAD
+<<<<<<< HEAD
         companySlug: entry.name,
         titleFilterConfig: opts.titleFilterConfig,
         employmentTypeGate: opts.employmentTypeGate,
@@ -1814,6 +2007,19 @@ export async function runSeedScan(seedId, opts, ctx, seenUrls, label, idCaches, 
       seenUrls.add(dedupUrl);
       offers.push({ ...job, source: sourceName, dateStatus: job.postedAt ? 'dated' : 'unknown' });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+        companySlug: entry.name,
+        titleFilterConfig: opts.titleFilterConfig,
+      })) continue;
+      // provider is always one of SEED_PROVIDERS (greenhouse/lever/ashby) here —
+      // none currently define dedupKey, so this is the same normalizeUrlForDedup
+      // behavior as before; kept via the shared helper so the two dedup sites
+      // in this file can't quietly drift apart (#3439).
+      const dedupToken = dedupTokenFor(job, provider);
+      if (seenUrls.has(dedupToken)) continue;
+      seenUrls.add(dedupToken);
+      keepAndMaybeEmit(job, sourceName, offers, opts.blacklist, opts);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }, () => { if (progress) progress.companiesScanned++; });
 
@@ -1919,6 +2125,94 @@ export async function runHistorySeedScan(seeds, providers, opts, ctx, processJob
   };
 }
 
+/**
+ * Scan the ATS boards derived from the user's tracker and scan history.
+ * Unsupported vendor labels stay in the local seed set but make no network
+ * request. Known labels begin feeding the sweep automatically when a provider
+ * with the same id is added later, without a tracker migration.
+ */
+export async function runHistorySeedScan(seeds, providers, opts, ctx, processJobs) {
+  const selected = opts.atsExplicit
+    ? seeds.filter((seed) => opts.ats.includes(seed.vendor))
+    : seeds;
+  const grouped = new Map();
+  for (const seed of selected) {
+    if (!grouped.has(seed.vendor)) grouped.set(seed.vendor, []);
+    grouped.get(seed.vendor).push(seed);
+  }
+  const capped = [...grouped.values()].flatMap((group) => sampleCompanies(group, opts.limit, opts.shuffle));
+  const scannable = [];
+  for (const seed of capped) {
+    const provider = providers.get(seed.vendor);
+    if (!provider) continue;
+    const entry = { name: seed.company, careers_url: seed.careersUrl, provider: seed.vendor };
+    try {
+      // probeConfirmed: the host was verified as SuccessFactors from its page,
+      // equivalent to an explicit `provider:` in portals.yml (bypasses URL detect).
+      if (seed.probeConfirmed || provider.detect?.(entry)) scannable.push({ seed, provider, entry });
+    } catch { /* unroutable history is a skipped seed, not a failed network request */ }
+  }
+  let errors = 0;
+  const timeoutMs = opts.companyTimeoutMs ?? COMPANY_TIMEOUT_MS;
+  const withHostSlot = createKeyedLimiter(SINGLE_HOST_CONCURRENCY);
+  // An arbitrary provider may ignore cancellation or never settle. Once one
+  // request times out, quarantine that host for the rest of this run: queued
+  // boards are counted as errors instead of starting more requests behind the
+  // six still potentially in flight. This lets the sweep finish without ever
+  // exceeding the host cap.
+  const quarantinedHosts = new Set();
+
+  await parallelEach(scannable, CONCURRENCY, async ({ seed, provider, entry }) => {
+    const hostKey = (() => {
+      try { return new URL(entry.careers_url).hostname.toLowerCase(); } catch { return seed.vendor; }
+    })();
+    await withHostSlot(hostKey, () => {
+      // Give the history board its own abort signal so a timed-out board's
+      // in-flight requests stop (#5570). The operation.active flag below only
+      // gates work BETWEEN fetches; it can't stop the fetch already in flight.
+      const controller = new AbortController();
+      return withConnectionScope(async () => {
+      if (quarantinedHosts.has(hostKey)) {
+        errors++;
+        if (opts.verbose) console.error(`  ✗ ${seed.vendor}-history/${entry.name}: host skipped after an earlier timeout`);
+        return;
+      }
+      const operation = { active: true };
+      const operationPromise = (async () => {
+        const jobs = await provider.fetch(entry, ctx);
+        if (!operation.active) return;
+        await processJobs(jobs, `${seed.vendor}-history`, provider, entry.name, () => operation.active);
+      })();
+      let timedOut = false;
+      try {
+        await withTimeout(operationPromise, timeoutMs, `${seed.vendor}-history/${entry.name}`, () => {
+          timedOut = true;
+          operation.active = false;
+          controller.abort();
+        });
+      } catch (err) {
+        operation.active = false;
+        if (timedOut) quarantinedHosts.add(hostKey);
+        errors++;
+        if (opts.verbose) console.error(`  ✗ ${seed.vendor}-history/${entry.name}: ${err.message}`);
+      } finally {
+        // Observe a late rejection without waiting indefinitely. A timed-out
+        // operation keeps running at most as one of the host's original six;
+        // quarantining prevents queued work from replacing it.
+        operationPromise.catch(() => {});
+      }
+      }, { signal: controller.signal });
+    });
+  });
+
+  return {
+    total: scannable.length,
+    derived: selected.length,
+    unsupported: capped.length - scannable.length,
+    errors,
+  };
+}
+
 // ── Parallel fetch with concurrency limit ───────────────────────────
 
 // One company's whole fetch may not exceed this — even with per-request
@@ -1927,6 +2221,9 @@ export async function runHistorySeedScan(seeds, providers, opts, ctx, processJob
 const COMPANY_TIMEOUT_MS = 5 * 60_000;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Run one board's unit of work. For a source that gives every tenant its own
 // hostname (workday, icims, bamboohr), the board gets a private connection
 // pool that is destroyed when it finishes; without it, the process keeps one
@@ -1979,6 +2276,7 @@ export function createKeyedLimiter(limit) {
 }
 
 export function withTimeout(promise, ms, label, onTimeout = null) {
+<<<<<<< HEAD
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => {
@@ -1991,6 +2289,14 @@ export function withTimeout(promise, ms, label) {
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error(`${label}: timed out after ${Math.round(ms / 1000)}s`)), ms);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      onTimeout?.();
+      reject(new Error(`${label}: timed out after ${Math.round(ms / 1000)}s`));
+    }, ms);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
@@ -2067,6 +2373,7 @@ function isoDay(v) {
   return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
 }
 
+<<<<<<< HEAD
 export function resumeRejected(cp, opts, filters, { freshOnMismatch = false } = {}) {
   const changed = changedFilterKeys(cp, filters);
   const mismatch = checkpointMismatch(cp, opts);
@@ -2093,6 +2400,8 @@ export function resumeRejected(cp, opts, filters, { freshOnMismatch = false } = 
 // then on, the --json SIGTERM handler in main() leaves the result as it is.
 let mainSettled = false;
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 async function main() {
   const opts = parseArgs(process.argv);
 <<<<<<< HEAD
@@ -2118,7 +2427,18 @@ async function main() {
   // In --json mode, stdout is reserved for the single machine-readable result,
   // so every human-facing line goes to stderr instead.
   const log = opts.json ? (...a) => console.error(...a) : (...a) => console.log(...a);
-  const progress = (s) => { if (!opts.json) process.stdout.write(s); };
+  // Same rule as `log` above: under --json the counter goes to stderr rather
+  // than being dropped. Suppressing it left a sweep with no progress signal on
+  // either stream, and `--dry-run --json` has no checkpoint to fall back on
+  // (dry runs write no state), so a long run was indistinguishable from a hung
+  // one.
+  // `--json` consumers parse stderr as newline-delimited lines. The human
+  // path overwrites one TTY row with `\r`; converting that to `\n` on stderr
+  // keeps progress ticks and live-offer JSON from gluing onto the same line.
+  const progress = (s) => {
+    if (opts.json) process.stderr.write(String(s).replace(/\r$/, '\n'));
+    else process.stdout.write(s);
+  };
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (!existsSync(PORTALS_PATH)) {
@@ -2126,6 +2446,7 @@ async function main() {
     process.exit(1);
   }
   const config = loadYaml(readFileSync(PORTALS_PATH, 'utf-8'));
+<<<<<<< HEAD
   const filters = filterFingerprints(config);
   let checkpoint = null;
   if (opts.resume || opts.resumeIfCompatible) {
@@ -2163,6 +2484,8 @@ async function main() {
     else process.stdout.write(s);
   };
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const fullTitleFilterConfig = resolveTitleFilterConfig(config);
   // title_filter_overrides is independent of title_filter_full: it broadens
   // the net for specific companies on top of whichever title filter config
@@ -2197,9 +2520,35 @@ async function main() {
   // Same content_filter (incl. by_title_keyword scoping) scan.mjs applies —
   // see #1846. Built once here from the same portals.yml config.
   const contentFilter = buildContentFilter(config?.content_filter);
+<<<<<<< HEAD
   if (!config?.title_filter?.positive?.length) {
     console.error('⚠️  portals.yml has no title_filter.positive — every fresh posting on every board will match. Consider adding keywords.');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // Opt-in, and the opt-in IS the key: `domain_filter` does not exist in any
+  // portals.yml written before this feature, so every existing install keeps
+  // its exact behaviour and nobody loses a board without having asked for the
+  // gate. buildDomainFilter returns null for an absent or empty list, which is
+  // why the summary can tell "off" from "on and nothing was skipped".
+  // A bare `word:`/`stem:` would build a gate that matches nothing and drops
+  // every complete board, so refuse to start rather than sweep blind. Checked
+  // here as well as in validate-portals.mjs, which a direct run never calls.
+  const bareDomain = barePrefixDomainKeywords(config?.domain_filter);
+  if (bareDomain.length) {
+    console.error(`Error: portals.yml domain_filter[${bareDomain.join(', ')}]: a word:/stem: prefix needs a term after it.`);
+    process.exit(1);
+  }
+  const domainFilter = buildDomainFilter(config?.domain_filter);
+  const filters = filterFingerprints(config);
+  const changedFilters = changedFilterKeys(checkpoint, filters);
+  if (changedFilters.length) {
+    console.error(`Error: portals.yml ${changedFilters.join(', ')} changed since the checkpoint was written — the boards already swept were filtered under the old settings. Restore them to finish this sweep, or delete ${CHECKPOINT_PATH} to start fresh.`);
+    process.exit(1);
+  }
+  if (!fullTitleFilterConfig?.positive?.length) {
+    const key = config?.title_filter_full ? 'title_filter_full' : 'title_filter';
+    console.error(`⚠️  portals.yml has no ${key}.positive — every fresh posting on every board will match. Consider adding keywords.`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   // Attach filters to opts so runSeedScan can use them without extra parameters.
   opts.titleFilter = titleFilter;
@@ -2246,8 +2595,26 @@ async function main() {
 =======
   // Raw title_filter config, needed by matchedTitleKeywords() to scope
   // content_filter.by_title_keyword the same way scan.mjs does.
+<<<<<<< HEAD
   opts.titleFilterConfig = config?.title_filter;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  opts.titleFilterConfig = fullTitleFilterConfig;
+
+  // User-layer history is an opt-in additive board directory. It fills vendors
+  // that have no public community dataset without changing the tracker schema,
+  // but an ordinary reverse scan never reads the user's application history.
+  let historySeeds = opts.historySeeds
+    ? loadHistoryAtsSeeds({ dataRoot: DATA_ROOT, scanHistoryPath: SCAN_HISTORY_PATH })
+    : [];
+  // Opt-in (#5739): one plain GET per distinct unknown host, verdict cached;
+  // a failed probe leaves the hostname label as it was.
+  if (opts.probeUnknownHosts && historySeeds.length) {
+    historySeeds = await classifyUnknownHostSeeds(historySeeds, {
+      probe: makeHeadProbe(fetchTextHead),
+    });
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const atsSummary = opts.ats.length ? `ats: ${opts.ats.join(', ')}` : '';
   const seedsSummary = opts.seeds.length ? `seeds: ${opts.seeds.join(', ')}` : '';
@@ -2256,14 +2623,22 @@ async function main() {
   log(`Reverse ATS scan — ${sourcesSummary} | since ${opts.sinceDays}d${opts.limit < Infinity ? ` | limit ${opts.limit}/ats` : ''}${opts.shuffle ? ' | shuffled' : ''}${opts.includeUndated ? ' | +undated' : ''}${opts.liveness ? ' | liveness' : ''}${domainFilter ? ' | domain gate' : ''}${opts.dryRun ? ' | DRY RUN' : ''}`);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   // extraTokensFor: a historical scan-history.tsv row records the URL it was
   // FIRST seen on, so without this a Workday requisition seen last run under
   // site A's URL wouldn't be recognized when this run only sees it under
   // site B — the plain seenJobKey comparison never matches across
+=======
+  // extraTokensFor: a historical scan-history.tsv row records the URL it was
+  // FIRST seen on, so without this a Workday requisition seen last run under
+  // site A's URL wouldn't be recognized when this run only sees it under
+  // site B — the plain normalizeUrlForDedup comparison never matches across
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // sites, and only fresh-run offers were reseeded with the provider key
   // (#3439). `portal` here is scan-history.tsv's recorded `offer.source`, so
   // providerForSource resolves it the same way the checkpoint reseed above
   // does.
+<<<<<<< HEAD
   // scanHistoryPolicy: the recheck window scan.mjs applies to the same history.
   const { seen: seenUrls } = loadSeenUrls(scanHistoryPolicy(config), {
     extraTokensFor: (url, portal) => providerForSource(portal)?.dedupKey?.({ url }),
@@ -2274,6 +2649,13 @@ async function main() {
   const { seen: seenUrls } = loadSeenUrls();
   const blacklist = loadBlacklist();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const { seen: seenUrls } = loadSeenUrls({}, {
+    extraTokensFor: (url, portal) => providerForSource(portal)?.dedupKey?.({ url }),
+  });
+  const blacklist = loadBlacklist();
+  opts.blacklist = blacklist;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // sinceMs and includeUndated let providers (currently only workday.mjs)
   // stop paginating a tenant early instead of always walking to max_pages:
   // sinceMs once postings are confidently past the --since window, and
@@ -2287,6 +2669,9 @@ async function main() {
   // inactionable. It used to infer that from sinceMs being set, which stopped
   // being true once #2418 taught scan.mjs --since to set it too (#2495).
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const ctx = {
     ...makeHttpCtx(),
     sinceMs: cutoff,
@@ -2294,17 +2679,23 @@ async function main() {
     syntheticEntries: true,
     locationHints: config?.location_filter,
   };
+<<<<<<< HEAD
   // Each directory source hands its provider a slice of this store as ctx.idCache.
   const idCaches = openProviderIdCache(path.join(DATA_ROOT, PROVIDER_ID_CACHE_DIR));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The LOCAL calendar day, not the UTC one. This value lands in
   // scan-history.tsv's first_seen, which shouldDedupScanHistoryRow measures the
   // recheck window against using the local day (#3070). Stamping it in UTC put
   // the two sides of that comparison on different clocks.
   const date = localToday();
+<<<<<<< HEAD
 =======
   const ctx = { ...makeHttpCtx(), sinceMs: cutoff, includeUndated: opts.includeUndated, syntheticEntries: true };
   const date = new Date().toISOString().slice(0, 10);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Same defensive default as completedSources/counters below: a version-1
   // checkpoint that lost its offers array would otherwise set this to undefined
@@ -2371,18 +2762,37 @@ async function main() {
   const newOffers = checkpoint?.offers || [];
   // Checkpointed matches were already deduped once — without re-seeding, a
   // resumed run re-scanning the in-flight overlap would duplicate them.
+<<<<<<< HEAD
   for (const o of newOffers) seenUrls.add(normalizeUrlForDedup(o.url));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // Reseed with the SAME token a fresh dedup check would produce (provider
+  // key when the source's provider has one, URL otherwise, matching
+  // processJobs below) — reseeding by URL alone would miss a Workday
+  // requisition's key, letting the other of its two sites' offers back in
+  // after a resume even though the pre-checkpoint sweep had already
+  // collapsed them (#3439). o.source is "{sourcesKey}-full" for the main
+  // sweep and "{seedId}-seed" for seed offers; SOURCES has no seed entries,
+  // so a seed offer's lookup misses and falls back to URL — its unchanged,
+  // pre-#3439 behavior.
+  for (const o of newOffers) {
+    seenUrls.add(dedupTokenFor(o, providerForSource(o.source)));
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const completedSources = new Set(checkpoint?.completedSources || []);
   const cc = checkpoint?.counters || {};
   let totalCompaniesScanned = cc.totalCompaniesScanned || 0;
   let totalCompaniesAvailable = 0;
   let totalErrors = cc.totalErrors || 0;
 <<<<<<< HEAD
+<<<<<<< HEAD
   let totalRateLimitedBoards = cc.totalRateLimitedBoards || 0;
   let totalRetiredBoardsSkipped = cc.totalRetiredBoardsSkipped || 0;
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  let totalRetiredBoardsSkipped = cc.totalRetiredBoardsSkipped || 0;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let droppedNoDate = cc.droppedNoDate || 0;
   let droppedContent = cc.droppedContent || 0;
   let capHit = false;
@@ -2398,14 +2808,20 @@ async function main() {
   // instead of passing for a fully-walked board.
   let cappedBoards = cc.cappedBoards || 0;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Skipped boards are COUNTED, never silent. The gate's real failure mode is a
   // term missing from the domain list, and a missing term costs a whole board —
   // so the run has to say how much it declined to look at, and --verbose names
   // each board so a suspicious skip can be checked by hand.
   let domainGatedBoards = cc.domainGatedBoards || 0;
   let domainGatedPostings = cc.domainGatedPostings || 0;
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const datasetStatus = {};
   // Companies each source's list held, kept in the checkpoint beside its
   // status so a resumed run can report a finished source without reading its
@@ -2413,11 +2829,15 @@ async function main() {
   const datasetSizes = {};
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Graceful stop for the web layer: it SIGTERMs us when its scan budget elapses
   // (see web/src/lib/core/scan-timeout.mjs). A full sweep only prints its result
   // at the very end, so a plain kill loses everything found so far. In --json mode
   // we instead flush the matches collected up to this point as a well-formed but
   // PARTIAL result (`stoppedEarly: true`) so the caller can still surface those
+<<<<<<< HEAD
   // roles. A plain run gets its own handler below.
   // spawnSync with a timeout drops the JSON this handler writes to stdout.
   // Live deltas for the partial (stoppedEarly) report, so a mid-source SIGTERM
@@ -2584,9 +3004,62 @@ async function main() {
   // an interrupted run then still resumes that source from its offset.
   const carriedCurrent = new Map(checkpoint?.current?.name ? [[checkpoint.current.name, checkpoint.current]] : []);
 =======
+=======
+  // roles. CLI/human runs keep the default terminate behavior (no handler).
+  // Live deltas for the partial (stoppedEarly) report, so a mid-source SIGTERM
+  // reports the work ACTUALLY done. totalCompaniesScanned is bumped by a whole
+  // source's planned entries up front, and its errors fold into totalErrors only
+  // once it finishes — the handler applies the same correction the checkpoint uses.
+  let curEntries = 0;
+  let curDone = 0;
+  let curErrors = 0;
+  let curDeadSkipped = 0;
+  if (opts.json) {
+    let flushed = false;
+    process.on('SIGTERM', () => {
+      if (flushed) return;
+      flushed = true;
+      try {
+        const partial = filterBlacklistedOffers(newOffers, blacklist, {
+          includeBlacklisted: opts.includeBlacklisted,
+        }).offers.map((o) => ({
+          company: o.company,
+          title: o.title,
+          url: o.url,
+          location: o.location || null,
+          postedAt: isoDay(o.postedAt),
+          dateStatus: o.dateStatus || (o.postedAt ? 'dated' : 'unknown'),
+          source: o.source,
+        }));
+        process.stdout.write(JSON.stringify({
+          date,
+          sources: opts.ats,
+          stoppedEarly: true,
+          companiesAvailable: totalCompaniesAvailable,
+          companiesScanned: Math.max(0, totalCompaniesScanned - (curEntries - curDone) - curDeadSkipped),
+          capHit,
+          datasetStatus,
+          postingsKept: partial.length,
+          postingsDroppedNoDate: droppedNoDate,
+          unreachableBoards: totalErrors + curErrors,
+          domainFilterActive: Boolean(domainFilter),
+          domainGatedBoards,
+          domainGatedPostings,
+          offers: partial,
+        }) + '\n', () => process.exit(0));
+      } catch {
+        process.exit(0);
+      }
+    });
+  }
+
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const snapshotCounters = () => ({
-    totalCompaniesScanned, totalErrors, droppedNoDate, droppedContent,
+    totalCompaniesScanned, totalErrors, totalRetiredBoardsSkipped,
+    droppedNoDate, droppedContent,
     noDateSkipCompanies, noDateSkipJobs, cappedBoards,
+    domainGatedBoards, domainGatedPostings,
   });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const checkpointBase = () => ({
@@ -2596,6 +3069,9 @@ async function main() {
     limit: opts.limit === Infinity ? null : opts.limit,
     includeUndated: opts.includeUndated,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     filters,
     completedSources: [...completedSources],
     ...(parkedSources.size || carriedCurrent.size
@@ -2613,6 +3089,7 @@ async function main() {
   // pass (workday), and date enrichment (icims). Closure over the filters and
   // counters so both passes update the same run totals.
 <<<<<<< HEAD
+<<<<<<< HEAD
   const processJobs = async (jobs, sourceName, provider, companySlug, shouldContinue = () => true) => {
     for (const job of jobs) {
       if (!shouldContinue()) return;
@@ -2620,6 +3097,11 @@ async function main() {
   const processJobs = async (jobs, sourceName, provider) => {
     for (const job of jobs) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const processJobs = async (jobs, sourceName, provider, companySlug, shouldContinue = () => true) => {
+    for (const job of jobs) {
+      if (!shouldContinue()) return;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (!job.url || !job.title) continue;
       // Confirmed-stale postings are always dropped. Undated postings are
       // dropped by default (a reverse scan targets *fresh* roles) but
@@ -2640,17 +3122,28 @@ async function main() {
       // Enrich first, then let the undated policy decide.
       if (dateClass === 'undated' && provider.enrichDate
 <<<<<<< HEAD
+<<<<<<< HEAD
         && titleFilter(job.title, companySlug) && locationFilter(job.location, job.url, job.title, job)) {
+=======
+<<<<<<< HEAD
+          && titleFilter(job.title, companySlug) && locationFilter(job.location, job.url, job.title, job)) {
+>>>>>>> 4b13262 (add all)
         try { await provider.enrichDate(job, ctx); } catch { /* stays undated */ }
         if (!shouldContinue()) return;
 =======
           && titleFilter(job.title) && locationFilter(job.location, job.url, job.title)) {
         try { await provider.enrichDate(job, ctx); } catch { /* stays undated */ }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+          && titleFilter(job.title, companySlug) && locationFilter(job.location, job.url, job.title)) {
+        try { await provider.enrichDate(job, ctx); } catch { /* stays undated */ }
+        if (!shouldContinue()) return;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         dateClass = classifyPostingDate(job, cutoff);
       }
       if (dateClass === 'stale') continue;
       if (dateClass === 'undated' && !opts.includeUndated) { droppedNoDate++; continue; }
+<<<<<<< HEAD
 <<<<<<< HEAD
       if (!titleFilter(job.title, companySlug)) continue;
       // job.url is passed so the location filter can fall back to the URL's own
@@ -2665,16 +3158,27 @@ async function main() {
       keepAndMaybeEmit(job, `${sourceName}-full`, newOffers, blacklist, opts);
 =======
       if (!titleFilter(job.title)) continue;
+=======
+      if (!titleFilter(job.title, companySlug)) continue;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // job.url is passed so the location filter can fall back to the URL's own
       // location segment when the provider reports a rolled-up "N Locations" string;
       // job.title so a title-stated remote role survives a city-only location.
       if (!locationFilter(job.location, job.url, job.title)) continue;
+<<<<<<< HEAD
       if (!contentFilter(job.description, matchedTitleKeywords(job.title, config?.title_filter))) { droppedContent++; continue; }
       const dedupUrl = normalizeUrlForDedup(job.url);
       if (seenUrls.has(dedupUrl)) continue;
       seenUrls.add(dedupUrl); // intra-scan dedup
       newOffers.push({ ...job, source: `${sourceName}-full`, dateStatus: job.postedAt ? 'dated' : 'unknown' });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      if (!contentFilter(job.description, matchedTitleKeywords(job.title, fullTitleFilterConfig))) { droppedContent++; continue; }
+      const dedupToken = dedupTokenFor(job, provider);
+      if (seenUrls.has(dedupToken)) continue;
+      seenUrls.add(dedupToken); // intra-scan dedup
+      keepAndMaybeEmit(job, `${sourceName}-full`, newOffers, blacklist, opts);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   };
 
@@ -2711,7 +3215,7 @@ async function main() {
     const { list, status } = await loadSourceList(name, source, { cutoff, includeUndated: opts.includeUndated, titleFilter });
 =======
 
-  for (const name of opts.ats) {
+  for (const name of opts.ats.filter((ats) => SOURCES[ats])) {
     const source = SOURCES[name];
     // Stats are accumulated BEFORE the completed-source skip: on --resume a
     // source finished before the checkpoint was written still contributed its
@@ -2805,10 +3309,16 @@ async function main() {
     }
     const entries = entriesAll.slice(startAt);
     totalCompaniesScanned += entries.length;
+    curEntries = entries.length; curDone = 0; curErrors = 0; curDeadSkipped = 0;
     log(`\n⚙  ${name} — ${entriesAll.length} companies${status !== 'ok' ? ` (dataset: ${status})` : ''}${startAt ? ` — resuming at ${startAt}` : ''}`);
 
     let errors = 0;
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    let deadBoardsSkipped = 0;
+    const deadBoards = loadDeadBoards(DEAD_BOARDS_PATH);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     let consecutiveResolverFailures = 0;
     let resolverOutage = false;
     // The board whose failure tripped the breaker. `name` is only the ATS
@@ -2876,27 +3386,61 @@ async function main() {
       }
 =======
     const truncated = [];
+<<<<<<< HEAD
     await parallelEach(entries, source.concurrency ?? CONCURRENCY, async (entry) => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // The subset of `truncated` the gate deferred rather than admitted; the
+    // retry needs to know which, see retryGateDecision. Each keeps its index in
+    // entriesAll, so a checkpoint can carry it past the resume offset, and its
+    // partial page, so a failed retry still has something to process.
+    const deferred = new Map();
+    // A board the interrupted run deferred sits below the resume offset, so
+    // the sweep never revisits it: it goes straight to the retry. Its partial
+    // page died with that run, so a failed retry has nothing to fall back to.
+    for (const index of checkpoint?.current?.name === name ? checkpoint.current.deferred ?? [] : []) {
+      if (index >= startAt || !entriesAll[index]) continue;
+      truncated.push(entriesAll[index]);
+      deferred.set(entriesAll[index], { index, jobs: null });
+    }
+    const deferredIndices = () => [...deferred.values()].map((d) => d.index);
+    await parallelEach(entries, source.concurrency ?? CONCURRENCY, async (entry, idx) => {
+      const deadBoard = boardKey(entry);
+      if (shouldSkipDeadBoard(deadBoards, name, deadBoard)) {
+        deadBoardsSkipped++;
+        return;
+      }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       try {
         // The whole per-company unit — fetch AND processJobs (which may issue
         // per-job detail-page requests via provider.enrichDate) — runs inside
         // one watchdog, so enrichment latency can't blow past COMPANY_TIMEOUT_MS.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         await boardScope(source, `${name}/${entry.name}`, COMPANY_TIMEOUT_MS, async () => {
           // Most boards in a public directory hold nothing the title filter
           // wants; where the provider can list a board cheaply, find that out
           // before downloading every posting body.
           if (typeof source.provider.fetchListing === 'function') {
+<<<<<<< HEAD
             const listing = await source.provider.fetchListing(entry, sourceCtx);
             if (!listingMayMatch(listing, { cutoff, titleFilter, companySlug: entry.name })) {
               if (!opts.includeUndated) droppedNoDate += undatedInListing(listing, cutoff);
               recordBoardResult(deadBoards, name, deadBoard, 200);
               consecutive429 = 0;
+=======
+            const listing = await source.provider.fetchListing(entry, ctx);
+            if (!listingMayMatch(listing, { cutoff, titleFilter, companySlug: entry.name })) {
+              if (!opts.includeUndated) droppedNoDate += undatedInListing(listing, cutoff);
+              recordBoardResult(deadBoards, name, deadBoard, 200);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
               consecutiveResolverFailures = 0;
               return;
             }
           }
+<<<<<<< HEAD
           const jobs = await source.provider.fetch(entry, sourceCtx);
           recordBoardResult(deadBoards, name, deadBoard, 200);
           if (emptyBoards) recordEmptyBoard(emptyBoards, name, deadBoard, jobs.length);
@@ -2935,15 +3479,50 @@ async function main() {
           }
 =======
         await withTimeout((async () => {
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           const jobs = await source.provider.fetch(entry, ctx);
+          recordBoardResult(deadBoards, name, deadBoard, 200);
           consecutiveResolverFailures = 0;
+<<<<<<< HEAD
           if (jobs.workdayTruncated) truncated.push(entry);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+          // Queued BEFORE the gate, deliberately: a board the gate cannot yet
+          // judge has to stay in the retry list, and the gate below is what
+          // decides whether it was ever eligible. Only 'transient' is worth a
+          // sequential retry — 'structural' means the board hit a fixed bound
+          // (facet-split slice/depth/page budget) that a repeat run reaches
+          // again, paying the same expensive split for the same result.
+          if (jobs.workdayTruncated === WORKDAY_TRUNCATED_REASON.TRANSIENT) truncated.push(entry);
+          // Ahead of processJobs, deliberately: a gated board is not merely
+          // quieter but CHEAPER, since provider.enrichDate() issues a per-job
+          // detail request for undated providers (icims) and a board dropped
+          // here never pays for one. The one board that does not get decided
+          // here is the truncated one — see boardGateDecision.
+          const decision = boardGateDecision(jobs, domainFilter);
+          if (decision === 'gate') {
+            domainGatedBoards++;
+            domainGatedPostings += jobs.length;
+            if (opts.verbose) console.error(`  ⊘ ${name}/${entry.name}: no domain-bearing posting — board skipped`);
+            return;
+          }
+          // Deferred: the retry below re-fetches the whole board and gates
+          // THAT. Its partial page is not processed here — those rows would
+          // bypass a gate that has not been decided yet, which is the loose
+          // direction this feature exists to close. It is kept, though, for
+          // the case where the retry fetch fails outright.
+          if (decision === 'defer') {
+            deferred.set(entry, { index: startAt + idx, jobs });
+            return;
+          }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           if (jobs.icimsTruncated) {
             cappedBoards++;
             if (opts.verbose) console.error(`  ⚠ ${name}/${entry.name}: hit the page cap — later postings not scanned`);
           }
           if (jobs.workdayNoDateSkip) { noDateSkipCompanies++; noDateSkipJobs += jobs.length; }
+<<<<<<< HEAD
 <<<<<<< HEAD
           await processJobs(jobs, name, source.provider, entry.name);
         });
@@ -2951,10 +3530,15 @@ async function main() {
           await processJobs(jobs, name, source.provider);
         })(), COMPANY_TIMEOUT_MS, `${name}/${entry.name}`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+          await processJobs(jobs, name, source.provider, entry.name);
+        });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       } catch (err) {
         // Mostly defunct boards in the public dataset — expected noise, so the
         // default stays quiet; --verbose surfaces per-board failures.
         errors++;
+<<<<<<< HEAD
 <<<<<<< HEAD
         if (isRateLimitedBoardError(err)) rateLimitedBoards++;
         recordBoardFailure(deadBoards, name, deadBoard, err);
@@ -2971,6 +3555,9 @@ async function main() {
         }
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+        recordBoardFailure(deadBoards, name, deadBoard, err);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         // A dead board and a dead resolver look identical one at a time; only
         // the *consecutive* run tells them apart, so any non-resolver outcome
         // resets the count (#2229).
@@ -2989,11 +3576,13 @@ async function main() {
       }
     }, ({ done, resumeAt }) => {
       lastDone = done;
+      curDone = done; curErrors = errors; curDeadSkipped = deadBoardsSkipped;
       lastResumeAt = resumeAt;
       if (done % 200 === 0 || done === entries.length) {
         progress(`  ${done}/${entries.length} scanned, ${newOffers.length} total matches\r`);
       }
       if (done % CHECKPOINT_EVERY === 0 && !opts.dryRun) {
+<<<<<<< HEAD
 <<<<<<< HEAD
         flushBoardStores();
         // So a sweep that dies later keeps the ids it resolved so far.
@@ -3007,26 +3596,39 @@ async function main() {
     totalCompaniesScanned -= deadBoardsSkipped + emptyBoardsSkipped;
     checkpointPhase = 'retry';
 =======
+=======
+        saveDeadBoardsBestEffort(deadBoards);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         writeCheckpoint({
           ...checkpointBase(),
-          current: { name, resumeAt: startAt + resumeAt, datasetLen: list.length, datasetHash },
+          current: { name, resumeAt: startAt + resumeAt, datasetLen: list.length, datasetHash, deferred: deferredIndices() },
           counters: {
             ...snapshotCounters(),
+            totalRetiredBoardsSkipped: totalRetiredBoardsSkipped + deadBoardsSkipped,
             // totalCompaniesScanned was bumped by the FULL entries.length up
             // front; a checkpoint must store only work actually attempted, or
             // a resumed run (which re-adds its own slice) double-counts the
-            // completed portion in the final summary.
-            totalCompaniesScanned: totalCompaniesScanned - (entries.length - done),
+            // completed portion in the final summary. Retired boards were not
+            // attempted and must not be counted as scanned either.
+            totalCompaniesScanned: totalCompaniesScanned - (entries.length - done) - deadBoardsSkipped,
             totalErrors: totalErrors + errors,
           },
         });
       }
     }, () => resolverOutage);
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // parallelEach reports a completed callback even when a retired board was
+    // skipped, so remove those entries from the live scan total after the
+    // source pass. The retired count remains visible separately.
+    totalCompaniesScanned -= deadBoardsSkipped;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Second chance for boards the parallel sweep truncated: retry alone on a
     // quiet line. Re-processing the full board is safe — seenUrls already
     // holds every match from the partial first pass.
     // Skipped entirely under a resolver outage: retrying boards one by one is
+<<<<<<< HEAD
 <<<<<<< HEAD
     // more of exactly the traffic the breaker just stopped. A board deferred by
     // the gate is then neither processed nor counted here; the checkpoint
@@ -3116,25 +3718,62 @@ async function main() {
       else stoppedByOutage = true;
 =======
     // more of exactly the traffic the breaker just stopped.
+=======
+    // more of exactly the traffic the breaker just stopped. A board deferred by
+    // the gate is then neither processed nor counted here; the checkpoint
+    // carries its index, and the resumed run retries it.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (truncated.length && !resolverOutage) {
       log(`\n  ↻ retrying ${truncated.length} truncated board(s) sequentially...`);
       for (const entry of truncated) {
+        let retrySignal;
         try {
-          await withTimeout((async () => {
+          await boardScope(source, `${name}/${entry.name} (retry)`, COMPANY_TIMEOUT_MS, async (signal) => {
+            retrySignal = signal;
             const jobs = await source.provider.fetch(entry, ctx);
-            await processJobs(jobs, name, source.provider);
-            if (jobs.workdayTruncated) {
-              errors++; // still truncated on a quiet line — genuine board problem, move on
-              if (opts.verbose) console.error(`  ✗ ${name}/${entry.name}: still truncated after sequential retry`);
+            recordBoardResult(deadBoards, name, boardKey(entry), 200);
+            // Where a board deferred by the parallel sweep is actually decided.
+            // A board the sweep already admitted is never gated here, and one
+            // still truncated is admitted rather than counted as gated.
+            if (retryGateDecision(jobs, domainFilter, deferred.has(entry)) === 'gate') {
+              domainGatedBoards++;
+              domainGatedPostings += jobs.length;
+              if (opts.verbose) console.error(`  ⊘ ${name}/${entry.name}: no domain-bearing posting — board skipped`);
+            } else {
+              await processJobs(jobs, name, source.provider, entry.name);
             }
-          })(), COMPANY_TIMEOUT_MS, `${name}/${entry.name} (retry)`);
+            if (jobs.workdayTruncated) {
+              errors++; // still not fully covered — move on
+              // A board pushed here as 'transient' can legitimately come back
+              // 'structural': the retry's root crawl succeeded, the clamp got
+              // detected for the first time, and the split then hit its own
+              // bound — that's a real first split, not a repeat.
+              if (opts.verbose) {
+                const why = jobs.workdayTruncated === WORKDAY_TRUNCATED_REASON.STRUCTURAL
+                  ? 'facet split hit its bound' : 'still truncated';
+                console.error(`  ✗ ${name}/${entry.name}: ${why} after sequential retry`);
+              }
+            }
+          });
         } catch (err) {
           errors++;
+          recordBoardFailure(deadBoards, name, boardKey(entry), err);
           if (opts.verbose) console.error(`  ✗ ${name}/${entry.name} (retry): ${err.message}`);
+          // No fuller fetch is coming, so a deferred board's partial page is
+          // admitted ungated, the fallback the retry takes for a board that
+          // comes back truncated again. Without it, a title match already in
+          // hand would be lost to the retry's failure.
+          // Skip the fallback when the retry timed out: processJobs() can issue
+          // enrichDate detail fetches, and here it would run outside boardScope,
+          // uncancelled — the post-timeout work this fix exists to stop (#5570).
+          const partial = deferred.get(entry)?.jobs;
+          if (partial && !retrySignal?.aborted) await processJobs(partial, name, source.provider, entry.name);
         }
       }
     }
     totalErrors += errors;
+    totalRetiredBoardsSkipped += deadBoardsSkipped;
+    if (!opts.dryRun) saveDeadBoardsBestEffort(deadBoards);
     if (resolverOutage) {
       // Deliberately before completedSources/checkpoint: this source did NOT
       // finish, and marking it done would make --resume skip the rest of it.
@@ -3158,6 +3797,7 @@ async function main() {
         checkpointWritten = writeCheckpoint({
           ...checkpointBase(),
 <<<<<<< HEAD
+<<<<<<< HEAD
           current: parking ? null : resumePoint,
           counters: snapshotCounters(),
         });
@@ -3175,6 +3815,9 @@ async function main() {
         continue;
 =======
           current: { name, resumeAt: startAt + lastResumeAt, datasetLen: list.length, datasetHash },
+=======
+          current: { name, resumeAt: startAt + lastResumeAt, datasetLen: list.length, datasetHash, deferred: deferredIndices() },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           counters: snapshotCounters(),
         });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -3222,11 +3865,28 @@ async function main() {
       break;
     }
     completedSources.add(name);
+    // Source finished and folded into the totals — clear the live deltas so a
+    // SIGTERM between sources reports the totals, not this source's slice twice.
+    curEntries = 0; curDone = 0; curErrors = 0; curDeadSkipped = 0;
     if (!opts.dryRun) {
       writeCheckpoint({ ...checkpointBase(), current: null, counters: snapshotCounters() });
     }
+<<<<<<< HEAD
     log(`\n  done (${errors} unreachable boards skipped)`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    log(`\n  done (${errors} unreachable boards, ${deadBoardsSkipped} retired boards skipped)`);
+  }
+
+  // ── User tracker + scan-history ATS seeds (#3697) ───────────────
+  if (historySeeds.length && !stoppedByOutage) {
+    const providers = await loadProviders(PROVIDERS_DIR);
+    log(`\n🌱 Application history — ${historySeeds.length} unique ATS board(s) derived locally...`);
+    const result = await runHistorySeedScan(historySeeds, providers, opts, ctx, processJobs);
+    totalCompaniesScanned += result.total;
+    totalErrors += result.errors;
+    log(`  done — ${result.total} board(s) probed, ${result.unsupported} without a scanner provider (${result.errors} errors)`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // ── VC portfolio seed sources (--seeds flag) ───────────────────────
@@ -3272,7 +3932,16 @@ async function main() {
 =======
   log(`Unreachable boards: ${totalErrors}`);
   if (cappedBoards) log(`Page-capped boards: ${cappedBoards} (partial coverage — later postings not scanned)`);
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // Reported whenever the gate RAN, including when it skipped nothing: a zero
+  // there is the useful reading that the domain list admitted every board, and
+  // silence would be indistinguishable from the gate being off.
+  if (domainFilter) {
+    log(`Domain-gated boards: ${domainGatedBoards} skipped, ${domainGatedPostings} posting${domainGatedPostings === 1 ? '' : 's'} never filtered${domainGatedBoards && !opts.verbose ? ' (--verbose names them)' : ''}`);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A paced sweep is slower on purpose. Say so, or the operator reads the
   // wall-clock time as a hang (#2229).
   const pacing = dnsPacingStats();
@@ -3411,8 +4080,18 @@ async function main() {
       domainGatedPostings,
 =======
       unreachableBoards: totalErrors,
+      retiredBoardsSkipped: totalRetiredBoardsSkipped,
       cappedBoards,
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      // `domainFilterActive` is not derivable from the two counts: zero skipped
+      // boards is equally what an absent domain_filter and a permissive one
+      // produce, and a caller comparing two sweeps needs to know which.
+      domainFilterActive: Boolean(domainFilter),
+      domainGatedBoards,
+      domainGatedPostings,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       dnsPacing: { delayed: pacing.delayed, waitedMs: Math.round(pacing.waitedMs) },
       saved,
       offers: offers.map(o => ({
@@ -3444,6 +4123,7 @@ async function main() {
 
 // Only run main() when invoked directly, not when imported by tests.
 if (isMainModule(import.meta.url)) {
+<<<<<<< HEAD
   // Once main() settles, set the exit code and let the process end on its own
   // when the event loop drains. On Windows, calling process.exit() right away
   // made the run abort: Node 23 and later assert in libuv when process.exit()
@@ -3476,5 +4156,26 @@ if (isMainModule(import.meta.url)) {
     .catch(err => {
       console.error('Fatal:', err.message);
       exitWhenDrained(1);
+=======
+  // Exit explicitly once main() returns. The watchdog now cancels a timed-out
+  // board's work, but a keep-alive socket a single-host pool still holds (or a
+  // request aborting just as the summary prints) can otherwise keep the event
+  // loop open for minutes past the summary (#5570). Flush stdout first so a
+  // piped summary is never truncated.
+  const flushAndExit = (code) => {
+    // Exit from a write-completion callback, queued after whatever is already
+    // buffered, so a piped summary flushes first. `writableLength > 0` is not a
+    // reliable "wait for drain" signal — `drain` only fires for a write that
+    // returned false (past the high-water mark), so bytes queued below it would
+    // never drain and the process would hang (the opposite of the intent).
+    process.exitCode = code;
+    process.stdout.write('', () => process.exit(code));
+  };
+  main()
+    .then(() => flushAndExit(0))
+    .catch(err => {
+      console.error('Fatal:', err.message);
+      flushAndExit(1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     });
 }

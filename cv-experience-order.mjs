@@ -29,11 +29,16 @@ const DISPLAY_PERIOD_MAX = 60;
  * guessed at — the same "don't penalize missing data" discipline the location
  * and country filters use.
  *
+<<<<<<< HEAD
  * @param {string} period - e.g. "Jan 2021 - Apr 2022", "09/2021 - 04/2022", "2005 - 2008".
+=======
+ * @param {string} period - e.g. "Jan 2021 - Apr 2022", "2005 - 2008".
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @returns {{ year: number, month: number|null }|null} null when no year is found.
  */
 export function parseExperienceStart(period) {
   if (typeof period !== 'string') return null;
+<<<<<<< HEAD
   // A dash stays a dash: blanked with the other entities, "Jun &ndash; Aug 2022"
   // stops being a range.
   const text = period
@@ -54,10 +59,21 @@ export function parseExperienceStart(period) {
   return {
     year: Number(year[0]) - (crossed ? 1 : 0),
     month: first ?? numericMonth(before, text.slice(year.index + year[0].length)),
+=======
+  const text = period.replace(/&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi, ' ').trim();
+  const year = text.match(/\b(19|20)\d{2}\b/);
+  if (!year) return null;
+  const before = text.slice(0, year.index);
+  const month = before.match(/\b([a-z]{3})[a-z]*\.?\s*$/i);
+  return {
+    year: Number(year[0]),
+    month: month ? (MONTHS.get(month[1].toLowerCase()) ?? null) : null,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
 /**
+<<<<<<< HEAD
  * The month of "09/2024", "09.2024" or "2024-09", from the text either side of
  * the year. A full date written day or month first ("03/04/2024") stays unread,
  * because which number is the month depends on the country.
@@ -77,6 +93,8 @@ function numericMonth(before, after) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * A period made safe to quote back in an error or warning. It comes out of the
  * CV and the message goes to a terminal or a log, so C0/C1 controls and bidi
  * overrides are stripped (either can repaint a terminal line) and the length

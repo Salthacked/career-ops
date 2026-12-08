@@ -682,6 +682,7 @@
 ```markdown
 # Оцінка: {Компанія} — {Роль}
 
+<<<<<<< HEAD
 **Date:** {YYYY-MM-DD}
 **URL:**
 **Via:** {агентство/рекрутерська фірма, або — для прямих заявок}
@@ -698,8 +699,18 @@
 **Рішення:** {Відгукнутися | Розглянути | Спочатку дослідити | Пропустити}
 **Legitimacy:** {High Confidence | Proceed with Caution | Suspicious}
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
+=======
+**Дата:** {YYYY-MM-DD}
+**Архетип:** {визначений}
+**Бал:** {X/5}
+**Рішення:** {Відгукнутися | Розглянути | Спочатку дослідити | Пропустити}
+**Легітимність:** {tier}
+**URL:** {посилання на вакансію}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **PDF:** {шлях або "очікується"}
 **GitHub evidence:** {`notice` перевірки, перекладена на `language.output`; цей рядок лише при stale}
+
+{речення про відгук, дослівно}
 
 {речення про відгук, дослівно}
 
@@ -819,6 +830,7 @@ num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\turl
 Потім виконати `node merge-tracker.mjs` для злиття в `data/applications.md`.
 
 Для **існуючого** запису не правити `data/applications.md` вручну: статус і нотатки оновлювати через `node set-status.mjs`, позначку PDF — через `node mark-pdf-ready.mjs <номер звіту>`.
+<<<<<<< HEAD
 
 ### 3. Salary observations (лише бажана сума)
 
@@ -831,3 +843,5 @@ num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\turl
 `{tracker#}` — це `#` рядка **після** злиття на кроці 2, прочитаний з виводу `merge-tracker.mjs`. Запишіть цей рядок після злиття, ніколи до: до того моменту рядок не має номера, а номер звіту не є безпечною заміною, оскільки злиття призначає інший `#`, коли той зайнятий.
 
 Ніколи не виводьте бажану суму з JD, балу або минулих розмов. Типове значення профілю (`config/profile.yml` → `compensation.target_range`) не потребує рядка — `salary-gap.mjs` читає його як fallback. Рекламована цифра також не потребує рядка: `advertised_comp` звіту **є** рекламованим спостереженням.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

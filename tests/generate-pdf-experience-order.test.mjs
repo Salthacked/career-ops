@@ -13,7 +13,11 @@
 import { existsSync, readFileSync } from 'fs';
 import { dirname, join, relative } from 'path';
 import { validateCvExperienceOrder } from '../cv-experience-order.mjs';
+<<<<<<< HEAD
 import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../cv-templates.mjs';
+=======
+import { listTemplates } from '../cv-templates.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\n📄 generate-pdf: experience ordering guard');
@@ -277,7 +281,11 @@ function fromPartial(path, periods) {
 // looks for it.
 let partials = [];
 try {
+<<<<<<< HEAD
   partials = [...new Set(listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR })
+=======
+  partials = [...new Set(listTemplates('cv')
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .map(t => join(dirname(t.path), 'sections', 'experience.html'))
     .filter(existsSync))];
 } catch (err) {

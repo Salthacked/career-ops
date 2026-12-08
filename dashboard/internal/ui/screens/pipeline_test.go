@@ -429,9 +429,13 @@ func TestRespondedTabFiltersCorrectly(t *testing.T) {
 			Status:     "Responded",
 			Score:      4.2,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			HasScore:   true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+			HasScore:   true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			ReportPath: "reports/001-acme.md",
 		},
 		{
@@ -440,9 +444,13 @@ func TestRespondedTabFiltersCorrectly(t *testing.T) {
 			Status:     "Applied",
 			Score:      3.8,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			HasScore:   true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+			HasScore:   true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			ReportPath: "reports/002-beta.md",
 		},
 		{
@@ -451,9 +459,13 @@ func TestRespondedTabFiltersCorrectly(t *testing.T) {
 			Status:     "Interview",
 			Score:      4.6,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			HasScore:   true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+			HasScore:   true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			ReportPath: "reports/003-gamma.md",
 		},
 	}
@@ -490,6 +502,9 @@ func TestRespondedTabSitsBetweenInterviewAndApplied(t *testing.T) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 func TestAssessmentTabFiltersCorrectly(t *testing.T) {
 	apps := []model.CareerApplication{
 		{Company: "AirAsia", Role: "Data Engineer", Status: "Assessment"},
@@ -511,8 +526,11 @@ func TestAssessmentTabFiltersCorrectly(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Regression: with no committed search query, Esc must NOT close the screen.
 // The help bar advertises only `q quit`, so Esc quitting silently was a bug
 // that surfaced as accidental exits when users hit Esc to "back out" of the UI.
@@ -837,9 +855,13 @@ func TestWithReloadedDataPreservesDiscardAndHiredFlow(t *testing.T) {
 			Status:       "Evaluated",
 			Score:        4.2,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			HasScore:     true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+			HasScore:     true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			ReportPath:   "reports/001-acme.md",
 			ReportNumber: "1",
 		},

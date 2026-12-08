@@ -26,7 +26,10 @@ import { join } from 'path';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { parseStories, splitStoryBlocks, isValidStory } from './lib/story-bank.mjs';
 import { parseStoryBlocks, classifyEntries } from './story-provenance-check.mjs';
+<<<<<<< HEAD
 import { flagValue, safeIntFlag, validateFlags } from './lib/cli-flags.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── Config ──────────────────────────────────────────────────────────
 
@@ -36,6 +39,11 @@ import { flagValue, safeIntFlag, validateFlags } from './lib/cli-flags.mjs';
 // for anyone whose data lives elsewhere.
 const STORY_BANK_PATH = join(getCareerOpsRoot(), 'interview-prep', 'story-bank.md');
 const CV_PATH = join(getCareerOpsRoot(), 'cv.md');
+<<<<<<< HEAD
+=======
+
+const UNCONFIRMED = '[unconfirmed figure]';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const UNCONFIRMED = '[unconfirmed figure]';
 
@@ -224,6 +232,7 @@ export { parseStories, tokenize, score, formatAts, STOPWORDS };
 // ── Main ─────────────────────────────────────────────────────────────
 
 if (isMainModule(import.meta.url)) {
+<<<<<<< HEAD
 // `--jd ""` (a shell variable that expanded to nothing) passes requireOperand,
 // which refuses only `--jd=` and a swallowed flag. Read as absent, it ranked
 // the stories with no JD at exit 0, the run the JD was meant to steer. Checked
@@ -257,6 +266,8 @@ if (topRaw !== undefined && !topSwallowed) {
 // joined the question, and --help without a bank printed the missing-bank error.
 validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (!existsSync(STORY_BANK_PATH)) {
   console.error(`Error: ${STORY_BANK_PATH} not found.`);
   console.error('Run /career-ops interview-prep on a role first to populate your story bank.');

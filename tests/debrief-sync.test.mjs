@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+<<<<<<< HEAD
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
@@ -7,6 +8,14 @@ import * as yaml from 'js-yaml';
 import { replaceNextPin } from '../followup-seed.mjs';
 import { ROOT, pass, fail, warn } from './helpers.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+=======
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import * as yaml from 'js-yaml';
+import { replaceNextPin } from '../followup-seed.mjs';
+import { ROOT, pass, fail } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const SCRIPT = join(ROOT, 'debrief-sync.mjs');
 const SENTENCE = 'No on-site roles outside the home city';
@@ -140,6 +149,7 @@ const fullArgs = [
   const root = freshRoot();
   try {
     writeFixture(root);
+<<<<<<< HEAD
     const tracker = join(root, 'data', 'applications.md');
     writeFileSync(tracker, readFileSync(tracker, 'utf8')
       + '| 7 | 2026-01-06 | Contoso | Designer | 4.1/5 | Interview | — | — | |\n');
@@ -162,6 +172,11 @@ const fullArgs = [
     const before = summary(root, 'followup-cadence.mjs', ['--summary']);
     check('an overdue pin is OVERDUE before the debrief command', () => {
       assert.equal(before.status, 0, describeSpawn(before));
+=======
+    const before = summary(root, 'followup-cadence.mjs', ['--summary']);
+    check('an overdue pin is OVERDUE before the debrief command', () => {
+      assert.equal(before.status, 0, before.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.match(before.stdout, /OVERDUE/);
     });
 
@@ -178,7 +193,11 @@ const fullArgs = [
       assert.match(tracker, /\| Interview \|/);
       assert.equal((tracker.match(/Dealbreaker: No on-site roles outside the home city/g) || []).length, 1);
       const contacts = summary(root, 'contacts.mjs', ['--summary']);
+<<<<<<< HEAD
       assert.equal(contacts.status, 0, describeSpawn(contacts));
+=======
+      assert.equal(contacts.status, 0, contacts.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.match(contacts.stdout, /Avery Quinn/);
       assert.match(contacts.stdout, /interviewer/);
       assert.match(contacts.stdout, /Casey Bloom/);
@@ -189,7 +208,11 @@ const fullArgs = [
       assert.match(tsv, /Avery Quinn\tNorthwind\tinterviewer\t\t\tavery\.quinn@northwind\.example/);
       assert.match(tsv, /Casey Bloom\tNorthwind\t\t\t\tcasey\.bloom@northwind\.example/);
       const cadence = summary(root, 'followup-cadence.mjs', ['--summary']);
+<<<<<<< HEAD
       assert.equal(cadence.status, 0, describeSpawn(cadence));
+=======
+      assert.equal(cadence.status, 0, cadence.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.ok(FUTURE > localISO(new Date()));
       assert.doesNotMatch(cadence.stdout, /OVERDUE/);
       assert.ok(cadence.stdout.includes(FUTURE));
@@ -207,7 +230,11 @@ const fullArgs = [
       const contactsAfter = readRoot(root, 'data/contacts.tsv');
       const second = run(root, fullArgs);
       check('a second run keeps the note, the contacts, the pin, and the pin set date', () => {
+<<<<<<< HEAD
         assert.equal(second.status, 0, describeSpawn(second));
+=======
+        assert.equal(second.status, 0, second.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         const body = JSON.parse(second.stdout);
         assert.equal(body.wrote, false);
         assert.equal(readRoot(root, 'data/applications.md'), trackerAfter);
@@ -232,7 +259,11 @@ function refuses(label, args, mutate = {}) {
     const before = snapshot(root);
     const result = run(root, args);
     check(label, () => {
+<<<<<<< HEAD
       assert.ok(exitedNonZero(result), describeSpawn(result, 'expected a non-zero exit'));
+=======
+      assert.notEqual(result.status, 0, result.stdout);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.deepEqual(snapshot(root), before);
     });
   } finally {
@@ -243,11 +274,15 @@ function refuses(label, args, mutate = {}) {
 refuses('a weekday --next writes nothing', ['--app', '7', '--dealbreaker', SENTENCE, '--next', 'Thursday']);
 refuses('an impossible --next writes nothing', ['--app', '7', '--dealbreaker', SENTENCE, '--next', '2026-02-31']);
 refuses('an unknown flag writes nothing', ['--app', '7', '--dealbreaker', SENTENCE, '--bogus']);
+<<<<<<< HEAD
 refuses('a repeated --dealbreaker writes nothing', ['--app', '7', '--dealbreaker', SENTENCE, '--dealbreaker', 'No equity-only compensation']);
 refuses('a dealbreaker with a semicolon writes nothing', ['--app', '7', '--dealbreaker', 'No on-site; relocation']);
 refuses('a dealbreaker with a tab writes nothing', ['--app', '7', '--dealbreaker', 'No on-site\trelocation']);
 refuses('a dealbreaker with a newline writes nothing', ['--app', '7', '--dealbreaker', 'No on-site\nrelocation']);
 refuses('a dealbreaker with a carriage return writes nothing', ['--app', '7', '--dealbreaker', 'No on-site\r\nrelocation']);
+=======
+refuses('a dealbreaker with a semicolon writes nothing', ['--app', '7', '--dealbreaker', 'No on-site; relocation']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 refuses('a Machine Summary holding only comments writes nothing', ['--app', '7', '--dealbreaker', SENTENCE], {
   report: reportText('4.2', 'Apply', '[]').replace(/```yaml\n[\s\S]*?```/, '```yaml\n# summary pending\n```'),
 });
@@ -273,8 +308,13 @@ for (const [label, from, to] of [
     const first = run(root, ['--app', '7', '--dealbreaker', SENTENCE]);
     const second = run(root, ['--app', '7', '--dealbreaker', SENTENCE]);
     check(`${label}: the dealbreaker is recorded once and the summary still parses`, () => {
+<<<<<<< HEAD
       assert.equal(first.status, 0, describeSpawn(first));
       assert.equal(second.status, 0, describeSpawn(second));
+=======
+      assert.equal(first.status, 0, first.stderr);
+      assert.equal(second.status, 0, second.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.equal(JSON.parse(second.stdout).wrote, false);
       const doc = machineSummary(readRoot(root, REPORT_REL));
       assert.equal(doc.final_decision, 'Skip');
@@ -300,7 +340,11 @@ for (const [label, from, to] of [
     writeFileSync(reportPath, `${report}## After\n\nKeep this tail.\n`);
     const result = run(root, ['--app', '7', '--dealbreaker', DOLLAR_SENTENCE]);
     check('a dollar sign in the report is written literally', () => {
+<<<<<<< HEAD
       assert.equal(result.status, 0, describeSpawn(result));
+=======
+      assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const next = readRoot(root, REPORT_REL);
       assert.ok(next.includes(DOLLAR_SENTENCE));
       assert.ok(next.includes('comp_note: "$$ range"'));
@@ -320,13 +364,21 @@ for (const [label, from, to] of [
       CAREER_OPS_FOLLOWUPS: custom,
     });
     check('a CAREER_OPS_FOLLOWUPS pin is the file the cadence summary reads', () => {
+<<<<<<< HEAD
       assert.equal(result.status, 0, describeSpawn(result));
+=======
+      assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.match(readFileSync(custom, 'utf8'), new RegExp(`^- next #7 ${FUTURE} `, 'm'));
       assert.match(readRoot(root, 'data/follow-ups.md'), /2026-02-01/);
       const cadence = summary(root, 'followup-cadence.mjs', ['--summary'], {
         CAREER_OPS_FOLLOWUPS: custom,
       });
+<<<<<<< HEAD
       assert.equal(cadence.status, 0, describeSpawn(cadence));
+=======
+      assert.equal(cadence.status, 0, cadence.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.ok(cadence.stdout.includes(FUTURE));
       assert.doesNotMatch(cadence.stdout, /OVERDUE/);
     });
@@ -387,12 +439,17 @@ check('Step 10 tells the agent how to record the call', () => {
     'local calendar day',
     'today counts',
     'next week',
+<<<<<<< HEAD
     'node debrief-sync.mjs --app <tracker#>',
     'skip the command',
+=======
+    'node debrief-sync.mjs',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     'node contacts.mjs --summary',
     'node followup-cadence.mjs --summary',
     'set-status.mjs',
     'Do not change status unless the user names a new status',
+<<<<<<< HEAD
     'one command per confirmed sentence',
     'on the first command only',
     'Drop every sentence the user declines',
@@ -404,10 +461,14 @@ check('Step 10 tells the agent how to record the call', () => {
     'ask for a one-line version without it that keeps the meaning',
     'Do not remove the character or reword the sentence yourself',
     "the user's one-line version",
+=======
+    'A second run of the same command is safe',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ]) {
     assert.ok(section.includes(phrase), `missing ${phrase}`);
   }
 });
+<<<<<<< HEAD
 
 // The Step 10 example is the documented multi-dealbreaker flow (#6542). Run it
 // as written: every line must be a call the CLI accepts, together they must
@@ -604,3 +665,5 @@ check('every Step 10 that passes --dealbreaker checks the delimiters before the 
     }
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

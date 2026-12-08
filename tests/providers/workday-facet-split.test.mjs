@@ -133,6 +133,7 @@ try {
     fail('trueTotalFromFacets() should return null for empty/absent facets');
   }
 
+<<<<<<< HEAD
   // Workday counts facets disjunctively: an APPLIED facet's counts describe the
   // board without that filter. Measured on Nvidia 2026-11-07: slice
   // jobFamilyGroup=X & workerSubType=Regular reported total 1594 while its own
@@ -149,6 +150,8 @@ try {
     fail(`trueTotalFromFacets(Nvidia slice, exclude applied) returned ${sliceTrue}, expected 1594`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A facet whose values carry no counts tells us nothing about board size —
   // summing them would report 0 and read as "empty board".
   const uncounted = trueTotalFromFacets([
@@ -200,6 +203,7 @@ try {
     fail(`chooseSplitFacet(exclude jobFamily) chose ${JSON.stringify(excluded?.facetParameter)}, expected "timeType"`);
   }
 
+<<<<<<< HEAD
   // A location-hinted split is marked locationScoped, so the coverage check
   // does not count postings outside the configured locations as unread
   // (Citi: US slice 1,461 of ~4,200 worldwide was flagged "still incomplete").
@@ -217,6 +221,8 @@ try {
     fail(`locationScoped: scoped=${JSON.stringify(scoped)}, plain.locationScoped=${plain?.locationScoped}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A single-valued facet is not a partition — applying it fetches the same
   // board again under a filter, which is how a split loop turns into a spin.
   const singleValue = chooseSplitFacet([
@@ -400,6 +406,7 @@ try {
     fail(`nested split issued ${JSON.stringify([...new Set(nestedCalls)])}, expected jobFamily=a x timeType slices`);
   }
 
+<<<<<<< HEAD
   // A slice whose only "big" count is its own applied facet (disjunctive) is
   // complete: it must not re-split and must not be tagged truncated.
   const DISJ = {
@@ -433,6 +440,8 @@ try {
     fail(`disjunctive slice: calls ${JSON.stringify([...new Set(disjCalls)])}, workdayTruncated=${disjJobs.workdayTruncated}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (nestedJobs.length === 100) {
     pass('workday.fetch() returns the union across both split levels (unfaceted + a + b + ap + af)');
   } else {
@@ -674,6 +683,7 @@ try {
     return { total: 20, facets: [], jobPostings: body.offset === 0 ? postings(key, 0) : [] };
   };
 
+<<<<<<< HEAD
   // `tier` wins the split (largest slice 500 beats jobFamily's 1500) but covers
   // 1000 of a 2700 board. The 1700 postings outside it are unreachable. (Half
   // the median facet coverage is the floor for a split facet at all, so tier
@@ -681,6 +691,13 @@ try {
   const UNDERCOVERING = [
     { facetParameter: 'jobFamily', values: [{ id: 'a', count: 1500 }, { id: 'b', count: 1200 }] },
     { facetParameter: 'tier', values: [{ id: 't1', count: 500 }, { id: 't2', count: 500 }] },
+=======
+  // `tier` wins the split (largest slice 300 beats jobFamily's 1500) but covers
+  // 600 of a 2700 board. The 2100 postings outside it are unreachable.
+  const UNDERCOVERING = [
+    { facetParameter: 'jobFamily', values: [{ id: 'a', count: 1500 }, { id: 'b', count: 1200 }] },
+    { facetParameter: 'tier', values: [{ id: 't1', count: 300 }, { id: 't2', count: 300 }] },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ];
   const { result: underJobs, errors: underErrors } = await captureConsoleErrors(() => workday.fetch(
     ENTRY,
@@ -690,7 +707,11 @@ try {
   if (underJobs.workdayTruncated === STRUCTURAL) {
     pass(`workday.fetch() tags jobs.workdayTruncated='${STRUCTURAL}' for a split whose chosen facet covers materially less than the board`);
   } else {
+<<<<<<< HEAD
     fail(`a split facet covering 1000 of a 2700 board leaves 1700 postings unreachable and must tag workdayTruncated='${STRUCTURAL}', got ${underJobs.workdayTruncated}`);
+=======
+    fail(`a split facet covering 600 of a 2700 board leaves 2100 postings unreachable and must tag workdayTruncated='${STRUCTURAL}', got ${underJobs.workdayTruncated}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   const underLine = underErrors.find((e) => String(e).includes('offset-clamped at'));
@@ -723,6 +744,7 @@ try {
     fail('a 1-posting gap against a 77-wide facet spread is ordinary disagreement, not undercoverage, and must not tag');
   }
 
+<<<<<<< HEAD
   // A split chosen from location_filter hints covers only the configured
   // locations ON PURPOSE. Citi's US slice is 1,461 of ~4,200 worldwide; judging
   // it against the whole board flagged it "(still incomplete)" although every
@@ -832,6 +854,8 @@ try {
     fail(`early-stopped clamped board issued ${JSON.stringify(earlyRootCalls)}, expected 2 unfaceted pages and no slice`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The unclamped path must not pay for any of this.
   const healthyCalls = [];
   await workday.fetch(ENTRY, mkCtx(async (_url, opts) => {

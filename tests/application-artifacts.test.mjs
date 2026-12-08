@@ -1,12 +1,17 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { existsSync, mkdtempSync, readFileSync } from 'fs';
 =======
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'fs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { existsSync, mkdtempSync, readFileSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { rmSync } from './helpers.mjs';
 import { applicationArtifactPaths, ensureApplicationArtifactDirs, slugifySegment, writeReuseDecision } from '../application-artifacts.mjs';
@@ -16,6 +21,12 @@ import { getCareerOpsRoot } from '../path-resolver.mjs';
 import { applicationArtifactPaths, ensureApplicationArtifactDirs, slugifySegment, writeReuseDecision } from '../application-artifacts.mjs';
 import { repoRelativeManifestPath } from '../generate-pdf.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { rmSync } from './helpers.mjs';
+import { applicationArtifactPaths, ensureApplicationArtifactDirs, slugifySegment, writeReuseDecision } from '../application-artifacts.mjs';
+import { repoRelativeManifestPath, workspaceRelativeManifestPath } from '../generate-pdf.mjs';
+import { getCareerOpsRoot } from '../path-resolver.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function expectError(label, action, pattern) {
   try {
@@ -74,6 +85,9 @@ try {
   else throw new Error('punctuation-only slug did not use the application fallback');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Manifest paths are relative to the workspace, which is the data root, not
   // the working directory: the two differ whenever the data root is pointed
   // elsewhere, as the suite points it (tests/helpers.mjs, #5113).
@@ -81,11 +95,14 @@ try {
   if (workspaceRelativeManifestPath(repoPaths.cv.tailored.html) === 'output/007-acme-ai-senior-ai-engineer/cv/tailored/v002/cv.html'
       && workspaceRelativeManifestPath(repoPaths.cv.tailored.pdf) === 'output/007-acme-ai-senior-ai-engineer/cv/tailored/v002/cv.pdf'
       && repoRelativeManifestPath(repoPaths.cv.tailored.pdf) === workspaceRelativeManifestPath(repoPaths.cv.tailored.pdf)) {
+<<<<<<< HEAD
 =======
   const repoPaths = applicationArtifactPaths({ reportNum: 7, company: 'Acme AI', role: 'Senior AI Engineer', version: 2, root: join(process.cwd(), 'output') });
   if (repoRelativeManifestPath(repoPaths.cv.tailored.html) === 'output/007-acme-ai-senior-ai-engineer/cv/tailored/v002/cv.html'
       && repoRelativeManifestPath(repoPaths.cv.tailored.pdf) === 'output/007-acme-ai-senior-ai-engineer/cv/tailored/v002/cv.pdf') {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.log('  ✅ nested application HTML and PDF paths remain manifest-safe');
   } else {
     throw new Error('nested application paths were not preserved as repo-relative manifest entries');

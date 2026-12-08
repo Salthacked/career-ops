@@ -118,11 +118,15 @@ func TestStatusTargetUsesOnlyReportColumn(t *testing.T) {
 		{"unrelated-malformed-report", "| 6 | 2026-09-01 | Other Co | Engineer | 4.2/5 | Applied | ❌ | [8](reports/008.md) [9](reports/009.md) | see [7] |\n", "7", false},
 		{"duplicate-report", strings.Replace(statusTargetRow, "| 42 |", "| 99 |", 1), "7", true},
 		{"missing-report", "", "88", true},
+<<<<<<< HEAD
 		// No report link falls back to the row's tracker # (#7331), which here
 		// names the same row: a row added without an evaluation has no other
 		// identity. A report id that IS present must still resolve through the
 		// Report column alone, which every case above covers.
 		{"empty-report-uses-tracker-row", "", "", false},
+=======
+		{"empty-report", "", "", true},
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("CAREER_OPS_TRACKER", "")
@@ -160,6 +164,7 @@ func TestStatusTargetStaleStatusNeverMatchesAnotherCell(t *testing.T) {
 				row = strings.ReplaceAll(row, " | ", "\t")
 			}
 			root, path := writeTracker(t, header+row)
+<<<<<<< HEAD
 			// "Applied" is the Company cell and the Notes cell, never the
 			// Status one. --expect-status must be compared against the Status
 			// column, so this expectation is stale and the write is refused.
@@ -170,6 +175,9 @@ func TestStatusTargetStaleStatusNeverMatchesAnotherCell(t *testing.T) {
 			assertStatusTargetBytes(t, path, header+row)
 
 			err := UpdateApplicationStatusAndNotes(root, model.CareerApplication{ReportNumber: "7", Status: "Responded"}, "Interview", "follow-up")
+=======
+			err := UpdateApplicationStatusAndNotes(root, model.CareerApplication{ReportNumber: "7", Status: "Applied"}, "Interview", "follow-up")
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			if err != nil {
 				t.Fatal(err)
 			}

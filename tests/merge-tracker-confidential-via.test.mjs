@@ -68,9 +68,13 @@ function merge(opts) {
     if (opts.additionVia) fields.push(`via=${opts.additionVia}`);
     writeFileSync(join(addsDir, '002-b.tsv'), `${fields.join('\t')}\n`);
 
+<<<<<<< HEAD
     // The `via=` TAG is the headerless form's own field (#1596), so this
     // fixture stays headerless and opts into it explicitly.
     execFileSync(process.execPath, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless'], {
+=======
+    execFileSync(process.execPath, [join(ROOT, 'merge-tracker.mjs')], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       encoding: 'utf-8',
       timeout: 30_000,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -149,9 +153,13 @@ test('a LEGACY tracker with no Via column keeps its existing behaviour', () => {
     ].join('\n'));
     writeFileSync(join(addsDir, '002-b.tsv'),
       ['2', '2026-02-10', '?', 'Data Engineer', 'Applied', '4.3/5', '✅', '—', 're-blast', 'via=Hays'].join('\t') + '\n');
+<<<<<<< HEAD
     // The `via=` TAG is the headerless form's own field (#1596), so this
     // fixture stays headerless and opts into it explicitly.
     execFileSync(process.execPath, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless'], {
+=======
+    execFileSync(process.execPath, [join(ROOT, 'merge-tracker.mjs')], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       encoding: 'utf-8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(addsDir) },
     });

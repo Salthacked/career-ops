@@ -87,6 +87,7 @@ test('the title is the only thing that varies between scanners', () => {
 // `'━'.repeat(45)` would also match stats.mjs and weekly-digest.mjs, which
 // build the same rule for unrelated tables, and would fail the day either of
 // those is touched.
+<<<<<<< HEAD
 //
 // The scanner list is discovered, not hand-written: scan-dayforce.mjs landed
 // after the marker with a hand-rolled banner and no marker, and a fixed list
@@ -122,6 +123,17 @@ test('every top-level scanner has a known summary title', async () => {
 test('every scanner imports the module and prints the header', async () => {
   const { readFileSync } = await import('node:fs');
   for (const [file, title] of Object.entries(SCANNER_TITLES)) {
+=======
+test('every scanner imports the module and prints the header', async () => {
+  const { readFileSync } = await import('node:fs');
+  const scanners = [
+    ['scan.mjs', 'Portal Scan'],
+    ['scan-ats-full.mjs', 'Reverse ATS Scan'],
+    ['scan-interamt.mjs', 'Interamt Scan'],
+    ['scan-hn.mjs', 'HN Scan'],
+  ];
+  for (const [file, title] of scanners) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf-8');
     assert.match(src, /from '\.\/lib\/scan-summary-marker\.mjs'/, `${file} imports the module`);
     assert.ok(

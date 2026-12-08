@@ -9,11 +9,15 @@
 // the first's in-memory read, with no error and no trace anything was lost.
 //
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The protocol itself — the lock directory, owner.json, the recover guard,
 // stale recovery and the token-checked release — is lib/dir-lock.mjs, shared
 // with every other lock in the core. This module picks the lock path, the
 // timing defaults and their env overrides, and the timeout error. The
 // protocol's helpers are re-exported so existing importers keep working.
+<<<<<<< HEAD
 
 import { acquireDirLock, releaseOrWarn } from './lib/dir-lock.mjs';
 import { canonicalLockPath } from './lib/lock-path.mjs';
@@ -56,15 +60,28 @@ const DEFAULT_TIMEOUT_MS = 8_000;
 //
 // Timing is caller-configurable (with these defaults) so tests can exercise
 // contention in milliseconds instead of waiting out a multi-second constant.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-import { mkdirSync, rmSync, statSync, existsSync, writeFileSync, readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { randomUUID } from 'crypto';
+import { acquireDirLock, releaseOrWarn } from './lib/dir-lock.mjs';
+
+export {
+  OWNERLESS_GRACE_MS,
+  sameLockDirectory,
+  isMkdirContention,
+  isRmContention,
+  rmLockArtifactSync,
+  RECOVER_STALE,
+  RECOVER_VANISHED,
+  RECOVER_LIVE,
+  lockRecoveryVerdict,
+  createLockWaitPolicy,
+} from './lib/dir-lock.mjs';
 
 const DEFAULT_STALE_MS = 30_000;
-export const OWNERLESS_GRACE_MS = 1_000;
 const DEFAULT_RETRY_MS = 80;
 const DEFAULT_TIMEOUT_MS = 8_000;
+<<<<<<< HEAD
 // Ceiling on progress-extended waiting (see the deadline logic in
 // acquirePipelineLock). A multiple of timeoutMs rather than a constant, so a
 // caller that tunes one tunes both.
@@ -72,6 +89,8 @@ const DEFAULT_MAX_WAIT_FACTOR = 10;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 export class LockTimeoutError extends Error {
   constructor(lockDir, timeoutMs) {
@@ -101,6 +120,7 @@ export function lockDirFor(pipelinePath) {
 }
 
 /**
+<<<<<<< HEAD
  * Owner metadata for a lock directory, plus whether its ABSENCE is a fact.
  *
  * `inspected` is the half that matters for safety, and it is the same
@@ -252,16 +272,22 @@ function lockFingerprint(lockDir) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Blocks until the lock on `pipelinePath` is held, then returns a handle whose
  * release() frees it. Throws LockTimeoutError if the lock stays busy.
  *
  * @param {string} pipelinePath - File the lock guards.
  * @param {object} [options]
 <<<<<<< HEAD
+<<<<<<< HEAD
  * @param {number} [options.timeoutMs=8000] - Max time a SINGLE holder may block this caller. Waiting is extended while the lock keeps changing hands (see createLockWaitPolicy).
 =======
  * @param {number} [options.timeoutMs=8000] - Max time a SINGLE holder may block this caller. Waiting is extended while the lock keeps changing hands (see below).
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * @param {number} [options.timeoutMs=8000] - Max time a SINGLE holder may block this caller. Waiting is extended while the lock keeps changing hands (see createLockWaitPolicy).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {number} [options.retryMs=80] - Delay between acquisition attempts.
  * @param {number} [options.staleMs=30000] - Age threshold for a lock with no readable owner, floored at OWNERLESS_GRACE_MS.
  * @param {number} [options.maxWaitMs] - Absolute ceiling on waiting, however much progress the lock makes. Defaults to 10x timeoutMs.
@@ -277,16 +303,22 @@ export async function acquirePipelineLock(pipelinePath, options = {}) {
   // everything, so a bad value would not fail loudly — it would silently remove
   // the only bound on waiting, which is the single thing this option exists to
 <<<<<<< HEAD
+<<<<<<< HEAD
   // provide. Only a usable ceiling is honoured; everything else is dropped, and
   // the protocol applies its default, which is at least bounded.
 =======
   // provide. Only a usable ceiling is honoured; everything else takes the
   // default, which is at least bounded.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // provide. Only a usable ceiling is honoured; everything else is dropped, and
+  // the protocol applies its default, which is at least bounded.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   //
   // Read WITHOUT the `|| default` idiom its three siblings above use, because
   // for this one 0 is a meaningful setting — "never wait past now" — and
   // `0 || default` would turn a caller who asked for no waiting into one who
+<<<<<<< HEAD
 <<<<<<< HEAD
   // waits the whole default ceiling, the exact opposite. timeoutMs and retryMs
   // have no such reading, which is why the idiom is fine there and wrong here.
@@ -295,10 +327,15 @@ export async function acquirePipelineLock(pipelinePath, options = {}) {
   // and retryMs have no such reading, which is why the idiom is fine there and
   // wrong here.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // waits the whole default ceiling, the exact opposite. timeoutMs and retryMs
+  // have no such reading, which is why the idiom is fine there and wrong here.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   //
   // Infinity is kept as written: an explicit, legible "no ceiling" is a choice,
   // not a mistake. -Infinity and NaN are mistakes, so they take the default
   // rather than being clamped into a silently different behaviour.
+<<<<<<< HEAD
 <<<<<<< HEAD
   const envMaxWait = process.env.CAREER_OPS_PIPELINE_LOCK_MAX_WAIT_MS;
   const requestedMaxWait = options.maxWaitMs
@@ -326,34 +363,17 @@ export async function acquirePipelineLock(pipelinePath, options = {}) {
   return { lockDir: lock.lockDir, release: lock.release };
 =======
   const defaultMaxWaitMs = timeoutMs * DEFAULT_MAX_WAIT_FACTOR;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const envMaxWait = process.env.CAREER_OPS_PIPELINE_LOCK_MAX_WAIT_MS;
-  const requestedMaxWait = Number(
-    options.maxWaitMs ?? (envMaxWait === undefined || envMaxWait.trim() === '' ? defaultMaxWaitMs : envMaxWait),
-  );
-  const maxWaitMs = requestedMaxWait === Infinity ? Infinity
-    : Number.isFinite(requestedMaxWait) && requestedMaxWait >= 0 ? requestedMaxWait
-      : defaultMaxWaitMs;
-  const lockDir = lockDirFor(pipelinePath);
-  const recoverGuardDir = `${lockDir}.recover`;
-  const token = randomUUID();
-  let deadline = Date.now() + timeoutMs;
-  // Deliberately NOT floored at timeoutMs. A caller that asks for a ceiling
-  // below one per-holder window means it, and quietly raising it would make
-  // maxWaitMs a no-op in precisely the range where it was stated most
-  // explicitly. The ceiling wins; timeoutMs just stops mattering.
-  const hardDeadline = Date.now() + maxWaitMs;
-  // Lock identity as of the last time this caller ran out of patience, so the
-  // next timeout can ask "did anything move since?". Sampled lazily on the
-  // first failed acquisition, not here, so the very first deadline is measured
-  // against the state we actually started waiting on.
-  let lastFingerprint;
-  // The last mkdir error this caller treated as contention. On POSIX it is
-  // always EEXIST and says nothing; on Windows an EPERM/EACCES that persists
-  // to the deadline is the difference between "crowded" and "this process
-  // cannot create directories here at all", and without it a real permissions
-  // problem would present as a plain, unexplained timeout.
-  let lastContentionError = null;
+  const requestedMaxWait = options.maxWaitMs
+    ?? (envMaxWait === undefined || envMaxWait.trim() === '' ? undefined : envMaxWait);
+  const parsedMaxWait = requestedMaxWait === undefined ? undefined : Number(requestedMaxWait);
+  const maxWaitMs = parsedMaxWait === Infinity || (Number.isFinite(parsedMaxWait) && parsedMaxWait >= 0)
+    ? parsedMaxWait
+    : undefined;
 
+<<<<<<< HEAD
   // Jittered backoff, never sleeping past the ceiling. An uncapped sleep can
   // cross hardDeadline and let the NEXT mkdir succeed, returning a lock after
   // the documented absolute limit — an overshoot of up to 1.5x retryMs. Waking
@@ -582,6 +602,24 @@ export async function acquirePipelineLock(pipelinePath, options = {}) {
     };
   }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const lock = await acquireDirLock(lockDirFor(pipelinePath), {
+    timeoutMs,
+    retryMs,
+    staleMs,
+    maxWaitMs,
+    owner: { pipeline: pipelinePath },
+    createParent: true,
+    timeoutError: ({ lockDir, expiredMs, owner, lastMkdirError, diagnosis }) => {
+      const err = new LockTimeoutError(lockDir, expiredMs);
+      err.owner = owner;
+      err.message += diagnosis;
+      if (lastMkdirError) err.lastMkdirError = lastMkdirError;
+      return err;
+    },
+  });
+  return { lockDir: lock.lockDir, release: lock.release };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** Acquires the lock on `pipelinePath`, runs fn, and always releases it. */
@@ -591,9 +629,13 @@ export async function withPipelineLock(pipelinePath, fn, options = {}) {
     return await fn();
   } finally {
 <<<<<<< HEAD
+<<<<<<< HEAD
     releaseOrWarn(lock);
 =======
     lock.release();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    releaseOrWarn(lock);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 }

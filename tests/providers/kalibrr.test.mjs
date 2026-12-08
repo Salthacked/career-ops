@@ -192,9 +192,14 @@ try {
   console.warn = (msg) => warnings.push(String(msg));
   let capCalls = 0;
   const capSleeps = [];
+<<<<<<< HEAD
   let capped;
   try {
     capped = await kalibrr.fetch(
+=======
+  try {
+    await kalibrr.fetch(
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       { name: 'Kalibrr', provider: 'kalibrr' },
       {
         fetchJson: async () => {
@@ -230,6 +235,7 @@ try {
     fail(`kalibrr.fetch() truncation warnings = ${JSON.stringify(warnings)}`);
   }
 
+<<<<<<< HEAD
   // scan.mjs reads the canonical mark (lib/board-truncation.mjs) to log the
   // board partial instead of reachable.
   const capMark = capped.truncated;
@@ -239,6 +245,8 @@ try {
     fail(`kalibrr.fetch() page-cap mark = ${JSON.stringify(capMark)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── entry.max_pages is the canonical key; ctx.maxPages caps the walk ───
   let keyCalls = 0;
   console.warn = () => {}; // the truncation warning is asserted above; keep output clean
@@ -307,8 +315,11 @@ try {
   } else {
     fail(`kalibrr.fetch() warned during a probe: ${JSON.stringify(probeWarnings)}`);
   }
+<<<<<<< HEAD
   if (probe.truncated === undefined) pass('kalibrr.fetch() does not mark a ctx.maxPages cap truncated');
   else fail(`kalibrr.fetch() marked a probe truncated: ${JSON.stringify(probe.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // ── Contentless bodies are an empty board, not a broken one ───────────
   for (const emptyBody of [null, {}, [], { jobs: null }, { jobs: [] }]) {
@@ -373,12 +384,15 @@ try {
   } else {
     fail(`kalibrr.fetch() warned about max_pages after a fetch error: ${JSON.stringify(partialWarnings)}`);
   }
+<<<<<<< HEAD
   const partialMark = partial.truncated;
   if (partialMark?.reason === 'fetch-error' && partialMark.fetched === 2 && partialMark.total === 999) {
     pass('kalibrr.fetch() marks a later-page fetch error truncated with fetched and total');
   } else {
     fail(`kalibrr.fetch() fetch-error mark = ${JSON.stringify(partialMark)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // ── Bounded retry: a 429 is retried, then the policy applies ──────────
   let attempts = 0;

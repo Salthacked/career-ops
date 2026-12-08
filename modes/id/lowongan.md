@@ -192,7 +192,14 @@ Nama field di header (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`, 
 ```markdown
 # Evaluasi: {Perusahaan} -- {Role}
 
+<<<<<<< HEAD
 **Date:** {YYYY-MM-DD}
+=======
+**Tanggal:** {YYYY-MM-DD}
+**Arketipe:** {terdeteksi}
+**Score:** {X/5}
+**Keputusan:** {Lamar | Pertimbangkan | Teliti dulu | Lewati}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **URL:** {URL lowongan}
 **Via:** {agensi/firma rekrutmen, atau — untuk lamaran langsung}
 **Archetype:** {terdeteksi}
@@ -202,6 +209,8 @@ Nama field di header (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`, 
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
 **PDF:** {path atau menunggu}
 **GitHub evidence:** {`notice` dari pemeriksaan, diterjemahkan ke `language.output`; baris ini hanya jika stale}
+
+{kalimat lamar atau tidak, disalin apa adanya}
 
 {kalimat lamar atau tidak, disalin apa adanya}
 
@@ -300,7 +309,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ### 2. Catat ke tracker
 
+<<<<<<< HEAD
 **SELALU** catat ke tracker. Tulis TSV (aturan 9 di `_shared.md`) dan gabungkan dengan `node merge-tracker.mjs`; jangan pernah menulis baris langsung ke `data/applications.md`. Jika perusahaan + role sudah ada di tracker, jangan buat baris kedua: merge mengenali evaluasi ulang, dan status atau catatan diubah dengan `node set-status.mjs`. Field:
+=======
+**SELALU** catat ke tracker. Tulis TSV (aturan 9 di `_shared.md`) dan gabungkan dengan `node merge-tracker.mjs`; jangan pernah menulis baris langsung ke `data/applications.md`. Field:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Nomor urut berikutnya
 - Tanggal hari ini
 - Perusahaan (pemberi kerja sebenarnya; lewat agensi tanpa pemberi kerja yang diketahui, `?` dan deskripsi di catatan)

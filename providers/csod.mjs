@@ -34,11 +34,15 @@
 // radancy (#2487, #2921).
 import { decodeEntities } from './_html-entities.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { sleep } from './_http.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { sleep } from './_http.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const PAGE_SIZE = 25; // server default; verified OHB serves exactly 25/page
 const MAX_PAGES = 40; // safety cap on request count (40*25 = 1000 postings)
@@ -227,16 +231,24 @@ export default {
     const token = extractToken(html);
     if (!token) throw new Error(`csod: no anonymous token on ${cfg.homeUrl}`);
 
+<<<<<<< HEAD
     const entryMaxPages = resolveMaxPages(entry);
     const ctxCap = Number.isInteger(ctx?.maxPages) && ctx.maxPages > 0 ? ctx.maxPages : Infinity;
     const maxPages = Math.min(entryMaxPages, ctxCap);
+=======
+    const maxPages = resolveMaxPages(entry);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const jobs = [];
     const seen = new Set();
     let total = null;
     let stopReason = 'complete';
     let page = 1;
 
+<<<<<<< HEAD
     for (; page <= maxPages; page++) {
+=======
+    for (let page = 1; page <= maxPages; page++) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (page > 1) await sleep(PAGE_DELAY_MS, ctx);
       const json = await ctx.fetchJson(cfg.searchApi, {
         method: 'POST',
@@ -274,7 +286,11 @@ export default {
       // short-page stop below must use this: a full page with one untitled
       // requisition would otherwise read as the last page.
       const rawCount = Array.isArray(json?.data?.requisitions) ? json.data.requisitions.length : 0;
+<<<<<<< HEAD
       if (rawCount === 0) break;
+=======
+      if (rows.length === 0) break;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
       let fresh = 0;
       for (const row of rows) {
@@ -294,12 +310,15 @@ export default {
       if (rows.length > 0 && fresh === 0) break;
       if (total !== null && page * PAGE_SIZE >= total) break;
       if (rawCount < PAGE_SIZE) break;
+<<<<<<< HEAD
       if (page === maxPages && entryMaxPages < ctxCap && (total === null || page * PAGE_SIZE < total)) {
         stopReason = 'page-cap';
       }
     }
     if (stopReason !== 'complete') {
       markTruncated(jobs, stopReason, { fetched: jobs.length, ...(total === null ? {} : { total }) });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
     return jobs;
   },

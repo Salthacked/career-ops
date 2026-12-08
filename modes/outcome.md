@@ -39,19 +39,27 @@ Run the helper script:
 
 ```bash
 <<<<<<< HEAD
+<<<<<<< HEAD
 node outcome.mjs <tracker#|company> <outcome_type> [--stage "..."] [--feedback "..."] [--note "..."] [--role "..."] [--clean-output]
 =======
 node outcome.mjs <report#|company> <outcome_type> [--stage "..."] [--feedback "..."] [--note "..."] [--role "..."]
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+node outcome.mjs <tracker#|company> <outcome_type> [--stage "..."] [--feedback "..."] [--note "..."] [--role "..."] [--clean-output]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ```
 
 ### Script CLI Options
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 - `<tracker#|company>`: Application selector: the row's `#` in the tracker or the company name. A bare number is the tracker `#`, not the report number; the two differ once any row has no report, so prefer the company (with `--role`) when you only know the report number
 =======
 - `<report#|company>`: Application selector (# or company name)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+- `<tracker#|company>`: Application selector: the row's `#` in the tracker or the company name. A bare number is the tracker `#`, not the report number; the two differ once any row has no report, so prefer the company (with `--role`) when you only know the report number
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - `<outcome_type>`: `interview_progress` | `offer_received` | `hired` | `offer_declined` | `rejected` | `no_response` | `interview_only`
 - `--stage "..."`: Specific interview stage reached (e.g. "Tech Screen", "System Design", "Final Round")
 - `--feedback "..."`: Verbatim feedback from recruiter or interviewer (never paraphrased)
@@ -61,9 +69,13 @@ node outcome.mjs <report#|company> <outcome_type> [--stage "..."] [--feedback ".
 - `--cover "..."`: Custom cover letter file path (if available)
 - `--url "..."`: Job posting URL (overrides auto-detection from tracker notes)
 <<<<<<< HEAD
+<<<<<<< HEAD
 - `--clean-output`: Once the tailored CV is archived, remove its generated PDF/HTML from `output/` (see below)
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+- `--clean-output`: Once the tailored CV is archived, remove its generated PDF/HTML from `output/` (see below)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - `--dry-run`: Preview outcome logging steps and tracker updates without writing files
 - `--json`: Format the stdout output as machine-readable JSON
 
@@ -83,7 +95,11 @@ Each invocation creates or appends to `data/outcomes/{num}_{company_slug}_{role_
 3. **Idempotency:** Re-running the same command with identical arguments produces clean, duplicate-safe output and safe tracker updates.
 4. **Posting Archiving Stub:** If the live job posting URL cannot be reached or is un-archivable, an explicit stub `posting_missing.md` is created documenting the attempt.
 <<<<<<< HEAD
+<<<<<<< HEAD
 5. **On a `hired` outcome — celebrate, then offer the Hired Wall once.** A landed job is the whole point of this tool, so the congratulation comes first and the offer second. The wording, the anonymity question, the `hired-share.mjs` invocation and the cadence rules live in one place: **`modes/_community-asks.md` → "Celebrating a hire (the Hired Wall)"**. Two constraints from there are worth repeating because this mode is where they are violated: the ask happens **once per hire, at outcome time**, and **never at `offer_received`** — an offer can still fall through, so the ask belongs to the signed outcome only. Nothing is ever submitted from this machine; the user opens the issue themselves.
+=======
+5. **On a `hired` outcome — celebrate, then offer the Hired Wall once.** A landed job is the whole point of this tool, so the congratulation comes first and the offer second. The wording, the anonymity question, the `hired-share.mjs` invocation and the cadence rules live in one place: **`AGENTS.md` → "Celebrating a hire (the Hired Wall)"**. Two constraints from there are worth repeating because this mode is where they are violated: the ask happens **once per hire, at outcome time**, and **never at `offer_received`** — an offer can still fall through, so the ask belongs to the signed outcome only. Nothing is ever submitted from this machine; the user opens the issue themselves.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## `output/` Cleanup (`--clean-output`, opt-in, #2653)
 
@@ -99,5 +115,8 @@ Each invocation creates or appends to `data/outcomes/{num}_{company_slug}_{role_
 **Eligibility is the `output/` boundary, not which flag resolved the path.** A PDF is a cleanup candidate whenever it resolves *inside* `output/` — whether `outcome.mjs` auto-detected it from the tracker's PDF column, from `data/pdf-index.tsv`, or the user pointed at it explicitly with `--cv`. An explicit `--cv` pointing anywhere *outside* `output/` (e.g. a path in the user's home directory) is never touched — `--cv` accepts any path, so without that boundary the blast radius would stop being "the output directory" and become "wherever the user pointed." The `cv.md` fallback (no PDF resolved at all) is likewise never eligible.
 
 The containment check itself uses `path.relative()` plus Node's own `path.isAbsolute()` (platform-independent — works the same on POSIX and Windows separators, including Windows drive-absolute and UNC paths) rather than a hand-rolled string-prefix comparison, and it is applied separately to **both** the PDF and its manifest-sourced HTML companion. `data/pdf-index.tsv` is host-writable data, not a trusted boundary in itself — a malformed or manipulated `html` column is never treated as inside `output/` just because its paired PDF is; each path is checked independently before either can become a deletion candidate.
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

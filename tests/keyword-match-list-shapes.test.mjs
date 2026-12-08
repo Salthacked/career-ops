@@ -71,6 +71,7 @@ check('every separator shape in the report splits into its keywords', () => {
   }
 });
 
+<<<<<<< HEAD
 check('markdown backtick wrappers are stripped from keyword edges only', () => {
   const wrapped = block('- `Python`, ``Kubernetes``, ```CI/CD```');
   assert.deepEqual(extractKeywords(wrapped), ['Python', 'Kubernetes', 'CI/CD']);
@@ -87,6 +88,8 @@ check('markdown backtick wrappers are stripped from keyword edges only', () => {
   assert.deepEqual(extractKeywords(interior), ['stack `node` and `bun` runtimes']);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 check('a fenced keyword block is content, and its delimiters are not keywords', () => {
   // The biggest single shape in the report: 186 of 503 sections. A fence that
   // leaked its delimiter produced a keyword no CV can ever contain.
@@ -106,6 +109,7 @@ check('a fenced keyword block is content, and its delimiters are not keywords', 
   // next heading and the keywords after the opener are still read — exactly what
   // this did before the fix.
   const unclosed = '## Keywords extracted\n\n```\nSQL, Tableau\n\n## Verdict\n\nstrong fit\n';
+<<<<<<< HEAD
   assert.deepEqual(extractKeywords(unclosed), ['SQL', 'Tableau']);
 
   // An unclosed fence opener with a language label is still a fence delimiter,
@@ -117,6 +121,9 @@ check('a fenced keyword block is content, and its delimiters are not keywords', 
   // A same-line fenced wrapper without a bullet is content, not a fence opener.
   const sameLineWrapped = '## Keywords extracted\n\n```CI/CD```\n\n## Next\n';
   assert.deepEqual(extractKeywords(sameLineWrapped), ['CI/CD']);
+=======
+  assert.deepEqual(extractKeywords(unclosed), ['```', 'SQL', 'Tableau']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 check('a thematic break inside a fenced list is skipped too', () => {
@@ -138,7 +145,11 @@ check('a shorter run of the same fence character does not close the fence', () =
   // keyword list. The discriminating marker is the "## " line below: inside the
   // fence it is content, outside it would end the section.
   const quoted = '## Keywords extracted\n\n````\nSQL\n```\n## not a heading\n````\n\n## Next\n';
+<<<<<<< HEAD
   assert.deepEqual(extractKeywords(quoted), ['SQL', '## not a heading']);
+=======
+  assert.deepEqual(extractKeywords(quoted), ['SQL', '```', '## not a heading']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // A longer closer still closes it, which is the CommonMark direction.
   const longer = '## Keywords extracted\n\n```\nSQL, Tableau\n`````\n\n## Next\n';
@@ -161,7 +172,11 @@ check('fence indentation decides what a delimiter is', () => {
   // length rule ACCEPTS it and indentation is the only thing that can reject it
   // — which is what makes this case isolate the indent bug.
   const indentedNoClose = `## Keywords extracted\n\n${B}\nSQL\n    ${B4}\n## not a heading\n${B}\n\n## Next\n`;
+<<<<<<< HEAD
   assert.deepEqual(extractKeywords(indentedNoClose), ['SQL', '## not a heading']);
+=======
+  assert.deepEqual(extractKeywords(indentedNoClose), ['SQL', B4, '## not a heading']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // The other half, and the reason this needed more than a one-line change: an
   // indented code block's own closer is indented too. Reading those delimiters

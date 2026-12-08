@@ -92,7 +92,11 @@ try {
 
   parserRuns = 0;
   const auditRows = await auditCompanies([explicit], { providers: reg, httpCtx });
+<<<<<<< HEAD
   if (parserRuns === 0 && auditRows.length === 1 && auditRows[0].verdict === 'ok' && /does not run/.test(auditRows[0].detail || '')) {
+=======
+  if (parserRuns === 0 && auditRows.length === 1 && auditRows[0].provider !== 'local-parser') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     pass('audit-portals does not execute an explicit local-parser entry');
   } else {
     fail(`audit-portals ran the local parser ${parserRuns} time(s): ${JSON.stringify(auditRows)}`);

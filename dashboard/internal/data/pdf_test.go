@@ -158,6 +158,7 @@ func TestResolvePDFsDoesNotMatchCompanyPrefix(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 func TestResolvePDFsSkipsOverflowDrafts(t *testing.T) {
 	// A render over its page budget leaves only a sibling .overflow.pdf draft
 	// (#6377), written after any deliverable, so newest-first would otherwise
@@ -178,6 +179,8 @@ func TestResolvePDFsSkipsOverflowDrafts(t *testing.T) {
 	}
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 func TestResolvePDFsNoMatch(t *testing.T) {
 	root := t.TempDir()
 	writeFixture(t, root, "output/cv-jane-doe-acme-2026-06-05.pdf", "pdf")

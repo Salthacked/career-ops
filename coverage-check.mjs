@@ -1,10 +1,16 @@
 #!/usr/bin/env node
 // coverage-check.mjs — when the user brings in a posting the scanners did not
 // surface, say WHY, and propose the one change that would have caught it.
+<<<<<<< HEAD
 // Zero-network: it reads portals.yml, data/scan-history.tsv, data/pipeline.md,
 // the tracker and the reverse-sweep company lists cached under
 // data/cache/ats-companies/, and loads the provider modules only to run their
 // offline detect().
+=======
+// Zero-network: it reads portals.yml, data/scan-history.tsv, data/pipeline.md
+// and the reverse-sweep company lists cached under data/cache/ats-companies/,
+// and loads the provider modules only to run their offline detect().
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // It proposes, never edits portals.yml. The verdict is a closed set (GAPS), so
 // data/coverage-misses.tsv can be counted later to see which channel keeps
@@ -15,17 +21,27 @@ import { appendFileSync, existsSync, readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
+<<<<<<< HEAD
 import { buildLocationFilter, extractPipelineCompanyRole, seenJobKey, APPLICATIONS_PATH, PORTALS_PATH, SCAN_HISTORY_PATH, PIPELINE_PATH } from './scan.mjs';
 import { buildTitleFilter } from './title-keywords.mjs';
 import { loadProviders, resolveProvider } from './providers/_registry.mjs';
 import { mergeProviderPlugins } from './plugins/_engine.mjs';
 import { parseTrackerRow, resolveColumns } from './tracker-parse.mjs';
+=======
+import { buildLocationFilter, normalizeUrlForDedup, PORTALS_PATH, SCAN_HISTORY_PATH, PIPELINE_PATH } from './scan.mjs';
+import { buildTitleFilter } from './title-keywords.mjs';
+import { loadProviders, resolveProvider } from './providers/_registry.mjs';
+import { mergeProviderPlugins } from './plugins/_engine.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { normalizeCompany } from './tracker-utils.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+<<<<<<< HEAD
 import { scanHistoryDataLines } from './lib/scan-history-columns.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CODE_ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
@@ -64,11 +80,15 @@ export function atsFromUrl(url) {
   const decode = (segment) => { try { return decodeURIComponent(segment); } catch { return segment; } };
   const seg = u.pathname.split('/').filter(Boolean).map(decode);
   if (/(^|\.)greenhouse\.io$/.test(host)) {
+<<<<<<< HEAD
     if (seg[0] === 'v1' && seg[1] === 'boards' && seg[2]) return { ats: 'greenhouse', slug: seg[2].toLowerCase(), host };
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (seg[0] && !['embed', 'v1'].includes(seg[0])) return { ats: 'greenhouse', slug: seg[0].toLowerCase(), host };
     const forParam = u.searchParams.get('for');
     if (forParam) return { ats: 'greenhouse', slug: forParam.toLowerCase(), host };
   }
+<<<<<<< HEAD
   if (/^api\.(?:eu\.)?lever\.co$/.test(host)) {
     if (seg[0] === 'v0' && seg[1] === 'postings' && seg[2]) return { ats: 'lever', slug: seg[2].toLowerCase(), host };
   } else if (/(^|\.)lever\.co$/.test(host) && seg[0]) {
@@ -105,6 +125,17 @@ export function atsFromUrl(url) {
     if (seg[at]?.toLowerCase() === 'recruiting' && seg[at + 1] && seg[at + 2]) {
       return { ats: 'workday', slug: `${seg[at + 1]}|${wds[1]}|${seg[at + 2]}`.toLowerCase(), host, workdayHost: 'site' };
     }
+=======
+  if (/(^|\.)lever\.co$/.test(host) && seg[0]) return { ats: 'lever', slug: seg[0].toLowerCase(), host };
+  if (host === 'jobs.ashbyhq.com' && seg[0]) return { ats: 'ashby', slug: seg[0].toLowerCase(), host };
+  if (host === 'apply.workable.com' && seg[0]) return { ats: 'workable', slug: seg[0].toLowerCase(), host };
+  const wd = host.match(/^([^.]+)\.(wd\d+)\.myworkdayjobs\.com$/);
+  if (wd) {
+    // /{locale}/{site}/job/... or /{site}/job/...: the site is the segment before "job".
+    const jobIdx = seg.indexOf('job');
+    const site = (jobIdx > 0 ? seg[jobIdx - 1] : seg.find(s => !/^[a-z]{2}-[A-Z]{2}$/.test(s))) || '';
+    return { ats: 'workday', slug: `${wd[1]}|${wd[2]}|${site}`.toLowerCase(), host };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   const ic = host.match(/^(?:careers-)?([^.]+)\.icims\.com$/);
   if (ic) return { ats: 'icims', slug: ic[1].toLowerCase(), host };
@@ -113,7 +144,11 @@ export function atsFromUrl(url) {
   return { ats: null, host };
 }
 
+<<<<<<< HEAD
 export function careersUrlFor({ ats, slug, workdayHost }) {
+=======
+export function careersUrlFor({ ats, slug }) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!slug) return null;
   switch (ats) {
     case 'greenhouse': return `https://job-boards.greenhouse.io/${slug}`;
@@ -123,7 +158,10 @@ export function careersUrlFor({ ats, slug, workdayHost }) {
     case 'icims': return `https://careers-${slug}.icims.com/jobs`;
     case 'workday': {
       const [tenant, wd, site] = slug.split('|');
+<<<<<<< HEAD
       if (workdayHost === 'site') return `https://${wd}.myworkdaysite.com/recruiting/${tenant}/${site}`;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       return `https://${tenant}.${wd}.myworkdayjobs.com/${site}`;
     }
     default: return null;
@@ -147,6 +185,7 @@ export function findTrackedEntry(entries, { ats, slug, company }) {
     || null;
 }
 
+<<<<<<< HEAD
 const hostOf = (url) => {
   try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; }
 };
@@ -243,6 +282,12 @@ export function entryTitleFilter(entry, globalFilter) {
  * @param {{config: any, entries: any[], providers: Map<string, any>, history: Map<string, string[]>,
  *          historyCompanies: Map<string, Set<string>>, pipelineText: string, trackerText?: string,
  *          datasets: Map<string, Set<string>>}} ctx
+=======
+/**
+ * @param {{url: string, company: string, title: string, location?: string}} posting
+ * @param {{config: any, entries: any[], providers: Map<string, any>, history: Map<string, string[]>,
+ *          historyCompanies: Map<string, Set<string>>, pipelineText: string, datasets: Map<string, Set<string>>}} ctx
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 export function diagnose(posting, ctx) {
   const { url, company, title, location } = posting;
@@ -251,7 +296,11 @@ export function diagnose(posting, ctx) {
   const locationOk = location ? buildLocationFilter(ctx.config.location_filter)(location, url, title) : null;
   const target = atsFromUrl(url);
 
+<<<<<<< HEAD
   const seen = ctx.history.get(seenJobKey(url));
+=======
+  const seen = ctx.history.get(normalizeUrlForDedup(url));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (seen) {
     const [, firstSeen, portal, , , status] = seen;
     evidence.push(`scan-history: ${status} on ${firstSeen} via ${portal}`);
@@ -291,6 +340,7 @@ export function diagnose(posting, ctx) {
         evidence.push(resolved?.error || `no provider detects ${entry.careers_url || entry.name}`
           + (entry.scan_method === 'websearch' ? ' (scan_method: websearch, so only a WebSearch pass covers it)' : ''));
         const better = careersUrlFor(target);
+<<<<<<< HEAD
         if (better) {
           return { gap: 'tracked-no-provider', evidence, fix: `point "${entry.name}".careers_url at ${better} (the posting lives on ${target.ats})` };
         }
@@ -304,10 +354,16 @@ export function diagnose(posting, ctx) {
           fix: site.provider
             ? `point "${entry.name}".careers_url at its careers page on ${target.host}: provider ${site.provider} looks like it reads that site`
             : `${site.lead}none zero-token: no provider reads this site; WebSearch only`,
+=======
+        return {
+          gap: 'tracked-no-provider', evidence,
+          fix: better ? `point "${entry.name}".careers_url at ${better} (the posting lives on ${target.ats})` : 'none zero-token: no provider reads this site; WebSearch only',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         };
       }
       evidence.push(`no provider for the portals.yml entry, but scanned as ${scanners.join(', ')}`);
     }
+<<<<<<< HEAD
     // The scanner judges this entry's postings by its own title_filter when it
     // has one, so a miss (or a pass) under the global filter says nothing here.
     const ownFilter = entryTitleFilter(entry, ctx.config.title_filter);
@@ -320,6 +376,9 @@ export function diagnose(posting, ctx) {
           : `title keyword: no title_filter keyword matches "${title}"`,
       };
     }
+=======
+    if (!titleOk(title)) return { gap: 'tracked-title-filter', evidence, fix: `title keyword: no title_filter keyword matches "${title}"` };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (locationOk === false) return { gap: 'tracked-location-filter', evidence, fix: `location: location_filter drops "${location}"` };
     // An enabled provider plugin that cannot run (missing key, failed
     // integrity check) resolves to a stub: the scanner never reads this board.
@@ -352,6 +411,7 @@ export function diagnose(posting, ctx) {
   const caveat = locationOk === false ? ' (location_filter would still drop this posting)' : '';
   const careersUrl = careersUrlFor(target);
   if (!careersUrl) {
+<<<<<<< HEAD
     const site = siteVerdict(posting, target, ctx);
     const unknownSlugEvidence = target.ats === 'workable'
       ? 'workable share link, account slug not in URL'
@@ -361,6 +421,12 @@ export function diagnose(posting, ctx) {
     return {
       gap: 'untracked-unsupported-ats', evidence,
       fix: `${site.lead}add "${company}" with its careers page; if no provider resolves it, scan_method: websearch${caveat}`,
+=======
+    evidence.push(target.ats ? `${target.ats} posting on a custom domain, board token unknown` : `no provider reads ${target.host || 'this URL'}`);
+    return {
+      gap: 'untracked-unsupported-ats', evidence,
+      fix: `add "${company}" with its careers page; if no provider resolves it, scan_method: websearch${caveat}`,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     };
   }
   const resolves = resolveProvider({ name: company, careers_url: careersUrl }, ctx.providers);
@@ -377,18 +443,29 @@ export function loadContext() {
   const history = new Map();
   const historyCompanies = new Map();
   if (existsSync(SCAN_HISTORY_PATH)) {
+<<<<<<< HEAD
     for (const line of scanHistoryDataLines(readFileSync(SCAN_HISTORY_PATH, 'utf8'))) {
       const row = line.split('\t');
       if (!row[0]) continue;
       history.set(seenJobKey(row[0]), row);
+=======
+    for (const line of readFileSync(SCAN_HISTORY_PATH, 'utf8').split('\n').slice(1)) {
+      const row = line.split('\t');
+      if (!row[0]) continue;
+      history.set(normalizeUrlForDedup(row[0]), row);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const key = companyKey(row[4]);
       if (key) (historyCompanies.get(key) || historyCompanies.set(key, new Set()).get(key)).add(row[2]);
     }
   }
   const datasets = loadDatasets(DATASET_DIR);
   const pipelineText = existsSync(PIPELINE_PATH) ? readFileSync(PIPELINE_PATH, 'utf8') : '';
+<<<<<<< HEAD
   const trackerText = existsSync(APPLICATIONS_PATH) ? readFileSync(APPLICATIONS_PATH, 'utf8') : '';
   return { config, entries, history, historyCompanies, datasets, pipelineText, trackerText };
+=======
+  return { config, entries, history, historyCompanies, datasets, pipelineText };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // The reverse sweep's company lists are optional evidence: a file truncated
@@ -410,10 +487,17 @@ const clean = (s) => String(s ?? '').replace(/[\t\r\n]+/g, ' ').trim();
 
 export function appendMiss(file, posting, result, note, date) {
   const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
+<<<<<<< HEAD
   const key = seenJobKey(posting.url);
   const logged = existing.split('\n').slice(1).some(l => {
     const url = l.split('\t')[1];
     return Boolean(url) && seenJobKey(url) === key;
+=======
+  const key = normalizeUrlForDedup(posting.url);
+  const logged = existing.split('\n').slice(1).some(l => {
+    const url = l.split('\t')[1];
+    return Boolean(url) && normalizeUrlForDedup(url) === key;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   if (logged) return false;
   const row = [date, posting.url, posting.company, posting.title, result.gap, result.fix, note].map(clean).join('\t');

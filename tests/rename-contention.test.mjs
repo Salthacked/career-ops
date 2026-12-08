@@ -10,6 +10,7 @@
 // way, which is why this never reproduces on Linux/macOS CI. Measured on
 // Windows 11 / Node v24.18.0: `node test-all.mjs` failed 1-2 tests per run,
 <<<<<<< HEAD
+<<<<<<< HEAD
 // non-deterministically, in tracker-writer-lock-tests.mjs (now
 // tests/tracker-writer-lock.test.mjs) and set-status-tests.mjs (now
 // tests/set-status.test.mjs). Both suites pass in isolation; only the full run
@@ -17,6 +18,11 @@
 // non-deterministically, in tracker-writer-lock-tests.mjs and
 // set-status-tests.mjs. Both suites pass in isolation; only the full run
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// non-deterministically, in tracker-writer-lock-tests.mjs (now
+// tests/tracker-writer-lock.test.mjs) and set-status-tests.mjs (now
+// tests/set-status.test.mjs). Both suites pass in isolation; only the full run
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // manufactures enough concurrent readers to lose the race.
 //
 // The holder is usually not another writer of ours (the tracker lock serializes

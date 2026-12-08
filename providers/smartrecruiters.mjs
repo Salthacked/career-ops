@@ -17,6 +17,7 @@
 // Detail enrichment answers "what does this job say", not "is this endpoint
 // alive" — it is skipped entirely while verify-portals is probing, and runs
 // in small batches so a 400-posting board cannot hammer the shared API host.
+<<<<<<< HEAD
 //
 // The walk reads 100 postings a page and stops at 50 pages (5,000 postings).
 // A board past that is reported as cut short, on stderr and in the canonical
@@ -32,11 +33,18 @@ import { departmentTeamFields } from './_department-team.mjs';
 import { htmlToText } from './_html-to-text.mjs';
 import { coerceId } from './_ids.mjs';
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
+=======
+
+import { intInRange } from './_config-utils.mjs';
+import { htmlToText } from './_html-to-text.mjs';
+import { coerceId } from './_ids.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 
 const ALLOWED_SMARTRECRUITERS_HOSTS = new Set(['api.smartrecruiters.com']);
 const SR_CAREERS_HOSTS = new Set(['careers.smartrecruiters.com', 'jobs.smartrecruiters.com']);
 const SR_PAGE_SIZE = 100;
+<<<<<<< HEAD
 const SR_MAX_PAGES = 50;  // default cap (5000 postings @ 100/page) when the entry sets no max_pages
 // Upper bound an entry may opt in to with `max_pages` (30,000 postings). Bosch
 // alone listed 5,104 on 2026-11-10, past the default, and one board listed
@@ -71,6 +79,10 @@ function toEpochMs(value) {
   const parsed = Date.parse(value);
   return Number.isNaN(parsed) ? undefined : parsed;
 }
+=======
+const SR_MAX_PAGES = 50;  // safety cap (5000 postings @ 100/page)
+const SR_DETAIL_BATCH = 5;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * @param {any} entry
@@ -151,6 +163,7 @@ function buildPostingsUrl(slug, offset = 0) {
 }
 
 function buildPostingDetailUrl(slug, id) {
+<<<<<<< HEAD
   const seg = safeEncodeURIComponent(id);
   if (seg === null) return null;
   return `https://api.smartrecruiters.com/v1/companies/${slug}/postings/${seg}`;
@@ -171,6 +184,9 @@ export function smartRecruitersListingIdentity(slug, id) {
   const clean = (v) => typeof v === 'string' && v !== '' && v === v.trim() && !/[\u0000-\u001f\u007f]/u.test(v);
   if (!clean(slug) || !clean(id)) return undefined;
   return { ats_provider: 'smartrecruiters', board_slug: /** @type {string} */ (slug), posting_id: /** @type {string} */ (id) };
+=======
+  return `https://api.smartrecruiters.com/v1/companies/${slug}/postings/${encodeURIComponent(id)}`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 function resolveApiUrl(entry) {
@@ -197,7 +213,15 @@ export default {
     const ctxCap = Number.isInteger(ctx?.maxPages) && ctx.maxPages > 0 ? ctx.maxPages : Infinity;
     const pageLimit = Math.min(entryMaxPages, ctxCap);
 
+    // Honor the ctx.maxPages pagination hint (the portal health probe passes 1);
+    // a real sweep keeps the SR_MAX_PAGES safety cap.
+    const pageLimit = Math.min(
+      SR_MAX_PAGES,
+      Number.isInteger(ctx?.maxPages) && ctx.maxPages > 0 ? ctx.maxPages : Infinity,
+    );
+
     const all = [];
+<<<<<<< HEAD
     let total = null; // the API's totalFound, when it reports one
     let ended = false; // a short or empty page ended the walk before the cap
     for (let page = 0; page < pageLimit; page++) {
@@ -225,6 +249,17 @@ export default {
         : `max_pages is already at the ${SR_HARD_MAX_PAGES}-page ceiling`;
       console.error(`⚠️  smartrecruiters: ${entry.name} truncated at max_pages=${pageLimit} (${counts}) — ${advice}`);
     }
+=======
+    for (let page = 0; page < pageLimit; page++) {
+      const apiUrl = buildPostingsUrl(slug, page * SR_PAGE_SIZE);
+      assertSmartRecruitersUrl(apiUrl);
+      const json = await ctx.fetchJson(apiUrl, { redirect: 'error' });
+      const parsed = parseSmartRecruitersResponse(json, entry.name, slug);
+      all.push(...parsed);
+      // A dropped malformed ID must not hide postings on subsequent pages.
+      if (!Array.isArray(json?.content) || json.content.length < SR_PAGE_SIZE) break;
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     // Detail enrichment answers "what does this job say", not "is this
     // endpoint alive" — skip it entirely while probing so it never spends
@@ -238,7 +273,10 @@ export default {
         await Promise.all(batch.map(async (job) => {
           try {
             const detailUrl = buildPostingDetailUrl(slug, job.id);
+<<<<<<< HEAD
             if (!detailUrl) return;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
             assertSmartRecruitersUrl(detailUrl);
             const detail = await ctx.fetchJson(detailUrl, { redirect: 'error' });
             const description = extractDescription(detail);
@@ -250,6 +288,7 @@ export default {
       }
     }
 
+<<<<<<< HEAD
     // The raw posting id drove the detail calls above and stays out of the
     // pipeline's Job rows (vdab strips its id the same way). The payload's own
     // string id survives only as the posting half of the ATS-native identity
@@ -266,6 +305,12 @@ export default {
       /** @type {any} */ (jobs).truncated = { reason: 'page-cap', fetched: jobs.length, ...(total === null ? {} : { total }) };
     }
     return jobs;
+=======
+    // The numeric posting id drove the detail calls above; it is internal
+    // plumbing and must not leak into the pipeline's Job rows (vdab strips
+    // its id the same way).
+    return all.map(({ id, ...job }) => job);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 };
 
@@ -274,7 +319,11 @@ export default {
  *
  * SmartRecruiters returns:
  *   { content: [{ id, name, ref, refNumber, language: { code },
+<<<<<<< HEAD
  *                 location: { fullLocation?, city?, region?, country?, remote?, hybrid? } }] }
+=======
+ *                 location: { fullLocation?, city?, region?, country?, remote? } }] }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * - requisitionId: `refNumber`, the employer's requisition id. It is stable
  *   across re-releases of one requisition (each re-release gets a new posting
@@ -300,17 +349,24 @@ export default {
  *   SmartRecruiters resolves the page by id alone, so the trailing title slug is
  *   cosmetic. If `ref` is missing or untrusted, synthesise the same shape from
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   the configured company slug + posting id. The display name is only a
  *   fallback for callers that do not supply a company slug.
  *   A posting that needs the fallback and has an unencodable ID (a lone
  *   surrogate) is omitted, so the result can be shorter than `content`.
+<<<<<<< HEAD
 =======
  *   the company slug + posting id.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * @param {any} json
  * @param {string} companyName
  * @param {string} [companySlug] Already-escaped URL.pathname segment from resolveSlug.
+<<<<<<< HEAD
  * @returns {Array<{title: string, url: string, company: string, location: string, id?: string, postingId?: string, requisitionId?: string, language?: string, workplaceType?: 'remote' | 'hybrid' | 'onsite'}>}
  */
 export function parseSmartRecruitersResponse(json, companyName, companySlug) {
@@ -324,6 +380,14 @@ export function parseSmartRecruitersResponse(json, companyName, companySlug) {
   }
   return items.flatMap(j => {
     if (!j || typeof j !== 'object') return [];
+=======
+ * @returns {Array<{title: string, url: string, company: string, location: string, id?: string, requisitionId?: string, language?: string}>}
+ */
+export function parseSmartRecruitersResponse(json, companyName, companySlug) {
+  const items = json?.content;
+  if (!Array.isArray(items)) return [];
+  return items.flatMap(j => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const loc = j.location || {};
     const fullLocation = String(loc.fullLocation || '').split(',').map((part) => part.trim()).filter(Boolean).join(', ')
       || [loc.city, loc.region, loc.country].map((v) => (typeof v === 'string' ? v.trim() : '')).filter(Boolean).join(', ');
@@ -372,11 +436,15 @@ export function parseSmartRecruitersResponse(json, companyName, companySlug) {
     }
     if (!url && j.id) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const fallbackSlug = companySlug || (companyName || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       if (fallbackSlug) {
         const encodedId = safeEncodeURIComponent(j.id);
         if (encodedId === null) return [];
         url = `https://jobs.smartrecruiters.com/${fallbackSlug}/${encodedId}${slugified ? `-${slugified}` : ''}`;
+<<<<<<< HEAD
 =======
       const companySlug = (companyName || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       if (companySlug) {
@@ -411,6 +479,20 @@ export function parseSmartRecruitersResponse(json, companyName, companySlug) {
       // "internship" (BoschGroup, 2026-11-22: 18 of the first 100), so that
       // level decides, as Workable's experience level does.
       ...employmentTypeField(j.experienceLevel?.id === 'internship' ? 'Internship' : j.typeOfEmployment?.label),
+=======
+      }
+    }
+    const requisitionId = coerceId(j.refNumber);
+    const language = coerceId(j.language?.code);
+    return [{
+      title: j.name || '',
+      url,
+      location,
+      company: companyName,
+      id: typeof j.id === 'string' || typeof j.id === 'number' ? String(j.id) : undefined,
+      ...(requisitionId ? { requisitionId } : {}),
+      ...(language ? { language } : {}),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }];
   });
 }

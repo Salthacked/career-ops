@@ -74,6 +74,7 @@ export function countryNameFromIso(code) {
   if (/^[A-Z]{3}$/.test(c)) return Object.hasOwn(ALPHA3_TO_ALPHA2, c) ? countryName(ALPHA3_TO_ALPHA2[c]) : '';
   return countryName(c);
 }
+<<<<<<< HEAD
 
 /** Opt-in conditional workplace geography. Missing evidence stays out of Inbox.
  * This is a deterministic admission gate, not a claim that employment/visa or
@@ -644,3 +645,5 @@ export function buildWorkplacePolicy(policy) {
     return fail(loc ? 'remote_eligibility_unconfirmed' : 'location_unknown');
   };
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

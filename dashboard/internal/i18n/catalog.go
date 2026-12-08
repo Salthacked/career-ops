@@ -18,6 +18,7 @@ type Catalog struct {
 
 	// Tabs & filters
 <<<<<<< HEAD
+<<<<<<< HEAD
 	TabAll         string
 	TabEvaluated   string
 	TabSpeculative string
@@ -49,6 +50,22 @@ type Catalog struct {
 	ColFit      string
 	ColApplied  string
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	TabAll        string
+	TabEvaluated  string
+	TabApplied    string
+	TabInterview  string
+	TabResponded  string
+	TabAssessment string
+	TabTop        string
+	TabSkip       string
+	TabRejected   string
+	TabDiscarded  string
+
+	// Table column headers
+	ColFit      string
+	ColDate     string
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	ColCompany  string
 	ColRole     string
 	ColStatus   string
@@ -120,6 +137,7 @@ type Catalog struct {
 
 	// Status display names
 <<<<<<< HEAD
+<<<<<<< HEAD
 	StatusEvaluated   string
 	StatusSpeculative string
 	StatusApplied     string
@@ -143,6 +161,18 @@ type Catalog struct {
 	StatusSkip      string
 	StatusHired     string
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	StatusEvaluated  string
+	StatusApplied    string
+	StatusResponded  string
+	StatusAssessment string
+	StatusInterview  string
+	StatusOffer      string
+	StatusRejected   string
+	StatusDiscarded  string
+	StatusSkip       string
+	StatusHired      string
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 	// Additional UI strings
 	NoData        string
@@ -217,6 +247,9 @@ type Catalog struct {
 	SortPay      string
 	SortLast     string
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	SortPosted   string
 	ViewGrouped  string
 	ViewFlat     string
@@ -304,10 +337,15 @@ func (c *Catalog) SortModeLabel(mode string) string {
 	case "last":
 		return c.SortLast
 <<<<<<< HEAD
+<<<<<<< HEAD
 	case "posted":
 		return c.SortPosted
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	case "posted":
+		return c.SortPosted
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	default:
 		return mode
 	}
@@ -327,12 +365,17 @@ func (c *Catalog) ViewModeLabel(mode string) string {
 
 // StatusLabel returns the localized display label for a canonical status ID
 <<<<<<< HEAD
+<<<<<<< HEAD
 // (interview, offer, hired, responded, assessment, applied, evaluated, skip,
 // rejected, discarded).
 =======
 // (interview, offer, hired, responded, applied, evaluated, skip, rejected,
 // discarded).
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// (interview, offer, hired, responded, assessment, applied, evaluated, skip,
+// rejected, discarded).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 func (c *Catalog) StatusLabel(norm string) string {
 	switch strings.ToLower(strings.TrimSpace(norm)) {
 	case "interview":
@@ -344,10 +387,15 @@ func (c *Catalog) StatusLabel(norm string) string {
 	case "responded":
 		return c.StatusResponded
 <<<<<<< HEAD
+<<<<<<< HEAD
 	case "assessment":
 		return c.StatusAssessment
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	case "assessment":
+		return c.StatusAssessment
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	case "applied":
 		return c.StatusApplied
 	case "evaluated":
@@ -374,6 +422,9 @@ func (c *Catalog) StatusLabel(norm string) string {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // WorkModeLabel returns the localized display label for a derived work mode
 // ("Remote", "RemoteFlex", "Hybrid", "Full").
 func (c *Catalog) WorkModeLabel(mode string) string {
@@ -391,8 +442,11 @@ func (c *Catalog) WorkModeLabel(mode string) string {
 	}
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // NowFunc allows injecting a mock clock for testing.
 var NowFunc = time.Now
 
@@ -452,6 +506,7 @@ var En = Catalog{
 
 	// Tabs & filters
 <<<<<<< HEAD
+<<<<<<< HEAD
 	TabAll:         "ALL",
 	TabEvaluated:   "EVALUATED",
 	TabSpeculative: "SPEC",
@@ -483,6 +538,22 @@ var En = Catalog{
 	ColFit:      "FIT",
 	ColApplied:  "APPLIED",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	TabAll:        "ALL",
+	TabEvaluated:  "EVALUATED",
+	TabApplied:    "APPLIED",
+	TabInterview:  "INTERVIEW",
+	TabResponded:  "RESPONDED",
+	TabAssessment: "ASSESSMENT",
+	TabTop:        "TOP ≥4",
+	TabSkip:       "SKIP",
+	TabRejected:   "REJECTED",
+	TabDiscarded:  "DISCARDED",
+
+	// Table column headers
+	ColFit:      "FIT",
+	ColDate:     "DATE",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	ColCompany:  "COMPANY",
 	ColRole:     "ROLE",
 	ColStatus:   "STATUS",
@@ -501,6 +572,7 @@ var En = Catalog{
 	// Work modes
 	ModeRemote:     "Remote",
 <<<<<<< HEAD
+<<<<<<< HEAD
 	ModeRemoteFlex: "Remote (flex)",
 	ModeHybrid:     "Hybrid",
 	ModeFull:       "On-site",
@@ -510,13 +582,20 @@ var En = Catalog{
 	ProgressSummary: "%d tracked | %s avg score",
 =======
 	ModeRemoteFlex: "RemoteFlex",
+=======
+	ModeRemoteFlex: "Remote (flex)",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	ModeHybrid:     "Hybrid",
-	ModeFull:       "Full",
+	ModeFull:       "On-site",
 
 	// Progress screen
 	ProgressTitle:   "SEARCH PROGRESS",
+<<<<<<< HEAD
 	ProgressSummary: "%d evaluated | %.1f avg score",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	ProgressSummary: "%d tracked | %.1f avg score",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	FunnelTitle:     "Pipeline Funnel",
 	ScoresTitle:     "Score Distribution",
 	RatesTitle:      "Conversion Rates",
@@ -564,6 +643,7 @@ var En = Catalog{
 
 	// Status display names
 <<<<<<< HEAD
+<<<<<<< HEAD
 	StatusEvaluated:   "Evaluated",
 	StatusSpeculative: "Speculative",
 	StatusApplied:     "Applied",
@@ -587,6 +667,18 @@ var En = Catalog{
 	StatusSkip:      "SKIP",
 	StatusHired:     "Hired",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	StatusEvaluated:  "Evaluated",
+	StatusApplied:    "Applied",
+	StatusResponded:  "Responded",
+	StatusAssessment: "Assessment",
+	StatusInterview:  "Interview",
+	StatusOffer:      "Offer",
+	StatusRejected:   "Rejected",
+	StatusDiscarded:  "Discarded",
+	StatusSkip:       "SKIP",
+	StatusHired:      "Hired",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 	// Additional UI strings
 	NoData:        "No data",
@@ -661,6 +753,9 @@ var En = Catalog{
 	SortPay:      "pay",
 	SortLast:     "last",
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	SortPosted:   "posted",
 	ViewGrouped:  "grouped",
 	ViewFlat:     "flat",
@@ -735,6 +830,7 @@ var Tr = Catalog{
 
 	// Tabs & filters
 <<<<<<< HEAD
+<<<<<<< HEAD
 	TabAll:         "TÜMÜ",
 	TabEvaluated:   "DEĞERLENDİRİLDİ",
 	TabSpeculative: "SPEKÜLATİF",
@@ -766,6 +862,22 @@ var Tr = Catalog{
 	ColFit:      "UYUM",
 	ColApplied:  "TARİH",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	TabAll:        "TÜMÜ",
+	TabEvaluated:  "DEĞERLENDİRİLDİ",
+	TabApplied:    "BAŞVURULDU",
+	TabInterview:  "MÜLAKAT",
+	TabResponded:  "YANIT VERİLDİ",
+	TabAssessment: "DEĞERLENDİRME",
+	TabTop:        "EN İYİ ≥4",
+	TabSkip:       "UYGUN DEĞİL",
+	TabRejected:   "REDDEDİLDİ",
+	TabDiscarded:  "İPTAL",
+
+	// Table column headers
+	ColFit:      "UYUM",
+	ColDate:     "TARİH",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	ColCompany:  "ŞİRKET",
 	ColRole:     "POZİSYON",
 	ColStatus:   "DURUM",
@@ -790,10 +902,14 @@ var Tr = Catalog{
 	// Progress screen
 	ProgressTitle:   "TAKİP İLERLEMESİ",
 <<<<<<< HEAD
+<<<<<<< HEAD
 	ProgressSummary: "%d takipte | %s ort. puan",
 =======
 	ProgressSummary: "%d değerlendirildi | %.1f ort. puan",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	ProgressSummary: "%d takipte | %.1f ort. puan",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	FunnelTitle:     "Pipeline Hunisi",
 	ScoresTitle:     "Puan Dağılımı",
 	RatesTitle:      "Dönüşüm Oranları",
@@ -841,6 +957,7 @@ var Tr = Catalog{
 
 	// Status display names
 <<<<<<< HEAD
+<<<<<<< HEAD
 	StatusEvaluated:   "Değerlendirildi",
 	StatusSpeculative: "Spekülatif",
 	StatusApplied:     "Başvuruldu",
@@ -864,6 +981,18 @@ var Tr = Catalog{
 	StatusSkip:      "Uygun Değil",
 	StatusHired:     "İşe Alındı",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	StatusEvaluated:  "Değerlendirildi",
+	StatusApplied:    "Başvuruldu",
+	StatusResponded:  "Yanıt Verildi",
+	StatusAssessment: "Değerlendirme",
+	StatusInterview:  "Mülakat",
+	StatusOffer:      "Teklif",
+	StatusRejected:   "Reddedildi",
+	StatusDiscarded:  "İptal Edildi",
+	StatusSkip:       "Uygun Değil",
+	StatusHired:      "İşe Alındı",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 	// Additional UI strings
 	NoData:        "Veri yok",
@@ -938,6 +1067,9 @@ var Tr = Catalog{
 	SortPay:      "ücret",
 	SortLast:     "son",
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	SortPosted:   "yayın",
 	ViewGrouped:  "gruplu",
 	ViewFlat:     "düz",
@@ -1012,6 +1144,7 @@ var Es = Catalog{
 
 	// Tabs & filters
 <<<<<<< HEAD
+<<<<<<< HEAD
 	TabAll:         "TODAS",
 	TabEvaluated:   "EVALUADAS",
 	TabSpeculative: "ESPECULATIVAS",
@@ -1043,6 +1176,22 @@ var Es = Catalog{
 	ColFit:      "AJUSTE",
 	ColApplied:  "APLICADA",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	TabAll:        "TODAS",
+	TabEvaluated:  "EVALUADAS",
+	TabApplied:    "APLICADAS",
+	TabInterview:  "ENTREVISTA",
+	TabResponded:  "RESPONDIDAS",
+	TabAssessment: "PRUEBA",
+	TabTop:        "TOP ≥4",
+	TabSkip:       "OMITIR",
+	TabRejected:   "RECHAZADAS",
+	TabDiscarded:  "DESCARTADAS",
+
+	// Table column headers
+	ColFit:      "AJUSTE",
+	ColDate:     "FECHA",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	ColCompany:  "EMPRESA",
 	ColRole:     "PUESTO",
 	ColStatus:   "ESTADO",
@@ -1067,10 +1216,14 @@ var Es = Catalog{
 	// Progress screen
 	ProgressTitle:   "PROGRESO DE BÚSQUEDA",
 <<<<<<< HEAD
+<<<<<<< HEAD
 	ProgressSummary: "%d en seguimiento | %s puntuación media",
 =======
 	ProgressSummary: "%d evaluadas | %.1f puntuación media",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	ProgressSummary: "%d en seguimiento | %.1f puntuación media",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	FunnelTitle:     "Embudo del proceso",
 	ScoresTitle:     "Distribución de puntuaciones",
 	RatesTitle:      "Tasas de conversión",
@@ -1118,6 +1271,7 @@ var Es = Catalog{
 
 	// Status display names
 <<<<<<< HEAD
+<<<<<<< HEAD
 	StatusEvaluated:   "Evaluada",
 	StatusSpeculative: "Especulativa",
 	StatusApplied:     "Aplicada",
@@ -1141,6 +1295,18 @@ var Es = Catalog{
 	StatusSkip:      "OMITIR",
 	StatusHired:     "Contratada",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	StatusEvaluated:  "Evaluada",
+	StatusApplied:    "Aplicada",
+	StatusResponded:  "Respondida",
+	StatusAssessment: "Prueba",
+	StatusInterview:  "Entrevista",
+	StatusOffer:      "Oferta",
+	StatusRejected:   "Rechazada",
+	StatusDiscarded:  "Descartada",
+	StatusSkip:       "OMITIR",
+	StatusHired:      "Contratada",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 	// Additional UI strings
 	NoData:        "Sin datos",
@@ -1215,6 +1381,9 @@ var Es = Catalog{
 	SortPay:      "salario",
 	SortLast:     "último",
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	SortPosted:   "publicado",
 	ViewGrouped:  "agrupado",
 	ViewFlat:     "plano",
@@ -1283,6 +1452,9 @@ var Es = Catalog{
 var Current = &En
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // languages is the single source of truth for which languages exist, in the
 // order ToggleLang cycles them. SetLang, GetLang and ToggleLang all read it, so
 // adding a language is one entry here rather than three separate edits that can
@@ -1300,18 +1472,25 @@ var languages = []struct {
 	{"es", &Es},
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // SetLang sets the active catalog based on language code prefix
 // (e.g., "tr", "tr_TR" -> &Tr; "es", "es_ES" -> &Es; anything else -> &En).
 func SetLang(lang string) {
 	l := strings.ToLower(strings.TrimSpace(lang))
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	for _, entry := range languages {
 		if strings.HasPrefix(l, entry.code) {
 			Current = entry.catalog
 			return
 		}
+<<<<<<< HEAD
 	}
 	Current = &En
 }
@@ -1351,27 +1530,48 @@ func GetLang() string {
 		Current = &Es
 	default:
 		Current = &En
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
+	Current = &En
 }
 
-// ToggleLang switches Current between &En and &Tr.
+// ToggleLang advances Current to the next language in `languages`, wrapping.
+//
+// It used to flip between &En and &Tr, with every other catalog falling into
+// the else branch and landing on English. Spanish was added after that was
+// written, so a user who started the dashboard in Spanish pressed the key the
+// help bar advertises as "lang" and could not get back — the toggle could only
+// ever reach English and Turkish. Cycling makes every supported language
+// reachable from every other one.
 func ToggleLang() {
-	if Current == &En {
-		Current = &Tr
-	} else {
-		Current = &En
+	for i, entry := range languages {
+		if Current == entry.catalog {
+			Current = languages[(i+1)%len(languages)].catalog
+			return
+		}
 	}
+	// Current points at a catalog outside the list: land somewhere defined
+	// rather than leaving it unchanged, so the key always does something.
+	Current = &En
 }
 
-// GetLang returns the active language code ("tr" if Current == &Tr, "es" if
-// Current == &Es, else "en").
+// GetLang returns the active language code, or "en" when Current points at a
+// catalog that is not in `languages`.
 func GetLang() string {
+<<<<<<< HEAD
 	if Current == &Tr {
 		return "tr"
 	}
 	if Current == &Es {
 		return "es"
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	for _, entry := range languages {
+		if Current == entry.catalog {
+			return entry.code
+		}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 	return "en"
 }

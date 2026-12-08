@@ -5,7 +5,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+<<<<<<< HEAD
 import { extractHeadings, compareStructure, discoverLangs, checkLang, formatReport, toJSON, coveragePercent } from '../i18n-drift.mjs';
+=======
+import { extractHeadings, compareStructure, discoverLangs, checkLang, formatReport, toJSON } from '../i18n-drift.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -34,7 +38,11 @@ function linkForTest(t, target, path, directory = false) {
 function installCLI(root) {
   copyFileSync(join(ROOT, 'i18n-drift.mjs'), join(root, 'i18n-drift.mjs'));
   mkdirSync(join(root, 'lib'), { recursive: true });
+<<<<<<< HEAD
   for (const name of ['is-main-module.mjs', 'mjs-files.mjs', 'mode-sets.mjs', 'scratch-dirs.mjs', 'walk-tree.mjs']) {
+=======
+  for (const name of ['is-main-module.mjs', 'mjs-files.mjs', 'scratch-dirs.mjs', 'walk-tree.mjs']) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const source = join(ROOT, 'lib', name);
     if (existsSync(source)) copyFileSync(source, join(root, 'lib', name));
   }
@@ -318,6 +326,7 @@ test('CLI is advisory, accepts repeated language selection, and resolves modes o
   assert.match(summary.stdout, /zh/);
 });
 
+<<<<<<< HEAD
 test('--fail-under turns a coverage shortfall into exit 1 and leaves the default advisory', (t) => {
   const root = fixture(t, {
     'modes/oferta.md': '# Evaluate\n## Context\n### Evidence',
@@ -378,6 +387,8 @@ test('--fail-under turns a coverage shortfall into exit 1 and leaves the default
   assert.equal(noSections.stderr, '');
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('CLI rejects invalid flags, missing operands and unknown languages before printing a report', (t) => {
   const root = fixture(t, { 'modes/zh/oferta.md': '# 评估', 'modes/oferta.md': '# Evaluate' });
   installCLI(root);
@@ -387,7 +398,11 @@ test('CLI rejects invalid flags, missing operands and unknown languages before p
     ['--root', root], ['--threshold', '80'],
   ]) {
     const result = runCLI(root, args);
+<<<<<<< HEAD
     assert.equal(result.status, 1, describeSpawn(result, `${args.join(' ')}`));
+=======
+    assert.equal(result.status, 1, `${args.join(' ')}: ${result.stderr}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.ok(result.stderr.trim(), 'usage errors explain the invalid argument');
     assert.equal(result.stdout, '');
   }
@@ -401,6 +416,7 @@ test('CLI help works without a modes directory, while a normal run reports the m
   assert.match(help.stdout, /i18n-drift\.mjs/);
   assert.match(help.stdout, /--lang/);
   const result = runCLI(root, []);
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result));
   assert.match(result.stderr, /modes/i);
 });
@@ -416,3 +432,8 @@ test('leaves market sets out of discovery and refuses to score one', (t) => {
   assert.deepEqual(discoverLangs(root), ['de']);
   assert.throws(() => checkLang('sg', root), /market set/);
 });
+=======
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /modes/i);
+});
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

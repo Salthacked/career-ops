@@ -611,6 +611,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // releasedDate becomes postedAt, so max_posting_age_days and --since can
   // act on SmartRecruiters boards. Before, every row came back undated and
   // buildPostingAgeFilter passes an undated row, so a 2022 requisition
@@ -751,6 +752,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`smartrecruiters provider tests crashed: ${e.message}`);
 }

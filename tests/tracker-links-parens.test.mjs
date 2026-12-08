@@ -47,6 +47,7 @@ const repoRoot = ROOT;
     fail(`multi-link normalization failed: "${result}"`);
   }
 }
+<<<<<<< HEAD
 
 // Two levels of parentheses — the single-level pattern did not match, so the
 // link was returned unchanged instead of being made relative to the tracker.
@@ -78,3 +79,5 @@ const repoRoot = ROOT;
   if (result === want) pass('a stray ) in a later cell does not swallow a report link');
   else fail(`cell boundary crossed: "${result}"`);
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

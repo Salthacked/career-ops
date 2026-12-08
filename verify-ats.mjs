@@ -23,9 +23,14 @@
 import { readFileSync, statSync } from 'fs';
 import { isAbsolute, join, basename } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { isMainModule } from './lib/is-main-module.mjs';
 import { asciiFold } from './lib/ascii-fold.mjs';
 import { HEADING_LANGUAGES, headingPatterns, htmlLangAttribute, languageFromHtml } from './cv-lexicons.mjs';
+=======
+import { isMainModule } from './lib/is-main-module.mjs'; 
+import { asciiFold } from './lib/ascii-fold.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const DEFAULT_MIN_SCORE = 70;
 
@@ -45,6 +50,7 @@ const WEIGHTS = {
 const TEXT_MIN_CHARS = 300;      // below this, the CV likely has no real text layer
 const TEXT_LOW_WITH_IMG = 800;   // images + this little text ⇒ text probably baked in
 
+<<<<<<< HEAD
 // Both thresholds above count CHARACTERS, which is not a language-neutral
 // measure of how much text a document holds. A Japanese or Chinese CV states
 // the same content in roughly a third of the characters — the two fixtures in
@@ -61,6 +67,8 @@ const TEXT_LOW_WITH_IMG = 800;   // images + this little text ⇒ text probably 
 const CJK_CHAR_WEIGHT = 3;
 const CJK_CHAR_RE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/gu;
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Fonts that ATS PDF text extractors handle reliably (all widely available and
 // embeddable). Lowercased. Anything outside this list (and the generic families
 // below) is flagged — not because it always fails, but because it is a risk worth
@@ -112,12 +120,19 @@ function collapse(text) {
 }
 
 // The named entities a generated CV actually carries: the Latin-1 letters an
+<<<<<<< HEAD
 // accented heading is written with, plus the five markup ones, plus the curly
 // quotes a CV written by hand or exported from an editor spells by name.
 // Anything else arrives numeric, which is handled generically below.
 const NAMED_ENTITIES = {
   nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
   lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”',
+=======
+// accented heading is written with, plus the five markup ones. Anything else
+// arrives numeric, which is handled generically below.
+const NAMED_ENTITIES = {
+  nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   agrave: 'à', aacute: 'á', acirc: 'â', atilde: 'ã', auml: 'ä', aring: 'å', aelig: 'æ',
   ccedil: 'ç', egrave: 'è', eacute: 'é', ecirc: 'ê', euml: 'ë',
   igrave: 'ì', iacute: 'í', icirc: 'î', iuml: 'ï', ntilde: 'ñ',
@@ -216,6 +231,7 @@ function parseFontFamilies(declaration) {
  * @returns {string}
  */
 function cssTrim(text) {
+<<<<<<< HEAD
   // Two scans from the ends. A `[ws]+$` regex retries from every start of a
   // long whitespace run, which is quadratic.
   let start = 0;
@@ -241,6 +257,9 @@ function stripImportant(value) {
   bang--;
   while (bang > 0 && isCssSpaceCode(value.charCodeAt(bang - 1))) bang--;
   return value.slice(0, bang);
+=======
+  return text.replace(/^[ \t\n\f\r]+|[ \t\n\f\r]+$/g, '');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -275,6 +294,7 @@ function describeFontName(name) {
  * @param {string} html
  * @returns {string}
  */
+<<<<<<< HEAD
 function stripCommentScriptRegions(html) {
   return stripMarkupRegions(html, false);
 }
@@ -759,6 +779,13 @@ function replaceTagsWithSpace(html) {
   }
   out.push(html.slice(cursor));
   return out.join('');
+=======
+function stripNonContentRegions(html) {
+  return html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -769,6 +796,7 @@ function replaceTagsWithSpace(html) {
  * @returns {string}
  */
 function extractVisibleText(html) {
+<<<<<<< HEAD
   // decodeEntities is one pass, so "&amp;lt;" stays the text "&lt;". All of them
   // matter here: build-cv-html writes every apostrophe as &#39;, so a keyword
   // like "Master's degree" read as missing from a CV that says it.
@@ -787,6 +815,18 @@ function extractVisibleText(html) {
 function weightedTextLength(text) {
   const cjk = (text.match(CJK_CHAR_RE) || []).length;
   return text.length + cjk * (CJK_CHAR_WEIGHT - 1);
+=======
+  return collapse(
+    stripNonContentRegions(html)
+      .replace(/<\/?[a-zA-Z][^>]*>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      // &amp; is decoded LAST: doing it earlier could turn "&amp;lt;" into "&lt;"
+      // and then into "<", double-unescaping text that was never an entity.
+      .replace(/&amp;/gi, '&')
+  );
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -818,11 +858,16 @@ function hasPhoneNumber(text) {
  */
 function linkContacts(html) {
   let email = false, phone = false;
+<<<<<<< HEAD
   for (const ev of scanMarkup(html)) {
     if (ev.kind !== 'tag' || ev.close) continue;
     const raw = tagAttributes(html.slice(ev.start, ev.end)).get('href');
     if (raw === undefined) continue;
     const href = raw.trim();
+=======
+  for (const m of stripNonContentRegions(html).matchAll(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    const href = (m[1] ?? m[2]).trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (/^mailto:.+@.+/i.test(href)) email = true;
     else if (/^tel:.*\d/i.test(href)) phone = true;
   }
@@ -837,6 +882,7 @@ function linkContacts(html) {
  * @param {string} blob
  * @returns {boolean}
  */
+<<<<<<< HEAD
 function parseCssDeclaration(decl) {
   const colon = decl.indexOf(':');
   if (colon === -1) return null;
@@ -854,12 +900,20 @@ function isMultiColumnDecl({ prop, val }) {
   }
   if (prop === 'columns') {
     for (const token of cssTrim(val).split(/[ \t\n\f\r]+/)) {
+=======
+function hasMultiColumn(blob) {
+  const count = blob.match(/column-count\s*:\s*(\d+)/i);
+  if (count && Number(count[1]) >= 2) return true;
+  for (const m of blob.matchAll(/\bcolumns\s*:\s*([^;{}]+)/gi)) {
+    for (const token of m[1].trim().split(/\s+/)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (/^\d+$/.test(token) && Number(token) >= 2) return true;
     }
   }
   return false;
 }
 
+<<<<<<< HEAD
 function hasMultiColumn(blob, blocks = false) {
   for (const raw of cssDeclarations(blob, { blocks })) {
     const parsed = parseCssDeclaration(raw);
@@ -868,11 +922,14 @@ function hasMultiColumn(blob, blocks = false) {
   return false;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Concatenated text of every `<style>` block.
  * @param {string} html
  * @returns {string}
  */
+<<<<<<< HEAD
 /**
  * The markup with every `<style>` element's contents removed.
  * @param {string} html
@@ -917,6 +974,10 @@ function extractStyleText(html) {
  */
 function extractStyleBodies(html) {
   return scanStyleBlocks(html).map(blk => html.slice(blk.bodyStart, blk.bodyEnd));
+=======
+function extractStyleText(html) {
+  return [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -927,6 +988,7 @@ function extractStyleBodies(html) {
  * @returns {string[]}
  */
 function extractInlineStyles(html) {
+<<<<<<< HEAD
   const styles = [];
   for (const ev of scanMarkup(html)) {
     if (ev.kind !== 'tag' || ev.close) continue;
@@ -964,6 +1026,11 @@ const isCssSpaceCode = c => c === 0x20 || c === 0x09 || c === LF || c === CR || 
 const CUSTOM_PROPERTY_HEAD = /^[ \t\n\f\r]*--[^\s:;{}()]*[ \t\n\f\r]*:/;
 const URL_TAIL_BREAK = /[\w\u0080-\uffff-]/;
 
+=======
+  return [...html.matchAll(/style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map(m => m[1] ?? m[2]);
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Split an inline style into its declarations the way a browser reads them. A
  * `;` ends a declaration only outside a quoted string, a comment, and any open
@@ -976,6 +1043,7 @@ const URL_TAIL_BREAK = /[\w\u0080-\uffff-]/;
  * @param {string} style
  * @returns {string[]}
  */
+<<<<<<< HEAD
 function cssDeclarations(style, { blocks = false } = {}) {
   const declarations = [];
   // Characters are compared as UTF-16 code units, not as one-character strings.
@@ -1080,6 +1148,57 @@ function cssDeclarations(style, { blocks = false } = {}) {
     if (n > start) parts.push(style.slice(start));
     declarations.push(parts.join(''));
   }
+=======
+function cssDeclarations(style) {
+  const declarations = [];
+  const closers = [];
+  const isCssSpace = ch => ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f';
+  let current = '';
+  let quote = null;
+  for (let i = 0; i < style.length; i++) {
+    const c = style[i];
+    if (c === '\\' && i + 1 < style.length) {
+      const escaped = style[i + 1] === '\r' && style[i + 2] === '\n' ? '\r\n' : style[i + 1];
+      current += c + escaped;
+      i += escaped.length;
+      continue;
+    }
+    if (quote) {
+      current += c;
+      if (c === quote || c === '\n' || c === '\r' || c === '\f') quote = null;
+      continue;
+    }
+    if (c === '/' && style[i + 1] === '*') {
+      const end = style.indexOf('*/', i + 2);
+      i = end === -1 ? style.length : end + 1;
+      current += ' ';
+      continue;
+    }
+    if (c === ';' && closers.length === 0) {
+      declarations.push(current);
+      current = '';
+      continue;
+    }
+    if (c === '(' && /(?:^|[^\w\u0080-\uffff-])url$/i.test(style.slice(Math.max(0, i - 4), i))) {
+      let bodyStart = i + 1;
+      while (bodyStart < style.length && isCssSpace(style[bodyStart])) bodyStart++;
+      if (style[bodyStart] !== '"' && style[bodyStart] !== "'") {
+        let end = i + 1;
+        while (end < style.length && style[end] !== ')') end += style[end] === '\\' ? 2 : 1;
+        current += style.slice(i, end + 1);
+        i = Math.min(end, style.length - 1);
+        continue;
+      }
+    }
+    if (c === '"' || c === "'") quote = c;
+    else if (c === '(') closers.push(')');
+    else if (c === '[') closers.push(']');
+    else if (c === '{') closers.push('}');
+    else if (c === closers[closers.length - 1]) closers.pop();
+    current += c;
+  }
+  declarations.push(current);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return declarations;
 }
 
@@ -1089,6 +1208,7 @@ function cssDeclarations(style, { blocks = false } = {}) {
  * @param {string} html
  * @returns {string[]}
  */
+<<<<<<< HEAD
 // Tags that end an open <p> without an explicit </p> (the HTML parser closes
 // the paragraph at the next block boundary; cv-templates.mjs models the same).
 const P_CLOSERS = new Set([
@@ -1201,6 +1321,15 @@ function extractHeadings(html) {
     if (c >= hTags.length) break;
     out.push(stripInline(contentHtml.slice(hTags[k].end, hTags[c].start)));
     k = c;
+=======
+function extractHeadings(html) {
+  const out = [];
+  for (const m of html.matchAll(/<[^>]*class\s*=\s*"[^"]*\bsection-title\b[^"]*"[^>]*>([\s\S]*?)<\//gi)) {
+    out.push(stripInline(m[1]));
+  }
+  for (const m of html.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi)) {
+    out.push(stripInline(m[1]));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   // Folded to ASCII, because the patterns matched against these are ASCII by
   // construction. Without it `Compétences` never matches `competenc` and
@@ -1215,6 +1344,7 @@ function extractHeadings(html) {
 }
 
 /**
+<<<<<<< HEAD
  * Which language's heading vocabulary to check this document against.
  *
  * English is always included — a CV may keep English headings whatever language
@@ -1298,6 +1428,12 @@ const ROLE_SPLIT_RE = new RegExp(`[,/]|\\b(?:${ROLE_CONJUNCTIONS.join('|')})\\b`
  * from ROLE_CONJUNCTIONS, so a plain title like "Senior Backend Engineer" stays
  * a single phrase matched verbatim against the CV text (it is NOT tokenized
  * into words).
+=======
+ * Build the target keyword set for the advisory coverage check. `--keywords` is
+ * split on commas; `--role` is split only on commas, slashes, and the word
+ * "and", so a plain title like "Senior Backend Engineer" stays a single phrase
+ * matched verbatim against the CV text (it is NOT tokenized into words).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {string|string[]|undefined} keywords
  * @param {string|undefined} role
  * @returns {string[]} De-duplicated, trimmed keyword phrases (length >= 2).
@@ -1306,7 +1442,11 @@ function normalizeKeywords(keywords, role) {
   const list = [];
   if (Array.isArray(keywords)) list.push(...keywords);
   else if (typeof keywords === 'string') list.push(...keywords.split(','));
+<<<<<<< HEAD
   if (role) list.push(...String(role).split(ROLE_SPLIT_RE));
+=======
+  if (role) list.push(...String(role).split(/[,/]|\band\b/i));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return [...new Set(list.map(k => k.trim()).filter(k => k.length >= 2))];
 }
 
@@ -1323,6 +1463,7 @@ function gradeFor(score) {
   return 'F';
 }
 
+<<<<<<< HEAD
 // What each check needs in order to be judged (#5940). `structural` is valid on
 // an unrendered template: it reads markup and styling. `content` depends on what
 // the render payload fills in, so on a template it has no answer. The same two
@@ -1343,10 +1484,13 @@ const CHECK_SCOPE = {
   'hidden-text': 'structural',
 };
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Score a CV HTML string for ATS-friendliness.
  * @param {string} html
  * @param {{keywords?: string|string[], role?: string}} [opts]
+<<<<<<< HEAD
  * @returns {{score:number, grade:string, issues:{id:string,scope:'structural'|'content',severity:string,message:string}[], keywordCoverage:null|{total:number,found:number,percent:number,missing:string[]}}}
  */
 function auditAts(html, opts = {}) {
@@ -1397,6 +1541,116 @@ function auditAts(html, opts = {}) {
   score += Math.min(5, bonus * 2);
   if (missing.length) {
     add('section-headings', missing.length >= 2 ? 'critical' : 'warning',
+=======
+ * @returns {{score:number, grade:string, issues:{severity:string,message:string}[], keywordCoverage:null|{total:number,found:number,percent:number,missing:string[]}}}
+ */
+function auditAts(html, opts = {}) {
+  const text = extractVisibleText(html);
+  const css = extractStyleText(html);
+  const inlineStyles = extractInlineStyles(html);
+  // Every place a CSS declaration can live, so equivalent evasions are caught
+  // whether the rule sits in a <style> block or an inline style attribute.
+  const styleBlobs = [css, ...inlineStyles];
+  const issues = [];
+  let score = 0;
+
+  const add = (severity, message) => issues.push({ severity, message });
+
+  // 1. Real, selectable text.
+  if (text.length >= TEXT_MIN_CHARS) {
+    score += WEIGHTS.text;
+  } else {
+    add('critical', `Very little selectable text (${text.length} chars, expected >= ${TEXT_MIN_CHARS}). The CV may be image-based or rasterized; ATS parsers need a real text layer.`);
+  }
+
+  // 2. Standard section headings.
+  const headingBlob = extractHeadings(html).join(' | ');
+  // Matched against BOTH the raw heading and its ASCII fold (extractHeadings
+  // emits each). The Latin terms are therefore written unaccented: `competenc`
+  // catches Competences, Competências and Competenze via the fold, so only
+  // genuinely different words need their own alternative.
+  //
+  // career-ops ships evaluation modes for ar, da, de, es, fr, hi, id, it, ja,
+  // ko, nl, pl, pt, ru, tr, ua, zh and zh-TW, and before this every one of
+  // them failed the gate on a structurally perfect CV. The Skills and
+  // experience terms are taken from the `| Skills |` and `| Career history |`
+  // rows of each modes/<lang>/README.md rather than invented here; the
+  // education terms had no such table and are the ordinary CV heading in each
+  // language. Native-speaker corrections welcome, as in #3223.
+  // Each term must START a word: `formation` must not be found inside
+  // `Information`, nor `formacion` inside `Informacion`. `\b` is ASCII-only, so
+  // the boundary is "not preceded by a letter or digit" in any script. Terms
+  // stay open on the right (`experien`, `competen`) and the German, Dutch and
+  // Danish compounds that put the key word LAST are listed whole.
+  const startsWord = (terms) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${terms.join('|')})`, 'u');
+  const required = [
+    { name: 'Experience', re: startsWord([
+      'experience', 'work history', 'employment',          // en
+      'experien', 'esperienza',                            // es pt fr (folded); it spells it with an s
+      'erfahrung', 'berufserfahrung', 'arbeitserfahrung', 'werdegang', // de: compounds put it last
+      'ervaring', 'werkervaring', 'loopbaan',              // nl
+      'doswiadczenie', 'przebieg kariery',                 // pl
+      'deneyim',                                           // tr
+      'erhvervserfaring', 'karriereforlob',                // da
+      'riwayat karier', 'pengalaman',                      // id
+      'parcours professionnel',                            // fr
+      'trayectoria', 'trajetoria',                         // es pt
+      'percorso professionale',                            // it
+      '職務経歴', '職歴',                                    // ja
+      '경력',                                                // ko
+      'опыт работы',                                    // ru
+      'досвід роботи',                                    // ua
+      'الخبرات', 'التاريخ المهني',                        // ar
+      'करियर',                                              // hi
+      '工作经历', '工作經歷',                                  // zh zh-TW
+    ]) },
+    { name: 'Education', re: startsWord([
+      'education', 'academic',                             // en
+      'formation', 'formacion', 'formacao',                // fr es pt
+      'ausbildung', 'bildung', 'studium',                  // de
+      'istruzione',                                        // it
+      'opleiding',                                         // nl
+      'wyksztalcenie',                                     // pl
+      'egitim',                                            // tr
+      'uddannelse',                                        // da
+      'pendidikan',                                        // id
+      '学歴',                                                // ja
+      '학력',                                                // ko
+      'образование',                                      // ru
+      'освіта',                                              // ua
+      'التعليم', 'المؤهلات',                            // ar
+      'शिक्षा',                                             // hi
+      '教育背景', '學歷',                                    // zh zh-TW
+    ]) },
+    { name: 'Skills', re: startsWord([
+      'skills', 'competen', 'proficienc',                  // en, + es pt fr folded; 'competen' also covers it 'Competenze'
+      'kenntnisse', 'fachkenntnisse', 'sprachkenntnisse', 'fahigkeiten', // de
+      'habilidades',                                       // es pt
+      'vaardigheden',                                      // nl
+      'umiejetnosci',                                      // pl
+      'beceri',                                            // tr
+      'kompetenc', 'kernkompetenc',                        // da + pl/pt variants
+      'keahlian',                                          // id
+      'スキル',                                              // ja
+      '역량', '기술',                                          // ko
+      'навыки',                                              // ru
+      'навички',                                             // ua
+      'مهارات',                                             // ar
+      'कौशल',                                               // hi
+      '技能', '专业技能', '專業技能',                           // zh zh-TW: 專業技能 does not start with 技能
+    ]) },
+  ];
+  const missing = [];
+  for (const s of required) {
+    if (s.re.test(headingBlob)) score += 5;
+    else missing.push(s.name);
+  }
+  const bonus = [/summary|profile|objective/, /projects/, /certificat|licenses/]
+    .filter(re => re.test(headingBlob)).length;
+  score += Math.min(5, bonus * 2);
+  if (missing.length) {
+    add(missing.length >= 2 ? 'critical' : 'warning',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       `Missing standard section heading(s): ${missing.join(', ')}. ATS parsers key off recognizable headings (Experience, Education, Skills).`);
   }
 
@@ -1407,11 +1661,19 @@ function auditAts(html, opts = {}) {
   // so it is deliberately NOT stripped (doing so would false-positive every
   // shipped CV). This warning therefore targets hand-authored / alternate HTML
   // that puts contact details inside real <header>/<footer> tags.
+<<<<<<< HEAD
   const bodyOnlyHtml = contentHtml
     .replace(/<header\b[\s\S]*?<\/header>/gi, ' ')
     .replace(/<footer\b[\s\S]*?<\/footer>/gi, ' ');
   const bodyText = extractVisibleText(bodyOnlyHtml);
   const links = linkContacts(contentHtml);
+=======
+  const bodyOnlyHtml = html
+    .replace(/<header\b[\s\S]*?<\/header>/gi, ' ')
+    .replace(/<footer\b[\s\S]*?<\/footer>/gi, ' ');
+  const bodyText = extractVisibleText(bodyOnlyHtml);
+  const links = linkContacts(html);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const bodyLinks = linkContacts(bodyOnlyHtml);
   const hasEmail = EMAIL_RE.test(text) || links.email;
   const emailInBody = EMAIL_RE.test(bodyText) || bodyLinks.email;
@@ -1423,17 +1685,27 @@ function auditAts(html, opts = {}) {
   if (emailInBody) {
     score += 10;
   } else if (hasEmail) {
+<<<<<<< HEAD
     add('email-in-header-footer', 'critical', 'Contact email appears only inside a semantic <header>/<footer> element; ATS routinely drop those regions, so the address is effectively unreachable. Move contact details into the main document body.');
   } else {
     add('email-missing', 'critical', 'No email address found. ATS and recruiters need a parseable contact email in the body of the CV.');
   }
   if (hasPhone) score += 5;
   else add('phone-missing', 'info', 'No phone number detected (optional, but many ATS intake forms expect one).');
+=======
+    add('critical', 'Contact email appears only inside a semantic <header>/<footer> element; ATS routinely drop those regions, so the address is effectively unreachable. Move contact details into the main document body.');
+  } else {
+    add('critical', 'No email address found. ATS and recruiters need a parseable contact email in the body of the CV.');
+  }
+  if (hasPhone) score += 5;
+  else add('info', 'No phone number detected (optional, but many ATS intake forms expect one).');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // 4. Single-column, no layout tables. `display:table` on a single element does
   // not reorder content, so it is deliberately NOT flagged (the template's
   // definition-list-style certifications block uses it and parses fine).
   let layout = WEIGHTS.layout;
+<<<<<<< HEAD
   const contentTags = [...scanMarkup(contentHtml)].filter(ev => ev.kind === 'tag' && !ev.close);
   const tableTags = contentTags.filter(ev => ev.name === 'table').length;
   const multiColumn = allParsedDecls.some(isMultiColumnDecl);
@@ -1459,12 +1731,34 @@ function auditAts(html, opts = {}) {
   // found a phantom image in every CV the tool generates — a permanent -5 and a
   // warning nobody could act on, which escalated to a critical on a CJK CV
   // because the low-text threshold was also being missed (above).
+=======
+  const tableTags = (html.match(/<table\b/gi) || []).length;
+  const multiColumn = styleBlobs.some(hasMultiColumn);
+  const absPos = (css.match(/position\s*:\s*absolute/gi) || []).length
+    + inlineStyles.filter(s => /position\s*:\s*absolute/i.test(s)).length;
+  if (tableTags > 0) {
+    layout -= 12;
+    add('critical', `Found ${tableTags} <table> element(s). Table-based layouts scramble the reading order ATS extractors follow; use a single-column flow.`);
+  }
+  if (multiColumn) {
+    layout -= 8;
+    add('warning', 'CSS multi-column layout detected (column-count/columns). Single-column content parses most reliably.');
+  }
+  if (absPos > 0) {
+    layout -= 4;
+    add('warning', `Found ${absPos} absolutely-positioned element(s); absolute positioning can break ATS reading order.`);
+  }
+  score += Math.max(0, layout);
+
+  // 5. No CV text baked into images.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let imageScore = WEIGHTS.images;
   // Scanned on the content regions only: an `<img>` written inside a comment or
   // a `<style>` body renders nothing. The shipped templates/cv-template.html
   // documents its photo slot with the literal text "<img> is emitted" in a CSS
   // comment, which the raw scan counted as a rendered image and docked every CV
   // built from the base template 5 points for.
+<<<<<<< HEAD
   const imgs = contentTags.filter(ev => ev.name === 'img').map(ev => contentHtml.slice(ev.start, ev.end));
   const contentImgs = imgs.filter(tag => !/(?:^|[ \t\n\f\r])cv-photo(?:[ \t\n\f\r]|$)/.test(tagAttributes(tag).get('class') ?? ''));
   if (contentImgs.length > 0 && textVolume < TEXT_LOW_WITH_IMG) {
@@ -1473,16 +1767,34 @@ function auditAts(html, opts = {}) {
   } else if (contentImgs.length > 0) {
     imageScore -= 5;
     add('images-non-photo', 'warning', `Found ${contentImgs.length} non-photo image(s). Ensure no CV text (skills, headings, contact) is baked into images — ATS cannot read image text.`);
+=======
+  const imgs = [...stripNonContentRegions(html).matchAll(/<img\b[^>]*>/gi)].map(m => m[0]);
+  const contentImgs = imgs.filter(tag => !/class\s*=\s*(?:"[^"]*\bcv-photo\b[^"]*"|'[^']*\bcv-photo\b[^']*')/i.test(tag));
+  if (contentImgs.length > 0 && text.length < TEXT_LOW_WITH_IMG) {
+    imageScore = 0;
+    add('critical', `Found ${contentImgs.length} content image(s) with little surrounding text (${text.length} chars). Text baked into images is invisible to ATS.`);
+  } else if (contentImgs.length > 0) {
+    imageScore -= 5;
+    add('warning', `Found ${contentImgs.length} non-photo image(s). Ensure no CV text (skills, headings, contact) is baked into images — ATS cannot read image text.`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   score += Math.max(0, imageScore);
 
   // 6. Standard, embeddable fonts. Scan both <style> blocks and inline styles so
   // an inline font-family is scored the same as one in a stylesheet.
   const families = new Set();
+<<<<<<< HEAD
   for (const { prop, val } of allParsedDecls) {
     if (prop !== 'font-family' && !(prop.startsWith('--') && prop.endsWith('font-family'))) continue;
     for (const fam of parseFontFamilies(val)) {
       if (!GENERIC_FAMILIES.has(fam)) families.add(fam);
+=======
+  for (const blob of styleBlobs) {
+    for (const m of blob.matchAll(/font-family\s*:\s*([^;{}]+)/gi)) {
+      for (const fam of parseFontFamilies(m[1])) {
+        if (!GENERIC_FAMILIES.has(fam)) families.add(fam);
+      }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
   const unsafeFonts = [...families].filter(f => !ATS_SAFE_FONTS.has(f));
@@ -1490,6 +1802,7 @@ function auditAts(html, opts = {}) {
     score += WEIGHTS.fonts;
   } else {
     score += Math.max(0, WEIGHTS.fonts - unsafeFonts.length * 3);
+<<<<<<< HEAD
     add('fonts', 'warning', `Non-standard font(s): ${unsafeFonts.map(describeFontName).join(', ')}. Prefer widely-supported, embeddable fonts (Arial, Helvetica, Calibri, Times New Roman, Georgia) for reliable ATS text extraction.`);
   }
 
@@ -1498,14 +1811,30 @@ function auditAts(html, opts = {}) {
     score += WEIGHTS.charset;
   } else {
     add('charset', 'warning', 'No <meta charset="utf-8"> declared. Declare UTF-8 so accented characters and symbols survive ATS text extraction.');
+=======
+    add('warning', `Non-standard font(s): ${unsafeFonts.map(describeFontName).join(', ')}. Prefer widely-supported, embeddable fonts (Arial, Helvetica, Calibri, Times New Roman, Georgia) for reliable ATS text extraction.`);
+  }
+
+  // 7. UTF-8 declared.
+  if (/<meta[^>]*charset\s*=\s*["']?\s*utf-8/i.test(html)) {
+    score += WEIGHTS.charset;
+  } else {
+    add('warning', 'No <meta charset="utf-8"> declared. Declare UTF-8 so accented characters and symbols survive ATS text extraction.');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // 8. No hidden text / keyword stuffing. display:none / visibility:hidden /
   // font-size:0 are scanned across both <style> blocks and inline styles.
   const hiddenSignals = [];
+<<<<<<< HEAD
   if (allParsedDecls.some(d => d.prop === 'display' && /^none$/i.test(cssTrim(d.val)))) hiddenSignals.push('display:none');
   if (allParsedDecls.some(d => d.prop === 'visibility' && /^hidden$/i.test(cssTrim(d.val)))) hiddenSignals.push('visibility:hidden');
   if (allParsedDecls.some(d => d.prop === 'font-size' && /^[+-]?(?:0+(?:\.0+)?|\.0+)(?:[a-z%]+)?$/i.test(cssTrim(d.val)))) hiddenSignals.push('font-size:0');
+=======
+  if (styleBlobs.some(s => /display\s*:\s*none/i.test(s))) hiddenSignals.push('display:none');
+  if (styleBlobs.some(s => /visibility\s*:\s*hidden/i.test(s))) hiddenSignals.push('visibility:hidden');
+  if (styleBlobs.some(s => /font-size\s*:\s*0(?:px|pt|em|rem|%)?\b/i.test(s))) hiddenSignals.push('font-size:0');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // White text is checked on INLINE styles only, by design: a white color in a
   // <style> block is overwhelmingly legitimate (white-on-colored badges, section
   // headers, the header gradient), so scanning stylesheets for it would flag
@@ -1530,7 +1859,11 @@ function auditAts(html, opts = {}) {
   if (hiddenSignals.length === 0) {
     score += WEIGHTS.hidden;
   } else {
+<<<<<<< HEAD
     add('hidden-text', 'warning', `Possible hidden text / keyword stuffing (${hiddenSignals.join(', ')}). Hidden keywords are penalised by modern ATS and by recruiters who read the extracted text.`);
+=======
+    add('warning', `Possible hidden text / keyword stuffing (${hiddenSignals.join(', ')}). Hidden keywords are penalised by modern ATS and by recruiters who read the extracted text.`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // Optional, advisory keyword coverage — never folded into the structural score.
@@ -1567,7 +1900,10 @@ export {
   extractVisibleText,
   extractHeadings,
   auditAts,
+<<<<<<< HEAD
   CHECK_SCOPE,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   gradeFor,
   isPass,
   normalizeKeywords,
@@ -1592,9 +1928,14 @@ function buildCleanHtml(overrides = {}) {
     education = '<div class="section"><div class="section-title">Education</div><p>B.S. Computer Science, State University, 2018. Graduated with honors.</p></div>',
     skills = '<div class="section"><div class="section-title">Skills</div><p>Python, Kubernetes, Docker, PostgreSQL, distributed systems, CI/CD pipelines.</p></div>',
     extraBody = '',
+<<<<<<< HEAD
     lang = 'en',
   } = overrides;
   return `<!DOCTYPE html><html lang="${lang}"><head>${charset}
+=======
+  } = overrides;
+  return `<!DOCTYPE html><html lang="en"><head>${charset}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 <style>body{font-family:${font};font-size:11px;} .section-title{font-weight:700;text-transform:uppercase;}</style>
 </head><body>
   <div class="header">
@@ -1629,6 +1970,7 @@ function runSelfTest() {
   };
   const hasIssue = (issues, substr) => issues.some(i => i.message.toLowerCase().includes(substr.toLowerCase()));
   const hasCritical = issues => issues.some(i => i.severity === 'critical');
+<<<<<<< HEAD
   // Checks that auditing grows with the input, not with its square, by timing
   // one audit of the full input against four audits of a quarter of it. That is
   // the same work for a linear scan and about four times less on the quarter
@@ -1657,6 +1999,8 @@ function runSelfTest() {
       fastestFull < 2.5 * Math.max(fastestQuarters, 4),
     );
   };
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Baseline: a clean, single-column CV with every standard section scores top marks.
   const clean = auditAts(buildCleanHtml());
@@ -1684,7 +2028,10 @@ function runSelfTest() {
       pl: ['Doświadczenie zawodowe', 'Wykształcenie', 'Umiejętności'],
       tr: ['İş deneyimi', 'Eğitim', 'Beceriler'],
       da: ['Erhvervserfaring', 'Uddannelse', 'Kompetencer'],
+<<<<<<< HEAD
       nb: ['Arbeidserfaring', 'Utdanning', 'Kompetanse'],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       id: ['Pengalaman kerja', 'Pendidikan', 'Keahlian'],
       ja: ['職務経歴', '学歴', 'スキル'],
       ko: ['경력', '학력', '역량'],
@@ -1694,6 +2041,7 @@ function runSelfTest() {
       hi: ['करियर इतिहास', 'शिक्षा', 'कौशल'],
       zh: ['工作经历', '教育背景', '技能'],
       'zh-TW': ['工作經歷', '學歷', '專業技能'],
+<<<<<<< HEAD
       vi: ['Kinh nghiệm làm việc', 'Học vấn', 'Kỹ năng'],
     };
     const failing = Object.entries(localized)
@@ -1702,6 +2050,14 @@ function runSelfTest() {
         // cannot satisfy the requirement on the localized heading's behalf.
         const cv = auditAts(buildCleanHtml({
           lang,
+=======
+    };
+    const failing = Object.entries(localized)
+      .filter(([, [exp, edu, skl]]) => {
+        // Each localized heading REPLACES the English one, so the English fallback
+        // cannot satisfy the requirement on the localized heading's behalf.
+        const cv = auditAts(buildCleanHtml({
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           experience: `<div class="section"><div class="section-title">${exp}</div><p>Senior Engineer, Acme, 2019 - 2024.</p></div>`,
           education: `<div class="section"><div class="section-title">${edu}</div><p>B.S. Computer Science, State University, 2018. Graduated with honors.</p></div>`,
           skills: `<div class="section"><div class="section-title">${skl}</div><p>Python, Kubernetes, Docker, PostgreSQL, distributed systems, CI/CD pipelines.</p></div>`,
@@ -1728,6 +2084,7 @@ function runSelfTest() {
     check(`"${heading}" does not pass for Education`, hasIssue(noEdu.issues, 'missing standard section'));
   }
   // ...while the compounds that put the key word last are still recognized.
+<<<<<<< HEAD
   for (const [heading, lang] of [
     ['Berufserfahrung', 'de'],
     ['Werkervaring', 'nl'],
@@ -1739,6 +2096,10 @@ function runSelfTest() {
       lang,
       experience: `<div class="section"><div class="section-title">${heading}</div><p>Senior Engineer, Acme, 2019 - 2024.</p></div>`,
     }));
+=======
+  for (const heading of ['Berufserfahrung', 'Werkervaring', 'Erhvervserfaring']) {
+    const compound = auditAts(buildCleanHtml({ experience: `<div class="section"><div class="section-title">${heading}</div><p>Senior Engineer, Acme, 2019 - 2024.</p></div>` }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     check(`compound heading "${heading}" is recognized for Experience`, !hasIssue(compound.issues, 'missing standard section'));
   }
 
@@ -1940,6 +2301,7 @@ function runSelfTest() {
   check('a long run of comments does not backtrack catastrophically', performance.now() - auditStarted < 1000);
   // Looking back for `url` on every open paren must not flatten the text built
   // so far each time: that made a long run of `(` quadratic, seconds at 400k.
+<<<<<<< HEAD
   checkLinear(
     'a long run of open parentheses stays linear',
     n => buildCleanHtml({ extraBody: `<span style="${'('.repeat(n)}">Senior engineer</span>` }),
@@ -1952,6 +2314,18 @@ function runSelfTest() {
     n => buildCleanHtml({ extraBody: `<span style="${';/*'.repeat(n)}colour:#fff">Senior engineer</span>` }),
     33334,
   );
+=======
+  const manyParens = `<span style="${'('.repeat(400000)}">Senior engineer</span>`;
+  const parensStarted = performance.now();
+  auditAts(buildCleanHtml({ extraBody: manyParens }));
+  check('a long run of open parentheses stays linear', performance.now() - parensStarted < 1000);
+  // An unterminated comment must not be rescanned from every semicolon. That
+  // made a long `;/*;/*` run quadratic: seconds at 100k characters.
+  const unterminated = `<span style="${';/*'.repeat(33334)}colour:#fff">Senior engineer</span>`;
+  const unterminatedStarted = performance.now();
+  auditAts(buildCleanHtml({ extraBody: unterminated }));
+  check('a long run of unterminated comments stays linear', performance.now() - unterminatedStarted < 1000);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A semicolon inside a string or a comment does not end a declaration, so
   // white text written inside either one is never applied by the browser.
   for (const [label, style] of [

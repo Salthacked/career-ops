@@ -75,6 +75,9 @@ jurisdictions:
       - "HGR Graham Partners — Working for Workers Act licensing bulletin"
     as_of: "2026-07-18"
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   UK:
     jurisdiction_name: "United Kingdom (Great Britain)"
@@ -94,6 +97,7 @@ jurisdictions:
       - "https://www.gov.uk/government/organisations/employment-agency-standards-inspectorate — Employment Agency Standards (EAS) Inspectorate (DBT)"
     as_of: "2026-09-03"
 
+<<<<<<< HEAD
   # Key quoted: a YAML 1.1 parser reads a bare NO as boolean false.
   "NO":
     jurisdiction_name: "Norway"
@@ -115,3 +119,5 @@ jurisdictions:
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -19,15 +19,20 @@ import {
   mkdirSync,
   mkdtempSync,
 <<<<<<< HEAD
+<<<<<<< HEAD
   realpathSync,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  realpathSync,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { pass, fail, linkRepoPackage, ownRootEnv, ROOT, NODE, SANDBOX_DATA_ROOT } from './helpers.mjs';
 
@@ -44,11 +49,26 @@ mkdirSync(outputRoot, { recursive: true });
 const sandbox = realpathSync(mkdtempSync(join(outputRoot, 'batch-test-')));
 =======
 import { pass, fail, ROOT, NODE } from './helpers.mjs';
+=======
+import { pass, fail, linkRepoPackage, ownRootEnv, ROOT, NODE, SANDBOX_DATA_ROOT } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-const outputRoot = join(ROOT, 'output');
+// Under the suite's own data root, not the checkout's output/: that directory
+// is the developer's, and an interrupted run left this fixture in it (#5113).
+const outputRoot = join(SANDBOX_DATA_ROOT, 'output');
 mkdirSync(outputRoot, { recursive: true });
+<<<<<<< HEAD
 const sandbox = mkdtempSync(join(outputRoot, 'batch-test-'));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// realpathSync, not the raw mkdtemp path: Node resolves both `import.meta.url`
+// and a module's node_modules walk from a file's REALPATH, while
+// `process.argv[1]` keeps whatever spelling the caller used. On a checkout with
+// a symlinked output/ the two disagree, so generate-pdf.mjs's `isMain` guard is
+// false and the spawned script exits 0 having done nothing at all -- assertions
+// then fail against empty output rather than against behaviour (#3165).
+const sandbox = realpathSync(mkdtempSync(join(outputRoot, 'batch-test-')));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const script = join(sandbox, 'generate-pdf.mjs');
 const launchesFile = join(sandbox, '.launches');
 const pageClosesFile = join(sandbox, '.pagecloses');
@@ -59,6 +79,9 @@ writeFileSync(join(sandbox, 'data', 'pdf-index.tsv'), '', 'utf-8');
 copyFileSync(join(ROOT, 'generate-pdf.mjs'), script);
 copyFileSync(join(ROOT, 'theme-style.mjs'), join(sandbox, 'theme-style.mjs'));
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 copyFileSync(join(ROOT, 'cv-experience-order.mjs'), join(sandbox, 'cv-experience-order.mjs'));
 copyFileSync(join(ROOT, 'tracker-utils.mjs'), join(sandbox, 'tracker-utils.mjs'));
 copyFileSync(join(ROOT, 'tracker-parse.mjs'), join(sandbox, 'tracker-parse.mjs'));
@@ -77,6 +100,7 @@ copyFileSync(join(ROOT, 'lib', 'is-main-module.mjs'), join(sandbox, 'lib', 'is-m
 // lib/page-format.mjs owns the paper size generate-pdf.mjs imports at module
 // scope, so the copy needs it for the same reason.
 copyFileSync(join(ROOT, 'lib', 'page-format.mjs'), join(sandbox, 'lib', 'page-format.mjs'));
+<<<<<<< HEAD
 // lib/cv-section-aliases.mjs holds the section-title table generate-pdf.mjs imports.
 copyFileSync(join(ROOT, 'lib', 'cv-section-aliases.mjs'), join(sandbox, 'lib', 'cv-section-aliases.mjs'));
 copyFileSync(join(ROOT, 'lib', 'browser-launch.mjs'), join(sandbox, 'lib', 'browser-launch.mjs'));
@@ -90,6 +114,11 @@ copyFileSync(join(ROOT, 'lib', 'lock-path.mjs'), join(sandbox, 'lib', 'lock-path
 copyFileSync(join(ROOT, 'lib', 'yaml-document.mjs'), join(sandbox, 'lib', 'yaml-document.mjs'));
 // generate-pdf.mjs dates its PDF index row with lib/local-today.mjs.
 copyFileSync(join(ROOT, 'lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-today.mjs'));
+=======
+// pipeline-lock.mjs runs the shared lock protocol from lib/dir-lock.mjs (#5358).
+copyFileSync(join(ROOT, 'lib', 'dir-lock.mjs'), join(sandbox, 'lib', 'dir-lock.mjs'));
+copyFileSync(join(ROOT, 'lib', 'yaml-document.mjs'), join(sandbox, 'lib', 'yaml-document.mjs'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // theme-style.mjs and tracker-utils.mjs both `import * as yaml from 'js-yaml'`,
 // which resolves by walking up into the repo's node_modules -- from the
@@ -97,8 +126,11 @@ copyFileSync(join(ROOT, 'lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-t
 // and every spawned generate-pdf dies before parsing argv (#3165). Link the
 // package in beside the playwright stub so the sandbox stands on its own.
 linkRepoPackage(sandbox, 'js-yaml');
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const playwrightStub = join(sandbox, 'node_modules', 'playwright');
 mkdirSync(playwrightStub, { recursive: true });
@@ -195,10 +227,14 @@ function run(args, { env, cwd } = {}) {
     encoding: 'utf-8',
     timeout: 30_000,
 <<<<<<< HEAD
+<<<<<<< HEAD
     env: ownRootEnv(env),
 =======
     env: env ? { ...process.env, ...env } : process.env,
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    env: ownRootEnv(env),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   return { ...result, output: `${result.stdout || ''}${result.stderr || ''}` };
 }
@@ -268,6 +304,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A terminal's working directory must not select the candidate's theme.
   // Capture the HTML passed to Chromium via the stub PDF's Marker field.
   const workspaceConfig = join(sandbox, 'config');
@@ -333,8 +372,11 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
   }
   rmSync(workspaceConfig, { recursive: true, force: true });
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // --- Test 3: an all-success batch exits 0 ---
   const okManifest = join(sandbox, 'ok-batch.json');
   writeFileSync(okManifest, JSON.stringify([
@@ -474,10 +516,14 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
     existsSync(join(sandbox, 'out', 'esc-ok.pdf'))
   ) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     pass('generate-pdf --batch rejects input/output paths that escape the tracker workspace');
 =======
     pass('generate-pdf --batch rejects input/output paths that escape the project directory');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    pass('generate-pdf --batch rejects input/output paths that escape the tracker workspace');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else {
     fail(`containment guard regressed: status=${escape.status} results=${JSON.stringify(escResults)}\n${escape.output.trim()}`);
   }
@@ -505,10 +551,14 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   // --- Test 7: a --batch manifest that lives OUTSIDE the workspace is rejected
 =======
   // --- Test 7: a --batch manifest that lives OUTSIDE the project is rejected
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // --- Test 7: a --batch manifest that lives OUTSIDE the workspace is rejected
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // before any filesystem access — the manifest is never read (error is the
   // containment error, not a parse/read error) and no .results.json is written
   // next to it (the write is gated too) ---
@@ -525,10 +575,14 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
     if (
       ext.status === 1 &&
 <<<<<<< HEAD
+<<<<<<< HEAD
       /batch manifest escapes the tracker workspace/i.test(ext.output) &&
 =======
       /batch manifest escapes the project directory/i.test(ext.output) &&
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      /batch manifest escapes the tracker workspace/i.test(ext.output) &&
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       !existsSync(extResults)
     ) {
       pass('generate-pdf --batch rejects an external manifest path before any filesystem access');
@@ -543,10 +597,14 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
   // fails — the batch must still exit 1, never mask a manifest write failure
   // behind a clean exit. A directory pre-created at the results path forces
 <<<<<<< HEAD
+<<<<<<< HEAD
   // writeFileSync to throw (EISDIR/EPERM) while the workspace guard passes. ---
 =======
   // writeFileSync to throw (EISDIR/EPERM) while assertInsideProject passes. ---
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // writeFileSync to throw (EISDIR/EPERM) while the workspace guard passes. ---
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const wfManifest = join(sandbox, 'writefail.json');
   writeFileSync(wfManifest, JSON.stringify([
     { input: 'a.html', output: 'out/wf-a.pdf' },
@@ -567,6 +625,9 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
     fail(`results-write failure did not fail the batch: status=${writeFail.status}\n${writeFail.output.trim()}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // --- Test 9: the experience-order guard holds in batch mode too. A CV with
   // an older role above a newer one fails its own entry while the rest still
@@ -803,8 +864,11 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
   } else {
     fail(`control failed: a flagless batch did not run, so the rejections above prove nothing: status=${cleanBatch.status}\n${cleanBatch.output.trim()}`);
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } finally {
   rmSync(sandbox, { recursive: true, force: true });
 }

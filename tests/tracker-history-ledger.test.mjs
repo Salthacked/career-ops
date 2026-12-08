@@ -12,7 +12,11 @@
 //
 // Run:  node --test tests/tracker-history-ledger.test.mjs
 
+<<<<<<< HEAD
 import { test, describe, before, after } from 'node:test';
+=======
+import { test, describe, before } from 'node:test';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, appendFileSync } from 'node:fs';
@@ -80,7 +84,10 @@ const events = (out) => out.split('\n').filter(l => l.startsWith('  ')).map(l =>
 
 describe('tracker.mjs history: the issue\'s steps to reproduce (#5555)', SQLITE, () => {
   let sb, first, rebuilt;
+<<<<<<< HEAD
   after(() => { if (sb) rmSync(sb.dir, { recursive: true, force: true, maxRetries: 10 }); });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   before(() => {
     sb = sandbox();
     run(sb, 'tracker.mjs', ['sync']);
@@ -154,7 +161,10 @@ describe('tracker.mjs history: correction and retraction lines apply', SQLITE, (
 
 describe('tracker.mjs history: a hand edit in applications.md', SQLITE, () => {
   let sb, edited, again, withLedger, rebuilt;
+<<<<<<< HEAD
   after(() => { if (sb) rmSync(sb.dir, { recursive: true, force: true, maxRetries: 10 }); });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   before(() => {
     sb = sandbox();
     run(sb, 'tracker.mjs', ['sync']);
@@ -200,7 +210,10 @@ describe('tracker.mjs history: a hand edit in applications.md', SQLITE, () => {
 
 describe('tracker.mjs history: a hand edit reverted by hand to the ledger\'s state', SQLITE, () => {
   let sb, reverted, again;
+<<<<<<< HEAD
   after(() => { if (sb) rmSync(sb.dir, { recursive: true, force: true, maxRetries: 10 }); });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   before(() => {
     sb = sandbox();
     run(sb, 'set-status.mjs', ['1', 'Applied', '--on', '2026-10-05']);

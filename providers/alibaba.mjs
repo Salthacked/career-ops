@@ -22,6 +22,7 @@
 //     keywords: ["AI", "大模型"]   # each keyword is a separate server-side query, results deduped;
 //                                  # omit to pull the whole board (~4100 postings)
 <<<<<<< HEAD
+<<<<<<< HEAD
 //     max_pages: 100               # per keyword, pageSize 100
 
 import { randomUUID } from 'crypto';
@@ -34,6 +35,13 @@ import { markKeywordScope, markTruncated } from '../lib/board-truncation.mjs';
 import { randomUUID } from 'crypto';
 import { sleep } from './_http.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+//     max_pages: 100               # per keyword, pageSize 100
+
+import { randomUUID } from 'crypto';
+import { sleep } from './_http.mjs';
+import { safeEncodeURIComponent } from './_safe-url.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const API_HOST = 'talent.alibaba.com';
 const API = `https://${API_HOST}/position/search`;
@@ -46,10 +54,14 @@ const DETAIL = `https://${API_HOST}/off-campus/position-detail?positionId=`;
 const PAGE_SIZE = 100;
 const DEFAULT_KEYWORDS = [''];  // empty keyword = the whole board, no topical bias
 <<<<<<< HEAD
+<<<<<<< HEAD
 const DEFAULT_MAX_PAGES = 100;  // whole board is ~4100 postings ≈ 42 pages
 =======
 const DEFAULT_MAX_PAGES = 50;   // whole board is ~4100 postings ≈ 42 pages
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const DEFAULT_MAX_PAGES = 100;  // whole board is ~4100 postings ≈ 42 pages
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Every request after the first pays it — across pages and keyword switches
 // (same idiom as avature/workday). No rate-limiting observed live, but a
 // whole-board pull is 40+ requests, so pace politely.
@@ -112,11 +124,19 @@ export function parseAlibabaResponse(json, companyName) {
     const title = p.name || '';
     const id = p.id;
     if (!title || id == null) continue;
+    // A lone surrogate in id throws URIError out of encodeURIComponent and
+    // aborts this loop, losing every job on the page. Drop just this one.
+    const encodedId = safeEncodeURIComponent(id);
+    if (encodedId === null) continue;
     const experience = formatExperience(p.experience);
     jobs.push({
       title,
+<<<<<<< HEAD
       url: DETAIL + encodeURIComponent(id),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      url: DETAIL + encodedId,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       company: companyName,
       location: Array.isArray(p.workLocations) ? p.workLocations.filter(Boolean).join('/') : '',
       // Alibaba posts carry full-text JDs (description + requirement), much
@@ -175,8 +195,13 @@ export default {
       : DEFAULT_KEYWORDS;
     const entryMaxPages = Number(entry.max_pages) > 0 ? Number(entry.max_pages) : DEFAULT_MAX_PAGES;
     // Honor the ctx.maxPages pagination hint (verify-portals' health probe passes 1).
+<<<<<<< HEAD
     const maxPages = Math.min(entryMaxPages, Number(ctx?.maxPages) > 0 ? Number(ctx.maxPages) : Infinity);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const probeMaxPages = Number(ctx?.maxPages) > 0 ? Number(ctx.maxPages) : Infinity;
+    const maxPages = Math.min(entryMaxPages, probeMaxPages);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     // One token per run, sent as both cookie and header (see file header).
     const csrfToken = randomUUID();
@@ -277,6 +302,11 @@ export default {
     return markKeywordScope(result, 'keywords', keywords);
 =======
         if (page * PAGE_SIZE >= total) break;
+        // The page cap, not the board, ended this keyword. Stay quiet when the
+        // cap is the health probe's, not max_pages.
+        if (page === maxPages && probeMaxPages > entryMaxPages) {
+          console.error(`  ⚠ alibaba: keyword "${keyword}" truncated at ${page * PAGE_SIZE} of ${total} postings — raise max_pages on this entry for complete coverage`);
+        }
       }
     }
 

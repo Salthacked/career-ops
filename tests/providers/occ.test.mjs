@@ -138,9 +138,12 @@ try {
     fail(`fetch() shape = ${JSON.stringify(jobs)}`);
   }
 
+<<<<<<< HEAD
   if (jobs.truncated === undefined) pass('fetch() leaves a fully read board unmarked');
   else fail(`fully read board was marked: ${JSON.stringify(jobs.truncated)}`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── Outage vs. empty board ───────────────────────────────────────────────
   // A board answering every request with a Cloudflare challenge (HTTP 403) must
   // NOT read downstream as a live board with no matching jobs, so a total
@@ -173,6 +176,7 @@ try {
   } else {
     fail(`partial failure = ${JSON.stringify(partial)}`);
   }
+<<<<<<< HEAD
   // ...but the failed keyword was never read, so the result says the board is
   // partial: scan.mjs logs it partial instead of reachable.
   if (partial.truncated?.reason === 'fetch-error' && partial.truncated.fetched === 2) {
@@ -196,6 +200,8 @@ try {
   } else {
     fail(`later-page failure = ${laterPage.length} jobs, truncated ${JSON.stringify(laterPage.truncated)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // ── zero cards: empty search vs. broken scraper ──────────────────────────
   // A zero-card parse is ambiguous. Only OCC's own empty-result copy means
@@ -255,11 +261,14 @@ try {
   } else {
     fail(`mixed challenge/ok = ${JSON.stringify(mixed)}`);
   }
+<<<<<<< HEAD
   if (mixed.truncated?.reason === 'fetch-error') {
     pass('fetch() marks the board partial when one keyword is challenged and another parses');
   } else {
     fail(`mixed challenge/ok truncated = ${JSON.stringify(mixed.truncated)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // ── queries is required ──────────────────────────────────────────────────
   // No DEFAULT_QUERIES: a built-in keyword list would be one user's search

@@ -182,7 +182,11 @@ export default {
         jobs.push({
           title,
           url: url2,
+<<<<<<< HEAD
           company: (typeof j.company_name === 'string' && j.company_name.trim()) ? j.company_name.trim() : (typeof entry.name === 'string' ? entry.name.trim() : ''),
+=======
+          company: j.company_name || entry.name,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           location: formatLocation(j),
           postedAt: toEpochMs(j),
         });

@@ -26,11 +26,17 @@
  *   - `;TZID=Area/City`          wall time in that zone, converted to an instant
  *   - no zone and no `Z`         floating: a wall time with NO zone; not converted
  *   - `;VALUE=DATE`              all-day: reported as a date, never as a time
+<<<<<<< HEAD
  *   - a TZID that is not an IANA zone (e.g. Outlook's "Eastern Standard Time")
  *     is converted with the file's own VTIMEZONE block; without a readable
  *     one it is reported as `unknown-tzid` and not converted
  *   - RRULE is ignored (only the first occurrence is read; a warning says so)
  *   - a cancellation (METHOD:CANCEL or STATUS:CANCELLED) gets no row
+=======
+ *   - a TZID that is not an IANA zone (e.g. a Windows zone name) is reported as
+ *     `unknown-tzid` and not converted
+ *   - RRULE is ignored (only the first occurrence is read; a warning says so)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Display zone: --tz, else config/profile.yml `location.timezone` (when it is
  * a valid IANA name), else this machine's zone.
@@ -112,11 +118,16 @@ export function unescapeText(value) {
 /** Parse an iCalendar DURATION (PT45M, PT1H30M, P1D, P1W, -PT15M) into minutes, or null. */
 export function parseDurationMinutes(value) {
   const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i.exec(String(value ?? '').trim());
+<<<<<<< HEAD
   if (!m) return null;
   const [, sign, w, d, h, mi, s] = m;
   // "PT" and "P" carry no length, and a "T" must be followed by a time part.
   if (w === undefined && d === undefined && h === undefined && mi === undefined && s === undefined) return null;
   if (/T$/i.test(String(value).trim())) return null;
+=======
+  if (!m || value.trim().length <= 1) return null;
+  const [, sign, w, d, h, mi, s] = m;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const total = (Number(w || 0) * 7 + Number(d || 0)) * 1440 + Number(h || 0) * 60 + Number(mi || 0) + Number(s || 0) / 60;
   return (sign === '-' ? -1 : 1) * Math.round(total);
 }
@@ -144,34 +155,53 @@ export function parseIcsDate(value, params = {}) {
 }
 
 /**
+<<<<<<< HEAD
  * Parse the FIRST VEVENT of an .ics body, plus the calendar's METHOD.
  * @returns {{ props: Array<{name:string, params:object, value:string}>, method: string|null } | null}
+=======
+ * Parse the FIRST VEVENT of an .ics body.
+ * @returns {{ props: Array<{name:string, params:object, value:string}> } | null}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 export function firstEvent(text) {
   const lines = unfoldLines(text);
   let depth = 0;
   let inEvent = false;
+<<<<<<< HEAD
   let method = null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const props = [];
   for (const line of lines) {
     const p = parseContentLine(line);
     if (!p) continue;
     if (p.name === 'BEGIN') {
+<<<<<<< HEAD
       if (!inEvent && p.value.toUpperCase() === 'VCALENDAR') { method = null; continue; }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (!inEvent && p.value.toUpperCase() === 'VEVENT') { inEvent = true; depth = 0; continue; }
       if (inEvent) depth += 1;
       continue;
     }
     if (p.name === 'END') {
+<<<<<<< HEAD
       if (inEvent && depth === 0 && p.value.toUpperCase() === 'VEVENT') return { props, method };
       if (inEvent) depth -= 1;
       continue;
     }
     if (!inEvent && p.name === 'METHOD') method = p.value.trim().toUpperCase();
+=======
+      if (inEvent && depth === 0 && p.value.toUpperCase() === 'VEVENT') return { props };
+      if (inEvent) depth -= 1;
+      continue;
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Properties of nested components (e.g. VALARM) are not the event's.
     if (inEvent && depth === 0) props.push(p);
   }
   // A truncated file that never closes the VEVENT still yields what it had.
+<<<<<<< HEAD
   return inEvent ? { props, method } : null;
 }
 
@@ -308,6 +338,15 @@ export function vtimezoneToInstant(d, observances) {
   return wallMs - appliedMs;
 }
 
+=======
+  return inEvent ? { props } : null;
+}
+
+// ---------------------------------------------------------------------------
+// Time zones (Intl only)
+// ---------------------------------------------------------------------------
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export function isValidZone(zone) {
   if (typeof zone !== 'string' || !zone.trim()) return false;
   try {
@@ -338,6 +377,7 @@ function offsetMs(ms, zone) {
   return asUtc - Math.floor(ms / 1000) * 1000;
 }
 
+<<<<<<< HEAD
 /** Wall-clock time -> epoch ms, using RFC 5545's overlap and gap rules. */
 export function wallToInstant(d, zone) {
   const guess = Date.UTC(d.y, d.mo - 1, d.d, d.h, d.mi, d.s);
@@ -349,6 +389,14 @@ export function wallToInstant(d, zone) {
   // An overlap means two matches: use the first occurrence. A gap has none:
   // applying the pre-gap offset gives the later instant (RFC 5545 3.3.5).
   return matches.length ? Math.min(...matches) : Math.max(...candidates);
+=======
+/** Wall-clock time in `zone` -> epoch ms (gap/overlap times resolve to the earlier offset). */
+export function wallToInstant(d, zone) {
+  const guess = Date.UTC(d.y, d.mo - 1, d.d, d.h, d.mi, d.s);
+  let ms = guess - offsetMs(guess, zone);
+  ms = guess - offsetMs(ms, zone);
+  return ms;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** Instant formatted in a zone: { date: 'YYYY-MM-DD', time: 'HH:MM', abbr, zone }. */
@@ -364,18 +412,27 @@ const wallString = (d) => `${d.y}-${pad(d.mo)}-${pad(d.d)}T${pad(d.h)}:${pad(d.m
  * Describe one parsed DTSTART/DTEND: the time as stated, plus its instant when
  * one can be established without assuming anything.
  */
+<<<<<<< HEAD
 function describeTime(t, warnings, label, vtimezones = new Map()) {
+=======
+function describeTime(t, warnings, label) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!t) return null;
   const out = { raw: t.raw, kind: t.kind, tzid: t.tzid, local: t.kind === 'date' ? `${t.y}-${pad(t.mo)}-${pad(t.d)}` : wallString(t), utc: null, epochMs: null };
   if (t.kind === 'utc') {
     out.epochMs = Date.UTC(t.y, t.mo - 1, t.d, t.h, t.mi, t.s);
   } else if (t.kind === 'zoned') {
+<<<<<<< HEAD
     const viaVtimezone = isValidZone(t.tzid) ? null : vtimezones.get(t.tzid);
     const fromVtimezone = viaVtimezone ? vtimezoneToInstant(t, viaVtimezone) : null;
     if (isValidZone(t.tzid)) {
       out.epochMs = wallToInstant(t, t.tzid);
     } else if (fromVtimezone !== null) {
       out.epochMs = fromVtimezone;
+=======
+    if (isValidZone(t.tzid)) {
+      out.epochMs = wallToInstant(t, t.tzid);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } else {
       out.kind = 'unknown-tzid';
       warnings.push({ code: 'unknown-tzid', message: `${label} TZID "${t.tzid}" is not an IANA time zone this tool can read; the time is shown as written and not converted.` });
@@ -427,6 +484,7 @@ export function parseIcs(text, { displayZone } = {}) {
   const get = (name) => ev.props.find((p) => p.name === name);
   const text_ = (name) => { const p = get(name); return p ? unescapeText(p.value).trim() || null : null; };
 
+<<<<<<< HEAD
   // A cancellation carries the same start and end as the invite it cancels.
   const cancelled = ev.method === 'CANCEL' || text_('STATUS')?.toUpperCase() === 'CANCELLED';
   if (cancelled) warnings.push({ code: 'cancelled', message: 'This .ics cancels the event. There is no row to paste; update the existing row in data/active-interviews.md instead.' });
@@ -435,11 +493,21 @@ export function parseIcs(text, { displayZone } = {}) {
   const vtimezones = parseVtimezones(text);
   const dtstartProp = get('DTSTART');
   const start = describeTime(dtstartProp ? parseIcsDate(dtstartProp.value, dtstartProp.params) : null, warnings, 'DTSTART', vtimezones);
+=======
+  if (get('RRULE')) warnings.push({ code: 'rrule-ignored', message: 'RRULE present and ignored; only the first occurrence is read.' });
+
+  const dtstartProp = get('DTSTART');
+  const start = describeTime(dtstartProp ? parseIcsDate(dtstartProp.value, dtstartProp.params) : null, warnings, 'DTSTART');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!start) warnings.push({ code: 'no-start', message: dtstartProp ? `DTSTART "${dtstartProp.value}" is not readable.` : 'No DTSTART.' });
 
   const dtendProp = get('DTEND');
   const durProp = get('DURATION');
+<<<<<<< HEAD
   let end = describeTime(dtendProp ? parseIcsDate(dtendProp.value, dtendProp.params) : null, warnings, 'DTEND', vtimezones);
+=======
+  let end = describeTime(dtendProp ? parseIcsDate(dtendProp.value, dtendProp.params) : null, warnings, 'DTEND');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (dtendProp && !end) warnings.push({ code: 'bad-end', message: `DTEND "${dtendProp.value}" is not readable.` });
 
   let durationMinutes = null;
@@ -493,7 +561,10 @@ export function parseIcs(text, { displayZone } = {}) {
       organizer,
       attendees,
       allDay,
+<<<<<<< HEAD
       cancelled,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       start: strip(start),
       end: strip(end),
       durationMinutes: allDay ? null : durationMinutes,
@@ -531,7 +602,11 @@ export function dateTimeCell(event) {
  * supplying Company and Role; otherwise those stay em dashes.
  */
 export function buildRow(event, tracker = null) {
+<<<<<<< HEAD
   if (!event || event.cancelled) return null;
+=======
+  if (!event) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const notes = [];
   if (event.durationMinutes !== null && event.durationMinutes !== undefined) notes.push(`${event.durationMinutes} min`);
   if (event.start?.tzid && event.start.kind !== 'unknown-tzid') notes.push(`invite zone ${event.start.tzid}`);

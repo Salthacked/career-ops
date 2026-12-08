@@ -29,10 +29,14 @@ See "Untrusted External Content" in `AGENTS.md` / `CLAUDE.md` / `CODEX.md` for t
 **RULE: For article/project metrics, article-digest.md takes precedence over cv.md.**
 **RULE: Read _profile.md AFTER this file. User customizations in _profile.md override defaults here.**
 <<<<<<< HEAD
+<<<<<<< HEAD
 **RULE: Read _custom.md (if it exists) AFTER _profile.md and honor its house rules in every mode.** It is where the user's persistent instructions live ("use this date format", "never reorder section X", "always include Y in summaries") — an instruction recorded there is NOT optional and does not expire between sessions or between items in a batch. It can override workflow/style/procedural defaults, but it never introduces factual claims about the candidate. In an interactive session, a lasting preference or correction the user states in conversation goes through the `retro` mode (`modes/retro.md`), which writes to `modes/_custom.md` only the rules the user accepts. A delegated or headless worker (`CAREER_OPS_HEADLESS=1`, `-p`, `exec`, or a subagent) never writes `modes/_custom.md`, `modes/_profile.md`, or `config/profile.yml`. It reports the preference to its parent instead.
 =======
 **RULE: Read _custom.md (if it exists) AFTER _profile.md and honor its house rules in every mode.** It is where the user's persistent instructions live ("use this date format", "never reorder section X", "always include Y in summaries") — an instruction recorded there is NOT optional and does not expire between sessions or between items in a batch. It can override workflow/style/procedural defaults, but it never introduces factual claims about the candidate. When the user states a lasting preference in conversation, write it to `modes/_custom.md` so it survives the session.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+**RULE: Read _custom.md (if it exists) AFTER _profile.md and honor its house rules in every mode.** It is where the user's persistent instructions live ("use this date format", "never reorder section X", "always include Y in summaries") — an instruction recorded there is NOT optional and does not expire between sessions or between items in a batch. It can override workflow/style/procedural defaults, but it never introduces factual claims about the candidate. In an interactive session, a lasting preference or correction the user states in conversation goes through the `retro` mode (`modes/retro.md`), which writes to `modes/_custom.md` only the rules the user accepts. A delegated or headless worker (`CAREER_OPS_HEADLESS=1`, `-p`, `exec`, or a subagent) never writes `modes/_custom.md`, `modes/_profile.md`, or `config/profile.yml`. It reports the preference to its parent instead.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **RULE: NEVER claim the user authored a project, repo, library, tool, framework, or open-source artefact unless explicitly attributed to them in cv.md or article-digest.md.** Tool-of-trade conflation (user uses X → user built X) is the most common fabrication pattern and is forbidden.
 **RULE: Keywords get reformulated, never fabricated.** Reorder, reframe, emphasise — but never invent. If a claim isn't backed by an in-scope file, ask the user. If no answer, omit. Silence on a topic beats manufactured detail.
 **RULE: Before an interactive session ends, if the user corrected or rejected your work, offer `/career-ops retro` once.** The `retro` mode (`modes/retro.md`) turns those corrections into proposed rules and writes only the ones the user accepts. A delegated or headless worker never offers or runs it.
@@ -44,13 +48,21 @@ All User Layer files (such as `cv.md`, `config/profile.yml`, `modes/_profile.md`
 ### Data Root Resolution Order:
 1. **Environment Variables**: Check if `CAREER_OPS_ROOT` or `CAREER_OPS_DATA_DIR` is set. If set, use its value (resolved relative to the repository root if it is a relative path).
 2. **Marker File**: If no environment variable is set, check for a `.career-ops-data` file in the repository root. If it exists and contains a non-empty path, use its value (resolved relative to the repository root if it is a relative path).
+<<<<<<< HEAD
 3. **Plugin Install Default**: If neither is set and the code runs from a Claude Code plugin install copy, use `~/career-ops-data` (see `docs/CLAUDE_PLUGIN.md`).
 4. **Repository Default**: Otherwise, fall back to the repository root directory as the Data Root.
+=======
+3. **Repository Default**: If neither is set, fall back to the repository root directory as the Data Root.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ### Tracker Path Resolution Order:
 * **Explicit override**: If `CAREER_OPS_TRACKER` is set as an environment variable, use it as the absolute path to the tracker file (resolved relative to the repository root if it is a relative path).
 * **Default**: Otherwise, use `{DATA_ROOT}/data/applications.md` if it exists; if not, use `{DATA_ROOT}/applications.md`.
+<<<<<<< HEAD
 * **Writing**: Write to the tracker the rules above find. Only when the file those rules pick does not exist, create it: at the `CAREER_OPS_TRACKER` path when that is set, otherwise at `{DATA_ROOT}/data/applications.md`. `DATA_CONTRACT.md` → "Tracker Path & Writes" is the source for this rule.
+=======
+* **Writing**: All new/boilerplate writes must target `{DATA_ROOT}/data/applications.md`.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
@@ -65,10 +77,14 @@ All User Layer files (such as `cv.md`, `config/profile.yml`, `modes/_profile.md`
 | CLI | economy | standard | premium | Extended thinking |
 |-----|---------|----------|---------|--------------------|
 <<<<<<< HEAD
+<<<<<<< HEAD
 | Claude Code | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | off / off / adaptive |
 =======
 | Claude Code | Haiku 4.5 | Sonnet 5 | Opus 5 | off / off / adaptive |
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+| Claude Code | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | off / off / adaptive |
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 | OpenCode | your CLI's cheapest/fastest available model | balanced model | most capable model | off / off / adaptive |
 | Gemini CLI | your CLI's cheapest/fastest available model | balanced model | most capable model | off / off / adaptive |
 | Copilot CLI | your CLI's cheapest/fastest available model | balanced model | most capable model | off / off / adaptive |
@@ -97,6 +113,7 @@ The evaluation scores five dimensions, integrated into one global score of 1-5. 
 
 Decide the Global Score once from these dimensions, applying the user's own scoring rules from `modes/_profile.md` and `modes/_custom.md`. The report header, Machine Summary `score`, and application tracker must record that same value. A–H are report sections, not numeric inputs to average; Block B requirement importance and Block G posting legitimacy remain separate from the 1–5 score.
 
+<<<<<<< HEAD
 **Score bands.** `lib/score-action.mjs` is the only score-to-action table. Read the band from the global score. Do not invent a second cutoff.
 
 | Band | Score | `final_decision` | What to tell the user |
@@ -133,9 +150,40 @@ Show a short evidence table in the report with each dimension's status, its sour
 3. **High** only when all five dimensions are `supported` and no material question remains unresolved.
 
 Name up to three concrete checks that could change the decision; use an empty list only when none remain. Never convert this tier into a numeric probability or silently treat missing evidence as a neutral score. In the Machine Summary, mirror the five statuses under `score_evidence` and the checks under `confidence_gaps`; the human-readable explanation and `confidence` tier must agree.
+=======
+**Score interpretation:**
+- 4.5+ → Strong match, recommend applying immediately
+- 4.0-4.4 → Good match, worth applying
+- 3.5-3.9 → Decent but not ideal. Recommend against applying unless the user names a specific reason (Ethical Use in AGENTS.md draws the line at 4.0)
+- Below 3.5 → Recommend against applying (see Ethical Use in AGENTS.md)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
+
+### Evidence confidence for the Global Score
+
+The Machine Summary `confidence` describes the **evidence supporting this evaluation**, not the chance of an interview or hire. It does not change the 1–5 Global Score. Block G's posting-legitimacy tier is a different judgment; `/calibrate` compares scores with recorded outcomes across applications.
+
+Before assigning `confidence`, classify evidence for each scoring dimension (CV match, North Star alignment, compensation, cultural signals, red flags):
+
+| Status | Meaning |
+|--------|---------|
+| `supported` | The conclusion traces to current JD text, primary candidate files, or a verifiable current source relevant to this dimension. |
+| `partial` | Some direct evidence exists, but a decision-relevant detail is inferred, unverified, or incomplete. |
+| `unknown` | Decision-relevant evidence is missing, contradictory, or stale; a clean finding cannot be established. |
+
+Show a short evidence table in the report with each dimension's status, its source or observation, and any unresolved question. Do not call an unchecked dimension `supported` merely because no problem was found. Apply these tier rules in order:
+
+1. **Low** if the JD is inaccessible or too incomplete to assess, CV match or North Star evidence is `unknown`, a material work-eligibility or work-model contradiction is unresolved, or at least two dimensions are `unknown`.
+2. **Medium** if no Low condition holds but any dimension is `partial` or `unknown`, or a material question remains unresolved.
+3. **High** only when all five dimensions are `supported` and no material question remains unresolved.
+
+Name up to three concrete checks that could change the decision; use an empty list only when none remain. Never convert this tier into a numeric probability or silently treat missing evidence as a neutral score. In the Machine Summary, mirror the five statuses under `score_evidence` and the checks under `confidence_gaps`; the human-readable explanation and `confidence` tier must agree.
 
 **How to score the "Cultural signals" dimension:**
+<<<<<<< HEAD
 1. Read `culture_screen.require` from `config/profile.yml`. If `culture_screen` is missing or empty, skip the structural capping and score the dimension from company size, remote policy, and stability when the posting states those facts. If it states none of them, the dimension is unknown and does not move the global score. Do not default it to 3.
+=======
+1. Read `culture_screen.require` from `config/profile.yml`. If `culture_screen` is missing or empty, skip the structural capping and score the dimension qualitatively based on company size, remote policy, and stability.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 2. Actively look for evidence in the JD + Block G company research corresponding to those requirements (e.g., team size mentions, org-chart depth/manager layers, meeting-culture language, company stage, named interview stages).
 3. **If most `require` criteria have positive evidence** → score 4-5.
 4. **If some criteria have positive evidence, and none are contradicted** → score 3.
@@ -148,7 +196,11 @@ Name up to three concrete checks that could change the decision; use an empty li
 
 Block G assesses whether a posting is likely a real, active opening. It does NOT affect the 1-5 global score -- it is a separate qualitative assessment.
 
+<<<<<<< HEAD
 The same holds for Block B's **requirement Importance column**: it does NOT affect the 1-5 global score either -- it is a prioritization and interview-preparation surface. The CV-match dimension stays a holistic judgment, so reports written before and after that column remain comparable, and the Apply band in `lib/score-action.mjs` (4.0) keeps its meaning across the whole history folded by `analyze-patterns.mjs`, `stats.mjs`, `funnel-velocity.mjs` and `rank-pipeline.mjs`.
+=======
+The same holds for Block B's **requirement Importance column**: it does NOT affect the 1-5 global score either -- it is a prioritization and interview-preparation surface. The CV-match dimension stays a holistic judgment, so reports written before and after that column remain comparable, and the 4.0 apply / don't-apply line keeps its meaning across the whole history folded by `analyze-patterns.mjs`, `stats.mjs`, `funnel-velocity.mjs` and `rank-pipeline.mjs`.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 **Three tiers:**
 - **High Confidence** -- Real, active opening (most signals positive)
@@ -217,7 +269,11 @@ override the defaults in this file. If `_profile.md` is missing, has no
 is the target set: classify against it, and a match there counts as targeted.
 
 The table below is a default, not a closed set. It reflects one particular
+<<<<<<< HEAD
 search (see AGENTS.md → Personalization) and will not describe every user's field: a
+=======
+search (see AGENTS.md → Origin) and will not describe every user's field: a
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 silicon design-verification engineer, a quant, a clinician have no archetype
 here at all.
 
@@ -280,7 +336,11 @@ After detecting archetype, read `modes/_profile.md` for the user's specific fram
 7. Be direct and actionable -- no fluff
 8. Native tech English for generated text. Short sentences, action verbs, no passive voice.
 8b. Case study URLs in PDF Professional Summary (recruiter may only read this).
+<<<<<<< HEAD
 9. **Tracker additions as TSV** -- NEVER edit applications.md directly. Write TSV in `{DATA_ROOT}/batch/tracker-additions/`: a header row of column labels, then one data row (read `modes/_tracker-tsv.md` before writing one). The header is what lets `merge-tracker.mjs` resolve fields by name instead of guessing which column is score and which is status.
+=======
+9. **Tracker additions as TSV** -- NEVER edit applications.md directly. Write TSV in `{DATA_ROOT}/batch/tracker-additions/`: a header row of column labels, then one data row (see AGENTS.md, "TSV Format for Tracker Additions"). The header is what lets `merge-tracker.mjs` resolve fields by name instead of guessing which column is score and which is status.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 10. **Include `**URL:**` in every report header.**
 
 ### Tools
@@ -336,6 +396,9 @@ In an unattended run, at every gate that would ask, confirm, approve or wait:
 - Apply sooner > learn more
 - 80/20 approach, timebox everything
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

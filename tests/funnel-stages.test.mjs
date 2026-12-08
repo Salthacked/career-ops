@@ -31,6 +31,7 @@ test('Assessment recovery proves a reply but never an interview', () => {
   const ledger = parseStatusLogStages('2\t2026-10-01\tAssessment\tDiscarded');
   assert.deepEqual([...recoverFunnelStages(statuses, ledger)], [[1, 3], [2, 3]]);
 });
+<<<<<<< HEAD
 
 test('a retracted transition proves no stage, and neither does the revert that follows it', () => {
   const statuses = new Map([[1, 'Applied'], [2, 'Rejected']]);
@@ -64,3 +65,5 @@ test('a retraction after a date correction removes the corrected stage', () => {
   ].join('\n'));
   assert.deepEqual([...recoverFunnelStages(new Map([[1, 'Applied']]), ledger)], [[1, 1]]);
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

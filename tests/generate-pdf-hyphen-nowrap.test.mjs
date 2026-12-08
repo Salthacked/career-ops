@@ -2,9 +2,14 @@
 // hyphenated word on one line (#4908). A line break after a hard hyphen splits
 // the term in the PDF text layer ("go-" / "to-market"), so the ATS loses it.
 // The string checks always run; the layout check renders in headless Chromium
+<<<<<<< HEAD
 // and is skipped with a warning where Chromium is not installed (a failure under
 // `test-all.mjs --needs browser`, which the tool-suites CI job runs).
 import { pass, fail, toolUnavailable, ROOT } from './helpers.mjs';
+=======
+// and is skipped with a warning where Chromium is not installed.
+import { pass, fail, warn, ROOT } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, rmSync, writeFileSync } from 'fs';
@@ -129,7 +134,11 @@ try {
   try {
     browser = await chromium.launch({ headless: true });
   } catch (e) {
+<<<<<<< HEAD
     toolUnavailable('browser', `hyphen layout check skipped: Chromium cannot launch (${e.message.split('\n')[0]})`);
+=======
+    warn(`hyphen layout check skipped: Chromium cannot launch (${e.message.split('\n')[0]})`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   if (browser) {
     const page = await browser.newPage();

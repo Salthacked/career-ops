@@ -15,8 +15,12 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
+<<<<<<< HEAD
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+import { fileURLToPath } from 'node:url';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CODE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const TRACKER_HEADER = [
@@ -39,10 +43,17 @@ function seedDataRoot() {
 }
 
 /** Run invite-match.mjs with the data root detached from the code checkout. */
+<<<<<<< HEAD
 function runInviteMatchApply(dataRoot, tracker, stdin, preload = []) {
   const env = { ...process.env, CAREER_OPS_ROOT: dataRoot, CAREER_OPS_TRACKER: tracker };
   delete env.CAREER_OPS_DATA_DIR;
   const result = spawnSync(process.execPath, [...preload, join(CODE_ROOT, 'invite-match.mjs'), '--apply', '--id', '1'], {
+=======
+function runInviteMatchApply(dataRoot, tracker, stdin) {
+  const env = { ...process.env, CAREER_OPS_ROOT: dataRoot, CAREER_OPS_TRACKER: tracker };
+  delete env.CAREER_OPS_DATA_DIR;
+  const result = spawnSync(process.execPath, [join(CODE_ROOT, 'invite-match.mjs'), '--apply', '--id', '1'], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     cwd: CODE_ROOT,
     env,
     input: stdin,
@@ -77,12 +88,17 @@ test('--apply resolves set-status.mjs from the code root, not the data root', ()
       /Cannot find module/,
       `invite-match resolved a sibling script off the data root:\n${result.output}`,
     );
+<<<<<<< HEAD
     assert.equal(result.status, 0, describeSpawn(result));
+=======
+    assert.equal(result.status, 0, result.output);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(readFileSync(tracker, 'utf-8'), /\| Rejected \|/, 'tracker row was not advanced to Rejected');
   } finally {
     rmSync(dataRoot, { recursive: true, force: true });
   }
 });
+<<<<<<< HEAD
 
 for (const change of ['replaced', 'removed', 'unrelated']) {
   test(`--apply handles a tracker row ${change} after matching`, () => {
@@ -125,3 +141,5 @@ syncBuiltinESMExports();
     }
   });
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

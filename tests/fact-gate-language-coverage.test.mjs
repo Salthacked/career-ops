@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // tests/fact-gate-language-coverage.test.mjs — the fabrication gate must read a
 // non-English CV, and must not report a confident pass on one it could not.
 //
@@ -6,16 +7,32 @@
 // count extractor was keyed on METRIC_NOUNS, an English word list, and
 // COUNT_CLAIM_RE's modifier window was `[A-Za-z]`. Percentages, currency and
 // multipliers are language-neutral and were checked everywhere — a COUNT was
+=======
+// tests/fact-gate-language-coverage.test.mjs — the fabrication gate must not
+// report a confident pass on a document it could not read.
+//
+// verify-cv-facts.mjs is the last check before a generated CV or cover letter
+// goes out (generate-cover-letter.mjs calls assertFacts on every one). Its
+// count extractor is keyed on METRIC_NOUNS, an English word list, and
+// COUNT_CLAIM_RE's modifier window is `[A-Za-z]`. Percentages, currency and
+// multipliers are language-neutral and still checked everywhere — a COUNT is
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // checked only in English.
 //
 // That is not an edge case for this project. AGENTS.md's `language.output`
 // governs "reports, tracker notes, PDFs, cover letters ... any user-visible
+<<<<<<< HEAD
 // prose", and the repo ships market modes for eighteen languages. And counts
 // are the class the file's own METRIC_NOUNS comment singles out:
+=======
+// prose", and the repo ships market modes for de/fr/ar/ja/tr/hi. And counts are
+// the class the file's own METRIC_NOUNS comment singles out:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 //   "Managed 45 staff against a source saying 20 passed the gate silently,
 //    which is the exact fabrication class this script exists to catch."
 //
+<<<<<<< HEAD
 // cv-lexicons.mjs now supplies the noun forms for every language with a mode
 // dir, so those counts are extracted and compared like English ones. The
 // coverage diagnostic stays as the backstop for what the lexicon does not
@@ -23,14 +40,23 @@
 // this suite asserts BOTH: the languages we claim to support are really
 // checked, and the ones we do not are reported rather than waved through.
 //
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Run:  node --test tests/fact-gate-language-coverage.test.mjs
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+<<<<<<< HEAD
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyFacts, diagnoseCoverage, metricClaims } from '../verify-cv-facts.mjs';
+=======
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { verifyFacts, diagnoseCoverage } from '../verify-cv-facts.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // No sources and no config: this asks what the gate SEES, not what it allows.
 const BARE = { sourcePaths: [], configPath: 'config/__no_such_config__.json' };
@@ -43,15 +69,20 @@ test('an English count inflation is caught, as it always was', () => {
   assert.equal(r.coverage, null, 'a document the extractor read needs no coverage warning');
 });
 
+<<<<<<< HEAD
 test('the same inflation is now CAUGHT, not merely reported, in every supported language', () => {
   // This is the behaviour change cv-lexicons.mjs bought. Each of these used to
   // yield zero count claims and a 'warn' verdict; the gate could see that it
   // had failed to read the document but could not act on what it said.
+=======
+test('the same inflation in a space-delimited language is reported as unchecked', () => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   for (const [lang, text] of [
     ['es', 'Gestioné 45 empleados en 3 instalaciones.'],
     ['nl', 'Leidde 45 medewerkers op 3 vestigingen.'],
     ['tr', '3 tesiste 45 çalışanı yönetti.'],
     ['pt', 'Geri 45 funcionários em 3 unidades.'],
+<<<<<<< HEAD
     ['fr', 'Encadré 45 collaborateurs sur 3 sites.'],
     ['nl', 'Leidde 45 werknemers op 3 locaties.'],
     ['pl', 'Zarządzał 45 pracowników w 3 lokalizacji.'],
@@ -100,6 +131,17 @@ test('a truthful non-English CV passes, including against an English source', ()
     'the German CV and its English source must produce the SAME canonical claims');
 });
 
+=======
+  ]) {
+    const r = verifyFacts(text, BARE);
+    assert.ok(r.coverage, `${lang}: no coverage signal — this document reads as scanned and clean`);
+    assert.equal(r.coverage.reason, 'no-count-claims-recognized');
+    assert.ok(r.coverage.spans.length >= 2, `${lang}: expected the count spans to be located`);
+    assert.equal(r.verdict, 'warn', `${lang}: a document the gate could not read must not verdict 'pass'`);
+  }
+});
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('a clean English document is untouched — no new noise', () => {
   // The signal is added to a gate every generated document already runs, so a
   // false fire is a real cost. These must all stay silent.
@@ -120,6 +162,7 @@ test('a clean English document is untouched — no new noise', () => {
   }
 });
 
+<<<<<<< HEAD
 test('foreign noun forms do not hijack ordinary English prose', () => {
   // The lexicon is applied to every document, not only to ones declared to be
   // in that language — a CV's language is not always knowable, and the source
@@ -185,17 +228,33 @@ test('the coverage detector now sees CJK too', () => {
   const r = verifyFacts(unknown, BARE);
   assert.ok(r.coverage, 'an unreadable CJK document must not verdict pass');
   assert.equal(r.verdict, 'warn');
+=======
+test('a year is not a count', () => {
+  // Every CV carries several, and "Led the 2024 migration" is the shape of a
+  // count and none of the meaning. Without the year filter this fires on
+  // essentially every document, English included.
+  assert.equal(diagnoseCoverage('Led the 2024 migration and the 2019 rollout.'), null);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 test('the signal never creates or masks a block', () => {
   // A real fabrication still blocks even when the coverage warning also applies,
   // and a coverage gap alone never escalates to block — that would fail every
+<<<<<<< HEAD
   // document in an unsupported language, trading a silent gap for a wall.
   const both = verifyFacts('Johti 45 työntekijää 3 toimipisteessä ja kasvatti liikevaihtoa 30%.', BARE);
   assert.equal(both.verdict, 'block', 'the language-neutral 30% claim must still block');
   assert.ok(both.coverage, 'and the unchecked counts must still be reported');
 
   assert.equal(verdictOf('Johti 45 työntekijää 3 toimipisteessä.'), 'warn');
+=======
+  // non-English document, trading a silent gap for a wall.
+  const both = verifyFacts('Gestioné 45 empleados en 3 instalaciones y aumenté ingresos un 30%.', BARE);
+  assert.equal(both.verdict, 'block', 'the language-neutral 30% claim must still block');
+  assert.ok(both.coverage, 'and the unchecked counts must still be reported');
+
+  assert.equal(verdictOf('Leidde 45 medewerkers op 3 vestigingen.'), 'warn');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 test('German counts are read by the lexicon, so an inflation blocks', () => {
@@ -257,6 +316,7 @@ test('German headcount, user, and engineering inflections fold to canonical noun
 });
 
 test('one recognised count silences the warning — the documented under-report', () => {
+<<<<<<< HEAD
   // A noun outside the lexicon next to one inside it: the gate reaches one count
   // and the rest stay invisible. Asserted so the limitation is a decision on
   // record rather than an accident, and so a future lexicon change that removes
@@ -401,3 +461,24 @@ test('Bürogebäude compares against office buildings (#5406 review)', () => {
   }
 });
 
+=======
+  // French "sites" collides with the English noun, so the gate reaches one count
+  // and the rest stay invisible. Asserted so the limitation is a decision on
+  // record rather than an accident, and so a future lexicon change that removes
+  // this coincidence shows up here.
+  const r = verifyFacts('Encadré 45 collaborateurs sur 3 sites.', BARE);
+  assert.equal(r.coverage, null);
+  assert.deepEqual([...r.invented], ['3 sites'], 'only the coincidental noun was read');
+});
+
+test('CJK is NOT covered by this detector, and that is recorded', () => {
+  // Japanese and Chinese put digits flush against the text, so the digit run is
+  // preceded by a letter and the detector does not see it. Relaxing that would
+  // match digits inside Latin identifiers, so it needs script-aware
+  // segmentation rather than a looser regex. Pinned as a known gap: if a later
+  // change makes this fire, that is an improvement and this test should be
+  // updated deliberately, not a regression.
+  assert.equal(diagnoseCoverage('3拠点で45名のスタッフを管理。'), null);
+  assert.equal(diagnoseCoverage('管理3个站点的45名员工。'), null);
+});
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

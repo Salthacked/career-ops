@@ -8,9 +8,12 @@
 // nothing in the output showed the fallback had stopped working.
 import { pass, fail } from './helpers.mjs';
 import { createHeadedPageProvider } from '../liveness-browser.mjs';
+<<<<<<< HEAD
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nliveness-browser — createHeadedPageProvider drops a closed page');
 
@@ -130,6 +133,7 @@ const makeChromium = () => {
     ? pass('a stale browser is closed before its replacement is launched')
     : fail('get() replaced the page but left the previous browser running');
 }
+<<<<<<< HEAD
 
 // 6. The headed retry must use the same data-root browser settings as the
 // headless launch. Otherwise a relative path loaded from .env changes origin
@@ -162,3 +166,5 @@ const makeChromium = () => {
     rmSync(root, { recursive: true, force: true });
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -2,6 +2,9 @@
 // build-cv-latex.mjs).
 //
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Core competencies, work experience, projects, education, certifications,
 // awards, interests, and skills are the genuinely optional CV sections: a
 // competency tag row is often redundant with the summary and experience
@@ -10,6 +13,7 @@
 // covered under Work Experience, not every candidate has a degree, not every
 // application carries a certification worth listing, most candidates have no
 // award to name, most candidates don't add a personal-interests line, and
+<<<<<<< HEAD
 // plenty of candidates list no skills section at all. The templates wrap all
 // eight unconditionally, so a payload with no entries renders a bare section
 // header with nothing under it. The builders' buildCompetencies()/
@@ -47,19 +51,47 @@
 // claims, a candidate's projects are often already covered under Work
 // Experience, not every candidate has a degree, not every application carries
 // a certification worth listing, most candidates have no award to name, and
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // plenty of candidates list no skills section at all. The templates wrap all
-// six unconditionally, so a payload with no entries renders a bare section
+// eight unconditionally, so a payload with no entries renders a bare section
 // header with nothing under it. The builders' buildCompetencies()/
-// buildProjects()/buildEducation()/buildCertifications()/buildAwards()/
-// buildSkills() correctly return '' — nothing removes the surrounding
-// wrapper, which is what this module does.
+// buildExperience()/buildProjects()/buildEducation()/buildCertifications()/
+// buildAwards()/buildInterests()/buildSkills() correctly return '' — nothing
+// removes the surrounding wrapper, which is what this module does.
 //
+<<<<<<< HEAD
 // Certifications has no marker in the LaTeX template (cv-template.tex has no
 // Certifications section at all), so PATTERNS.tex has no `certifications` key
 // — stripEmptySections skips a section silently when the active format has no
 // pattern for it, rather than trying to match against `undefined`. Awards, by
 // contrast, is defined for both formats.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Work experience (#2504) is optional for the people this tool is aimed at —
+// new graduates, career changers, and anyone leading with projects or
+// education — not because the section is unimportant. Note that the payload
+// key being optional says nothing about the template placeholder:
+// cv-templates.mjs still requires `{{EXPERIENCE}}` to be present in any custom
+// template, exactly as before. What changed is that an empty `experience` no
+// longer leaves the wrapper behind.
+//
+// Certifications and Interests have no marker in the LaTeX template
+// (cv-template.tex has neither section at all), so PATTERNS.tex has no
+// `certifications`/`interests` key — stripEmptySections skips a section
+// silently when the active format has no pattern for it, rather than trying
+// to match against `undefined`. Awards, by contrast, is defined for both
+// formats.
+//
+// The professional summary (#5019) is optional too: some house styles leave it
+// out and open on the experience bullets. It is the one section held as text
+// rather than as a list of entries, so isEmptySection() treats blank and
+// whitespace-only text as empty. The LaTeX template has no summary, so it is
+// html-only. It is also the first section in every shipped HTML template, so
+// it uses the marker-only boundary described for Skills below. In a template
+// with no marker after the summary, an end-of-input fallback would take the
+// whole CV with it.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // ── The Skills sentinel: part of the template contract ───────────────────────
 //
@@ -127,11 +159,17 @@ const TEX_BOUNDARY = String.raw`(?=%{4,}\s|$)`;
 // Skills is last and at the next section's marker when it is not. See "The
 // Skills sentinel" above before changing these, and never add an `|$` branch.
 <<<<<<< HEAD
+<<<<<<< HEAD
 // The HTML summary uses the same marker-only shape for the same reason: it sits
 // first, so a template with no marker after it must keep its bare header. It
 // differs in one respect, HTML_SECTION_ONLY below, which does not stop at END.
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// The HTML summary uses the same marker-only shape for the same reason: it sits
+// first, so a template with no marker after it must keep its bare header. It
+// differs in one respect, HTML_SECTION_ONLY below, which does not stop at END.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // The LaTeX one anchors the banner to the start of a line (hence the `m` flag on
 // the pattern that uses it). Without `^`, dropping the `|$` branch lets the
@@ -143,16 +181,23 @@ const TEX_BOUNDARY = String.raw`(?=%{4,}\s|$)`;
 // tests/cv-optional-sections.test.mjs use the shipped 28-wide banner on purpose.
 const HTML_END_SENTINEL = String.raw`(?=<!--\s+[A-Z][A-Z ]*-->)`;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The summary's own boundary: a following SECTION marker only. `<!-- END -->`
 // is a marker but not a section, and a template may put it after an unmarked
 // {{EXPERIENCE}}, so stopping there would strip the experience with the summary.
 const HTML_SECTION_ONLY = String.raw`(?=<!--\s+(?!END\s*-->)[A-Z][A-Z ]*-->)`;
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const TEX_END_SENTINEL = String.raw`(?=^%{4,}\s)`;
 
 const PATTERNS = {
   html: {
+<<<<<<< HEAD
 <<<<<<< HEAD
     summary: new RegExp(String.raw`<!--\s+PROFESSIONAL SUMMARY\s+-->[\s\S]*?` + HTML_SECTION_ONLY),
     competencies: new RegExp(String.raw`<!--\s+CORE COMPETENCIES\s+-->[\s\S]*?` + HTML_BOUNDARY),
@@ -160,22 +205,33 @@ const PATTERNS = {
 =======
     competencies: new RegExp(String.raw`<!--\s+CORE COMPETENCIES\s+-->[\s\S]*?` + HTML_BOUNDARY),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    summary: new RegExp(String.raw`<!--\s+PROFESSIONAL SUMMARY\s+-->[\s\S]*?` + HTML_SECTION_ONLY),
+    competencies: new RegExp(String.raw`<!--\s+CORE COMPETENCIES\s+-->[\s\S]*?` + HTML_BOUNDARY),
+    experience: new RegExp(String.raw`<!--\s+WORK EXPERIENCE\s+-->[\s\S]*?` + HTML_BOUNDARY),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     projects: new RegExp(String.raw`<!--\s+PROJECTS\s+-->[\s\S]*?` + HTML_BOUNDARY),
     education: new RegExp(String.raw`<!--\s+EDUCATION\s+-->[\s\S]*?` + HTML_BOUNDARY),
     certifications: new RegExp(String.raw`<!--\s+CERTIFICATIONS\s+-->[\s\S]*?` + HTML_BOUNDARY),
     awards: new RegExp(String.raw`<!--\s+AWARDS\s+-->[\s\S]*?` + HTML_BOUNDARY),
     skills: new RegExp(String.raw`<!--\s+SKILLS\s+-->[\s\S]*?` + HTML_END_SENTINEL),
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     interests: new RegExp(String.raw`<!--\s+INTERESTS\s+-->[\s\S]*?` + HTML_BOUNDARY),
   },
   tex: {
     // The LaTeX banner is `%%%%  Experience  %%%%` — mixed case, and not the
     // "WORK EXPERIENCE" the HTML templates use.
     experience: new RegExp(String.raw`%{4,}\s+Experience\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
+<<<<<<< HEAD
 =======
   },
   tex: {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     projects: new RegExp(String.raw`%{4,}\s+PROJECTS\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
     education: new RegExp(String.raw`%{4,}\s+Education\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
     awards: new RegExp(String.raw`%{4,}\s+AWARDS\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
@@ -183,6 +239,7 @@ const PATTERNS = {
   },
 };
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 export const OPTIONAL_SECTIONS = ['summary', 'competencies', 'experience', 'projects', 'education', 'certifications', 'awards', 'interests', 'skills'];
 
@@ -201,11 +258,29 @@ export function isEmptySection(payload, section) {
   return true;
 =======
 export const OPTIONAL_SECTIONS = ['competencies', 'projects', 'education', 'certifications', 'awards', 'skills'];
+=======
+export const OPTIONAL_SECTIONS = ['summary', 'competencies', 'experience', 'projects', 'education', 'certifications', 'awards', 'interests', 'skills'];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
+// Sections whose payload value is text rather than a list of entries.
+const TEXT_SECTIONS = new Set(['summary']);
+
+// A list is empty when it has no entries. stripEmptyRenderedSections() hands
+// every section in as a list, text sections included, so that check runs first.
+// Text is empty when it would render nothing: absent, blank, whitespace-only,
+// or a structural value escapeHtml() prints as ''. A number still renders, 0
+// included, so it counts as content.
 export function isEmptySection(payload, section) {
+<<<<<<< HEAD
   const entries = payload?.[section];
   return !Array.isArray(entries) || entries.length === 0;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const value = payload?.[section];
+  if (Array.isArray(value)) return value.length === 0;
+  if (TEXT_SECTIONS.has(section)) return value == null || typeof value === 'object' || String(value).trim() === '';
+  return true;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Remove every optional section that has no entries in `payload`. Returns the
@@ -228,6 +303,9 @@ export function stripEmptySections(template, payload, format) {
   return out;
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── Content-driven emptiness, for callers holding rendered HTML ──────────────
 //
@@ -286,5 +364,8 @@ export function stripEmptyRenderedSections(html) {
   }
   return stripEmptySections(html, derived, 'html');
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

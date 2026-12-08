@@ -21,7 +21,11 @@
  * temp dir; never touches the repo's real data/reply-candidates.json.
  */
 
+<<<<<<< HEAD
 import { execFileSync, spawn, spawnSync } from 'child_process';
+=======
+import { execFileSync, spawn } from 'child_process';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { readFileSync, writeFileSync, mkdtempSync, existsSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -256,6 +260,7 @@ console.log('9. concurrent runs lose no entry and crash no writer (#4920)');
   const leftovers = readdirSync(dir).filter((f) => f.endsWith('.tmp') || f.endsWith('.lock'));
   check('no temp file or lock directory is left behind', leftovers.length === 0, leftovers.join(', '));
 }
+<<<<<<< HEAD
 
 // ---------------------------------------------------------------------------
 console.log('10. flag handling — = form, typos and a missing value are not the interactive prompt');
@@ -306,3 +311,5 @@ console.log('10. flag handling — = form, typos and a missing value are not the
   check('a plain --help still prints usage and exits 0', help.status === 0 && help.stdout.includes('paste-reply.mjs'),
     `status=${help.status}`);
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -169,6 +169,7 @@ export async function writeMigrated(target, snapshot, text, lockOptions = {}) {
     // The backup is written from the snapshot already in memory, so the live
     // file is not read again between the check above and the replace below.
     writeFileSync(`${target}.bak`, snapshot, 'utf-8');
+<<<<<<< HEAD
     try {
       atomicWriteFile(target, text);
     } catch (err) {
@@ -178,10 +179,14 @@ export async function writeMigrated(target, snapshot, text, lockOptions = {}) {
       err.written = readFileSync(target, 'utf-8') === text;
       throw err;
     }
+=======
+    atomicWriteFile(target, text);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return { written: true, reason: null };
   }, lockOptions);
 }
 
+<<<<<<< HEAD
 /**
  * Migrate the text read from `target`, print the summary, and with `apply`
  * write the result. Returns the process exit code: 0; 2 when the write was
@@ -246,6 +251,8 @@ export async function runMigration(target, before, {
   return code;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (isMainModule(import.meta.url)) {
   const argv = process.argv.slice(2);
   const fileArg = flagValue(argv, '--file');
@@ -279,7 +286,35 @@ Options:
     process.exit(1);
   }
 
+<<<<<<< HEAD
   // exitCode, not exit(): a forced exit can cut off the JSON summary while it
   // is still draining to a pipe.
   process.exitCode = await runMigration(target, readFileSync(target, 'utf-8'), { apply, asJson });
+=======
+  const before = readFileSync(target, 'utf-8');
+  const result = migrateScanRuns(before);
+
+  if (asJson) {
+    console.log(JSON.stringify({ file: target, applied: apply && result.changed, ...result, text: undefined }, null, 2));
+  } else if (result.refused) {
+    console.log(`Refused: ${result.refused} (${target})`);
+  } else if (!result.changed) {
+    console.log(`Already on the current schema: ${target}`);
+  } else {
+    console.log(`${target}`);
+    console.log(`  header migrated: ${result.headerMigrated}`);
+    console.log(`  rows migrated:   ${result.migratedRows}`);
+    console.log(`  rows passed through (unrecognized width): ${result.passedThrough}`);
+    console.log(apply ? `  applying — original saved to ${target}.bak` : '  dry run — nothing written. Re-run with --apply to write.');
+  }
+
+  if (apply && result.changed) {
+    const { written, reason } = await writeMigrated(target, before, result.text);
+    if (!written) {
+      console.error(`Refused to write ${target}: ${reason}. A scan most likely appended a run `
+        + 'while this was migrating. Nothing was changed — re-run the command.');
+      process.exit(2);
+    }
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

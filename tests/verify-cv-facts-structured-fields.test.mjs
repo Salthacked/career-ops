@@ -22,7 +22,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { structuredFieldClaims, verifyFacts } from '../verify-cv-facts.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-structured-facts-'));
@@ -43,9 +46,12 @@ BS Computer Science, State University
 
 ## Certifications
 AWS Certified Developer – Associate
+<<<<<<< HEAD
 
 ## Skills
 Python, Go
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 `;
 const source = join(tmp, 'cv.md');
 writeFileSync(source, CV);
@@ -56,7 +62,11 @@ function build(script, payload, ext) {
   const output = `${input}.${ext}`;
   writeFileSync(input, JSON.stringify(payload));
   const run = spawnSync(process.execPath, [join(ROOT, script), input, output], { encoding: 'utf-8' });
+<<<<<<< HEAD
   assert.equal(run.status, 0, describeSpawn(run, `${script} failed`));
+=======
+  assert.equal(run.status, 0, `${script} failed: ${run.stderr}${run.stdout}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return readFileSync(output, 'utf-8');
 }
 
@@ -102,6 +112,7 @@ test('a swapped employer, degree, institution and certification in built HTML bl
   ]);
 });
 
+<<<<<<< HEAD
 test('dates swapped between two valid employers in built HTML block (#6255)', () => {
   const multiCv = `# Jane Doe
 
@@ -162,6 +173,8 @@ test('job-period matches regardless of dash style (hyphen, en-dash, em-dash, dou
   assert.equal(verifyFacts(htmlDoubleHyphen, options()).verdict, 'pass');
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('an unsourced job title in built HTML warns and does not block', () => {
   const html = build('build-cv-html.mjs', htmlPayload({ ...TRUE, role: 'Principal Engineer' }), 'html');
   const result = verifyFacts(html, options());
@@ -206,11 +219,16 @@ test('the \\resumeSubheading definition in a preamble is not a claim', () => {
   assert.deepEqual(structuredFieldClaims(tex), []);
 });
 
+<<<<<<< HEAD
 test('a tool on the skills line blocks when the source never names it', () => {
+=======
+test('skills lists are not structured claims', () => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const html = build('build-cv-html.mjs', {
     ...htmlPayload(TRUE),
     skills: [{ category: 'Platforms', items: 'Kubernetes, Terraform' }],
   }, 'html');
+<<<<<<< HEAD
   const result = verifyFacts(html, options());
   assert.equal(result.verdict, 'block');
   assert.deepEqual(kinds(result.unsupportedFacts), ['tool=kubernetes', 'tool=terraform']);
@@ -409,3 +427,7 @@ for (const [label, linked] of [
     assert.deepEqual(flagged.filter(value => /fabrikam/.test(value)), []);
   });
 }
+=======
+  assert.equal(verifyFacts(html, options()).verdict, 'pass', 'rewording a skill is the tailoring the gate allows');
+});
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

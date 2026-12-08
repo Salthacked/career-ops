@@ -19,6 +19,7 @@ import { join, dirname, resolve } from 'path';
 import { tmpdir } from 'os';
 import { fileURLToPath, pathToFileURL } from 'url';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { loadYaml } from './lib/yaml-document.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
@@ -29,6 +30,12 @@ import { nearestKey } from './validate-profile.mjs';
 import * as yaml from 'js-yaml';
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { loadYaml } from './lib/yaml-document.mjs';
+import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { barePrefixDomainKeywords } from './title-keywords.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PROVIDERS_DIR = join(ROOT, 'providers');
@@ -219,6 +226,7 @@ const TITLE_FILTER_FIELDS = ['positive', 'negative', 'seniority_boost'];
 // whitelist this validation exists to catch.
 const FIELD_FILTER_FIELDS = ['positive', 'negative'];
 
+<<<<<<< HEAD
 // Settings a scan actually reads. A key outside this list is left alone: people
 // keep private notes in the same file, and those must not fail a scan. A key
 // one or two edits from a real setting is different. `tracked_companys` is not
@@ -286,6 +294,8 @@ function rejectUnknownFields(block, path, allowed, errors) {
   }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export async function validatePortalsConfig(config, { providerIds = new Set() } = {}) {
   const errors = [];
   const warnings = [];
@@ -307,7 +317,10 @@ export async function validatePortalsConfig(config, { providerIds = new Set() } 
     if (!isObject(config.title_filter)) {
       add(errors, 'title_filter', 'title_filter must be an object');
     } else {
+<<<<<<< HEAD
       rejectUnknownFields(config.title_filter, 'title_filter', TITLE_FILTER_FIELDS, errors);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       warnBareStringKeywords(config.title_filter, 'title_filter', warnings);
       validateKeywordList(config.title_filter.positive, 'title_filter.positive', errors);
       validateKeywordList(config.title_filter.negative, 'title_filter.negative', errors);
@@ -329,7 +342,15 @@ export async function validatePortalsConfig(config, { providerIds = new Set() } 
       // matches every title on every board — the exact outcome this key
       // exists to prevent. An unknown field is therefore an error, while
       // `positive: []` stays valid as a deliberate choice.
+<<<<<<< HEAD
       rejectUnknownFields(config.title_filter_full, 'title_filter_full', TITLE_FILTER_FIELDS, errors);
+=======
+      for (const key of Object.keys(config.title_filter_full)) {
+        if (!TITLE_FILTER_FIELDS.includes(key)) {
+          add(errors, `title_filter_full.${key}`, `unknown title_filter_full field - expected one of ${TITLE_FILTER_FIELDS.join(', ')}`);
+        }
+      }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       warnBareStringKeywords(config.title_filter_full, 'title_filter_full', warnings);
       validateKeywordList(config.title_filter_full.positive, 'title_filter_full.positive', errors);
       validateKeywordList(config.title_filter_full.negative, 'title_filter_full.negative', errors);
@@ -401,7 +422,15 @@ export async function validatePortalsConfig(config, { providerIds = new Set() } 
           add(errors, `field_filters.${field}`, `field_filters.${field} must be an object`);
           continue;
         }
+<<<<<<< HEAD
         rejectUnknownFields(block, `field_filters.${field}`, FIELD_FILTER_FIELDS, errors);
+=======
+        for (const key of Object.keys(block)) {
+          if (!FIELD_FILTER_FIELDS.includes(key)) {
+            add(errors, `field_filters.${field}.${key}`, `unknown field_filters field - expected one of ${FIELD_FILTER_FIELDS.join(', ')}`);
+          }
+        }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         // Stricter than title_filter on purpose: a bare-string list is dropped
         // by buildTitleFilter, and a block with no keyword at all matches every
         // posting. title_filter keeps that leniency for existing configs;
@@ -685,6 +714,7 @@ export async function validatePortalsConfig(config, { providerIds = new Set() } 
         }
       }
 
+<<<<<<< HEAD
       // #7244. Per-entry title_filter replaces top-level title_filter for this entry.
       if (entry.title_filter !== undefined) {
         if (!isObject(entry.title_filter)) {
@@ -698,6 +728,8 @@ export async function validatePortalsConfig(config, { providerIds = new Set() } 
         }
       }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       validateParser(entry.parser, `${base}.parser`, errors);
     }
   };

@@ -99,7 +99,11 @@ export function parseHiringRoomJobs(html, origin, company = 'HiringRoom') {
 
     const titleM = block.match(/name__vacancy[^>]*>([\s\S]*?)<\/h4>/i);
     if (!titleM) continue;
+<<<<<<< HEAD
     const title = decodeEntities(titleM[1].replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').trim();
+=======
+    const title = decodeEntities(titleM[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!title) continue;
 
     const url = origin + href;
@@ -119,7 +123,11 @@ const VACANCY_PATH_RE = /^\/jobs\/get_vacancy\/[a-f0-9]+$/i;
 
 /** @param {string} s */
 function htmlToText(s) {
+<<<<<<< HEAD
   return decodeEntities(s.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').replace(/\s+([.,;:])/g, '$1').trim();
+=======
+  return decodeEntities(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/\s+([.,;:])/g, '$1').trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** @param {unknown} loc */

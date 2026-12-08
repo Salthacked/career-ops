@@ -15,8 +15,13 @@
 1. DETECT      → このプロジェクトの Playwright ブラウザで求人を開く
 2. IDENTIFY    → Extract company + role from the page
 3. SEARCH      → Match against existing reports in reports/
+<<<<<<< HEAD
 4. LOAD        → Read full report + Section H / `## Application Answers` (if they exist) — **Posting identity** が成り立ってから
 5. PREFLIGHT   → Confirm posting liveness + that the form is the report's posting (**Posting identity**) before drafting
+=======
+4. LOAD        → Read full report + Section H / `## Application Answers` (if they exist)
+5. PREFLIGHT   → Confirm posting liveness + company/role match before drafting
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 6. ANALYZE     → Identify ALL visible form questions
 7. GENERATE    → For each question, generate a personalized response
 8. PRESENT     → Show formatted responses for copy-paste
@@ -65,7 +70,11 @@ Application answers を生成する前に、form が意図した active job を�
 
 1. Page から company name と role title を抽出
 2. `reports/` を company name で検索（case-insensitive grep）
+<<<<<<< HEAD
 3. Match があれば、各 matching report の header（company、role、`**URL:**`）だけを読み、URL か req ID がこの posting と一致する report を選ぶ。はっきりしなければ候補者に確認する。Full report と 4 は Step 5 で **Posting identity** が成り立ってから load する。別の posting なら load せずに **Evaluate as new** か **Draft without saving** に進む
+=======
+3. Match があれば full report を load
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 4. Section H（draft answers）か `## Application Answers` があれば、それを base として load
 5. Match がなければ notify し、quick auto-pipeline の実行を提案
 

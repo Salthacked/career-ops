@@ -16,7 +16,10 @@
   <a href="README.ru.md">Русский</a> |
   <a href="README.pl.md">Polski</a> |
   <a href="README.da.md">Dansk</a> |
+<<<<<<< HEAD
   <a href="README.nb.md">Norsk (bokmål)</a> |
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   <a href="README.ta.md">தமிழ்</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.hi.md">हिन्दी</a> |
@@ -27,7 +30,11 @@
 
 <!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
 
+<<<<<<< HEAD
 <p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;Tạo bởi <a href="https://github.com/santifer"><strong>@santifer</strong></a>, cùng&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.vi.md#builders"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/builders-stack-dark.svg"><img src="docs/builders-stack-light.svg" alt="" height="32" align="middle"></picture></a>&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.vi.md#builders">900+ người đóng góp</a></p>
+=======
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;Tạo bởi <a href="https://github.com/santifer"><strong>@santifer</strong></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 <p align="center">
 <strong>Nhiều tháng gửi CV vào&nbsp;im&nbsp;lặng.</strong><br>
@@ -61,11 +68,18 @@ Nó điều chỉnh CV và soạn nháp&nbsp;câu&nbsp;trả&nbsp;lời. <strong
 </p>
 
 <p align="center"><a href="#đến-lượt-bạn">Thử với một tin&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">Đọc toàn bộ&nbsp;câu&nbsp;chuyện&nbsp;→</a></p>
+<<<<<<< HEAD
 <p align="center"><sub>Không muốn dùng terminal? <a href="https://career-ops.org/waitlist?ref=readme-vi">Đăng ký danh sách chờ cho phiên bản web&nbsp;→</a></sub></p>
 
 <br>
 
 <p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Được tuyển nhờ career-ops: những câu chuyện công khai"></a></p>
+=======
+
+<br>
+
+<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Được tuyển nhờ career-ops: những câu chuyện công khai"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 <p align="center">Những người đến sau tôi đã viết lại cách họ được tuyển.</p>
 
@@ -126,13 +140,20 @@ Sự im lặng sau khi bạn bấm gửi không phải lỗi của bạn. Đủ 
 
 Việc tuyển dụng sẽ không tự sửa. Những người đang trải qua nó thì có thể, và họ đã ở trong phòng, trao đổi kinh nghiệm và sửa cấu hình cho nhau.
 
+<<<<<<< HEAD
 <a id="builders"></a>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=vi" alt="Bức tường động gồm ảnh đại diện GitHub của những người đóng góp, lấp đầy theo thứ tự tham gia từ tháng 4 năm 2026, với ô tiếp theo để trống." width="100%"></a></p>
 
 [Đây là nơi bản sửa được viết ra](CONTRIBUTING.md). Một căn phòng, không phải một câu lạc bộ. **Hãy cùng xây dựng.**
 
+<<<<<<< HEAD
 <p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord: số thành viên của máy chủ career-ops theo thời gian thực"></a></p>
+=======
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord: số thành viên của máy chủ career-ops theo thời gian thực"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Nhà tài trợ
 
@@ -202,10 +223,13 @@ Nó diễn đạt lại CV của bạn; nó không bao giờ được bịa ra. 
 
 </details>
 
+<<<<<<< HEAD
 ## Cách hoạt động
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-vi-dark.svg"><img src="docs/how-it-works-vi-light.svg" alt="Bạn dán URL hoặc mô tả tin tuyển dụng → Archetype Detection (Phân loại: LLMOps / Agentic / PM / SA / FDE / Transformation) → A-H Evaluation (reads cv.md; Match, khoảng trống, nghiên cứu lương, câu chuyện STAR, độ tin cậy) → Report (reports/*.md), CV tùy chỉnh (PDF by default), Tracker (data/applications.md)" width="760"></picture></p>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Bắt đầu nhanh
 
 **Cách nhanh nhất, một lệnh:**
@@ -250,15 +274,31 @@ claude   # hoặc codex / opencode / qwen / agy / grok
 # "Cập nhật hồ sơ của tôi bằng CV tôi đang dán"
 
 # 3. Bắt đầu dùng
+<<<<<<< HEAD
 # Dán URL tin tuyển dụng hoặc văn bản JD để kích hoạt auto-pipeline.
 # Các mode còn lại, và cách yêu cầu chúng trong CLI của bạn: xem Cách dùng bên dưới.
+=======
+# Dán URL tin tuyển dụng hoặc văn bản JD để kích hoạt auto-pipeline
+# Nếu CLI của bạn hỗ trợ slash command, dùng /career-ops (hoặc bí danh riêng của CLI đó)
+# Trong Codex, hãy yêu cầu cùng mode đó bằng ngôn ngữ thường, ví dụ:
+# "Run the career-ops scan mode"
+# "Run the career-ops pipeline mode for data/pipeline.md"
+# "Run the career-ops pdf mode for the latest evaluated role"
+# "Run the career-ops tracker mode and summarize the current statuses"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ```
 
 </details>
 
 ### Quét qua proxy đi ra ngoài
 
+<<<<<<< HEAD
 Nếu bạn quét từ một sandbox chỉ cho đi qua proxy, hãy chạy `CAREER_OPS_TRUST_PROXY_EGRESS=1 node scan.mjs`. Chỉ đặt cờ này **khi chính proxy được cấu hình đã chặn kết nối tới các địa chỉ riêng tư, loopback và metadata**. Các bước đầy đủ (bằng tiếng Anh) nằm trong [docs/SETUP.md](docs/SETUP.md#scanning-through-an-outbound-proxy).
+=======
+`fetch()` thông thường của Node có thể bỏ qua `HTTP_PROXY`, `HTTPS_PROXY` và `NO_PROXY` trong một sandbox chỉ cho đi qua proxy. Các request của provider có thể dùng các biến này với `CAREER_OPS_TRUST_PROXY_EGRESS=1 node scan.mjs`. Cách này dùng một bộ điều phối proxy theo phạm vi request; các request không liên quan không bị ảnh hưởng, và các đích trong `NO_PROXY` vẫn dùng lớp bảo vệ địa chỉ riêng cục bộ.
+
+Chỉ đặt cờ này **khi chính proxy được cấu hình đã chặn kết nối tới các địa chỉ riêng tư, loopback và metadata**. Khi proxy phân giải đích từ xa, career-ops không thể xác minh địa chỉ cuối cùng ở máy cục bộ; proxy phải tự thực thi phần đó của ranh giới SSRF. Nếu không có thiết lập tin cậy tường minh này, các request của provider giữ đường truyền trực tiếp bình thường và lỗi DNS sẽ nêu rõ thiết lập proxy cần có. URL proxy chứa thông tin đăng nhập phải dùng HTTPS; proxy HTTP không có thông tin đăng nhập vẫn được hỗ trợ. Cờ này yêu cầu Node.js 18.17 trở lên. Các bản cài hiện có vẫn giữ đường truyền trực tiếp sau khi cập nhật hệ thống; chỉ riêng biến môi trường proxy không bật nó. Trước khi bật cờ, chạy `npm install` trong thư mục career-ops để cài phụ thuộc `undici` được thêm vào. Nó chỉ được nạp cho request đã chọn tham gia và có proxy được cấu hình, nên quét trực tiếp vẫn chạy bình thường ngay cả khi phụ thuộc đó chưa được cài.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ### Cài toàn cục
 
@@ -272,17 +312,21 @@ Lệnh này cài binary `career-ops` ở cấp toàn cục để bạn chạy `c
 - `npx @santifer/career-ops init`: tốt nhất cho lần dùng đầu; tạo một thư mục dự án riêng.
 - `npm i -g @santifer/career-ops`: nếu bạn thích gõ `career-ops init` hơn dạng `npx`. Nó không thêm lệnh nào khác.
 
+<<<<<<< HEAD
 ### Những cách khác để chạy
 
 - **Từ bất kỳ thư mục nào, dưới dạng plugin Claude Code:** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md).
 - **Không cần AI CLI:** các script độc lập cho Gemini, Ollama và các mô hình tương thích OpenAI tự đánh giá một JD. Xem [docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval).
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 > **Hệ thống được thiết kế để chính AI coding CLI của bạn tùy chỉnh.** Mode, archetype, trọng số chấm điểm, kịch bản đàm phán -- chỉ cần nhờ nó thay đổi. Nó đọc chính những file nó dùng, nên biết chính xác cần sửa gì.
 
 Xem [docs/SETUP.md](docs/SETUP.md) để có hướng dẫn thiết lập đầy đủ, [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) để chạy career-ops với chi phí thấp bằng mô hình tùy chỉnh hoặc cục bộ (và [docs/FREE_TIER.md](docs/FREE_TIER.md) để chạy với chi phí bằng không trên gói miễn phí của Antigravity CLI), [docs/AUTOMATION.md](docs/AUTOMATION.md) để lên lịch quét định kỳ và công thức phân loại tới shortlist không tốn token, [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md) để biết chi tiết luồng tự điền ATS, [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md) để đối chiếu bản xuất danh sách kết nối LinkedIn với các công ty trong phễu của bạn, và [docs/FAQ.md](docs/FAQ.md) cho câu trả lời về các câu hỏi thiết lập thường gặp, gồm cả [cách nguồn gốc câu chuyện ngăn việc bịa số liệu](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank). Nguyên tắc thiết kế nằm ở [ARCHITECTURE.md](ARCHITECTURE.md); luồng chạy ở [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Cách dùng
 
+<<<<<<< HEAD
 Dán URL hoặc mô tả công việc vào AI CLI của bạn. career-ops kiểm tra xem tin tuyển dụng có liên kết còn mở hay không (văn bản dán vào không có liên kết để kiểm tra), chấm điểm tin đó so với CV của bạn, viết báo cáo, tùy chỉnh CV của bạn (mặc định là PDF) và thêm một dòng vào tracker của bạn. Chừng đó là đủ cho phần lớn các ngày. Mọi thứ còn lại là các mode mà bạn gọi bằng tên. Nếu không đọc được một tin tuyển dụng, pipeline sẽ dừng lại và yêu cầu bạn dán văn bản hoặc chia sẻ ảnh chụp màn hình.
 
 ### Cách gọi một mode
@@ -397,6 +441,201 @@ Tất cả đều dùng chung một router, `.agents/skills/career-ops/SKILL.md`
 | [`update`](modes/update.md) | Cập nhật các tệp hệ thống của career-ops, kèm xem trước diff và kiểm tra tương thích |
 
 </details>
+=======
+career-ops dùng một bộ định tuyến lệnh dùng chung. Trong các CLI đăng ký slash command, nó trông như sau:
+
+```
+/career-ops           → Hiện mọi lệnh có sẵn
+/career-ops {JD}      → AUTO-PIPELINE: đánh giá + báo cáo + PDF + tracker (dán văn bản hoặc URL)
+/career-ops pipeline  → Xử lý các URL đang chờ trong hộp thư (data/pipeline.md)
+/career-ops oferta    → Chỉ đánh giá, các block A đến H (không tự tạo PDF)
+/career-ops ofertas   → So sánh và xếp hạng nhiều offer
+/career-ops contacto  → Nước đi mạnh trên LinkedIn: tìm liên hệ + soạn nháp tin nhắn
+/career-ops deep      → Prompt nghiên cứu sâu về công ty
+/career-ops interview-prep → Tạo tài liệu chuẩn bị phỏng vấn riêng cho công ty
+/career-ops interview    → Buổi phỏng vấn tương tác để thiết lập hồ sơ/CV
+/career-ops master-profile → Nhập, xem lại và xác thực Master Career Profile của bạn
+/career-ops eu-swe    → Hiệu chỉnh một đơn ứng tuyển SWE châu Âu trước CV/apply/phỏng vấn
+/career-ops interview/plan → Kế hoạch chuẩn bị theo khung giờ cho buổi phỏng vấn sắp tới
+/career-ops interview/practice → Phỏng vấn thử, từng câu một kèm phản hồi
+/career-ops interview/debrief → Tổng kết sau phỏng vấn: lấp khoảng trống, dự đoán vòng sau
+/career-ops interview-redflag → Phân tích dấu hiệu cảnh báo của nhà tuyển dụng trước khi gia nhập
+/career-ops pdf       → Chỉ PDF, CV tối ưu cho ATS
+/career-ops text      → CV markdown đã điều chỉnh (phản chiếu cv.md, không PDF)
+/career-ops latex     → Xuất CV dạng LaTeX/Overleaf .tex
+/career-ops latex-tex → Điều chỉnh trực tiếp resume.tex của riêng bạn (tùy chọn; cv.md vẫn là mặc định)
+/career-ops cover     → Cover letter: dán JD độc lập hoặc /career-ops cover {slug}
+/career-ops email     → Nháp email ứng tuyển chính thức (chỉ nháp; không bao giờ gửi, nộp hay bấm)
+/career-ops add       → Thêm dự án/bài báo/vai trò vào CV (lấy + xem trước + xác nhận)
+/career-ops expand    → Tự phát hiện và thêm các năng lực còn thiếu từ liên kết hồ sơ
+/career-ops training  → Đánh giá khóa học/chứng chỉ so với North Star
+/career-ops project   → Đánh giá ý tưởng dự án portfolio
+/career-ops tracker   → Tổng quan trạng thái ứng tuyển
+/career-ops agent-inbox → Xếp hàng/xử lý yêu cầu cho phiên sau (data/agent-inbox.md)
+/career-ops apply     → Trợ lý ứng tuyển trực tiếp (đọc form + tạo câu trả lời)
+/career-ops scan      → Quét các cổng và tìm tin mới
+/career-ops discover  → Chuyển danh sách công ty thành bảng ATS quét được + thêm vào portals.yml (không tốn token)
+/career-ops batch     → Xử lý hàng loạt với worker song song
+/career-ops patterns  → Phân tích mẫu hình bị từ chối và cải thiện mục tiêu
+/career-ops offer-prep → Cùng ứng viên đọc offer/hợp đồng nhận được: đi qua điều khoản + câu hỏi cho luật sư (không phải tư vấn pháp lý)
+/career-ops titles    → Gợi ý các chức danh lân cận từ CV để mở rộng tìm kiếm
+/career-ops upskill   → Tổng hợp phân tích khoảng trống kỹ năng từ các báo cáo đã đánh giá
+/career-ops followup  → Theo dõi nhịp follow-up: đánh dấu quá hạn, tạo bản nháp
+/career-ops reply-watch → Phân loại phản hồi của nhà tuyển dụng và gợi ý cập nhật tracker
+/career-ops outcome   → Ghi kết quả ứng tuyển và lưu trữ các tài liệu
+/career-ops calibrate → Báo cáo tham vấn: điểm đánh giá có dự đoán đúng kết quả thật của bạn không? Đọc dữ liệu /outcome; không bao giờ thay đổi cách chấm điểm
+/career-ops update    → Cập nhật file hệ thống career-ops với xem trước diff + kiểm tra tương thích
+```
+
+Hoặc chỉ cần dán thẳng URL hay mô tả tin tuyển dụng -- career-ops tự nhận diện và chạy toàn bộ pipeline.
+
+Trong Codex, slash command không được đảm bảo. Hãy dùng cùng tên mode trong prompt, hoặc gọi chúng từ `codex exec`.
+
+## Cách hoạt động
+
+```
+Bạn dán URL hoặc mô tả tin tuyển dụng
+        │
+        ▼
+┌──────────────────┐
+│  Archetype       │  Phân loại: LLMOps / Agentic / PM / SA / FDE / Transformation
+│  Detection       │
+└────────┬─────────┘
+         │
+┌────────▼─────────┐
+│  A-H Evaluation  │  Match, khoảng trống, nghiên cứu lương, câu chuyện STAR, độ tin cậy
+│  (reads cv.md)   │
+└────────┬─────────┘
+         │
+    ┌────┼────┐
+    ▼    ▼    ▼
+ Report  PDF  Tracker
+  .md   .pdf  entry
+```
+
+## Tích hợp Antigravity CLI
+
+career-ops hỗ trợ Antigravity CLI một cách tự nhiên, giống như hỗ trợ Claude Code và OpenCode. Mọi slash command đều dùng được qua điểm vào skill dùng chung, với cùng logic đánh giá trong `modes/*.md`.
+
+Google đã chuyển quyền truy cập Gemini CLI dành cho người dùng cá nhân sang Antigravity CLI. `GEMINI.md` hiện là một lớp bảo vệ tương thích không làm gì, để Antigravity không nhân đôi toàn bộ hướng dẫn dự án khi đọc cả `AGENTS.md` và `GEMINI.md`.
+
+### Antigravity CLI gốc
+
+```bash
+# 1. Chạy trong thư mục career-ops
+cd career-ops
+agy
+
+# 2. Dùng lệnh /career-ops thống nhất với các lệnh con:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+Skill được định nghĩa theo chuẩn mở trong `.agents/skills/career-ops/SKILL.md` và được symlink/tham chiếu cho từng CLI được hỗ trợ (ví dụ `.claude/`, `.cursor/`, `.qwen/`, `.antigravitycli/`, `.grok/`).
+
+## Tích hợp Codex
+
+career-ops hỗ trợ Codex qua cùng bộ định tuyến dùng chung, nhưng cách gọi khác với các CLI tự đăng ký slash command. Xem hướng dẫn đầy đủ tại [docs/CODEX.md](docs/CODEX.md).
+
+### Codex tương tác
+
+```bash
+cd career-ops
+codex
+```
+
+Slash command không được đảm bảo trong Codex. Nếu `/career-ops` không có, hãy nhờ Codex chạy mode trực tiếp bằng ngôn ngữ thường:
+
+```text
+Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
+Run the career-ops scan mode and summarize new matches.
+Run the career-ops pipeline mode for data/pipeline.md.
+Run the career-ops pdf mode for the latest evaluated role.
+Run the career-ops tracker mode and summarize the current statuses.
+```
+
+### Codex một lần (`codex exec`)
+
+```bash
+codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+codex exec "Run career-ops scan mode in this repo and summarize new matches."
+codex exec "Run career-ops pipeline mode for data/pipeline.md."
+codex exec "Run career-ops pdf mode for the latest evaluated role."
+codex exec "Run career-ops tracker mode and summarize the current statuses."
+```
+
+## Tích hợp Grok Build CLI
+
+career-ops hỗ trợ Grok Build CLI một cách tự nhiên, giống như hỗ trợ Claude Code và OpenCode. `AGENTS.md` được tự động nạp làm quy tắc dự án, và mọi slash command đều dùng được qua điểm vào skill dùng chung.
+
+### Grok Build CLI gốc
+
+```bash
+# 1. Chạy trong thư mục career-ops
+cd career-ops
+grok
+
+# 2. Dùng lệnh /career-ops thống nhất với các lệnh con:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+Với worker batch headless, dùng `grok -p "prompt"` (thêm `--yolo` để tự động chấp thuận việc chạy công cụ).
+
+## Tích hợp Pi
+
+career-ops hỗ trợ [Pi](https://github.com/earendil-works/pi) một cách tự nhiên, không có file bọc nào cần bảo trì: Pi đọc `AGENTS.md` ở thư mục gốc repo làm ngữ cảnh dự án và tự tìm skill dùng chung tại `.agents/skills/career-ops/SKILL.md`. Khi đó bộ định tuyến dùng được dưới dạng `/skill:career-ops`.
+
+### Pi gốc
+
+```bash
+# 1. Chạy trong thư mục career-ops
+cd career-ops
+pi
+
+# 2. Dùng skill dùng chung với các lệnh con:
+/skill:career-ops "Senior AI Engineer at Anthropic..."
+/skill:career-ops pipeline
+/skill:career-ops scan
+/skill:career-ops pdf
+/skill:career-ops tracker
+```
+
+### Pi một lần (`pi -p`)
+
+```bash
+pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+pi -p "Run career-ops scan mode and summarize new matches."
+pi -p "Run career-ops tracker mode and summarize the current statuses."
+```
+
+Nếu một bản Pi chặn tài nguyên dự án sau một quyết định tin cậy, hãy chạy `/trust` một lần trong repo rồi khởi động lại `pi` để skill của dự án được nạp (`/trust` áp dụng cho các tiến trình Pi sau này), hoặc khởi động với `-a`, tin cậy cho đúng một lần chạy và không cần khởi động lại.
+
+### Script Gemini API độc lập (không cần cài CLI)
+
+```bash
+# 1. Lấy API key miễn phí tại https://aistudio.google.com/apikey
+cp .env.example .env
+# Sửa .env, đặt GEMINI_API_KEY=your_key_here
+
+# 2. Cài các phụ thuộc
+npm install
+
+# 3. Đánh giá một mô tả công việc
+node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
+node gemini-eval.mjs --file ./jds/my-job.txt
+node agent-inbox.mjs add "..."   # xếp hàng một yêu cầu cho phiên sau
+npm run gemini:eval -- "JD text here"
+```
+
+> **Gói miễn phí:** Cả hai cách đều chạy được mà không cần thanh toán. CLI gốc dùng Google OAuth; script API dùng `gemini-3.6-flash` (giới hạn tốc độ phụ thuộc mô hình và gói; xem tài liệu Google AI để biết hạn mức hiện tại).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Các cổng đã cấu hình sẵn
 
@@ -513,7 +752,11 @@ TUI dashboard viết bằng Go, các script Node.js và các mode của AI agent
 - **Dữ liệu**: bảng Markdown + cấu hình YAML + file batch TSV
 
 <p align="center">
+<<<<<<< HEAD
   <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
+=======
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -594,7 +837,11 @@ Xem [LEGAL_DISCLAIMER.md](LEGAL_DISCLAIMER.md) để biết chi tiết. Phần m
 ## Người đóng góp
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
+<<<<<<< HEAD
   <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
+=======
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </a>
 
 Mọi người đã đóng góp mã, tài liệu, bản dịch hoặc test đều được liệt kê trong
@@ -610,8 +857,11 @@ Mã được cấp phép theo [MIT](LICENSE). Tên và thương hiệu "career-o
 cộng đồng, bảo lưu cho việc đặt tên sản phẩm thương mại và
 bảo chứng.
 
+<<<<<<< HEAD
 Mã nguồn theo giấy phép MIT; dữ liệu trong [`employers/`](employers/) theo giấy phép [CC BY 4.0](employers/LICENSE).
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Lịch sử sao
 
 <p align="center">

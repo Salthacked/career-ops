@@ -42,12 +42,18 @@
 // matches that word before it reads the status (pinned in
 // tests/providers/themuse.test.mjs).
 
+<<<<<<< HEAD
 import { sleep, fetchTextWithRetry } from './_http.mjs';
 import { decodeEntities } from './_html-entities.mjs';
 import { stripHtmlComments } from './_html-to-text.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
 
 const SEARCH_BASE = 'https://www.themuse.com/search';
+=======
+import { sleep } from './_http.mjs';
+
+const FEED_BASE = 'https://www.themuse.com/api/public/jobs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const TRUSTED_HOST = 'www.themuse.com';
 
 <<<<<<< HEAD
@@ -127,12 +133,7 @@ const RETRY_MAX_DELAY_MS = 8_000;
 
 // Delay between successive pages so a 100-page walk doesn't fire as a burst
 // against the same host (mirrors workday.mjs / oraclecloud.mjs).
-const INTER_PAGE_DELAY_MS = 150;
-
-function sleep(ms, ctx) {
-  if (typeof ctx?.sleep === 'function') return ctx.sleep(ms);
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+const INTER_PAGE_DELAY_MS = 250;
 
 /** Parses a `Retry-After` header value (seconds, or an HTTP-date) to ms, or null. */
 function parseRetryAfterMs(value) {

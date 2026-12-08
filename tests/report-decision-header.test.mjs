@@ -1,6 +1,11 @@
 // The apply-or-not call sits in the report header, so a reader sees it at the
+<<<<<<< HEAD
 // top instead of after the archived JD. The `## Verdict (lead)` block stays
 // where it is; the header only repeats it.
+=======
+// top instead of after the archived JD and the Machine Summary YAML. The
+// `## Verdict (lead)` block stays where it is; the header only repeats it.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pass, fail, ROOT } from './helpers.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { readFileSync } from 'node:fs';

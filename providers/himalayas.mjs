@@ -9,8 +9,11 @@
 // Wire in via a `job_boards:` entry with `provider: himalayas`.
 
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
+<<<<<<< HEAD
 import { normalizeEmploymentType } from './_employment-type.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const FEED_URL = 'https://himalayas.app/jobs/api?limit=20';
 const TRUSTED_HOST = 'himalayas.app';
@@ -104,6 +107,7 @@ export default {
       // query value keeps every request on the same pinned endpoint.
       if (cursor !== null) url.searchParams.set('cursor', cursor);
       const feedUrl = assertHimalayasUrl(url.href);
+<<<<<<< HEAD
       // No retry while probing: a probe-budget rejection has no status, so
       // the retry helper would read it as a transport error and spend the
       // probe's remaining requests on it. A normal scan keeps the default policy.
@@ -113,6 +117,9 @@ export default {
         { redirect: 'error' },
         probeCap === Infinity ? {} : { retries: 0 },
       );
+=======
+      const json = await fetchJsonWithRetry(ctx, feedUrl, { redirect: 'error' });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (!json || !Array.isArray(json.jobs)) {
         throw new Error(`himalayas: unexpected API response - expected { jobs: [...] }, got keys: [${json ? Object.keys(json).join(', ') : 'null'}]`);
       }
@@ -125,9 +132,12 @@ export default {
     }
     if (probeCap === Infinity) {
       console.error(`⚠️  himalayas: ${entry.name || 'Himalayas'} truncated at max_pages=${maxPages} (${jobs.length} jobs)`);
+<<<<<<< HEAD
       // A cursor was left when max_pages ran out: the result says so too, so
       // scan.mjs logs the board partial instead of reachable (lib/board-truncation.mjs).
       markTruncated(jobs, 'page-cap', { fetched: jobs.length });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
     return jobs;
   },

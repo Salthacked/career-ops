@@ -1,8 +1,13 @@
 # hired-wall — turns a verified "I Got Hired" issue into a permanent entry on
+<<<<<<< HEAD
 # the Hired Wall: appends the card to HIRED.md, bumps docs/hired-count.json,
 # redraws the README badge from it (docs/hired-badge.svg, which GitHub serves
 # itself: a live shields.io badge timed out in GitHub's image proxy and showed
 # broken) and regenerates docs/hired-wall.svg (the strip
+=======
+# the Hired Wall: appends the card to HIRED.md, bumps docs/hired-count.json
+# (what the README badge reads) and regenerates docs/hired-wall.svg (the strip
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 # under the hero, three most recent stories, avatars inlined as base64 because
 # GitHub sanitizes external references inside SVGs).
 #
@@ -32,6 +37,7 @@ jobs:
       group: hired-wall
       cancel-in-progress: false
     steps:
+<<<<<<< HEAD
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.LEDGER_TOKEN || secrets.GITHUB_TOKEN }}
@@ -40,6 +46,16 @@ jobs:
       - name: Parse issue and append entry
         id: entry
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+=======
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.LEDGER_TOKEN || secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Parse issue and append entry
+        id: entry
+        uses: actions/github-script@v9
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         with:
           script: |
             const body = context.payload.issue.body || '';
@@ -111,9 +127,12 @@ jobs:
             [ -n "$E_WEEKS" ] && set -- "$@" --weeks "$E_WEEKS"
             node hired-wall-build.mjs "$@"
           fi
+<<<<<<< HEAD
       - name: Refresh the README badge
         # A shields.io hiccup keeps the last badge and warns; it never fails the run.
         run: node .github/scripts/readme-badges.mjs hired
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       - name: Commit
         id: commit
         run: |
@@ -121,7 +140,11 @@ jobs:
           # commits belong to @careerops-ledger (whose PAT is LEDGER_TOKEN).
           git config user.name "careerops-ledger"
           git config user.email "careerops-ledger@users.noreply.github.com"
+<<<<<<< HEAD
           git add HIRED.md docs/hired-count.json docs/hired-wall.svg docs/hired-badge.svg
+=======
+          git add HIRED.md docs/hired-count.json docs/hired-wall.svg
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           N=$(node -e "console.log(JSON.parse(require('fs').readFileSync('docs/hired-count.json','utf8')).count)")
           git commit -m "chore(hired-wall): hire #$N joins the wall"
@@ -129,7 +152,11 @@ jobs:
           echo "n=$N" >> "$GITHUB_OUTPUT"
       - name: Tell them their number
         if: steps.commit.outputs.n
+<<<<<<< HEAD
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+=======
+        uses: actions/github-script@v9
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         with:
           script: |
             await github.rest.issues.createComment({

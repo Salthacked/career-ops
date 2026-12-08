@@ -1,6 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg"><img src="docs/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 <p align="center">開源的 AI 求職代理人。</p>
 
 <p align="center">
@@ -45,6 +46,41 @@
 <p align="center">
   <a href="https://x.com/santifer"><img src="docs/hero-banner.jpg" alt="career-ops 多代理求職系統" width="800"></a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+<p align="center">開源的 AI 求職代理人。</p>
+
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.pt-BR.md">Português (Brasil)</a> |
+  <a href="README.ko-KR.md">한국어</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.cn.md">简体中文</a> |
+  <a href="README.zh-TW.md">繁體中文</a> |
+  <a href="README.ua.md">Українська</a> |
+  <a href="README.ru.md">Русский</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.da.md">Dansk</a> |
+  <a href="README.ta.md">தமிழ்</a> |
+  <a href="README.ar.md">العربية</a> |
+  <a href="README.hi.md">हिन्दी</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.vi.md">Tiếng Việt</a> |
+  <a href="README.id.md">Bahasa Indonesia</a>
+</p>
+
+<p align="center"><a href="https://career-ops.org/zh?utm_source=readme&utm_content=zh-tw">網站目前只有簡體中文版：career-ops.org/zh</a></p>
+
+<!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
+
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;由 <a href="https://github.com/santifer"><strong>@santifer</strong></a> 建立</p>
+
+<p align="center">
+<strong>幾個月投出去的履歷，全都石&#8288;沉&#8288;大&#8288;海。</strong><br>
+所以我做了自己需要的那個過&#8288;濾&#8288;器。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -54,6 +90,7 @@
 
 <p align="center">
 <<<<<<< HEAD
+<<<<<<< HEAD
 貼上一個職缺，它在你的機器上告&#8288;訴&#8288;你：還&#8288;有&#8288;沒&#8288;有&#8288;在&#8288;徵&#8288;人，適&#8288;不&#8288;適&#8288;合&#8288;你。<br>
 它為你客製履歷、草擬回&#8288;答。<strong>由&#8288;你&#8288;按&#8288;下&#8288;送&#8288;出。</strong>
 =======
@@ -61,6 +98,10 @@
   &nbsp;&nbsp;
   <a href="https://www.producthunt.com/products/santifer-io?utm_source=badge-featured&utm_medium=badge" target="_blank"><img src="docs/press/producthunt.svg" alt="career-ops on Claude | Product Hunt" style="width: 206px; height: 54px; vertical-align: middle;" width="206" height="54"/></a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+貼上一個職缺，它在你的機器上告&#8288;訴&#8288;你：還&#8288;有&#8288;沒&#8288;有&#8288;在&#8288;徵&#8288;人，適&#8288;不&#8288;適&#8288;合&#8288;你。<br>
+它為你客製履歷、草擬回&#8288;答。<strong>由&#8288;你&#8288;按&#8288;下&#8288;送&#8288;出。</strong>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -80,11 +121,18 @@
 </p>
 
 <p align="center"><a href="#輪到你了">拿一個職缺試試&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">閱讀完整故事&nbsp;→</a></p>
+<<<<<<< HEAD
 <p align="center"><sub>不想用終端機？ <a href="https://career-ops.org/waitlist?ref=readme-zh-tw">加入網頁版的候補名單&nbsp;→</a></sub></p>
 
 <br>
 
 <p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Hired with career-ops: public stories on the record"></a></p>
+=======
+
+<br>
+
+<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Hired with career-ops: public stories on the record"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 <p align="center">在我之後來的人，寫下了他們是怎麼拿到 offer 的。</p>
 
@@ -106,6 +154,7 @@
 
 <p align="center">
 <<<<<<< HEAD
+<<<<<<< HEAD
   <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
 =======
   <img src="docs/demo.gif" alt="career-ops 示範" width="800">
@@ -118,6 +167,9 @@
   &nbsp;
   <a href="https://www.npmjs.com/package/@santifer/career-ops"><img src="https://img.shields.io/npm/dt/@santifer/career-ops?style=for-the-badge&logo=npm&color=CB3837&label=npx%20installs" alt="npm installs"></a>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -128,6 +180,7 @@
 
 ## 輪到你了
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 把你今晚本來打算投的一個職缺貼進來。如果回傳的是<em>不要投</em>，你剛剛把這個晚上贏回來了。如果回傳的是一份計畫，你就知道下一步該做什麼。
 =======
@@ -168,6 +221,9 @@ career-ops 具有代理能力：Claude Code 透過 Playwright 瀏覽求職頁面
 
 **最快的方式 — 一行指令：**
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+把你今晚本來打算投的一個職缺貼進來。如果回傳的是<em>不要投</em>，你剛剛把這個晚上贏回來了。如果回傳的是一份計畫，你就知道下一步該做什麼。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```bash
 npx @santifer/career-ops init
@@ -196,13 +252,20 @@ npx @santifer/career-ops init
 
 招募不會自己修好。正在經歷它的人可以，而且他們已經在這個房間裡，交換筆記，互相修各自的設定。
 
+<<<<<<< HEAD
 <a id="builders"></a>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=zh-TW" alt="貢獻者 GitHub 頭像組成的動態牆，自 2026年4月 起依加入順序逐一填滿，下一格留空。" width="100%"></a></p>
 
 [修復就是在這裡寫出來的](CONTRIBUTING.md)。是房間，不是俱樂部。**一起來建。**
 
+<<<<<<< HEAD
 <p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord：career-ops 伺服器的即時成員數"></a></p>
+=======
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord：career-ops 伺服器的即時成員數"></a></p>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## 贊助商
 
@@ -272,10 +335,13 @@ career-ops 對求職者永久免費。這些公司贊助了本專案：
 
 </details>
 
+<<<<<<< HEAD
 ## 運作原理
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## 快速開始
 
 **最快的方式，一道指令：**
@@ -320,8 +386,18 @@ claude   # or codex / opencode / qwen / agy / grok
 # "Update my profile with this CV I'm pasting"
 
 # 3. Start using
+<<<<<<< HEAD
 # 貼上職缺連結或職缺描述文字，即可觸發 auto-pipeline。
 # 其他所有模式，以及如何在你的 CLI 中呼叫它們：見下方「使用方式」。
+=======
+# Paste a job URL or JD text to trigger auto-pipeline
+# If your CLI supports slash commands, use /career-ops (or its CLI-specific alias)
+# In Codex, ask for the same mode in plain language, e.g.:
+# "Run the career-ops scan mode"
+# "Run the career-ops pipeline mode for data/pipeline.md"
+# "Run the career-ops pdf mode for the latest evaluated role"
+# "Run the career-ops tracker mode and summarize the current statuses"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ```
 
 </details>
@@ -338,17 +414,21 @@ npm i -g @santifer/career-ops
 - `npx @santifer/career-ops init`：最適合首次使用；會建立一個專用的專案資料夾。
 - `npm i -g @santifer/career-ops`：如果你比較想輸入 `career-ops init`，而不是 `npx` 的寫法。它不會增加其他指令。
 
+<<<<<<< HEAD
 ### 其他執行方式
 
 - **在任何資料夾中，作為 Claude Code 外掛：** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md)。
 - **不使用 AI CLI：** 獨立的 Gemini、Ollama 和 OpenAI 相容腳本可以單獨評估一份職缺描述。請見 [docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval)。
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 > **這個系統就是設計成由你的 AI 程式碼 CLI 自己來客製的。** 模式、原型、評分權重、談判話術：直接請它改就行。它讀取的正是它自己使用的檔案，所以它清楚該改哪裡。
 
 完整安裝指南見 [docs/SETUP.md](docs/SETUP.md)；用自訂或本機模型低成本執行 career-ops 的方法見 [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md)（在 Antigravity CLI 免費方案零成本執行見 [docs/FREE_TIER.md](docs/FREE_TIER.md)）；排程定期掃描和零 token 的「初篩到短名單」作法見 [docs/AUTOMATION.md](docs/AUTOMATION.md)；ATS 自動填表流程的細節見 [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md)；把 LinkedIn 聯絡人匯出與漏斗中的企業交叉比對見 [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md)；常見設定問題的解答見 [docs/FAQ.md](docs/FAQ.md)，包括[故事溯源如何防止捏造數字](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank)。設計原則在 [ARCHITECTURE.md](ARCHITECTURE.md)；執行期流程在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 ## 使用方式
 
+<<<<<<< HEAD
 把職缺連結或職缺描述貼到你的 AI CLI 中。career-ops 會檢查附有連結的職缺是否仍在徵才（貼上的文字沒有可檢查的連結），對照你的履歷評分，撰寫報告，客製化你的履歷（預設為 PDF），並在你的追蹤表中新增一列。大多數日子這樣就夠了。其餘一切都是依名稱呼叫的模式。如果無法讀取某則職缺，流程會停下並請你貼上文字或分享螢幕截圖。
 
 ### 如何呼叫模式
@@ -358,9 +438,60 @@ npm i -g @santifer/career-ops
 | Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops scan` |
 | Pi | `/skill:career-ops scan` |
 | Codex、Qwen、Cursor 或任何其他受支援的 CLI | 自然語言：「Run the career-ops scan mode」 |
+=======
+career-ops 使用共用的指令路由。在會註冊斜線指令的 CLI 裡，它看起來是這樣：
+
+```
+/career-ops           → 顯示所有可用指令
+/career-ops {JD}      → 自動流程：評估 + 報告 + PDF + 追蹤紀錄（貼上文字或 URL）
+/career-ops pipeline  → 處理收件匣裡待處理的 URL（data/pipeline.md）
+/career-ops oferta    → 僅評估，區塊 A 到 H（不自動產生 PDF）
+/career-ops ofertas   → 比較並排序多個職缺
+/career-ops contacto  → LinkedIn 妙招：找到聯絡人 + 草擬訊息
+/career-ops deep      → 針對企業的深度調查提示詞
+/career-ops interview-prep → 產生針對特定企業的面試準備文件
+/career-ops interview    → 互動式的個人資料／履歷入門訪談
+/career-ops master-profile → 匯入、審閱並驗證你的主職涯檔案（Master Career Profile）
+/career-ops eu-swe    → 在履歷／申請／面試前校準一份歐洲 SWE 申請
+/career-ops interview/plan → 為即將到來的面試制定按時間區塊安排的準備計畫
+/career-ops interview/practice → 模擬面試，一次一個問題並給出回饋
+/career-ops interview/debrief → 面試後檢討：補上短板，預測下一輪
+/career-ops interview-redflag → 入職前分析雇主的警訊
+/career-ops pdf       → 僅產生 PDF，ATS 最佳化履歷
+/career-ops text      → 客製的 markdown 履歷（鏡像 cv.md，不產生 PDF）
+/career-ops latex     → 把履歷匯出為 LaTeX/Overleaf .tex
+/career-ops latex-tex → 就地客製你自己的 resume.tex（選用；cv.md 仍是預設）
+/career-ops cover     → 求職信：單獨貼上職缺描述，或 /career-ops cover {slug}
+/career-ops email     → 正式申請郵件草稿（僅草稿；從不寄送、送出或點擊）
+/career-ops add       → 向履歷新增專案／論文／職位（擷取 + 預覽 + 確認）
+/career-ops expand    → 從個人資料連結自動探索並補充缺少的能力
+/career-ops training  → 對照你的 North Star 評估課程／證照
+/career-ops project   → 評估一個作品集專案點子
+/career-ops tracker   → 申請狀態總覽
+/career-ops agent-inbox → 為下一個工作階段排入／清空請求（data/agent-inbox.md）
+/career-ops apply     → 即時申請助手（讀取表單 + 產生答案）
+/career-ops scan      → 掃描求職平台並發現新職缺
+/career-ops discover  → 把企業清單解析為可掃描的 ATS 看板 + 附加到 portals.yml（零 token）
+/career-ops batch     → 用並行 worker 批次處理
+/career-ops patterns  → 分析拒信模式並改善目標設定
+/career-ops offer-prep → 和候選人一起閱讀收到的 offer／合約：逐條款解讀 + 給律師的問題（不是法律建議）
+/career-ops titles    → 根據你的履歷推薦相近的職稱以擴大搜尋範圍
+/career-ops upskill   → 基於已評估報告的綜合技能落差分析
+/career-ops followup  → 跟進節奏追蹤：標記逾期，產生草稿
+/career-ops reply-watch → 歸類雇主回覆並建議追蹤紀錄更新
+/career-ops outcome   → 記錄申請結果並歸檔產出物
+/career-ops calibrate → 諮詢性報告：你的評估分數能預測真實結果嗎？讀取 /outcome 資料；從不改變評分
+/career-ops update    → 更新 career-ops 系統檔案，附 diff 預覽 + 相容性檢查
+```
+
+或者直接貼上一個職缺 URL 或描述：career-ops 會自動辨識並執行完整流程。
+
+Codex 裡不保證有斜線指令。請改用同樣的模式名稱寫在提示詞裡，或透過 `codex exec` 呼叫。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 單獨輸入 `/career-ops` 會顯示命令選單（在使用它的 CLI 中）。自然語言在所有受支援的 CLI 中都能用。作為 Claude Code 外掛使用時，指令是 `/career-ops:career-ops`。
 
+<<<<<<< HEAD
 它們共用同一個路由器 `.agents/skills/career-ops/SKILL.md` 和同一批 `modes/*.md` 檔案，所以每個 CLI 都以相同方式路由請求（大量使用瀏覽器的模式還需要 Playwright 工具）。Codex 不保證支援斜線命令：請用自然語言提出要求，或用 `codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"` 以無頭方式執行一則提示詞（[docs/CODEX.md](docs/CODEX.md)）。如何在每個受支援的 CLI 中執行、具備無頭命令的 CLI 所對應的命令，以及 各 CLI 的設定說明，都在 [docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md) 中。
 
 ### 日常命令
@@ -463,6 +594,150 @@ npm i -g @santifer/career-ops
 | [`update`](modes/update.md) | 更新 career-ops 系統檔案，附帶 diff 預覽與相容性檢查 |
 
 </details>
+=======
+```
+You paste a job URL or description
+        │
+        ▼
+┌──────────────────┐
+│  Archetype       │  Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation
+│  Detection       │
+└────────┬─────────┘
+         │
+┌────────▼─────────┐
+│  A-H Evaluation  │  Match, gaps, comp research, STAR stories, legitimacy
+│  (reads cv.md)   │
+└────────┬─────────┘
+         │
+    ┌────┼────┐
+    ▼    ▼    ▼
+ Report  PDF  Tracker
+  .md   .pdf  entry
+```
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
+
+## Antigravity CLI 整合
+
+career-ops 原生支援 Antigravity CLI，方式和支援 Claude Code、OpenCode 一樣。所有斜線指令都透過共用的 skill 進入點提供，使用相同的 `modes/*.md` 評估邏輯。
+
+Google 已把消費者版 Gemini CLI 的存取遷移到 Antigravity CLI。`GEMINI.md` 現在是一個不做任何事的相容性守衛，這樣 Antigravity 在同時讀取 `AGENTS.md` 和 `GEMINI.md` 時不會重複載入完整的專案指令。
+
+### 原生 Antigravity CLI
+
+```bash
+# 1. Run in the career-ops directory
+cd career-ops
+agy
+
+# 2. Use the unified /career-ops command with subcommands:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+這個 skill 按開放標準定義在 `.agents/skills/career-ops/SKILL.md` 中，並為每個支援的 CLI（例如 `.claude/`、`.qwen/`、`.antigravitycli/`、`.grok/`）建立了符號連結或引用。 Cursor 會自動探索 `.agents/skills/` 中的共用 skill。
+
+## Codex 整合
+
+career-ops 透過同一個共用路由支援 Codex，但呼叫方式和自動註冊斜線指令的 CLI 不同。完整指南見 [docs/CODEX.md](docs/CODEX.md)。
+
+### 互動式 Codex
+
+```bash
+cd career-ops
+codex
+```
+
+Codex 裡不保證有斜線指令。如果 `/career-ops` 不可用，就用自然語言請 Codex 直接執行對應模式：
+
+```text
+Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
+Run the career-ops scan mode and summarize new matches.
+Run the career-ops pipeline mode for data/pipeline.md.
+Run the career-ops pdf mode for the latest evaluated role.
+Run the career-ops tracker mode and summarize the current statuses.
+```
+
+### 單次執行的 Codex（`codex exec`）
+
+```bash
+codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+codex exec "Run career-ops scan mode in this repo and summarize new matches."
+codex exec "Run career-ops pipeline mode for data/pipeline.md."
+codex exec "Run career-ops pdf mode for the latest evaluated role."
+codex exec "Run career-ops tracker mode and summarize the current statuses."
+```
+
+## Grok Build CLI 整合
+
+career-ops 原生支援 Grok Build CLI，方式和支援 Claude Code、OpenCode 一樣。`AGENTS.md` 會作為專案規則自動載入，所有斜線指令都透過共用的 skill 進入點提供。
+
+### 原生 Grok Build CLI
+
+```bash
+# 1. Run in the career-ops directory
+cd career-ops
+grok
+
+# 2. Use the unified /career-ops command with subcommands:
+/career-ops "Senior AI Engineer at Anthropic..."
+/career-ops pipeline
+/career-ops scan
+/career-ops pdf
+/career-ops tracker
+```
+
+無頭批次 worker 請使用 `grok -p "prompt"`（加上 `--yolo` 可自動核准工具執行）。
+
+## Pi 整合
+
+career-ops 原生支援 [Pi](https://github.com/earendil-works/pi)，不需要維護任何包裝檔案：Pi 會把儲存庫根目錄的 `AGENTS.md` 讀作專案脈絡，並自行找到位於 `.agents/skills/career-ops/SKILL.md` 的共用 skill。之後路由就能以 `/skill:career-ops` 的形式使用。
+
+### 原生 Pi
+
+```bash
+# 1. Run in the career-ops directory
+cd career-ops
+pi
+
+# 2. Use the shared skill with subcommands:
+/skill:career-ops "Senior AI Engineer at Anthropic..."
+/skill:career-ops pipeline
+/skill:career-ops scan
+/skill:career-ops pdf
+/skill:career-ops tracker
+```
+
+### 單次執行的 Pi（`pi -p`）
+
+```bash
+pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+pi -p "Run career-ops scan mode and summarize new matches."
+pi -p "Run career-ops tracker mode and summarize the current statuses."
+```
+
+如果某個 Pi 版本要求先對專案資源做信任確認，就在儲存庫裡執行一次 `/trust`，然後重新啟動 `pi`，讓專案 skill 載入（`/trust` 對之後啟動的 Pi 程序生效）；或者用 `-a` 啟動，它只信任單次執行，不需要重新啟動。
+
+### 獨立的 Gemini API 腳本（無需安裝 CLI）
+
+```bash
+# 1. Get a free API key at https://aistudio.google.com/apikey
+cp .env.example .env
+# Edit .env, set GEMINI_API_KEY=your_key_here
+
+# 2. Install dependencies
+npm install
+
+# 3. Evaluate a job description
+node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
+node gemini-eval.mjs --file ./jds/my-job.txt
+node agent-inbox.mjs add "..."   # queue a request for the next session
+npm run gemini:eval -- "JD text here"
+```
+
+> **免費方案：** 兩種方式都無需付費。原生 CLI 使用 Google OAuth；API 腳本使用 `gemini-3.6-flash`（速率限制取決於模型和方案；目前配額見 Google AI 文件）。
 
 ## 預設掃描平台
 
@@ -579,7 +854,11 @@ Go 版儀表板 TUI、Node.js 腳本和 AI 代理模式都會自動遵循這個�
 - **資料**：Markdown 表格 + YAML 設定 + TSV 批次檔案
 
 <p align="center">
+<<<<<<< HEAD
   <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
+=======
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </p>
 
 <p align="center">
@@ -609,6 +888,35 @@ Go 版儀表板 TUI、Node.js 腳本和 AI 代理模式都會自動遵循這個�
 ## 同樣開源
 
 - **[cv-santiago](https://github.com/santifer/cv-santiago)**：作品集網站（santifer.io），附 AI 聊天機器人、LLMOps 儀表板和案例研究。如果你需要一個配合求職展示的作品集，fork 它，改成你自己的。
+<<<<<<< HEAD
+
+## 常見問題（FAQ）
+
+**career-ops 是什麼？**
+career-ops（[career-ops.org](https://career-ops.org)，也稱 **careerops**） 是一個開源的 AI 求職工具，在你的 AI 程式碼 CLI（Claude Code、Codex、OpenCode 等）裡於本機執行，把每一個決定都留給你。它依你的履歷評估職缺、產生適配 ATS 的 PDF、找出該聯絡的對象，並在一個地方追蹤所有進度：最終決定權永遠在你手上。它是 [CareerOps 宣言](https://career-ops.org/manifesto)的第一個參考實作。
+
+**客製化履歷會捏造內容嗎？**
+不應該，提示詞裡也這麼寫：只改寫，絕不捏造。`generate-pdf` 會擋下數字或事實在你的資料來源中找不到的履歷，除非你傳入 `--skip-fact-check`。`pdf` 模式還會執行 `cv-title-check.mjs`：它依公司和日期，把客製化履歷中的每個職稱與 cv.md 中同一份工作的職稱比對，有不同就請你決定保留還是改回。它只提醒、不阻擋，因為調整職稱的寫法有時是你自己的選擇。目前還沒有任何檢查評判改寫：[#1411](https://github.com/career-ops-hq/career-ops/issues/1411)（不通過即阻止的真實性檢查）在追蹤這一點。在此之前，每份履歷送出前都請自己讀一遍。[法律聲明](LEGAL_DISCLAIMER.md) 用更長的篇幅說了同樣的話。
+
+**我可以免費執行 career-ops，或改用較便宜／本機的模型嗎？**
+可以。career-ops 不綁定特定 CLI，也能跑在免費與本機模型上（OpenRouter 的免費模型、Ollama，或任何相容 OpenAI 的端點），所以你不必被付費訂閱綁住。完整設定見 [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md)。
+
+**我已經付費訂閱 Claude Pro/Max，為什麼 career-ops 還在燒 API 額度？**
+因為環境變數中的 `ANTHROPIC_API_KEY` 優先於你已登入的訂閱：CLI 會改用這把金鑰，並按 token 計費。執行 `echo $ANTHROPIC_API_KEY`，若有印出任何內容，就把它從 shell 設定檔移除、重開終端機並執行 `/login`。批次模式是例外，因為 `claude -p` 的 worker 不會使用互動式登入：執行一次 `claude setup-token`，把結果匯出為 `CLAUDE_CODE_OAUTH_TOKEN`。完整步驟見 [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md#2b-already-paying-for-a-subscription-make-sure-you-are-using-it)。
+
+**career-ops 支援哪些 AI CLI？**
+career-ops 透過開放的 Agent Skill Standard 跑在各主流 AI 程式碼 CLI 上（Claude Code、Codex、Gemini / Antigravity、OpenCode、Grok、Qwen 等），因此不會被單一廠商綁死。你手上已經有的 CLI 就能直接用。
+
+**要怎麼在 Windows 上安裝 career-ops？**
+career-ops 可以在 Windows 上執行。平台相關的設定和已知的坑（Git Bash 偵測、行尾符號、工作排程器）在 [docs/WINDOWS.md](docs/WINDOWS.md)。如果安裝過程中技能因 symlink 錯誤而載入失敗，解法在 [docs/FAQ.md](docs/FAQ.md)。完整步驟見 [docs/SETUP.md](docs/SETUP.md)。
+
+**career-ops 會自動幫我投遞職缺嗎？**
+不會。career-ops 是篩選器，不是亂槍打鳥的自動投遞工具。AI 負責評估、排序與草擬；審閱與決定由你來做。它會草擬、填寫，但從不送出。由你按下送出。這種保留人工把關的設計，正是整套系統的重點。
+
+**career-ops 是免費且開源的嗎？**
+是。career-ops 免費且開源，而且對求職者而言永遠都會是。它是 [CareerOps 宣言](https://career-ops.org/manifesto)的第一個參考實作。讀一讀，如果它說中了你的想法，就簽署它。
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## 常見問題（FAQ）
 
@@ -636,29 +944,6 @@ career-ops 可以在 Windows 上執行。平台相關的設定和已知的坑（
 **career-ops 是免費且開源的嗎？**
 是。career-ops 免費且開源，而且對求職者而言永遠都會是。它是 [CareerOps 宣言](https://career-ops.org/manifesto)的第一個參考實作。讀一讀，如果它說中了你的想法，就簽署它。
 
-## 常見問題（FAQ）
-
-**career-ops 是什麼？**
-career-ops 是一套開源、不綁定特定 CLI 的求職指揮中心。它把任何 AI 程式碼 CLI 變成一條管道：依你的 CV 評估職缺、產生適配 ATS 的 PDF、找出該聯絡的對象，並把所有進度集中追蹤——最終決定權仍在你手上。它是 CareerOps Manifesto 的第一個參考實作，詳見 [career-ops.org](https://career-ops.org)。
-
-**我可以免費執行 career-ops，或改用較便宜／本地的模型嗎？**
-可以。career-ops 不綁定特定 CLI，也能跑在免費與本地模型上——透過 OpenRouter 的免費模型、Ollama，或任何相容 OpenAI 的端點——所以你不必被付費訂閱綁住。完整設定見 [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md)。
-
-**我已經付費訂閱 Claude Pro/Max，為什麼 career-ops 還在燒 API 額度？**
-因為環境變數中的 `ANTHROPIC_API_KEY` 優先於你已登入的訂閱：CLI 會改用這把金鑰，並按 token 計費。執行 `echo $ANTHROPIC_API_KEY`，若有印出任何內容，就把它從 shell 設定檔移除、重開終端機並執行 `/login`。批次模式是例外，因為 `claude -p` 的 worker 不會使用互動式登入：執行一次 `claude setup-token`，再把結果匯出為 `CLAUDE_CODE_OAUTH_TOKEN`。完整說明見 [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md#2b-already-paying-for-a-subscription-make-sure-you-are-using-it)。
-
-**career-ops 支援哪些 AI CLI？**
-career-ops 可以跑在各主流 AI 程式碼 CLI 上——Claude Code、Codex、Gemini / Antigravity、OpenCode、Grok、Qwen 等——它透過開放的 Agent Skill Standard 運作，因此不會被單一廠商綁死。你手上已經有的 CLI 就能直接用。
-
-**要怎麼在 Windows 上安裝 career-ops？**
-career-ops 可以在 Windows 上執行。如果安裝過程中技能因 symlink 錯誤而載入失敗，解法在 [docs/FAQ.md](docs/FAQ.md)。完整步驟見 [docs/SETUP.md](docs/SETUP.md)。
-
-**career-ops 會自動幫我投遞職缺嗎？**
-不會。career-ops 是篩選器，不是亂槍打鳥的自動投遞工具。AI 負責評估、排序與草擬；審閱與決定由你來做。它不會替你送出、寄出或點擊任何東西——最終決定權永遠在你手上。這種保留人工把關的設計，正是整套系統的重點。
-
-**career-ops 是免費且開源的嗎？**
-是。career-ops 免費且開源，而且對求職者而言永遠都會是——它是 [CareerOps Manifesto](https://career-ops.org/manifesto) 的第一個參考實作。讀一讀，如果它說中了你的想法，就簽署它。
-
 ## 關於作者
 
 我是 [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about)（santifer），曾經是創業者：我創辦並賣掉了一家至今仍以我的名字營運的公司。我打造 career-ops 是為了管理自己的求職，它奏效了：它幫我拿到了一個 Head of Applied AI 的職位。六個月後，我離開了那個職位，全職投入 career-ops 的開發。
@@ -683,7 +968,11 @@ Wikidata：[Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org
 ## 貢獻者
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
+<<<<<<< HEAD
   <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
+=======
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </a>
 
 每一位貢獻過程式碼、文件、翻譯或測試的人都列在
@@ -698,8 +987,11 @@ Wikidata：[Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org
 品牌受[商標政策](TRADEMARK.md)約束：對社群使用寬鬆，
 對商業產品命名和背書保留權利。
 
+<<<<<<< HEAD
 程式碼採用 MIT 授權；[`employers/`](employers/) 中的資料採用 [CC BY 4.0](employers/LICENSE) 授權。
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Star 歷史
 
 <p align="center">

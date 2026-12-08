@@ -51,9 +51,13 @@ func TestRowWidthMatchesTerminalWidthForEveryColumnCombination(t *testing.T) {
 		Status:      "Applied",
 		Score:       4.2,
 <<<<<<< HEAD
+<<<<<<< HEAD
 		HasScore:    true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+		HasScore:    true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		Location:    "Santa Clara, CA",
 		WorkMode:    "Remote",
 		PayRange:    "$174,986-209,983",

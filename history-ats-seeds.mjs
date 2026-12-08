@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 import { atsVendorOf } from './ats-vendor.mjs';
+<<<<<<< HEAD
 import { forEachScanHistoryLine, forEachScanHistoryTextLine, scanHistoryCell } from './lib/scan-history-columns.mjs';
 import { detectColumns, extractCellUrl, isHeaderRow, isSeparatorRow, linkedReportNumbers, reportUrlForNumbers as reportUrlFromReports } from './tracker-parse.mjs';
 import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
@@ -13,10 +14,16 @@ import { resolveSite as resolveOracleSite } from './providers/oraclecloud.mjs';
 import { resolveBoardUrl as resolvePaylocityBoardUrl } from './providers/paylocity.mjs';
 import { resolveBoard as resolveTalentlinkBoard } from './providers/talentlink.mjs';
 import { extractClient as extractTrakstarClient } from './providers/trakstar.mjs';
+=======
+import { parseScanHistoryLine } from './lib/scan-history-columns.mjs';
+import { detectColumns, extractCellUrl, isHeaderRow, isSeparatorRow, linkedReportNumbers, reportUrlForNumbers as reportUrlFromReports } from './tracker-parse.mjs';
+import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { resolveWorkspaceRoot } from './tracker-utils.mjs';
 
 const WEB_URL_RE = /https?:\/\/[^\s|)>]+/i;
 
+<<<<<<< HEAD
 // Vendors whose provider reads only HTTPS boards. Every one serves its boards
 // over HTTPS, so an http:// posting link is upgraded instead of becoming a seed
 // detect() refuses after it has taken a --limit slot.
@@ -52,6 +59,8 @@ const FIRST_SEGMENT_VENDORS = new Map([
 // carries no board slug in its path.
 const BOARD_HOST_OF = { gem: 'jobs.gem.com', polymer: 'jobs.polymer.co' };
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function webUrlFrom(value) {
   const match = String(value ?? '').match(WEB_URL_RE);
   return match?.[0] ?? null;
@@ -67,8 +76,11 @@ export function atsBoardUrlOf(rawUrl, vendor = atsVendorOf(rawUrl)) {
   let u;
   try { u = new URL(rawUrl); } catch { return null; }
   if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+<<<<<<< HEAD
   u.hostname = u.hostname.replace(/\.$/, '');
   if (HTTPS_VENDORS.has(vendor)) u.protocol = 'https:';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const parts = u.pathname.split('/').filter(Boolean);
   if (vendor === 'greenhouse') {
@@ -77,6 +89,7 @@ export function atsBoardUrlOf(rawUrl, vendor = atsVendorOf(rawUrl)) {
     if (u.hostname.toLowerCase() === 'boards.greenhouse.io') {
       u.hostname = 'job-boards.greenhouse.io';
     }
+<<<<<<< HEAD
     if (parts[0]?.toLowerCase() === 'embed') {
       // An embed link (/embed/job_app?for=acme&token=…) names its board in
       // ?for=, which the provider reads the same way; "embed" is the route.
@@ -129,12 +142,18 @@ export function atsBoardUrlOf(rawUrl, vendor = atsVendorOf(rawUrl)) {
     // The provider reads only the careers-api URL with its secret token, which
     // a posting URL never carries.
     return null;
+=======
+    if (parts[0]) u.pathname = `/${parts[0]}`;
+  } else if (vendor === 'lever' || vendor === 'ashby' || vendor === 'smartrecruiters') {
+    if (parts[0]) u.pathname = `/${parts[0]}`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else if (vendor === 'workday') {
     const withoutLocale = /^[a-z]{2}-[A-Z]{2}$/.test(parts[0] || '') ? parts.slice(1) : parts;
     if (withoutLocale[0]) u.pathname = `/${withoutLocale[0]}`;
   } else if (vendor === 'successfactors') {
     const endpointAt = parts.findIndex((part) => /^(?:job|search|tile-search-results|services)$/i.test(part));
     u.pathname = endpointAt > 0 ? `/${parts.slice(0, endpointAt).join('/')}` : '/';
+<<<<<<< HEAD
   } else if (vendor === 'oraclecloud') {
     // Every posting of a site (…/sites/<site>/job/<id>) is one board: the
     // provider fetches the site's requisition list, never a single job.
@@ -178,6 +197,10 @@ export function atsBoardUrlOf(rawUrl, vendor = atsVendorOf(rawUrl)) {
     const board = resolveTalentlinkBoard(u.href);
     if (!board) return null;
     u = new URL(board.boardDir);
+=======
+  } else if (vendor === 'icims' || vendor === 'bamboohr') {
+    u.pathname = '/';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   u.search = '';
   u.hash = '';
@@ -236,6 +259,7 @@ export function parseTrackerAtsSeeds(text, { reportsRoot } = {}) {
 export function parseScanHistoryAtsSeeds(text) {
   if (typeof text !== 'string' || !text) return [];
   const seeds = [];
+<<<<<<< HEAD
   eachScanHistorySeed((fn) => forEachScanHistoryTextLine(text, fn), (seed) => seeds.push(seed));
   return seeds;
 }
@@ -252,6 +276,18 @@ function eachScanHistorySeed(eachLine, onSeed) {
   });
 }
 
+=======
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const row = parseScanHistoryLine(line);
+    if (row.url.trim().toLowerCase() === 'url') continue;
+    const seed = seedOf(row.company, row.url, 'scan-history');
+    if (seed) seeds.push(seed);
+  }
+  return seeds;
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function readIfPresent(file) {
   if (!file || !existsSync(file)) return '';
   try { return readFileSync(file, 'utf-8'); } catch { return ''; }
@@ -267,6 +303,7 @@ export function loadHistoryAtsSeeds({
   scanHistoryPath = process.env.CAREER_OPS_SCAN_HISTORY || path.join(dataRoot, 'data/scan-history.tsv'),
 } = {}) {
   const reportsRoot = path.join(resolveWorkspaceRoot(trackerPath), 'reports');
+<<<<<<< HEAD
   const unique = new Map();
   const keep = (seed) => {
     const key = `${seed.vendor}\t${seed.careersUrl}`;
@@ -279,5 +316,16 @@ export function loadHistoryAtsSeeds({
   try {
     eachScanHistorySeed((fn) => forEachScanHistoryLine(scanHistoryPath, fn), keep);
   } catch { /* no history seeds */ }
+=======
+  const combined = [
+    ...parseTrackerAtsSeeds(readIfPresent(trackerPath), { reportsRoot }),
+    ...parseScanHistoryAtsSeeds(readIfPresent(scanHistoryPath)),
+  ];
+  const unique = new Map();
+  for (const seed of combined) {
+    const key = `${seed.vendor}\t${seed.careersUrl}`;
+    if (!unique.has(key)) unique.set(key, seed);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return [...unique.values()];
 }

@@ -56,16 +56,22 @@ import { parseDate } from './lib/parse-date.mjs';
  *      node invite-match.mjs --apply [--id N]      (rejection-classified matches only; advances status to Rejected)
  *      node invite-match.mjs --self-test
  *
- * Issue #1495, #2098 — github.com/santifer/career-ops
+ * Issue #1495, #2098 — github.com/career-ops-hq/career-ops
  */
 
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
-import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
+import { resolveColumns, parseTrackerRow, extractReqNumber } from './tracker-parse.mjs';
+import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { isMainModule } from './lib/is-main-module.mjs';
+import { LEGAL_SUFFIXES, GENERIC_DESCRIPTORS } from './tracker-utils.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CAREER_OPS = getCareerOpsRoot();
 // Sibling scripts live next to this file in the *code* checkout, which is a
@@ -123,6 +129,7 @@ const USAGE = `Usage:
 // different spelling. Leaving them out means that form is rejected loudly
 // as an unrecognized flag instead.
 <<<<<<< HEAD
+<<<<<<< HEAD
 // These are read only when this file is the process entry point. They used to
 // be assigned (and process.exit) at import time. check-liveness.mjs imports
 // scan.mjs, which imports normalizeCompanyName from here, so
@@ -166,6 +173,9 @@ if (isMainModule(import.meta.url)) {
   idArg = idArgRaw !== null ? parseInt(idArgRaw, 10) : null;
 =======
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   validateFlags(args, KNOWN_FLAGS, USAGE);
 }
 
@@ -225,7 +235,11 @@ function normalizeStatusKey(status) {
 // the vocabulary. Re-exported here so `import { LEGAL_SUFFIXES } from
 // './invite-match.mjs'` keeps working for existing callers while there is a
 // single definition. normalizeCompanyName() below chain-strips LEGAL_SUFFIXES.
+<<<<<<< HEAD
 export { LEGAL_SUFFIXES, GENERIC_DESCRIPTORS, CJK_LEGAL_FORMS };
+=======
+export { LEGAL_SUFFIXES, GENERIC_DESCRIPTORS };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Normalize a company name for matching: lowercase, strip punctuation and
@@ -495,6 +509,7 @@ export function extractDate(text) {
   return null;
 }
 
+<<<<<<< HEAD
 const SCHEDULE_DATE_PATTERNS = [
   /(?:interview|round|screen|session|call|chat|meeting)\s+(?:scheduled\s+)?(?:for|on|at|is\s+on)\s+([^\n\r;]{1,60})/i,
   /scheduled\s+(?:our\s+)?(?:interview|call|conversation|meeting|chat\s+)?(?:for|on)\s+([^\n\r;]{1,60})/i,
@@ -574,6 +589,8 @@ export function formatInviteNote(signals = {}) {
   return 'Interview scheduled';
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The req branch's optional `id` carries its own leading `\s*` INSIDE the
 // optional group, so exactly one unbounded class follows it.
 //
@@ -1073,7 +1090,10 @@ export function matchInvite(signals, trackerRows) {
 
   const targetKey = normalizeCompanyName(signals.company);
   if (!targetKey) return [];
+<<<<<<< HEAD
   const targetCjkForm = extractCjkLegalForms(signals.company);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const reqId = signals.reqId?.toLowerCase();
 
   const scored = [];
@@ -1397,12 +1417,25 @@ export function applyStatusUpdate(appNumber, newStatus, options = {}) {
  * @returns {object} set-status.mjs's own --json result (or its structured error).
  */
 export function applyRejectionStatus(appNumber, options = {}) {
-  const scriptPath = join(CAREER_OPS, 'set-status.mjs');
+  const scriptPath = join(CAREER_OPS_CODE_ROOT, 'set-status.mjs');
   const env = options.appsFile ? { ...process.env, CAREER_OPS_TRACKER: options.appsFile } : process.env;
   try {
     const out = execFileSync(process.execPath, [scriptPath, String(appNumber), 'Rejected', '--json'], {
       encoding: 'utf-8', env,
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      // Capture the child's stderr instead of letting execFileSync's default
+      // inherit it. set-status.mjs's failWith writes the machine payload to
+      // stdout AND an `❌ {message}` line to stderr; inherited, that line
+      // printed straight through this function — which by contract returns a
+      // structured result and never speaks for itself — into whatever was
+      // running it. In the test suite a *passing* assertion therefore emitted
+      // `❌ No tracker row with #999`, indistinguishable from a real failure.
+      // Nothing is lost: it is the same string as the JSON `error` field the
+      // CLI already prints as "Apply FAILED: ...".
+      stdio: ['ignore', 'pipe', 'pipe'],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     });
     return JSON.parse(out);
   } catch (err) {
@@ -1413,14 +1446,20 @@ export function applyRejectionStatus(appNumber, options = {}) {
       try { return JSON.parse(err.stdout); } catch { /* fall through */ }
     }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // failUsage's non-JSON branch (and any hard crash) leaves stderr as the
     // only account of what went wrong; now that it is piped, fold it into the
     // returned error rather than dropping it on the floor.
     const stderr = typeof err.stderr === 'string' ? err.stderr.trim() : '';
     return { error: stderr || err.message, code: 'apply-failed' };
+<<<<<<< HEAD
 =======
     return { error: err.message, code: 'apply-failed' };
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 }
 
@@ -1629,6 +1668,7 @@ function runSelfTest() {
   check(classifyEmail('We would like to invite you to schedule your phone screen for next week.').classification === 'invite', 'classifyEmail detects invite');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   const rows = [
     { num: 101, company: 'Example Industries', role: 'Analyst', status: 'Applied', date: '2026-06-01', notes: '' },
   ];
@@ -1736,123 +1776,22 @@ function runSelfTest() {
     { num: 102, company: 'Example Industries', role: 'HR Generalist', status: 'Rejected', date: '2026-05-10', notes: 'Rejected 2026-05-20' },
     { num: 103, company: 'Acme Corp', role: 'Program Coordinator', status: 'Interview', date: '2026-06-15', notes: '' },
     { num: 104, company: 'Globex LLC', role: 'Analyst', status: 'Applied', date: '2026-06-20', notes: '' },
+=======
+  const rows = [
+    { num: 101, company: 'Example Industries', role: 'Analyst', status: 'Applied', date: '2026-06-01', notes: '' },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ];
-
-  const noSignal = matchInvite({ company: null, date: null, reqId: null }, fixtureRows);
-  check(noSignal.length === 0, 'no company signal → no candidates');
-
-  const acmeMatch = matchInvite({ company: 'Acme Corp.', date: null, reqId: null }, fixtureRows);
-  check(acmeMatch.length === 1 && acmeMatch[0].appNumber === 103, 'matches "Acme Corp." to the Acme Corp tracker row despite suffix punctuation');
-
-  const exampleMatch = matchInvite({ company: 'Example Industries', date: null, reqId: null }, fixtureRows);
-  check(exampleMatch.length === 2, 'same company with multiple tracker rows returns all candidates, not just one');
-  check(exampleMatch[0].appNumber === 101, 'active (Applied) row ranks above the Rejected row for the same company when name-match is tied');
-
-  const reqBoosted = matchInvite({ company: 'Example Industries', date: null, reqId: 'EX9001' }, fixtureRows);
-  check(reqBoosted[0].appNumber === 101 && reqBoosted[0].matchConfidence > exampleMatch[0].matchConfidence, 'a req ID found in notes boosts that candidate\'s confidence');
-
-  const noMatch = matchInvite({ company: 'Totally Unrelated Co', date: null, reqId: null }, fixtureRows);
-  check(noMatch.length === 0, 'unrelated company name returns no candidates');
-
-  // --- analyzeInvite (end-to-end with injected rows, no file I/O) ---
-  const fullText = 'Schedule Your Phone Screen – Acme Opportunity\nInterview scheduled for 2026-07-09.\nJoin via Zoom: https://zoom.us/j/1234567890';
-  const result = analyzeInvite(fullText, fixtureRows);
-  check(result.signals.company === 'Acme', 'analyzeInvite extracts company end-to-end');
-  check(result.signals.date === '2026-07-09', 'analyzeInvite extracts date end-to-end');
-  check(result.signals.platform === 'Zoom', 'analyzeInvite extracts platform end-to-end');
-  check(result.candidates.length === 1 && result.candidates[0].appNumber === 103, 'analyzeInvite returns the matched candidate end-to-end');
-  check(result.classification === 'invite', 'analyzeInvite classifies an invite-phrased email as "invite" (no regression from #2098)');
-
-  // --- classifyEmail (#2098) ---
-  check(classifyEmail('Unfortunately, we have decided not to move forward with your application.').classification === 'rejection', 'detects "decided not to move forward" as rejection');
-  check(classifyEmail('Thank you for your interest. We regret to inform you that you have not been selected to advance.').classification === 'rejection', 'detects "regret to inform" / "not been selected to advance" as rejection');
-  check(classifyEmail('After careful consideration, we have decided to move forward with other candidates whose qualifications more closely align with this role.').classification === 'rejection', 'detects "move forward with other candidates" as rejection');
-  check(classifyEmail('Unfortunately, we are not able to offer you a position at this time.').classification === 'rejection', 'detects "not able to offer you a position" as rejection');
-  check(classifyEmail('We would like to invite you to schedule your phone screen for next week.').classification === 'invite', 'detects invite phrasing as "invite"');
-  check(classifyEmail('Looking forward to interviewing with you next Tuesday.').classification === 'invite', 'detects "interviewing with" as "invite"');
-  check(classifyEmail('Thanks for your recent purchase, here is your receipt.').classification === 'unknown', 'unrelated text classifies as "unknown"');
-  check(classifyEmail('').classification === 'unknown', 'empty text classifies as "unknown"');
-  check(classifyEmail('Thank you for interviewing with us last week. Unfortunately, we will not be moving forward with your application.').classification === 'rejection', 'rejection language wins when both invite and rejection phrasing appear (references a past interview)');
-
-  // --- CodeRabbit PR #2100: "unfortunately" alone must never be sufficient ---
-  const rescheduleOnly = classifyEmail('Unfortunately we need to push your interview to next Tuesday due to a scheduling conflict.');
-  check(rescheduleOnly.classification !== 'rejection', '"unfortunately" alone (benign reschedule) does NOT classify as rejection');
-  check(rescheduleOnly.classification === 'unknown', '"unfortunately"-only reschedule email classifies as unknown, not invite or rejection');
-
-  const weakPlusStrong = classifyEmail('Unfortunately, we have decided not to move forward with your application at this time.');
-  check(weakPlusStrong.classification === 'rejection', '"unfortunately" alongside a strong rejection phrase still classifies as rejection');
-  check(weakPlusStrong.matchedPhrases.includes('unfortunately') && weakPlusStrong.matchedPhrases.includes('decided not to move forward'), 'matchedPhrases includes both the weak and strong phrase that co-occurred');
-
-  const rejectionPhraseCheck = classifyEmail('We regret to inform you that you have not been selected.');
-  check(Array.isArray(rejectionPhraseCheck.matchedPhrases) && rejectionPhraseCheck.matchedPhrases.length > 0, 'matchedPhrases is populated for a rejection classification');
-
-  const invitePhraseCheck = classifyEmail('We would like to invite you to schedule your phone screen for next week.');
-  check(Array.isArray(invitePhraseCheck.matchedPhrases) && invitePhraseCheck.matchedPhrases.includes('schedule your phone screen'), 'matchedPhrases is populated for an invite classification');
-
-  // --- analyzeInvite classification for a rejection email (fixture rows, no file I/O) ---
-  const rejectionText = 'Dear Candidate,\n\nCompany: Example Industries\nThank you for applying. Unfortunately, we have decided not to move forward with your application at this time.';
-  const rejectionResult = analyzeInvite(rejectionText, fixtureRows);
-  check(rejectionResult.classification === 'rejection', 'analyzeInvite classifies a rejection email as "rejection"');
-  check(rejectionResult.candidates.length === 2 && rejectionResult.candidates[0].appNumber === 101, 'a rejection email still returns ranked candidates (matching is unaffected by classification), active row ranked first');
-  check(Array.isArray(rejectionResult.matchedPhrases) && rejectionResult.matchedPhrases.length > 0, 'analyzeInvite exposes matchedPhrases for a rejection classification');
-
-  // --- analyzeInvite: the false-positive CodeRabbit named must not enable --apply ---
-  const rescheduleText = 'Dear Candidate,\n\nCompany: Example Industries\nUnfortunately we need to push your interview to next Tuesday due to a scheduling conflict.';
-  const rescheduleResult = analyzeInvite(rescheduleText, fixtureRows);
-  check(rescheduleResult.classification !== 'rejection', 'analyzeInvite does not classify a benign reschedule email (containing only "unfortunately") as rejection — --apply would refuse this');
-
-  // --- classifyEmail phraseStrength (#2100 CodeRabbit major finding follow-up) ---
-  check(classifyEmail('We are sorry to inform you that we have decided not to move forward with your application.').phraseStrength === 'strong', 'a strong rejection phrase reports phraseStrength "strong"');
-  check(classifyEmail('We would like to invite you to schedule your phone screen.').phraseStrength === null, 'an invite classification reports phraseStrength null');
-  check(classifyEmail('Thanks for your recent purchase.').phraseStrength === null, 'an unknown classification reports phraseStrength null');
-
-  // --- maintainer finding, PR #2100 review comment 2026-08-07: strong-tier
-  // phrases demoted to weak must never trigger `rejection` alone, only in
-  // combination with a second corroborating phrase ---
-  check(classifyEmail('We are sorry to report the negotiation was not successful.').classification !== 'rejection', '"not successful" alone (demoted phrase, unrelated context) does not classify as rejection');
-  check(classifyEmail('We regret to inform all staff that the downtown office lease will not be renewed.').classification !== 'rejection', '"regret to inform" alone (demoted phrase, non-candidate-directed context) does not classify as rejection');
-  check(classifyEmail('Please note the Q3 expansion will not be moving forward due to budget constraints.').classification !== 'rejection', '"will not be moving forward" alone (demoted phrase, unrelated project context) does not classify as rejection');
-  check(classifyEmail('We are currently unable to offer you a start date earlier than March.').classification !== 'rejection', '"unable to offer you" alone (demoted phrase, non-rejection context) does not classify as rejection');
-
-  // --- maintainer finding (PR #2100 review, 2026-08-07): realistic
-  // non-rejection emails must never classify as `rejection`, whether via a
-  // strong phrase or a `strong` phraseStrength. This is the exact false-
-  // positive class the review flagged: reschedules, delay apologies, and
-  // unrelated (non-candidate-directed) bad-news announcements that happen to
-  // share vocabulary with genuine rejection boilerplate. A false `rejection`
-  // is the unsafe direction here because `--apply` performs an irreversible
-  // tracker write gated on it (#2098) — a missed rejection only costs one
-  // unnecessary follow-up, but a false one silently kills a live process.
-  const rescheduleEmail = 'Hi Jamie,\n\nThanks for your flexibility — we need to reschedule your interview to next week. Something came up on our end and we want to make sure we can give you our full attention. Would Tuesday or Thursday afternoon work?\n\nSorry for the back and forth.\n\nBest,\nRecruiting Team';
-  const rescheduleEmailResult = classifyEmail(rescheduleEmail);
-  check(rescheduleEmailResult.classification !== 'rejection', 'realistic reschedule email does not classify as rejection');
-  check(rescheduleEmailResult.phraseStrength !== 'strong', 'realistic reschedule email does not report phraseStrength "strong"');
-
-  const delayApologyEmail = 'Hi Alex,\n\nApologies for the delay in getting back to you — we\'re still reviewing candidates for this role and expect to have an update within the next week. Thanks so much for your patience.\n\nBest,\nTalent Acquisition Team';
-  const delayApologyEmailResult = classifyEmail(delayApologyEmail);
-  check(delayApologyEmailResult.classification !== 'rejection', 'realistic delay-apology email does not classify as rejection');
-  check(delayApologyEmailResult.phraseStrength !== 'strong', 'realistic delay-apology email does not report phraseStrength "strong"');
-
-  const redundancyAnnouncementEmail = 'Hi team,\n\nWe regret to inform everyone that, following today\'s town hall, the company will be closing our satellite office as part of a broader restructuring, and several roles across departments are affected. To be clear, this update is unrelated to any individual candidate applications currently in progress — those pipelines continue as normal.\n\nThank you for your understanding.\n\nPeople Team';
-  const redundancyAnnouncementEmailResult = classifyEmail(redundancyAnnouncementEmail);
-  check(redundancyAnnouncementEmailResult.classification !== 'rejection', 'unrelated company-wide redundancy announcement does not classify as rejection');
-  check(redundancyAnnouncementEmailResult.phraseStrength !== 'strong', 'unrelated company-wide redundancy announcement does not report phraseStrength "strong"');
-
-  // --- matchInvite nameScore exposure (#2100 CodeRabbit major finding follow-up) ---
-  const exactNameRows = [{ num: 501, company: 'Example Industries', role: 'Analyst', status: 'Applied', date: null, notes: '' }];
-  const exactNameMatch = matchInvite({ company: 'Example Industries', date: null, reqId: null }, exactNameRows);
-  check(exactNameMatch[0].nameScore === 1, 'matchInvite exposes nameScore 1 for an exact company-name match');
-  const fuzzyNameRows = [{ num: 502, company: 'Example Industries Global Holdings', role: 'Analyst', status: 'Applied', date: null, notes: '' }];
-  const fuzzyNameMatch = matchInvite({ company: 'Example Industries', date: null, reqId: null }, fuzzyNameRows);
-  check(fuzzyNameMatch[0].nameScore < 1, 'matchInvite exposes nameScore < 1 for a partial/fuzzy company-name match');
-
-  // --- selectApplyTarget confidence gate (#2100 CodeRabbit major finding: line 768-769) ---
-  // A sole candidate that is both an exact company-name match AND backed by a
-  // strong rejection phrase auto-applies.
-  const strongExactSelection = selectApplyTarget(
-    { candidates: [{ appNumber: 501, nameScore: 1 }], phraseStrength: 'strong' },
-    null
+  const fullText = 'Company: Example Industries\nWe would like to invite you to schedule your phone screen.\nInterview scheduled for 2026-07-09\nJoin via Zoom: https://zoom.us/j/1234567890';
+  const result = analyzeInvite(fullText, rows);
+  check(
+    result.signals.company === 'Example Industries' &&
+    result.signals.platform === 'Zoom' &&
+    result.candidates.length === 1 &&
+    result.candidates[0].appNumber === 101 &&
+    result.classification === 'invite',
+    'analyzeInvite extracts signals and matches candidates end-to-end'
   );
+<<<<<<< HEAD
   check(!strongExactSelection.error && strongExactSelection.target.appNumber === 501, 'selectApplyTarget auto-applies a sole candidate that is both an exact company match and a strong rejection classification');
 
   // A sole candidate that is an exact company match but only weakly
@@ -1897,6 +1836,8 @@ function runSelfTest() {
   check(!!ambiguousSelection.error && ambiguousSelection.code === 3, 'selectApplyTarget refuses with code 3 when multiple candidates matched');
   check(Array.isArray(ambiguousSelection.candidates) && ambiguousSelection.candidates.length === 2, 'selectApplyTarget exposes the ranked candidate list on an ambiguous refusal');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   console.log(`\n  invite-match self-test: ${pass} passed, ${fail} failed\n`);
   process.exit(fail > 0 ? 1 : 0);

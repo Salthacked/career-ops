@@ -25,6 +25,7 @@ test('a posting already in the pipeline under another URL is not added again', (
   assert.deepEqual(newPipelineJobs(found, known).map((j) => j.url), ['https://job-boards.greenhouse.io/hooli/jobs/7700001']);
 });
 
+<<<<<<< HEAD
 test('greenhouse board and company-page gh_jid add one pipeline row', () => {
   const found = [
     job('https://boards.greenhouse.io/hooli/jobs/7700001?gh_src=abc'),
@@ -38,6 +39,8 @@ test('greenhouse board and company-page gh_jid add one pipeline row', () => {
   ]);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('two different LinkedIn postings both stay', () => {
   const found = [job('https://www.linkedin.com/jobs/view/4100000001/'), job('https://www.linkedin.com/jobs/view/4100000009/')];
   assert.equal(newPipelineJobs(found, new Set()).length, 2);

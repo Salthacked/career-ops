@@ -79,6 +79,7 @@ test('an asterisk bullet whose text starts with a keyword is still a bullet, not
 test('a bolded skill inside a bullet still extracts correctly', () => {
   assertExtracts('## Requirements\n- **Python** and **Kubernetes**\n- **Terraform**\n', 'bold-skill-in-bullet');
 });
+<<<<<<< HEAD
 
 // #6255: the ^ anchor made the keyword the heading's first word, so a
 // qualified noun heading scanned zero skills and reported
@@ -175,3 +176,5 @@ for (const newline of ['\n', '\r\n']) {
     });
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

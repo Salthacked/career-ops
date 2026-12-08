@@ -16,6 +16,7 @@ Node.js (`tests/helpers.mjs`).
   `fail`, `warn`, plus `ROOT` (repo root), `QUICK` (`--quick` flag), and
   `NODE` (current Node binary).
 <<<<<<< HEAD
+<<<<<<< HEAD
 - `run-discovered-child.mjs` — not a suite. `test-all.mjs` starts it once per
   discovered suite when suites run in parallel (see "Parallel runs" below).
 - `providers/{name}.test.mjs` — one file per scanner provider (see
@@ -43,22 +44,42 @@ run on a bare clone: `test-all.mjs` imports a `pass`/`fail` suite and runs a
 into the totals (#2463). `tests/helpers.mjs` is for this directory only; web
 suites do not import it.
 =======
+=======
+- `run-discovered-child.mjs` — not a suite. `test-all.mjs` starts it once per
+  discovered suite when suites run in parallel (see "Parallel runs" below).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - `providers/{name}.test.mjs` — one file per scanner provider (see
-  [providers/README.md](../providers/README.md) for the test pattern), plus
-  shared cross-provider tests such as `ats-ssrf-hardening.test.mjs`.
+  [providers/ADDING_A_PROVIDER.md](../providers/ADDING_A_PROVIDER.md) for the
+  test pattern), plus shared cross-provider tests such as
+  `ats-ssrf-hardening.test.mjs`.
   Underscore-prefixed files (e.g. `_html-entities.test.mjs`) test shared
   helper modules.
 - Other `*.test.mjs` files at this level (e.g. `stats.test.mjs`) cover root
-  scripts. Note: standalone `*.test.mjs` files in the repo root are run by
-  `test-all.mjs`'s inline script list, not by this directory's discovery.
+  scripts. Note: standalone `*.test.mjs` files in the repo root are not
+  discovered and will not run — `tests/no-root-suites.test.mjs` fails the
+  build if one shows up (see "Why the flat root" in ARCHITECTURE.md).
+  A handful of `*-tests.mjs` suites do remain at the root (a flag-driven CI
+  harness, a suite that asserts on its own filename, two needing a per-script
+  timeout, and one added after the convention was written); those are registered in
+  `test-all.mjs`'s `scripts` list or invoked by a workflow, and
+  `root-tests-registration.test.mjs` asserts every one of them is reachable.
 
 **Web tests do not live here.** `web/` runs its own `npm test` over
 `web/tests/**/*.test.mjs` (see [../web/README.md](../web/README.md)); this
+<<<<<<< HEAD
 directory is for the core. The two suites also differ in style on purpose: web
 suites use `node:test`, while suites here use the `pass`/`fail` helpers because
 this suite must run on a bare clone with no framework — "not even `node:test`"
 (#1440). Don't carry either style across the boundary.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+directory is for the core. Web suites use `node:test`. Suites here may use
+either the `pass`/`fail` helpers or `node:test`, which ships with Node, so both
+run on a bare clone: `test-all.mjs` imports a `pass`/`fail` suite and runs a
+`node:test` suite in a child process under `node --test`, folding its exit code
+into the totals (#2463). `tests/helpers.mjs` is for this directory only; web
+suites do not import it.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 The one exception to the split is a guard *about* web's layout —
 `web-test-layout.test.mjs` lives here on purpose, because `web-ci.yml` is
@@ -72,9 +93,13 @@ node test-all.mjs                            # full suite — run before pushing
 node test-all.mjs --quick                    # full suite, skip dashboard build
 node test-all.mjs --only providers/themuse   # only matching tests/ files
 <<<<<<< HEAD
+<<<<<<< HEAD
 node test-all.mjs --quick --jobs 4           # at most 4 suites at a time
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+node test-all.mjs --quick --jobs 4           # at most 4 suites at a time
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ```
 
 Discovery walks `tests/` recursively, sorted lexicographically for a
@@ -86,6 +111,9 @@ section of `test-all.mjs`. A green `--only` run is not a green suite — always
 run the full `node test-all.mjs` before pushing.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Parallel runs
 
 The files in this directory are most of a full run, so they run several at a
@@ -142,10 +170,15 @@ running after 600 others in one:
   timer after the suite has finished is reported as a failure of that suite.
 - **A tight time limit.** With every core busy a suite takes noticeably longer
   than it does alone. A `node:test` suite gets four times its usual 30-second
+<<<<<<< HEAD
   budget for that reason, eight times on Windows, where suites run about twice
   as slow; a timeout inside a suite gets no such allowance. A parallel run
   names its ten slowest suites after the timing line, so a suite creeping
   toward its budget shows up before it gets killed.
+=======
+  budget in a parallel run for that reason; a timeout inside a suite gets no
+  such allowance.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 **If a parallel run looks wrong**, rerun it with `--jobs 1`. A failure that
 disappears there is one of the cases above, in the suite or section that failed
@@ -155,6 +188,7 @@ A suite that starts a `test-all.mjs` of its own gets a serial one unless it
 passes `--jobs` itself: the runner sets `CAREER_OPS_TEST_JOBS=1` for everything
 it starts, so N workers do not fan out N more each.
 
+<<<<<<< HEAD
 ## One full run at a time
 
 A full run already keeps every core busy, so two started together (from two
@@ -181,6 +215,8 @@ puts the lock somewhere else.
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Adding a test
 
 Add one `{name}.test.mjs` file here — it is auto-discovered, no registration
@@ -194,6 +230,9 @@ import { pass, fail, ROOT } from '../helpers.mjs';   // tests/providers/*.test.m
 
 See `CONTRIBUTING.md` for the full contribution flow.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## The suite's data root
 
@@ -221,5 +260,8 @@ anything differs. That includes the user files resolved from the checkout
 rather than the data root (`plugins.local/`, `plugins.lock`, `opencode.json`,
 `.claude/settings.json`, `.claude/hooks/`), which the scratch root does not
 move: a test that touches them works in a fixture checkout of its own.
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

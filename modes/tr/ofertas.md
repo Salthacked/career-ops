@@ -17,6 +17,10 @@
 
 Her ilan için: boyut başına puan ve toplam ağırlıklı puan.
 Teklife Kadar Geçen Süre (time-to-offer) değerlendirmeleriyle birlikte nihai sıralama + öneri.
+<<<<<<< HEAD
 Tüm raporlar çıktı başlığında **URL:** ve **Legitimacy:** alanlarını içermelidir.
+=======
+Tüm raporlar çıktı başlığında **URL:** ve **Meşruiyet:** alanlarını içermelidir.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Kullanıcıdan, bağlamda (context) yoksa iş ilanlarını iste. Bunlar metin, URL'ler veya takipçide halihazırda değerlendirilmiş ilanlara atıflar olabilir.

@@ -22,7 +22,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, existsSync, mkdtempSync as _mdt } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
+<<<<<<< HEAD
 import { fileURLToPath, pathToFileURL } from 'node:url';
+=======
+import { fileURLToPath } from 'node:url';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = readFileSync(join(ROOT, 'batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
@@ -174,6 +178,7 @@ if (
   fail('curl is missing --proto or --proto-redir — a request could follow a non-http protocol to an internal target');
 }
 
+<<<<<<< HEAD
 // The destination guard must be present — blocks loopback, link-local, and private-network
 // addresses before curl connects (--proto/--proto-redir restrict schemes, not destination
 // addresses). lib/egress-pin.mjs checks every hop, DNS answers included, and curl is pinned
@@ -183,6 +188,16 @@ if (
   /\$\{_egress_pin:\+--resolve "\$_egress_pin"\}/.test(curlPrefetchBlock)
 ) {
   pass('SSRF destination guard is present (every hop checked by lib/egress-pin.mjs, curl pinned with --resolve)');
+=======
+// The destination guard must be present — blocks loopback, link-local, and private-network IPs
+// before curl connects (--proto/--proto-redir restrict schemes, not destination addresses).
+if (
+  /169.254/.test(curlPrefetchBlock) &&
+  /127./.test(curlPrefetchBlock) &&
+  /_url_safe/.test(curlPrefetchBlock)
+) {
+  pass('SSRF destination guard is present (loopback and cloud-metadata IPs blocked before curl)');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } else {
   fail('SSRF destination guard is missing — a malicious offer URL could reach 169.254.169.254 or 127.x through curl');
 }
@@ -443,6 +458,7 @@ if (!wordCountMatch) {
 // that substitutes curl with a function so no network is needed.
 {
   const work = mkdtempSync(join(tmpdir(), 'cops-jdprefetch-e2e-'));
+<<<<<<< HEAD
   // The guard (lib/egress-pin.mjs) resolves names. Answer from a fixed table
   // instead of the network: a preload swaps dns.promises.lookup in every node
   // the block starts, so the suite stays offline and deterministic. Names not
@@ -468,6 +484,8 @@ if (!wordCountMatch) {
   const savedEnv = { PROJECT_DIR: process.env.PROJECT_DIR, NODE_OPTIONS: process.env.NODE_OPTIONS };
   process.env.PROJECT_DIR = ROOT;
   process.env.NODE_OPTIONS = `--import=${pathToFileURL(dnsStub).href}`;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   try {
     // Extract the curl block and word-count block from SRC.
     // We look for the block between mktemp and the echo "--- Processing offer" line.
@@ -763,12 +781,15 @@ if (!wordCountMatch) {
         { label: 'RFC-1918-192',   url: 'http://192.168.1.1/job'                 },
         { label: 'localhost',      url: 'http://localhost/job'                    },
         { label: 'dot-local',      url: 'http://mybox.local/job'                 },
+<<<<<<< HEAD
         // Names and spellings the old literal-only check let through (GHSA-wwfx).
         { label: 'ipv6-loopback',  url: 'http://[::1]/job'                       },
         { label: 'cgnat-metadata', url: 'http://100.100.100.200/latest/meta-data' },
         { label: 'dns-private',    url: 'https://rebind.example/job'             },
         { label: 'dns-mixed',      url: 'https://mixed.example/job'              },
         { label: 'dns-unresolved', url: 'https://nowhere.example/job'            },
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       ];
       for (const { label, url: badUrl } of ssrfCases) {
         const jdSsrfPath = join(work, `jd-ssrf-${label}.html`);
@@ -825,6 +846,7 @@ if (!wordCountMatch) {
       } else {
         fail(`SSRF guard (safe public URL): curl_was_called=${safeGuardCurlCalled} — guard is over-blocking public URLs`);
       }
+<<<<<<< HEAD
 
       // The addresses the guard checked are the ones curl dials: --resolve pins
       // the name, IPv4 first, so a second lookup by curl cannot swap in a
@@ -898,6 +920,10 @@ if (!wordCountMatch) {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
+=======
+    }
+  } finally {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     rmSync(work, { recursive: true, force: true });
   }
 }

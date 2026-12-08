@@ -170,11 +170,14 @@ try {
     },
   }));
   const pagedJobs = await feishu.fetch({ name: 'Example Labs', careers_url: TENANT_URL, keywords: ['AI'] }, paged.ctx);
+<<<<<<< HEAD
   if (JSON.stringify(pagedJobs.queryScope) === JSON.stringify({ config: 'keywords', queries: ['AI'] })) {
     pass('feishu-jobs.fetch() reports a board read through keywords only (1 keyword) as keyword-scoped (#7315)');
   } else {
     fail(`feishu-jobs.fetch() keywords ['AI']: queryScope = ${JSON.stringify(pagedJobs.queryScope)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (pagedJobs.length === 150 && paged.calls.length === 2) {
     pass('feishu-jobs.fetch() paginates via offset until count is exhausted (150 posts → 2 requests)');
   } else {
@@ -205,11 +208,14 @@ try {
     },
   }));
   const deepInventoryJobs = await feishu.fetch({ name: 'Example Labs', careers_url: TENANT_URL }, deepInventory.ctx);
+<<<<<<< HEAD
   if (deepInventoryJobs.queryScope === undefined) {
     pass('feishu-jobs.fetch() leaves a whole-board read (no keywords) unscoped');
   } else {
     fail(`feishu-jobs.fetch() no keywords: queryScope = ${JSON.stringify(deepInventoryJobs.queryScope)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (deepInventoryJobs.length === inventoryCount && deepInventory.calls.length === 22) {
     pass('feishu-jobs.fetch() default budget covers inventories larger than the old 20-page ceiling');
   } else {
@@ -234,11 +240,14 @@ try {
     data: { count: 1, job_post_list: [mkJob('42', '重复岗位')] },
   }));
   const overlapJobs = await feishu.fetch({ name: 'Example Labs', careers_url: TENANT_URL, keywords: ['AI', '大模型'] }, overlap.ctx);
+<<<<<<< HEAD
   if (JSON.stringify(overlapJobs.queryScope) === JSON.stringify({ config: 'keywords', queries: ['AI', '大模型'] })) {
     pass('feishu-jobs.fetch() reports a board read through keywords only (2 keywords) as keyword-scoped (#7315)');
   } else {
     fail(`feishu-jobs.fetch() keywords ['AI', '大模型']: queryScope = ${JSON.stringify(overlapJobs.queryScope)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (overlapJobs.length === 1 && overlap.calls.length === 2 && overlap.sleeps.length === 1) {
     pass('feishu-jobs.fetch() dedupes across keywords and paces the keyword switch');
   } else {
@@ -250,11 +259,18 @@ try {
     data: { count: 500, job_post_list: Array.from({ length: 100 }, (_, i) => mkJob(String(5000 + i), `岗位E${i}`)) },
   }));
   const capWarnings = [];
+<<<<<<< HEAD
   let cappedJobs = [];
   const originalConsoleError = console.error;
   console.error = (...args) => capWarnings.push(args.join(' '));
   try {
     cappedJobs = await feishu.fetch({ name: 'Example Labs', careers_url: TENANT_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx);
+=======
+  const originalConsoleError = console.error;
+  console.error = (...args) => capWarnings.push(args.join(' '));
+  try {
+    await feishu.fetch({ name: 'Example Labs', careers_url: TENANT_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     console.error = originalConsoleError;
   }
@@ -268,6 +284,7 @@ try {
   } else {
     fail(`feishu-jobs.fetch() truncation warnings = ${JSON.stringify(capWarnings)}`);
   }
+<<<<<<< HEAD
   // The warned cut is also marked, so scan.mjs logs the board partial, not reachable.
   if (cappedJobs.truncated?.reason === 'page-cap' && cappedJobs.truncated.fetched === 100) {
     pass('feishu-jobs.fetch() marks the board page-cap when max_pages truncates it');
@@ -320,6 +337,8 @@ try {
   } else {
     fail(`feishu-jobs.fetch() no count, short page: ${noCountShort.calls} requests, ${noCountShort.jobs.length} jobs, truncated = ${JSON.stringify(noCountShort.jobs.truncated)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const probe = mkCtx(() => ({
     code: 0,
@@ -332,8 +351,11 @@ try {
   } else {
     fail(`feishu-jobs.fetch() ctx.maxPages=1: ${probe.calls.length} requests, keyword=${JSON.stringify(probe.calls[0] && probe.calls[0].keyword)}`);
   }
+<<<<<<< HEAD
   if (probeJobs.truncated === undefined) pass('feishu-jobs.fetch() leaves the ctx.maxPages probe unmarked');
   else fail(`feishu-jobs.fetch() probe was marked: ${JSON.stringify(probeJobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const fractionalEntryLimit = mkCtx(() => ({
     code: 0,
@@ -409,6 +431,7 @@ try {
     return { code: 0, data: { count: 1, job_post_list: [mkJob('7', '幸存岗位')] } };
   });
   const blipJobs = await feishu.fetch({ name: 'Example Labs', careers_url: TENANT_URL, keywords: ['AI', '大模型'] }, blip.ctx);
+<<<<<<< HEAD
   // The scope names the keywords the run reached, not the ones a failure kept it from:
   // the blank (whole-board) query after the failure was never sent.
   const reached = mkCtx(({ keyword }) => {
@@ -422,12 +445,15 @@ try {
   } else {
     fail(`feishu-jobs.fetch() partial scope: truncated = ${JSON.stringify(reachedJobs.truncated)}, queryScope = ${JSON.stringify(reachedJobs.queryScope)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (blipJobs.length === 1 && blipJobs[0].title === '幸存岗位') {
     pass('feishu-jobs.fetch() keeps already-collected jobs when a later request fails');
   } else {
     fail(`feishu-jobs.fetch() partial results on failure: ${JSON.stringify(blipJobs.map(j => j.title))}`);
   }
 
+<<<<<<< HEAD
   // Read only in part, so the result says so: scan.mjs logs the board partial
   // instead of reachable (ADDING_A_PROVIDER.md, lib/board-truncation.mjs).
   if (blipJobs.truncated?.reason === 'fetch-error' && blipJobs.truncated.fetched === 1) {
@@ -444,6 +470,8 @@ try {
     fail(`feishu-jobs.fetch() whole board: ${wholeJobs.length} jobs, truncated = ${JSON.stringify(wholeJobs.truncated)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const softFail = mkCtx(({ keyword }) => (keyword === '大模型'
     ? { code: 1, message: 'rate limited' }
     : { code: 0, data: { count: 1, job_post_list: [mkJob('8', '幸存岗位2')] } }));
@@ -454,6 +482,7 @@ try {
     fail(`feishu-jobs.fetch() code!=0 blip: ${JSON.stringify(softFailJobs.map(j => j.title))}`);
   }
 
+<<<<<<< HEAD
   // Read only in part, so the result says so: scan.mjs logs the board partial
   // instead of reachable (ADDING_A_PROVIDER.md, lib/board-truncation.mjs).
   if (softFailJobs.truncated?.reason === 'fetch-error' && softFailJobs.truncated.fetched === 1) {
@@ -462,6 +491,8 @@ try {
     fail(`feishu-jobs.fetch() a later request answers code!=0: truncated = ${JSON.stringify(softFailJobs.truncated)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const untrusted = mkCtx(() => ({ code: 0, data: { count: 0, job_post_list: [] } }));
   let untrustedThrew = false;
   try {

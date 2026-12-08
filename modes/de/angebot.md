@@ -191,7 +191,14 @@ Die Feldnamen im Kopf (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`,
 ```markdown
 # Bewertung: {Firma} — {Rolle}
 
+<<<<<<< HEAD
 **Date:** {YYYY-MM-DD}
+=======
+**Datum:** {YYYY-MM-DD}
+**Archetyp:** {erkannt}
+**Score:** {X/5}
+**Entscheidung:** {Bewerben | Prüfen | Zuerst recherchieren | Überspringen}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **URL:** {URL der Stellenanzeige}
 **Via:** {Agentur/Recruiter, oder — bei Direktbewerbung}
 **Archetype:** {erkannt}
@@ -201,6 +208,8 @@ Die Feldnamen im Kopf (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF`,
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
 **PDF:** {Pfad oder ausstehend}
 **GitHub evidence:** {die `notice` der Prüfung, übersetzt in `language.output`; nur wenn sie stale meldete}
+
+{der Bewerbungssatz, wortgleich kopiert}
 
 {der Bewerbungssatz, wortgleich kopiert}
 
@@ -299,7 +308,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ### 2. Im Tracker eintragen
 
+<<<<<<< HEAD
 **IMMER** im Tracker eintragen. Dazu eine TSV schreiben (Regel 9 in `_shared.md`) und mit `node merge-tracker.mjs` zusammenführen; niemals eine Zeile direkt in `data/applications.md` schreiben. Ist Firma + Rolle schon im Tracker, keine zweite Zeile: der Merge erkennt die Neubewertung, und Status oder Notizen ändert `node set-status.mjs`. Felder:
+=======
+**IMMER** im Tracker eintragen. Dazu eine TSV schreiben (Regel 9 in `_shared.md`) und mit `node merge-tracker.mjs` zusammenführen; niemals eine Zeile direkt in `data/applications.md` schreiben. Felder:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Nächste fortlaufende Nummer
 - Aktuelles Datum
 - Firma (der eigentliche Arbeitgeber; über eine Agentur ohne bekannten Arbeitgeber `?` und eine Beschreibung in den Notizen)

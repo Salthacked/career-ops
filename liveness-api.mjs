@@ -15,6 +15,7 @@
  * `null` (→ caller falls back to Playwright).
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
  * Three endpoint shapes:
  *   - Per-job (Greenhouse, Lever, Workday): the URL maps to a single-job endpoint,
  *     so a 200 is itself proof the posting is live. Workday also reads its 403
@@ -25,6 +26,13 @@
  *   - Per-job (Greenhouse, Lever, Workday): the URL maps to a single-job endpoint,
  *     so a 200 is itself proof the posting is live.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * Three endpoint shapes:
+ *   - Per-job (Greenhouse, Lever, Workday): the URL maps to a single-job endpoint,
+ *     so a 200 is itself proof the posting is live. Workday also reads its 403
+ *     body, whose error code tells a withdrawn posting apart from a blocked
+ *     request.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   - Org-level (Ashby): the URL maps to the org's whole job board. A 200 only
  *     proves the board exists, so the provider's `interpret` step parses the board
  *     and confirms THIS posting is still listed before returning active/expired.
@@ -33,9 +41,14 @@
  *   - Per-job HTML (LinkedIn): the guest endpoint returns the rendered posting as
  *     HTML and answers 200 for closed postings too, so `interpret` reads two
  *     independent signals out of the body and only concludes when they agree.
+<<<<<<< HEAD
  *     Zoho Recruit and UltiPro are the same shape: their posting pages embed
  *     the record and answer 200 for a removed posting too, so `interpret` reads
  *     the body.
+=======
+ *     Zoho Recruit is the same shape: its posting page embeds the record and
+ *     answers 200 for a removed posting too, so `interpret` reads the body.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * SSRF-safe by construction: the request URL is built from a FIXED, hard-coded API
  * host plus path segments extracted from the posting URL with a strict charset
@@ -46,6 +59,7 @@
 import { resolveHimalayasPosting, retrieveHimalayasPosting } from './himalayas-posting.mjs';
 import { DEFAULT_USER_AGENT } from './user-agent.mjs';
 import { parseWwrFeed } from './providers/weworkremotely.mjs';
+<<<<<<< HEAD
 import { hireHiveTenantOf } from './providers/hirehive.mjs';
 import { ZOHO_HOST_RE, isZohoRecordClosed, parseZohoDetailPage } from './providers/zoho-recruit.mjs';
 import { HOST_RE as ULTIPRO_HOST_RE, extractCandidateOpportunityDetail } from './providers/ultipro.mjs';
@@ -57,6 +71,11 @@ import { linkedInJobId, linkedInGuestUrl } from './lib/linkedin-url.mjs';
 =======
 import { DEFAULT_USER_AGENT } from './user-agent.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { isZohoRecordClosed, parseZohoDetailPage } from './providers/zoho-recruit.mjs';
+import { atsVendorOf } from './ats-vendor.mjs';
+import { linkedInJobId, linkedInGuestUrl } from './lib/linkedin-url.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const TIMEOUT_MS = 8_000;
 // Arbeitsagentur: the hexadecimal digits of an encoded character can be in either case.
@@ -66,6 +85,7 @@ const PATH_BREAKING_CHAR_ENCODED_ONCE_RE = new RegExp(PATH_BREAKING_CHAR_ENCODED
 // allowed is %20, because some Ashby org slugs contain a space (#5018). A space
 // cannot end a segment or form a traversal; %2F and every other escape still fail.
 const SAFE_SEGMENT = /^(?:[A-Za-z0-9._-]|%20)+$/;
+<<<<<<< HEAD
 
 // Most providers extract single path segments (SAFE_SEGMENT covers those directly).
 // Workday's job path is genuinely multi-segment (a location slug + a title slug,
@@ -82,6 +102,8 @@ function isSafeValue(v) {
   // load-bearing, not redundant with the regex test.
   return v.split('/').every((seg) => seg.length > 0 && SAFE_SEGMENT.test(seg) && !seg.includes('..'));
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Most providers extract single path segments (SAFE_SEGMENT covers those directly).
 // Workday's job path is genuinely multi-segment (a location slug + a title slug,
@@ -104,18 +126,27 @@ function isSafeValue(v) {
 // Optional per-provider fields:
 //   `timeoutMs`  — override the default fetch timeout (slow/rate-limited APIs).
 <<<<<<< HEAD
+<<<<<<< HEAD
 //   `throttleMs` — minimum interval between our requests to this provider.
 //   `accept`     — override the Accept header (providers that answer in HTML).
 //   `headers`    — extra request headers, or a function of the extracted
 //                  params that returns them (see the `hibob` entry).
+=======
+//   `throttleMs` — minimum interval between our requests to this provider.
+//   `accept`     — override the Accept header (providers that answer in HTML).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //   `method`     — HTTP method of the API request; defaults to GET.
 //   `body`       — builds the request body from the extracted params, for an
 //                  endpoint that only answers a POST (see the `meituan` entry).
 //   `interpret`  — read the response body to decide liveness (org-level APIs
 //                  where a 200 alone doesn't prove THIS posting is live, and
+<<<<<<< HEAD
 //                  per-job APIs that answer 200 for a closed posting). The third
 //                  argument is the request's abort signal, for a provider that
 //                  needs a second request to decide (see the `hibob` entry).
+=======
+//                  per-job APIs that answer 200 for a closed posting).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //   `interpretStatuses` — the statuses whose body `interpret` reads; defaults
 //                  to [200]. A provider that answers a closed posting with an
 //                  error status carrying a recognisable body lists that status
@@ -123,6 +154,7 @@ function isSafeValue(v) {
 //                  takes the default per-job reading, proof the posting is live.
 //                  A 404 or 410 listed here is read the same way, in place of
 //                  the 404 rule below (see the `nofluffjobs` entry).
+<<<<<<< HEAD
 //   `api404Authoritative` — defaults to true (a 404/410 means gone). Set to
 //                  false when the provider's public API can 404 a posting that
 //                  is still genuinely live elsewhere (see the `lever` entry).
@@ -137,6 +169,8 @@ const SR_POSTING_PATH_RE = /^\/([^/]+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 =======
 //   `interpret`  — read the 200 response body to decide liveness (org-level APIs
 //                  where a 200 alone doesn't prove THIS posting is live).
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //   `api404Authoritative` — defaults to true (a 404/410 means gone). Set to
 //                  false when the provider's public API can 404 a posting that
 //                  is still genuinely live elsewhere (see the `lever` entry).
@@ -152,6 +186,7 @@ const ATS_PROVIDERS = [
     // the page's scheme is accepted. Without this the posting fell to the browser,
     // which timed out or saw the id dropped by a redirect and answered uncertain.
     acceptsHttp: true,
+<<<<<<< HEAD
     match(u) {
       if (GREENHOUSE_BOARD_HOSTS.has(u.hostname)) {
         if (u.protocol !== 'https:' || !/^\/embed\/job_app\/?$/.test(u.pathname) || u.searchParams.has('for')) return null;
@@ -181,6 +216,32 @@ const ATS_PROVIDERS = [
     // boards[.eu].greenhouse.io and job-boards[.eu].greenhouse.io: /{board}/jobs/{id} or /embed/job_app?for={board}&token={id}
     match(u) {
       if (!GREENHOUSE_BOARD_HOSTS.has(u.hostname)) return null;
+=======
+    match(u) {
+      if (/(^|\.)greenhouse\.io$/.test(u.hostname)) return null;
+      const id = u.searchParams.get('gh_jid');
+      return id && /^\d+$/.test(id) ? { id } : null;
+    },
+    api: ({ id }) => `https://boards.greenhouse.io/embed/job_app?token=${id}`,
+    async followEmbed(res, { id }) {
+      if (res.status !== 301 && res.status !== 302) return null;
+      let target;
+      try { target = new URL(res.headers.get('location'), 'https://boards.greenhouse.io'); }
+      catch { return null; }
+      if (target.protocol !== 'https:' || !/(^|\.)greenhouse\.io$/.test(target.hostname)) return null;
+      const board = target.searchParams.get('for');
+      // The board is one URL path segment. isSafeValue also accepts Workday's
+      // multi-segment paths, so reject a decoded slash here explicitly.
+      if (!isSafeValue(board) || board.includes('/') || target.searchParams.get('token') !== id) return null;
+      return `https://boards-api.greenhouse.io/v1/boards/${board}/jobs/${id}`;
+    },
+  },
+  {
+    id: 'greenhouse',
+    // boards.greenhouse.io/{board}/jobs/{id} · job-boards[.eu].greenhouse.io/{board}/jobs/{id}
+    match(u) {
+      if (atsVendorOf(u.href) !== 'greenhouse') return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const m = u.pathname.match(/^\/([^/]+)\/jobs\/(\d+)\/?$/);
       if (m && m[1].toLowerCase() !== 'embed') return { board: m[1], id: m[2] };
       if (!/^\/embed\/job_app\/?$/.test(u.pathname)) return null;
@@ -269,6 +330,55 @@ const ATS_PROVIDERS = [
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   },
   {
+    id: 'workable',
+    // apply.workable.com/{account}/j/{shortcode}
+    match(u) {
+      if (u.hostname !== 'apply.workable.com') return null;
+      const m = u.pathname.match(/^\/([^/]+)\/j\/([A-Za-z0-9_-]+)\/?$/);
+      return m ? { account: m[1], shortcode: m[2] } : null;
+    },
+    api: ({ account, shortcode }) => `https://apply.workable.com/api/v2/accounts/${account}/jobs/${shortcode}`,
+    // Workable's posting pages render client-side, so the browser rung reads a
+    // not-yet-painted live posting as nav/footer only (insufficient_content) and
+    // reports it expired, the costly direction: scan --verify writes that to
+    // scan-history as skipped. The v2 JSON endpoint is per-job and needs no
+    // browser. Measured live (#5000): 200 with state "published" is the live
+    // shape and 404 ("Job not found") is the removed shape, so a 404 is
+    // authoritative here and any other readable state stays uncertain.
+    async interpret(res) {
+      let posting;
+      try { posting = await res.json(); } catch { return null; }
+      return classifyWorkablePosting(posting);
+    },
+  },
+  {
+    id: 'workable-short',
+    // apply.workable.com/j/{shortcode} is the share link, and it carries no
+    // account. Following its own redirect yields /{account}/j/{shortcode},
+    // which names the account the v2 endpoint needs (#5000).
+    match(u) {
+      if (u.hostname !== 'apply.workable.com') return null;
+      const m = u.pathname.match(/^\/j\/([A-Za-z0-9_-]+)\/?$/);
+      return m ? { shortcode: m[1] } : null;
+    },
+    api: ({ shortcode }) => `https://apply.workable.com/j/${shortcode}`,
+    async followEmbed(res, { shortcode }) {
+      if (res.status !== 301 && res.status !== 302) return null;
+      let target;
+      try { target = new URL(res.headers.get('location'), 'https://apply.workable.com'); }
+      catch { return null; }
+      if (target.protocol !== 'https:' || target.hostname !== 'apply.workable.com') return null;
+      const m = target.pathname.match(/^\/([^/]+)\/j\/([A-Za-z0-9_-]+)\/?$/);
+      if (!m || m[2] !== shortcode || !isSafeValue(m[1])) return null;
+      return `https://apply.workable.com/api/v2/accounts/${m[1]}/jobs/${m[2]}`;
+    },
+    async interpret(res) {
+      let posting;
+      try { posting = await res.json(); } catch { return null; }
+      return classifyWorkablePosting(posting);
+    },
+  },
+  {
     id: 'ashby',
     // jobs.ashbyhq.com/{org}/{jobId}[/application]. Ashby's public posting API is
     // ORG-level (the whole job board), not per-job — so `api` maps to the board and
@@ -319,10 +429,16 @@ const ATS_PROVIDERS = [
     // Mirrors the tenant/shard/site detection in providers/workday.mjs, but for a
     // single posting rather than the board-wide CXS search endpoint. Workday's
     // per-job CXS endpoint (`/wday/cxs/{tenant}/{site}/job/{jobPath}`) is a
+<<<<<<< HEAD
     // genuinely PER-JOB API like Greenhouse/Lever — a 200 is itself proof the
     // posting is live, confirmed against real tenants (BMO, TD, Manulife, CIBC):
     // an existing posting returns 200, a garbage job id returns 404.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // genuinely PER-JOB API like Greenhouse/Lever: a live posting returns 200, a
+    // missing one returns 404, and a withdrawn posting returns a structured 403,
+    // whose body classifyWorkday403 reads.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     //
     // jobPath is intentionally multi-segment (Workday encodes a location slug and
     // a title slug as separate path parts, e.g.
@@ -330,6 +446,7 @@ const ATS_PROVIDERS = [
     // single-segment SAFE_SEGMENT check other providers use directly) validates
     // it component-by-component.
     match(u) {
+<<<<<<< HEAD
 <<<<<<< HEAD
       if (atsVendorOf(u.href) !== 'workday') return null;
       const jobs = `${u.hostname}${u.pathname}`.match(
@@ -726,6 +843,9 @@ const ATS_PROVIDERS = [
       return classifyVdabVacancy(json, id, res.status);
     },
 =======
+=======
+      if (atsVendorOf(u.href) !== 'workday') return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const m = `${u.hostname}${u.pathname}`.match(
         /^([\w-]+)\.(wd[\w-]*)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/?#]+)\/job\/(.+?)\/?$/
       );
@@ -735,7 +855,244 @@ const ATS_PROVIDERS = [
     },
     api: ({ tenant, shard, site, jobPath }) =>
       `https://${tenant}.${shard}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/job/${jobPath}`,
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    interpretStatuses: [403],
+    async interpret(res) {
+      let json;
+      try {
+        json = await res.json();
+      } catch {
+        return null; // unparseable body (e.g. a WAF HTML interstitial) → inconclusive
+      }
+      return classifyWorkday403(json);
+    },
+  },
+  {
+    id: 'smartrecruiters',
+    match(u) {
+      if (u.hostname !== 'jobs.smartrecruiters.com') return null;
+      const m = u.pathname.match(/^\/([^/]+)\/([A-Za-z0-9]+)(?:-[^/]*)?\/?$/);
+      return m ? { company: m[1], id: m[2] } : null;
+    },
+    api: ({ company, id }) => `https://api.smartrecruiters.com/v1/companies/${company}/postings/${id}`,
+    api404Authoritative: false, // the API also uses 400 for unknown IDs
+    async interpret(res, { id }) {
+      let posting;
+      try { posting = await res.json(); } catch { return null; }
+      if (String(posting?.id) !== id || typeof posting.active !== 'boolean') return null;
+      return posting.active
+        ? { result: 'active', code: 'smartrecruiters_api_active', reason: 'SmartRecruiters marks the posting active' }
+        : { result: 'expired', code: 'smartrecruiters_api_inactive', reason: 'SmartRecruiters marks the posting inactive' };
+    },
+  },
+  {
+    id: 'zoho-recruit',
+    // {tenant}.zohorecruit.com/jobs/{portal}/{id}[/{slug}]. Zoho Recruit has no
+    // JSON endpoint; the posting page itself embeds the record (see
+    // providers/zoho-recruit.mjs), so `api` is that page and `interpret` reads
+    // it. Zoho answers 200 for a removed posting too, so liveness comes from
+    // the body, never from the status.
+    match(u) {
+      const host = u.hostname.match(/^([a-z0-9][a-z0-9-]*)\.zohorecruit\.com$/);
+      if (!host) return null;
+      const m = u.pathname.match(/^\/jobs\/([^/]+)\/(\d+)(?:\/[^/]*)?\/?$/);
+      return m ? { tenant: host[1], portal: m[1], id: m[2] } : null;
+    },
+    api: ({ tenant, portal, id }) => `https://${tenant}.zohorecruit.com/jobs/${portal}/${id}`,
+    accept: 'text/html',
+    async interpret(res, { id }) {
+      let html;
+      try { html = await res.text(); } catch { return null; }
+      return classifyZohoPostingPage(html, id);
+    },
+  },
+  {
+    id: 'arbeitsagentur',
+    match(u) {
+      if (u.hostname !== 'www.arbeitsagentur.de') return null;
+      const m = u.pathname.match(/^\/jobsuche\/jobdetail\/([^/]+)\/?$/);
+      return m ? { refnr: m[1] } : null;
+    },
+    api: ({ refnr }) => `https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v4/jobdetails/${Buffer.from(refnr).toString('base64url')}`,
+    headers: { 'X-API-Key': 'jobboerse-jobsuche' },
+    api404Authoritative: false, // no expired real-job control; absence stays unknown
+    async interpret(res, { refnr }) {
+      let posting;
+      try { posting = await res.json(); } catch { return null; }
+      return posting?.referenznummer === refnr && posting?.stellenangebotsTitel
+        ? { result: 'active', code: 'arbeitsagentur_api_active', reason: 'Arbeitsagentur returns the matching job detail' }
+        : null;
+    },
+  },
+  {
+    id: 'weworkremotely',
+    match(u) {
+      if (u.hostname !== 'weworkremotely.com' || !/^\/remote-jobs\/[^/]+\/?$/.test(u.pathname)) return null;
+      return { slug: u.pathname.split('/')[2] };
+    },
+    api: () => 'https://weworkremotely.com/remote-jobs.rss',
+    accept: 'application/rss+xml',
+    api404Authoritative: false,
+    async interpret(res, { slug }) {
+      let feed;
+      try { feed = await res.text(); } catch { return null; }
+      if (!/<rss\b/i.test(feed)) return null;
+      const listed = parseWwrFeed(feed).some((job) => new URL(job.url).pathname.replace(/\/$/, '') === `/remote-jobs/${slug}`);
+      return listed
+        ? { result: 'active', code: 'weworkremotely_feed_listed', reason: 'Posting is listed in the current RSS feed' }
+        : null; // feed is bounded; absence cannot prove expiry
+    },
+  },
+  {
+    id: 'linkedin',
+    // linkedin.com/jobs/view/{id} · .../jobs/view/{title-slug}-{id} · any page that
+    // carries the posting in ?currentJobId= (search and collection views).
+    //
+    // LinkedIn had no rung here, so every LinkedIn URL fell through to Playwright —
+    // where /jobs/view/{id} redirects to a generic search page and no verdict can be
+    // trusted. The guest endpoint below returns the rendered posting as HTML with no
+    // auth and no browser, and it answers 200 for closed postings as well as live
+    // ones, so liveness has to come from the body (`interpret`), never from the
+    // status code alone.
+    match(u) {
+      const id = linkedInJobId(u);
+      return id ? { id } : null;
+    },
+    api: ({ id }) => linkedInGuestUrl(id),
+    // The endpoint is unauthenticated and rate-limited. Space our calls; the
+    // interval sits on the provider so it holds for every caller rather than only
+    // the loop in check-liveness.mjs.
+    throttleMs: 3_500,
+    // We parse HTML here, so ask for it. The endpoint also serves HTML under an
+    // application/json Accept, but a request that misdescribes what it wants is one
+    // content-negotiation change away from breaking silently.
+    accept: 'text/html',
+    async interpret(res) {
+      let html;
+      try {
+        html = await res.text();
+      } catch {
+        return null; // unreadable body → inconclusive, let the browser decide
+      }
+      return classifyLinkedInPosting(html);
+    },
+  },
+  {
+    id: 'nofluffjobs',
+    // nofluffjobs.com/pl/job/{slug}, the URL providers/nofluffjobs.mjs writes, and
+    // the same posting under /job/{slug} or another language prefix.
+    //
+    // The browser reads this board backwards (#4832). A live posting puts "Aplikuj"
+    // inside a <header> (the posting's own apply block), which the control walk
+    // skips as page chrome: 40 of 40 live postings read no_apply_control on
+    // 2026-10-18. A closed posting answers 200 and then moves to a search page
+    // (/pl/?criteria=...), where an "APLIKUJ ›" promo link reads as an Apply
+    // control: 42 of 59 closed postings read active. The board's public
+    // per-posting API needs no browser and says which it is.
+    match(u) {
+      if (u.hostname !== 'nofluffjobs.com' && u.hostname !== 'www.nofluffjobs.com') return null;
+      const m = u.pathname.match(/^\/(?:[a-z]{2}\/)?job\/([A-Za-z0-9-]+)\/?$/);
+      return m ? { slug: m[1] } : null;
+    },
+    api: ({ slug }) => `https://nofluffjobs.com/api/posting/${slug}`,
+    // Measured 2026-10-18: a live posting answers 200 with status "PUBLISHED", a
+    // closed one 200 with status "EXPIRED" (and expiredBeforeDays), and a slug the
+    // board does not have 404 {"status":"DOES_NOT_EXIST"}. The 404 body is read
+    // too, so only that answer closes a posting, which scan --verify records for
+    // good: a 404 saying anything else falls back to the browser.
+    interpretStatuses: [200, 404],
+    async interpret(res) {
+      let posting;
+      try { posting = await res.json(); } catch { return null; }
+      return classifyNoFluffJobsPosting(posting, res.status);
+    },
+  },
+  {
+    id: 'tencent',
+    // careers.tencent.com/jobdesc.html?postId={id}, the URL providers/tencent.mjs
+    // writes. It usually copies the API's own PostURL, which is plain http (1,920
+    // of 2,250 postings on 2026-10-18). The API host is fixed, so the page's
+    // scheme is accepted, as for greenhouse-embedded.
+    //
+    // The browser reads this board wrong both ways (#4832): a live posting's
+    // 申请岗位 is not an Apply label it knows (no_apply_control, dropped by
+    // scan --verify), and a closed posting moves to /404.html served with a 200
+    // (uncertain, kept by scan --verify). The per-posting endpoint the page
+    // itself calls tells the two apart.
+    acceptsHttp: true,
+    match(u) {
+      if (u.hostname !== 'careers.tencent.com' || u.pathname !== '/jobdesc.html') return null;
+      const id = u.searchParams.get('postId');
+      return id && /^\d+$/.test(id) ? { id } : null;
+    },
+    api: ({ id }) => `https://careers.tencent.com/tencentcareer/api/post/ByPostId?postId=${id}&language=zh-cn`,
+    // Measured 2026-10-18: a live posting answers 200 {"Code":200,"Data":{…}},
+    // a closed one HTTP 500 {"Code":500,"Data":"E1005"}.
+    interpretStatuses: [200, 500],
+    api404Authoritative: false, // a closed posting has its own answer
+    throttleMs: 1_000,
+    async interpret(res, { id }) {
+      let json;
+      try { json = await res.json(); } catch { return null; }
+      return classifyTencentPost(json, id);
+    },
+  },
+  {
+    id: 'meituan',
+    // zhaopin.meituan.com/web/position/detail?jobUnionId={id}, the URL
+    // providers/meituan.mjs writes. The browser misses a live posting's 立即申请
+    // (no_apply_control, dropped by scan --verify), and a closed posting's page
+    // keeps the same button (#4832), so no Apply label can tell the two apart.
+    // The getJobDetail endpoint the page calls can, and it only answers a POST
+    // (a GET gets status 0 "请求方式不正确！").
+    match(u) {
+      if (u.hostname !== 'zhaopin.meituan.com' || u.pathname !== '/web/position/detail') return null;
+      const id = u.searchParams.get('jobUnionId');
+      return id && /^\d+$/.test(id) ? { id } : null;
+    },
+    api: () => 'https://zhaopin.meituan.com/api/official/job/getJobDetail',
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: ({ id }) => JSON.stringify({ jobUnionId: id, jobShareType: '1' }),
+    api404Authoritative: false, // a closed posting has its own answer, a 200
+    throttleMs: 1_000,
+    async interpret(res, { id }) {
+      let json;
+      try { json = await res.json(); } catch { return null; }
+      return classifyMeituanJob(json, id);
+    },
+  },
+  {
+    id: 'alibaba',
+    // talent.alibaba.com/off-campus/position-detail?positionId={id}, the URL
+    // providers/alibaba.mjs writes. The site does not deep-link (#2055): that
+    // page lands on the home page for any posting, so the browser rung cannot
+    // tell a live posting from a closed one and only this rung can.
+    match(u) {
+      if (u.hostname !== 'talent.alibaba.com' || u.pathname !== '/off-campus/position-detail') return null;
+      const id = u.searchParams.get('positionId');
+      // The id goes out as a JSON number, as the site sends it; up to 15
+      // digits it converts exactly.
+      return id && /^\d{1,15}$/.test(id) ? { id } : null;
+    },
+    api: () => 'https://talent.alibaba.com/position/detail',
+    method: 'POST',
+    // The stateless double-submit check providers/alibaba.mjs passes with a
+    // fresh UUID per run: any matching cookie and header are accepted (this
+    // constant measured 2026-10-18), so it needs no pre-request. Without the
+    // pair the endpoint answers 403, and a GET 405.
+    headers: { 'content-type': 'application/json', cookie: 'XSRF-TOKEN=career-ops', 'x-xsrf-token': 'career-ops' },
+    body: ({ id }) => JSON.stringify({ id: Number(id), channel: 'group_official_site' }),
+    api404Authoritative: false, // a closed posting has its own answer, a 200
+    throttleMs: 1_000,
+    async interpret(res, { id }) {
+      let json;
+      try { json = await res.json(); } catch { return null; }
+      return classifyAlibabaPosition(json, id);
+    },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 ];
 
@@ -1016,6 +1373,7 @@ export function classifyAlibabaPosition(json, id) {
 }
 
 /**
+<<<<<<< HEAD
  * Decide liveness for one VDAB vacancy from its detail answer (HTTP 200 or 404).
  * Pure + deterministic (no I/O), mirroring classifyNoFluffJobsPosting.
  *
@@ -1075,6 +1433,8 @@ export function classifyHireHivePosting(json, id, httpStatus = 200) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Decide liveness for one Zoho Recruit posting from its own page.
  * Pure + deterministic (no I/O), mirroring classifyAshbyBoard.
  *
@@ -1103,6 +1463,7 @@ export function classifyZohoPostingPage(html, id) {
     : null;
 }
 
+<<<<<<< HEAD
 // The notice on UKG's empty detail page, the one the browser shows as "This
 // opportunity is currently not available." An internal-only posting's page has
 // no record either, but carries a sign-in notice instead, so it does not match.
@@ -1144,6 +1505,8 @@ export function classifyUltiproDetailPage(html, id) {
     : null;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Decide liveness for one Workday posting from the body of a 403 on its per-job
  * CXS endpoint. Pure + deterministic (no I/O), mirroring classifyAshbyBoard.
@@ -1169,10 +1532,14 @@ export function classifyWorkday403(json) {
  * (or any extracted segment fails the strict charset). Pure + deterministic.
  * @param {string} rawUrl
 <<<<<<< HEAD
+<<<<<<< HEAD
  * @returns {{ ats: string, apiUrl: string, method: string, body?: string, parts: Record<string, string>, timeoutMs?: number, throttleMs?: number, accept?: string, interpret?: (res: Response, parts: Record<string, string>, signal: AbortSignal) => Promise<{ result: 'active' | 'expired' | 'uncertain', code: string, reason: string } | null>, interpretStatuses?: number[], api404Authoritative: boolean } | null}
 =======
  * @returns {{ ats: string, apiUrl: string, parts: Record<string, string>, timeoutMs?: number, interpret?: (res: Response, parts: Record<string, string>) => Promise<{ result: 'active' | 'expired', code: string, reason: string } | null>, api404Authoritative: boolean } | null}
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * @returns {{ ats: string, apiUrl: string, method: string, body?: string, parts: Record<string, string>, timeoutMs?: number, throttleMs?: number, accept?: string, interpret?: (res: Response, parts: Record<string, string>) => Promise<{ result: 'active' | 'expired' | 'uncertain', code: string, reason: string } | null>, interpretStatuses?: number[], api404Authoritative: boolean } | null}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 export function resolveAtsApi(rawUrl) {
   let u;
@@ -1197,6 +1564,7 @@ export function resolveAtsApi(rawUrl) {
       ats: provider.id,
       apiUrl: provider.api(parts),
 <<<<<<< HEAD
+<<<<<<< HEAD
       method: provider.method || 'GET',
       body: provider.body?.(parts),
       parts,
@@ -1210,11 +1578,24 @@ export function resolveAtsApi(rawUrl) {
       api404Authoritative: provider.api404Authoritative !== false,
       interpretBoard: provider.interpretBoard,
 =======
+=======
+      method: provider.method || 'GET',
+      body: provider.body?.(parts),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       parts,
       timeoutMs: provider.timeoutMs,
+      throttleMs: provider.throttleMs,
+      accept: provider.accept,
+      headers: provider.headers,
+      followEmbed: provider.followEmbed,
       interpret: provider.interpret,
+      interpretStatuses: provider.interpretStatuses,
       api404Authoritative: provider.api404Authoritative !== false,
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      interpretBoard: provider.interpretBoard,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     };
   }
   return null;
@@ -1233,6 +1614,7 @@ export function isAtsPosting(url) {
 // greenhouse-embedded (a company careers page carrying only `?gh_jid=`) reaches
 // the same per-job Greenhouse endpoint once its embed redirect names the board.
 // Zoho Recruit has no JSON API; the posting page resolveAtsApi() points at
+<<<<<<< HEAD
 // embeds the record with its HTML `Job_Description`. UltiPro is the same: its
 // detail page embeds the `CandidateOpportunityDetail` record with its HTML
 // `Description`. HiBob's per-posting endpoint carries the posting's HTML
@@ -1241,10 +1623,16 @@ export function isAtsPosting(url) {
 // on the per-posting v2 API, after the existing guarded account-resolution hop.
 // HireHive, BambooHR and Himalayas expose the description in per-posting APIs.
 // The last two also have JD-specific routes in resolveJdApi().
+=======
+// embeds the record with its HTML `Job_Description`.
+// Workable canonical and share links expose description, requirements and benefits
+// on the per-posting v2 API, after the existing guarded account-resolution hop.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Microsoft and LinkedIn are on ATS_PROVIDERS
 // for liveness only — their public endpoints answer search/status, never body
 // text — so they are deliberately excluded here; see fetch-jd.mjs / the
 // fetch*Jd() family in browser-extract.mjs for the per-provider fetchers.
+<<<<<<< HEAD
 //
 // One ATS per line, in alphabetical order: PRs that add different ATSes then
 // touch different lines, which reduces merge conflicts.
@@ -1264,6 +1652,9 @@ export const JD_TEXT_API_ATS = new Set([
   'workday',
   'zoho-recruit',
 ]);
+=======
+export const JD_TEXT_API_ATS = new Set(['greenhouse', 'greenhouse-embedded', 'lever', 'ashby', 'workday', 'smartrecruiters', 'zoho-recruit', 'workable', 'workable-short']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Zero-token liveness check via the posting's ATS API.
@@ -1280,6 +1671,7 @@ export const JD_TEXT_API_ATS = new Set([
  *   and could not read it, and no other rung would do better.
  */
 export async function checkLivenessViaApi(url, { boardCache } = {}) {
+<<<<<<< HEAD
   // Himalayas is not an ATS, but it publishes a single-job API (himalayas-posting.mjs,
   // #6501). Its pages sit behind a Cloudflare challenge, so the browser rung
   // could only report a challenge, and its headed retry put that challenge in
@@ -1295,6 +1687,10 @@ export async function checkLivenessViaApi(url, { boardCache } = {}) {
   const resolved = resolveAtsApi(url);
   if (!resolved) return null;
 <<<<<<< HEAD
+=======
+  const resolved = resolveAtsApi(url);
+  if (!resolved) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { ats, apiUrl, method, body, parts, interpret, interpretStatuses, timeoutMs, throttleMs, accept, headers, followEmbed, api404Authoritative, interpretBoard } = resolved;
   const cacheBoard = Boolean(boardCache && interpretBoard);
   // Checked before the throttle: a board already in hand costs no request.
@@ -1303,9 +1699,12 @@ export async function checkLivenessViaApi(url, { boardCache } = {}) {
   // Wait out any provider rate limit BEFORE arming the timeout, so the spacing
   // does not eat the budget the request itself needs.
   await throttleProviderRequest(ats, throttleMs);
+<<<<<<< HEAD
 =======
   const { ats, apiUrl, parts, interpret, timeoutMs, api404Authoritative } = resolved;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // The timeout guards the whole classification (fetch + any `interpret` body read),
   // since aborting the shared signal also tears down an in-flight res.json().
@@ -1316,15 +1715,21 @@ export async function checkLivenessViaApi(url, { boardCache } = {}) {
     try {
       res = await fetch(apiUrl, {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         method,
         headers: { 'user-agent': DEFAULT_USER_AGENT, accept: accept || 'application/json', ...headers },
         body,
         redirect: followEmbed ? 'manual' : 'error',
+<<<<<<< HEAD
 =======
         method: 'GET',
         headers: { 'user-agent': DEFAULT_USER_AGENT, accept: 'application/json' },
         redirect: 'error', // refuse server-side redirects (SSRF + ambiguity guard)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         signal: controller.signal,
       });
       if (followEmbed) {
@@ -1342,10 +1747,14 @@ export async function checkLivenessViaApi(url, { boardCache } = {}) {
     }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     if ((res.status === 404 || res.status === 410) && !interpretStatuses?.includes(res.status)) {
 =======
     if (res.status === 404 || res.status === 410) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    if ((res.status === 404 || res.status === 410) && !interpretStatuses?.includes(res.status)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (!api404Authoritative) return null; // inconclusive → let Playwright check the real page
       return { result: 'expired', code: `${ats}_api_gone`, reason: `ATS API ${res.status} — posting removed` };
     }
@@ -1365,7 +1774,11 @@ export async function checkLivenessViaApi(url, { boardCache } = {}) {
       if (verdict) boardCache.set(apiUrl, json);
       return verdict;
     }
+<<<<<<< HEAD
     if (interpret && (interpretStatuses || [200]).includes(res.status)) return await interpret(res, parts, controller.signal);
+=======
+    if (interpret && (interpretStatuses || [200]).includes(res.status)) return await interpret(res, parts);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (res.status === 200) {
       return { result: 'active', code: `${ats}_api_ok`, reason: 'ATS API returns the posting (live)' };
     }

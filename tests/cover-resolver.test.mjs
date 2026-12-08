@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+<<<<<<< HEAD
 import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+=======
+import { mkdtempSync, writeFileSync } from 'node:fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 import { resolveCoverTemplatePath } from '../generate-cover-letter.mjs';
@@ -38,6 +42,7 @@ test('resolveCoverTemplatePath: base template when nothing configured (backward-
   assert.equal(basename(p), 'cover-letter-template.html');
 });
 
+<<<<<<< HEAD
 // #6370: each of these used to return the base template silently, so the
 // letter rendered without the candidate's chosen layout and nobody was told.
 test('resolveCoverTemplatePath: a configured template that does not exist throws', () => {
@@ -150,3 +155,10 @@ test('resolveCoverTemplatePath: a profile in an unsearchable directory throws, n
     chmodSync(locked, 0o700);
   }
 });
+=======
+test('resolveCoverTemplatePath: falls back to base when the configured template is missing', () => {
+  const { dir, profile } = coverFixture('nonexistent');
+  const p = resolveCoverTemplatePath({}, { dir, profilePath: profile });
+  assert.equal(basename(p), 'cover-letter-template.html');
+});
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -9,8 +9,13 @@ import { safeEncodeURIComponent } from './_safe-url.mjs';
 // Auto-detects from careers_url pattern
 // `https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=...&ccId=...`
 //
+<<<<<<< HEAD
 //   List:   GET {base}/job-requisitions?cid={CID}&ccId={CCID}&$skip=1&$top=20&lang={lang}&locale={lang}
 //   Detail: GET {base}/job-requisitions/{itemID}?cid={CID}&ccId={CCID}&lang={lang}&locale={lang}
+=======
+//   List:   GET {base}/job-requisitions?cid={CID}&ccId={CCID}&$skip=1&$top=20
+//   Detail: GET {base}/job-requisitions/{itemID}?cid={CID}&ccId={CCID}&lang=en_US&locale=en_US
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // where {base} is the fixed literal host
 // https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1.
@@ -81,6 +86,7 @@ const INTER_PAGE_DELAY_MS = 250;
  * A careers/recruitment page:
  * `https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=...&ccId=...`
  * cid/ccId may appear in either order and alongside other query params.
+<<<<<<< HEAD
  *
  * `lang` matters: some tenants' career centers are configured for a
  * non-en_US locale (e.g. en_CA), and their job-requisitions endpoints return
@@ -94,6 +100,12 @@ const INTER_PAGE_DELAY_MS = 250;
 function resolveTenant(entry) {
   let found = null;
   let foundHasExplicitLang = false;
+=======
+ * @param {import('./_types.js').PortalEntry} entry
+ * @returns {{ cid: string, ccId: string } | null}
+ */
+function resolveTenant(entry) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   for (const raw of [entry?.api, entry?.careers_url]) {
     if (typeof raw !== 'string' || !raw) continue;
     let parsed;
@@ -106,6 +118,7 @@ function resolveTenant(entry) {
     if (parsed.hostname.toLowerCase() !== ADP_HOST) continue;
     const cid = parsed.searchParams.get('cid');
     const ccId = parsed.searchParams.get('ccId');
+<<<<<<< HEAD
     if (!cid || !ccId) continue;
     const lang = parsed.searchParams.get('lang');
     if (!found) {
@@ -124,22 +137,35 @@ function resolveTenant(entry) {
     }
   }
   return found;
+=======
+    if (cid && ccId) return { cid, ccId };
+  }
+  return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
  * @param {string} cid
  * @param {string} ccId
  * @param {number} skip
+<<<<<<< HEAD
  * @param {string} lang
  */
 function buildListUrl(cid, ccId, skip, lang) {
+=======
+ */
+function buildListUrl(cid, ccId, skip) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const u = new URL(`${API_BASE}/job-requisitions`);
   u.searchParams.set('cid', cid);
   u.searchParams.set('ccId', ccId);
   u.searchParams.set('$skip', String(skip));
   u.searchParams.set('$top', String(PAGE_SIZE));
+<<<<<<< HEAD
   u.searchParams.set('lang', lang);
   u.searchParams.set('locale', lang);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return u.href;
 }
 
@@ -147,6 +173,7 @@ function buildListUrl(cid, ccId, skip, lang) {
  * @param {string} itemId
  * @param {string} cid
  * @param {string} ccId
+<<<<<<< HEAD
  * @param {string} lang
  */
 function buildDetailUrl(itemId, cid, ccId, lang) {
@@ -155,6 +182,15 @@ function buildDetailUrl(itemId, cid, ccId, lang) {
   u.searchParams.set('ccId', ccId);
   u.searchParams.set('lang', lang);
   u.searchParams.set('locale', lang);
+=======
+ */
+function buildDetailUrl(itemId, cid, ccId) {
+  const u = new URL(`${API_BASE}/job-requisitions/${safeEncodeURIComponent(itemId)}`);
+  u.searchParams.set('cid', cid);
+  u.searchParams.set('ccId', ccId);
+  u.searchParams.set('lang', 'en_US');
+  u.searchParams.set('locale', 'en_US');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return u.href;
 }
 
@@ -219,17 +255,29 @@ export function extractPostedAt(job) {
 // csod.mjs / successfactors.mjs.
 /** @param {any} job */
 export function extractLocation(job) {
+<<<<<<< HEAD
   const str = (v) => (typeof v === 'string' ? v.trim() : '');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const list = Array.isArray(job?.requisitionLocations) ? job.requisitionLocations : [];
   const out = [];
   for (const loc of list) {
     const nameCode = loc?.nameCode;
+<<<<<<< HEAD
     let label = str(nameCode?.shortName) || str(nameCode?.longName);
     if (!label) {
       const addr = loc?.address;
       const city = str(addr?.cityName);
       const region = str(addr?.countrySubdivisionLevel1?.codeValue);
       const country = str(addr?.country?.codeValue);
+=======
+    let label = (nameCode?.shortName || nameCode?.longName || '').trim();
+    if (!label) {
+      const addr = loc?.address;
+      const city = (addr?.cityName || '').trim();
+      const region = (addr?.countrySubdivisionLevel1?.codeValue || '').trim();
+      const country = (addr?.country?.codeValue || '').trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       label = [city, region, country].filter(Boolean).join(', ');
     }
     if (label && !out.includes(label)) out.push(label);
@@ -249,8 +297,11 @@ export function extractLocation(job) {
  * @returns {{min?: number, max?: number, currency?: string} | null}
  */
 export function extractSalary(job) {
+<<<<<<< HEAD
   const salaryRange = findCustomField(job?.customFieldGroup, 'stringFields', 'SalaryRange')?.stringValue;
   if (typeof salaryRange === 'string' && /\bhour(?:ly)?\b|\bper\s+hour\b/i.test(salaryRange)) return null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const range = job?.payGradeRange;
   const minAmt = range?.minimumRate?.amountValue;
   const maxAmt = range?.maximumRate?.amountValue;
@@ -269,9 +320,17 @@ export function extractSalary(job) {
   // "$50,000 - $70,000"). Extract whatever numbers are present; a single
   // number becomes both min and max, two or more become the low/high of the
   // set (order-independent — some tenants write "up to $X" style strings).
+<<<<<<< HEAD
   const symbolOrCode = findCustomField(job?.customFieldGroup, 'stringFields', 'CurrencySymbolOrCode')?.stringValue;
   if (typeof salaryRange === 'string' && salaryRange.trim()) {
     const nums = (salaryRange.match(/\d[\d,]*(?:\.\d+)?/g) || [])
+=======
+  const salaryRange = findCustomField(job?.customFieldGroup, 'stringFields', 'SalaryRange')?.stringValue;
+  const symbolOrCode = findCustomField(job?.customFieldGroup, 'stringFields', 'CurrencySymbolOrCode')?.stringValue;
+  if (typeof salaryRange === 'string' && salaryRange.trim()) {
+    if (/\bhour(?:ly)?\b|\bper\s+hour\b/i.test(salaryRange)) return null;
+    const nums = (salaryRange.match(/[\d,]+(?:\.\d+)?/g) || [])
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       .map((n) => Number(n.replace(/,/g, '')))
       .filter((n) => Number.isFinite(n));
     if (nums.length > 0) {
@@ -382,13 +441,21 @@ export default {
 
   detect(entry) {
     const tenant = resolveTenant(entry);
+<<<<<<< HEAD
     return tenant ? { url: buildListUrl(tenant.cid, tenant.ccId, 1, tenant.lang) } : null;
+=======
+    return tenant ? { url: buildListUrl(tenant.cid, tenant.ccId, 1) } : null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 
   async fetch(entry, ctx) {
     const tenant = resolveTenant(entry);
     if (!tenant) throw new Error(`adp-workforcenow: cannot derive cid/ccId for ${entry.name}`);
+<<<<<<< HEAD
     const { cid, ccId, lang } = tenant;
+=======
+    const { cid, ccId } = tenant;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const cfg = { cid, ccId, companyName: entry.name };
 
     const maxPages = resolveMaxPages(entry);
@@ -412,7 +479,11 @@ export default {
 
     for (let page = 0; page < pageLimit; page++) {
       if (page > 0) await sleep(INTER_PAGE_DELAY_MS, ctx);
+<<<<<<< HEAD
       const listUrl = assertAdpUrl(buildListUrl(cid, ccId, skip, lang));
+=======
+      const listUrl = assertAdpUrl(buildListUrl(cid, ccId, skip));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const json = await fetchJsonWithRetry(ctx, listUrl, { redirect: 'error' }, RETRY_POLICY);
 
       // The endpoint documents a `jobRequisitions` array — a response that
@@ -476,7 +547,11 @@ export default {
         const job = /** @type {any} */ (target);
         await sleep(INTER_PAGE_DELAY_MS, ctx);
         try {
+<<<<<<< HEAD
           const detailUrl = assertAdpUrl(buildDetailUrl(job._itemId, cid, ccId, lang));
+=======
+          const detailUrl = assertAdpUrl(buildDetailUrl(job._itemId, cid, ccId));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           const detail = await fetchJsonWithRetry(ctx, detailUrl, { redirect: 'error' }, RETRY_POLICY);
           const description = htmlToText(detail?.requisitionDescription);
           if (description) job.description = description;

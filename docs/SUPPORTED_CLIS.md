@@ -13,9 +13,10 @@ Career-ops is AI-agnostic and runs on several command-line agent tools. The core
 | Antigravity CLI | `AGENTS.md` | Interactive: `agy` (then `/career-ops`). Headless: `agy -p "prompt"`. Batch: not supported by `batch/batch-runner.sh` yet, see [Antigravity CLI and batch](#antigravity-cli-and-batch) |
 =======
 | Claude Code | `CLAUDE.md` | Interactive: `claude` (then `/career-ops`). Headless/Batch: `claude -p "prompt"` |
-| Cursor | `AGENTS.md` | Interactive: open the project in Cursor and ask for `career-ops` (skill entrypoint at `.cursor/skills/career-ops/SKILL.md`) |
+| Cursor | `AGENTS.md` | Interactive: open the project in Cursor and ask for `career-ops` (auto-discovered from `.agents/skills/career-ops/SKILL.md`) |
 | Codex | `CODEX.md` (see [`docs/CODEX.md`](CODEX.md)) | Interactive: `codex` (then use plain text). Headless/Batch: `codex exec "prompt"` |
 | OpenCode | `OPENCODE.md` | Interactive: `opencode` (then `/career-ops`). Headless/Batch: `opencode run "prompt"` |
+| Pi | `AGENTS.md` | Interactive: `pi` (then `/skill:career-ops`). Headless/Batch: `pi -p "prompt"` |
 | Antigravity CLI | `AGENTS.md` | Interactive: `agy` (then `/career-ops`). Headless/Batch: `agy -p "prompt"` |
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 | Grok Build CLI | `AGENTS.md` | Interactive: `grok` (then `/career-ops`). Headless/Batch: `grok -p "prompt"` |
@@ -24,6 +25,7 @@ Career-ops is AI-agnostic and runs on several command-line agent tools. The core
 | GitHub Copilot CLI | `AGENTS.md` | Headless/Batch: `copilot -p "prompt"` |
 | Gemini | `GEMINI.md` | Legacy wrapper redirecting to `AGENTS.md` (transitioned to Antigravity CLI). |
 | Hermes Agent | `AGENTS.md` | Interactive: `hermes` (then ask for a career-ops task). Web read-only workers: `hermes chat -q "prompt" --oneshot -Q --no-restore-cwd`. Batch ranking: unsupported. |
+<<<<<<< HEAD
 | Oh My Pi | `.omp/AGENTS.md` | Interactive: `omp` (then `/skill:career-ops`). Headless/Batch: `omp -p "prompt"` (no evaluation, research, cover letter or CV PDF workers: see `modes/_headless.md`) |
 | DeepSeek Harness (`dsh`) | `AGENTS.md` | Interactive: `npx @deepseek-ai/dsh web`. Headless: `npx @deepseek-ai/dsh --profile headless "prompt"`. Batch: unsupported. See [`docs/deepseek.md`](deepseek.md) and [DeepSeek Harness (`dsh`)](#deepseek-harness-dsh) |
 
@@ -49,6 +51,12 @@ The official installer puts the binary in `~/.kimi-code/bin` (`%USERPROFILE%\.ki
 ## Hermes Agent
 
 Trust the checkout once with `hermes skills trust` before interactive use. The web UI uses Hermes's one-shot mode for evaluation, research, CV drafting, and cover-letter drafting. The web backend saves evaluation reports. Workers inherit the tools and approvals configured in Hermes because career-ops has no verified per-worker permission adapter. The web UI rejects Hermes for portal repair, and batch ranking does not support it. See [the Hermes guide](HERMES.md#headless-workers) for invocation and project-context details.
+=======
+
+## Hermes Agent
+
+Hermes runs the same pipeline as every other CLI here. Trust the checkout once with `hermes skills trust` before interactive use. The web UI uses Hermes's one-shot mode (`hermes chat -q ... --oneshot -Q --no-restore-cwd`) only for explicitly non-writing workers; evaluation and portal-repair workers reject it because no verified Hermes permission adapter exists. Batch ranking does not support Hermes. Hermes project-context scanning still applies; see [`docs/HERMES.md`](HERMES.md) for its rules and limitations.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Pi
 
@@ -57,6 +65,7 @@ Pi needs no wrapper file: it reads `AGENTS.md` from the working directory as pro
 ```bash
 cd career-ops
 pi                                          # interactive
+<<<<<<< HEAD
 pi -p --no-approve --no-skills --skill .agents/skills/career-ops "/skill:career-ops tracker"
 ```
 
@@ -97,3 +106,7 @@ npx @deepseek-ai/dsh --profile headless "Summarize my career-ops tracker"
 ```
 
 `batch/batch-runner.sh` does not support `dsh`. See [the DeepSeek Harness guide](deepseek.md) for workspace selection and model setup.
+=======
+pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
+```
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

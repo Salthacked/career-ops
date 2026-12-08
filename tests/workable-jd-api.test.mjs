@@ -8,7 +8,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { normalizeWorkableJob, fetchJdViaKnownApi, JD_FETCHERS } from '../browser-extract.mjs';
 import { JD_TEXT_API_ATS } from '../liveness-api.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const FULL = 'https://apply.workable.com/fictional-employer/j/FIXTURE123/';
 const SHORT = 'https://apply.workable.com/j/FIXTURE123';
@@ -116,7 +119,11 @@ test('real CLIs use shared API dispatch: success and silent fetch-jd miss', () =
   try {
     const preload = join(dir, 'fetch-fixture.mjs');
     writeFileSync(preload, `globalThis.fetch = async (url, options) => {
+<<<<<<< HEAD
       if (process.env.FIXTURE_MISS) return new Response('', {status:500});
+=======
+      if (process.env.FIXTURE_MISS) return new Response('', {status:404});
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (String(url) === ${JSON.stringify(SHORT)}) return new Response(null,{status:302,headers:{location:'/fictional-employer/j/FIXTURE123'}});
       if (String(url) !== ${JSON.stringify(API)}) throw new Error('unexpected request');
       return new Response(${JSON.stringify(JSON.stringify({ ...posting, description: '<p>' + 'x'.repeat(4500) + '</p>' }))});
@@ -126,16 +133,28 @@ test('real CLIs use shared API dispatch: success and silent fetch-jd miss', () =
       { cwd: root, encoding: 'utf8', timeout: 10000, env: { ...process.env, FIXTURE_MISS: miss ? '1' : '' } });
     for (const url of [FULL, SHORT]) {
       const result = run('fetch-jd.mjs', [url]);
+<<<<<<< HEAD
       assert.equal(result.status, 0, describeSpawn(result));
+=======
+      assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.match(result.stdout, /Fixture & Engineer/);
       assert.match(result.stdout, /REQUIREMENTS_MARKER/);
       assert.match(result.stdout, /BENEFITS_MARKER/);
       const miss = run('fetch-jd.mjs', [url], true);
+<<<<<<< HEAD
       assert.equal(miss.status, 1, describeSpawn(miss));
       assert.equal(miss.stdout, '');
       assert.equal(miss.stderr, '');
       const interactive = run('browser-extract.mjs', [url, '--mode', 'jd']);
       assert.equal(interactive.status, 0, describeSpawn(interactive));
+=======
+      assert.equal(miss.status, 1);
+      assert.equal(miss.stdout, '');
+      assert.equal(miss.stderr, '');
+      const interactive = run('browser-extract.mjs', [url, '--mode', 'jd']);
+      assert.equal(interactive.status, 0, interactive.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.match(JSON.parse(interactive.stdout).text, /REQUIREMENTS_MARKER/);
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -229,6 +248,7 @@ for (const phase of ['fetch', 'body']) {
     assert.deepEqual(calls, [SHORT, API]);
   });
 }
+<<<<<<< HEAD
 
 test('a share-link redirect whose body never ends still lets the posting through', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -259,3 +279,5 @@ test('a share-link redirect whose body never ends still lets the posting through
   assert.deepEqual(calls, [SHORT, API]);
   assert.equal(redirectEnded, true); // and the body was not left open
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -139,8 +139,13 @@ func TestViewerSidecarFailureReloadsPersistedStatusWithoutCelebrating(t *testing
 	if err := os.WriteFile(tracker, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
+<<<<<<< HEAD
 	// A directory blocks the ledger. The tracker write is put back, so the
 	// report stays Applied and the hired celebration does not start.
+=======
+	// A directory blocks the ledger append after the tracker was committed,
+	// independent of the test runner's filesystem permissions.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	if err := os.Mkdir(filepath.Join(filepath.Dir(tracker), "status-log.tsv"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -148,11 +153,18 @@ func TestViewerSidecarFailureReloadsPersistedStatusWithoutCelebrating(t *testing
 	updated, _ := m.Update(screens.ViewerUpdateStatusMsg{App: app, NewStatus: "Hired"})
 	failed := updated.(appModel)
 	if failed.state != viewReport || strings.Contains(failed.View(), "CONGRATULATIONS") {
+<<<<<<< HEAD
 		t.Fatal("a refused ledger must stay in the viewer without celebrating")
 	}
 	view := failed.View()
 	if !strings.Contains(view, "Could not write the status log") || !strings.Contains(view, "stays Applied") {
 		t.Fatalf("sidecar failure must stay visible: %q", view)
+=======
+		t.Fatal("partial success must remain in the viewer without celebrating")
+	}
+	if !strings.Contains(failed.View(), "status saved, but status-log append failed") {
+		t.Fatalf("sidecar failure must stay visible: %q", failed.View())
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 	viewer, _ := failed.viewer.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'c'}})
 	_, cmd := viewer.Update(tea.KeyMsg{Type: tea.KeyEnter})
@@ -160,7 +172,12 @@ func TestViewerSidecarFailureReloadsPersistedStatusWithoutCelebrating(t *testing
 		t.Fatal("expected a status selection command")
 	}
 	selection := cmd().(screens.ViewerUpdateStatusMsg)
+<<<<<<< HEAD
 	if selection.NewStatus != "Applied" || selection.App.Status != "Applied" {
 		t.Fatalf("viewer must reflect the report's unchanged status: %+v", selection)
+=======
+	if selection.NewStatus != "Hired" || selection.App.Status != "Hired" {
+		t.Fatalf("viewer must reflect the target report's persisted status: %+v", selection)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 }

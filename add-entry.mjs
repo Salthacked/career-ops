@@ -49,6 +49,7 @@
  * files so tests never touch a real user CV.
  */
 
+<<<<<<< HEAD
 import { closeSync, constants as fsConstants, existsSync, fstatSync, lstatSync, openSync, readFileSync, readSync, realpathSync } from 'fs';
 import { join, dirname, basename } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -62,6 +63,16 @@ import { isMainModule } from './lib/is-main-module.mjs';
 =======
 import { normalizeTextKey } from './tracker-parse.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { readFileSync, existsSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { normalizeTextKey } from './tracker-parse.mjs';
+import { replaceUserFile } from './tracker-utils.mjs';
+import { validateFlags } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CAREER_OPS = getCareerOpsRoot();
 
@@ -164,7 +175,12 @@ export function articleDigestHasEntry(md, dedupKey) {
   const key = normalizeKey(dedupKey);
   if (!key) return false;
   for (const m of md.matchAll(/^##\s+(.*\S)\s*$/gm)) {
+<<<<<<< HEAD
     const n = normalizeKey(digestEntryName(m[1]));
+=======
+    const name = m[1].split(/\s+[—–-]{1,2}\s+/)[0];
+    const n = normalizeKey(name);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (n === key) return true;
   }
   return false;
@@ -384,6 +400,7 @@ async function main() {
   const args = process.argv.slice(2);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   // Migrated to shared validateFlags to reject mistyped flags (#3112).
   // Inside the main-module guard so importers are unaffected (#3088).
   validateFlags(args, KNOWN_FLAGS, USAGE);
@@ -414,6 +431,11 @@ async function main() {
     console.error(USAGE);
     process.exit(1);
   }
+=======
+  // Migrated to shared validateFlags to reject mistyped flags (#3112).
+  // Inside the main-module guard so importers are unaffected (#3088).
+  validateFlags(args, KNOWN_FLAGS, USAGE);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const dryRun = args.includes('--dry-run');
   const useStdin = args.includes('--stdin');
@@ -500,6 +522,30 @@ async function main() {
   } finally {
     for (const lock of locks.reverse()) releaseOrWarn(lock);
   }
+<<<<<<< HEAD
+=======
+
+  if (!dryRun) {
+    // Track what actually landed so a failure on the second write reports which
+    // file was already mutated (the two writes aren't transactional).
+    const written = [];
+    try {
+      if (payload.cv && out.result.cv?.status === 'added') {
+        replaceUserFile(CV_FILE, out.cv);
+        written.push('cv.md');
+      }
+      if (payload.articleDigest && (out.result.articleDigest?.status === 'added' || out.result.articleDigest?.status === 'created')) {
+        replaceUserFile(ARTICLE_DIGEST_FILE, out.articleDigest);
+        written.push('article-digest.md');
+      }
+    } catch (e) {
+      console.error(`add-entry: write failed after writing [${written.join(', ') || 'nothing'}]: ${e.message}`);
+      process.exit(1);
+    }
+  }
+
+  console.log(JSON.stringify({ dryRun, ...out.result }, null, 2));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Only run main() when invoked directly, not when imported by tests.

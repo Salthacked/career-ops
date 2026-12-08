@@ -15,7 +15,10 @@
 // Run:  node --test tests/providers/private-address-guard.test.mjs
 
 import { test } from 'node:test';
+<<<<<<< HEAD
 import { listenOnSafePort } from '../helpers/listen-safe-port.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import dnsModule from 'node:dns';
@@ -31,8 +34,13 @@ const { RESOLVER_FAILURE_CODES } = await import(spec('providers/_dns-cache.mjs')
 
 /** Start a loopback server; returns its port and a close(). */
 async function localServer(body = 'SECRET-LOCAL-DATA') {
+<<<<<<< HEAD
   const srv = http.createServer((_q, s) => s.end(body));
   await listenOnSafePort(srv);
+=======
+  const srv = http.createServer((_q, s) => s.end(body)).listen(0, '127.0.0.1');
+  await new Promise((r) => srv.once('listening', r));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return { port: srv.address().port, close: () => srv.close() };
 }
 
@@ -48,17 +56,21 @@ test('blocks loopback, private, link-local and reserved ranges', () => {
     '100.64.0.1',           // CGNAT
     '224.0.0.1', '255.255.255.255',
     '::1', '::', 'fc00::1', 'fd12::3', 'fe80::1', 'fe80::1%eth0', 'ff02::1',
+<<<<<<< HEAD
     // The unspecified address, in every spelling: it is one address written four
     // ways, and a raw CONNECT authority reaches this classifier unparsed.
     '::0:0',
     '::0.0.0.0',
     '0:0:0:0:0:0:0.0.0.0',
     '0:0:0:0:0:0:0:0',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     '::ffff:127.0.0.1',     // IPv4-mapped loopback
     '::ffff:169.254.169.254',
     '::ffff:7f00:1',        // the same two in hex, as the URL parser prints them
     '::ffff:a9fe:a9fe',
     '::7f00:1',             // IPv4-compatible loopback in hex
+<<<<<<< HEAD
     // ...and the same mapped and compatible forms written out in full, which a
     // regex for the compressed spelling read as ordinary public literals.
     '0:0:0:0:0:ffff:7f00:1',
@@ -86,11 +98,14 @@ test('blocks loopback, private, link-local and reserved ranges', () => {
     '::ffff:0:169.254.169.254',
     '::ffff:0:a9fe:a9fe',   // IPv4-translated -> 169.254.169.254
     '::ffff:0:7f00:1',      // IPv4-translated -> 127.0.0.1
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ]) {
     assert.equal(isBlockedAddress(address), true, `${address} should be blocked`);
   }
 });
 
+<<<<<<< HEAD
 test('a transition prefix carrying a PUBLIC IPv4 is still allowed', () => {
   // The rule is "judge the IPv4 it carries", not "refuse the prefix": a 6to4
   // tunnel to an ordinary public host must keep working, or a whole class of
@@ -111,6 +126,8 @@ test('a transition prefix carrying a PUBLIC IPv4 is still allowed', () => {
   }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('allows ordinary public addresses, including the range boundaries', () => {
   for (const address of [
     '8.8.8.8', '1.1.1.1', '13.107.42.14',
@@ -222,6 +239,7 @@ test('the block code is not a resolver-failure code', () => {
   assert.match(err.message, /127\.0\.0\.1/);
 });
 
+<<<<<<< HEAD
 test('a name that resolves only to a sinkhole address gets the DNS-filter hint', () => {
   for (const address of ['0.0.0.0', '::']) {
     const err = blockedAddressError('jobs.example', address);
@@ -238,6 +256,8 @@ test('a real private address or a literal 0.0.0.0 gets no DNS-filter hint', () =
   assert.doesNotMatch(blockedAddressError('0.0.0.0', '0.0.0.0').message, /DNS filter/);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('the context is entered only for provider requests', async () => {
   const { inProviderFetch } = await import(spec('providers/_ip-guard.mjs'));
   assert.equal(inProviderFetch(), false);

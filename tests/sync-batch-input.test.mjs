@@ -9,16 +9,25 @@
 import { pass, fail, ROOT, SANDBOX_DATA_ROOT } from './helpers.mjs';
 import { join, sep } from 'path';
 import { pathToFileURL } from 'url';
+<<<<<<< HEAD
 import { execFileSync, spawn } from 'child_process';
 import { acquirePipelineLock } from '../pipeline-lock.mjs';
 import { releaseOrWarn } from '../lib/dir-lock.mjs';
 import { mkdtempSync, rmSync, realpathSync, existsSync, writeFileSync, readFileSync } from 'fs';
+=======
+import { execSync } from 'child_process';
+import { mkdtempSync, rmSync, realpathSync, existsSync, writeFileSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nsync-batch-input — pipeline "Pending" -> batch-input.tsv');
 
 try {
   const mod = await import(pathToFileURL(join(ROOT, 'sync-batch-input.mjs')).href);
+<<<<<<< HEAD
   const { parsePending, urlsFromTsv, maxTsvId, planBatchRows, buildNotes, lineUrl, lineCompany, extractLabels, isSafePublicHttpUrl, dropAggregatorDuplicates, pruneBatchInput, hasPendingSection } = mod;
+=======
+  const { parsePending, urlsFromTsv, maxTsvId, planBatchRows, buildNotes, lineUrl, lineCompany, extractLabels, isSafePublicHttpUrl } = mod;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const check = (label, cond) => (cond ? pass(label) : fail(label));
 
   // ── section-header matching (lib/pipeline-sections.mjs, shared with reconcile-pipeline) ──
@@ -144,6 +153,7 @@ try {
   check('embedded tabs/newlines are sanitized before TSV row construction', unsafeFieldRows[0].row === '3\thttps://fields.example/1\tpipeline\tline1 line2 line3');
   check('sanitized batch rows remain four columns', unsafeFieldRows[0].row.split('\t').length === 4);
 
+<<<<<<< HEAD
   // ── aggregator duplicates of a pending job (#7259) ──
   const dedupe = (lines) => dropAggregatorDuplicates(parsePending(['## Pending', ...lines].join('\n'))).map((e) => e.url);
   check('parsePending carries the title (third cell)', parsePending('## Pending\n- [ ] https://jobs.example.com/1 | Acme | Staff Engineer | Remote\n')[0].title === 'Staff Engineer');
@@ -211,6 +221,8 @@ try {
   ]);
   check('a labeled aggregator row is dropped on a titled company too', labeledTitle.length === 1 && labeledTitle[0] === 'https://jobs.example.com/a/22');
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── SSRF: bracketed unspecified IPv6 address ──
   check('bracketed unspecified IPv6 ([::]) is rejected', !isSafePublicHttpUrl('http://[::]/'));
   check('bracketed unspecified IPv6 with port is rejected', !isSafePublicHttpUrl('http://[::]:8080/'));
@@ -218,11 +230,17 @@ try {
   check('bracketed IPv4-compatible IPv6 private is rejected', !isSafePublicHttpUrl('http://[::10.0.0.1]/'));
 
   // ── argValue() CLI validation ──
+<<<<<<< HEAD
   // Arguments go as an array to the Node running this suite: no shell
   // re-parses the temp paths below, and no other `node` on PATH runs the CLI.
   function runCli(args, extraEnv = {}) {
     try {
       const stdout = execFileSync(process.execPath, [join(ROOT, 'sync-batch-input.mjs'), ...args], {
+=======
+  function runCli(args, extraEnv = {}) {
+    try {
+      const stdout = execSync(`node "${join(ROOT, 'sync-batch-input.mjs')}" ${args}`, {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         cwd: ROOT,
         encoding: 'utf-8',
         timeout: 15000,
@@ -234,12 +252,21 @@ try {
       return { exitCode: e.status ?? 1, stderr: (e.stderr || '').toString(), stdout: (e.stdout || '').toString() };
     }
   }
+<<<<<<< HEAD
   check('--input without value exits with error', runCli(['--input', '--dry-run']).exitCode !== 0);
   check('--pipeline without value exits with error', runCli(['--pipeline', '--dry-run']).exitCode !== 0);
   check('--state without value exits with error', runCli(['--state', '--dry-run']).exitCode !== 0);
   check('--input followed by another flag exits with error', runCli(['--input', '--dry-run']).exitCode !== 0);
   check('--pipeline followed by another flag exits with error', runCli(['--pipeline', '--dry-run']).exitCode !== 0);
   check('--state followed by another flag exits with error', runCli(['--state', '--state', '--dry-run']).exitCode !== 0);
+=======
+  check('--input without value exits with error', runCli('--input --dry-run').exitCode !== 0);
+  check('--pipeline without value exits with error', runCli('--pipeline --dry-run').exitCode !== 0);
+  check('--state without value exits with error', runCli('--state --dry-run').exitCode !== 0);
+  check('--input followed by another flag exits with error', runCli('--input --dry-run').exitCode !== 0);
+  check('--pipeline followed by another flag exits with error', runCli('--pipeline --dry-run').exitCode !== 0);
+  check('--state followed by another flag exits with error', runCli('--state --state --dry-run').exitCode !== 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // ── mkdirSync before writeFileSync ──
   // The fixture lives inside the sandbox data root, not beside the checkout:
@@ -254,7 +281,11 @@ try {
   writeFileSync(tmpState, 'id\turl\tstatus\tstarted_at\tcompleted_at\treport_num\tscore\terror\tretries\n', 'utf-8');
   try {
     const batchDir = join(TMP, 'newsub');
+<<<<<<< HEAD
     const result = runCli(['--pipeline', tmpPipeline, '--input', tmpInput, '--state', tmpState, '--dry-run']);
+=======
+    const result = runCli(`--pipeline "${tmpPipeline}" --input "${tmpInput}" --state "${tmpState}" --dry-run`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     check('CLI does not crash when batch directory is missing (mkdirSync)', result.exitCode === 0);
     check('dry-run does not create missing batch directory', !existsSync(batchDir));
   } finally {
@@ -277,7 +308,11 @@ try {
     // batch-runner.sh never reads.
     const batchDirMarker = `batch${sep}batch-input.tsv`;
     const extResult = runCli(
+<<<<<<< HEAD
       ['--pipeline', extPipeline, '--dry-run'],
+=======
+      `--pipeline "${extPipeline}" --dry-run`,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       { CAREER_OPS_ROOT: extDataRootTmp },
     );
     check(
@@ -311,6 +346,7 @@ try {
   ], new Set(), 30);
   check('null notes become empty in TSV', nullNotesRows[0].row === '30\thttps://nullnotes.example/1\tpipeline\t');
   check('undefined notes become empty in TSV', nullNotesRows[1].row === '31\thttps://nullnotes.example/2\tpipeline\t');
+<<<<<<< HEAD
 
   // ── --url queues one Pending row (#5269, the dashboard Inbox `e` key) ──
   // Same normalization, dedupe, id allocation and row format as a full sync;
@@ -578,6 +614,8 @@ try {
   } finally {
     rmSync(URL_TMP, { recursive: true, force: true });
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (err) {
   fail(`sync-batch-input test suite threw: ${err?.message ?? err}`);
 }

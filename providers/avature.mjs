@@ -46,6 +46,7 @@ import { sleep } from './_http.mjs';
 // huge global board to a cheap-to-walk one. A first page with posting-shaped
 // `JobDetail/` links but zero parsed articles throws (a markup change), never
 // silently reads as an empty board — see `assertParsedSomething`.
+<<<<<<< HEAD
 //
 // A page with no posting rows is read as an empty board or as the end of the
 // walk, so it must be an Avature listing page before it is trusted as either:
@@ -58,6 +59,8 @@ import { sleep } from './_http.mjs';
 // what a walk asks for) does not. A row-less page without the toolbar throws,
 // on every page (the first, later ones, the self-heal retry and a
 // verify-portals probe).
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const PAGE_SIZE = 6; // Avature serves exactly 6 results per page
 const DEFAULT_MAX_PAGES = 50; // ~300 postings; override via entry.max_pages
@@ -90,6 +93,7 @@ function resolveConfig(entry) {
   } catch {
     return null;
   }
+<<<<<<< HEAD
   if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return null;
   const host = u.hostname.replace(/\.$/, '').toLowerCase();
   if (!host) return null;
@@ -101,6 +105,12 @@ function resolveConfig(entry) {
   const searchPath = /\/(?:SearchJobs\b|JobOpenings[^/]*\/?$)/i.test(u.pathname)
     ? u.pathname.replace(/\/+$/, '')
     : '/careers/SearchJobs';
+=======
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  // Honour an explicit SearchJobs path (branded tenants may prefix a locale,
+  // e.g. /en_US/searchjobs/SearchJobs); otherwise default to the classic path.
+  const searchPath = /\/SearchJobs\b/i.test(u.pathname) ? u.pathname.replace(/\/+$/, '') : '/careers/SearchJobs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Carry over any facet/filter query params the entry pinned (e.g. Avature's
   // wizard-generated field-value facets, ?42386=[812132]&... for a country
   // filter) so a pre-narrowed board (fewer pages to walk) stays narrowed on
@@ -110,7 +120,11 @@ function resolveConfig(entry) {
   for (const key of [...extraParams.keys()]) {
     if (RESERVED_PAGINATION_KEYS.has(key.toLowerCase())) extraParams.delete(key);
   }
+<<<<<<< HEAD
   return { searchUrl: `${origin}${searchPath}`, origin, extraParams };
+=======
+  return { searchUrl: `${u.origin}${searchPath}`, origin: u.origin, extraParams };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 <<<<<<< HEAD
@@ -194,7 +208,11 @@ function parseLocation(block) {
  * @param {string} url
  */
 export function assertParsedSomething(html, url) {
+<<<<<<< HEAD
   if (!/\/JobDetail[/?][^"'\s]+/i.test(String(html ?? ''))) return;
+=======
+  if (!/\/JobDetail\/[^"'\s]+/i.test(String(html ?? ''))) return;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   throw new Error(
     `avature: ${url} still contains JobDetail links but no article could be parsed — the listing markup changed`,
   );
@@ -203,6 +221,7 @@ export function assertParsedSomething(html, url) {
 // Tenants vary the result class: Synopsys uses `article--result`, Siemens
 // appends a position index (`article--result 1`). Accept any suffix.
 // careers.avature.net renders `article--jobs` cards instead (seen 2026-09-28).
+<<<<<<< HEAD
 // Deloitte USI drops the leading `article` class: `<article class="article--result ">`.
 // Enel's opening pages use `<div class="article article--result">` rows with no
 // closing `</article>`, so a div row ends at its own matching `</div>` (nested
@@ -239,6 +258,9 @@ function splitCards(htmlText) {
     return close === -1 ? block : block.slice(0, close + '</article>'.length);
   });
 }
+=======
+const ARTICLE_PATTERN = /<article class="article article--(?:result|jobs)\b[^"]*"[\s\S]*?<\/article>/;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Number of result cards on a page, before `parseArticles` drops any (no
@@ -247,6 +269,7 @@ function splitCards(htmlText) {
  * @param {string} htmlText
  */
 export function countArticles(htmlText) {
+<<<<<<< HEAD
   return splitCards(htmlText).length;
 }
 
@@ -262,10 +285,23 @@ export function parseArticlesDetailed(htmlText, origin) {
   /** Raw link of every rejected card: its identity for repeat detection. An accepted card is identified by its posting id instead. */
   const rejectedKeys = [];
   for (const block of splitCards(htmlText)) {
+=======
+  return (String(htmlText ?? '').match(new RegExp(ARTICLE_PATTERN, 'g')) || []).length;
+}
+
+/** @param {string} htmlText @param {string} origin */
+export function parseArticles(htmlText, origin) {
+  const out = [];
+  const re = new RegExp(ARTICLE_PATTERN, 'g');
+  let a;
+  while ((a = re.exec(htmlText)) !== null) {
+    const block = a[0];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // JobDetail path may or may not sit under /careers/ (branded tenants vary),
     // so anchor on JobDetail itself rather than a fixed prefix. Prefer the
     // `class="link"` title anchor (most tenants); fall back to any JobDetail
     // anchor for tenants (e.g. Rohde & Schwarz) whose title link carries no
+<<<<<<< HEAD
     // class. Links are path-style `/JobDetail/<slug>/<id>` or query-style
     // `/JobDetail?jobId=<id>` (e.g. Macquarie). Share/mailto buttons url-encode
     // the path (%2FJobDetail%2F / %3F) so they never match and can't be
@@ -275,6 +311,16 @@ export function parseArticlesDetailed(htmlText, origin) {
       block.match(/article__header__text__title[^>]*>\s*<a[^>]*href="([^"]*\/JobDetail[/?][^"]+)"[^>]*>([\s\S]*?)<\/a>/) ||
       block.match(/<a[^>]*class="link"[^>]*href="([^"]*\/JobDetail[/?][^"]+)"[^>]*>([\s\S]*?)<\/a>/) ||
       block.match(/<a[^>]*href="([^"]*\/JobDetail[/?][^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+=======
+    // class. Share/mailto buttons url-encode the path (%2FJobDetail%2F) so they
+    // never match the literal `/JobDetail/` and can't be mistaken for the title.
+    // An `article--jobs` card's class="link" anchor is a "View more" button, so
+    // its h3 header title anchor is tried first.
+    const urlM =
+      block.match(/article__header__text__title[^>]*>\s*<a[^>]*href="([^"]*\/JobDetail\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/) ||
+      block.match(/<a[^>]*class="link"[^>]*href="([^"]*\/JobDetail\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/) ||
+      block.match(/<a[^>]*href="([^"]*\/JobDetail\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!urlM) continue;
     const title = clean(urlM[2]);
     if (!title) continue;
@@ -374,6 +420,7 @@ export default {
       const usp = new URLSearchParams(cfg.extraParams);
       usp.set(param, String(page * PAGE_SIZE));
       const url = `${cfg.searchUrl}?${usp.toString()}`;
+<<<<<<< HEAD
       const htmlText = await fetchTextWithRetry(ctx, url, {
         redirect: 'error',
         headers: { accept: 'text/html' },
@@ -387,6 +434,13 @@ export default {
         );
       }
       return { url, html: htmlText, articles, rejected, rejectedKeys, cards: countArticles(htmlText) };
+=======
+      const htmlText = await ctx.fetchText(url, {
+        redirect: 'error',
+        headers: { accept: 'text/html' },
+      });
+      return { url, html: htmlText, articles: parseArticles(htmlText, cfg.origin), cards: countArticles(htmlText) };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     };
     // Absorb a page's articles, returning how many were not already seen.
     const absorb = (articles) => {
@@ -434,6 +488,7 @@ export default {
     for (let page = 0; page < maxPages; page++) {
       if (page > 0) await sleep(INTER_PAGE_DELAY_MS, ctx);
 <<<<<<< HEAD
+<<<<<<< HEAD
       let result;
       try {
         result = await getPage(offsetParam, page);
@@ -447,6 +502,10 @@ export default {
       let articles = await getPage(offsetParam, page);
       let fresh = absorb(articles);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      let result = await getPage(offsetParam, page);
+      let fresh = absorb(result.articles);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
       // Self-heal: the first paginated page didn't advance — either it repeated
       // page 0 (all-dup) or came back empty because the primary key is inert
@@ -459,6 +518,7 @@ export default {
       if (stalled(result, fresh) && canHeal && page === 1) {
         canHeal = false;
         await sleep(INTER_PAGE_DELAY_MS, ctx);
+<<<<<<< HEAD
 <<<<<<< HEAD
         let altResult;
         try {
@@ -473,6 +533,10 @@ export default {
 =======
         const altArticles = await getPage(FALLBACK_OFFSET_PARAM, page);
         const altFresh = absorb(altArticles);
+=======
+        const altResult = await getPage(FALLBACK_OFFSET_PARAM, page);
+        const altFresh = absorb(altResult.articles);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         if (altFresh > 0) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
           offsetParam = FALLBACK_OFFSET_PARAM;
@@ -483,6 +547,7 @@ export default {
 
       // Empty vs broken, first page only (see assertParsedSomething doc
       // comment) — a later empty/short page is just the end of a real board.
+<<<<<<< HEAD
       // Cards whose link was rejected are bad rows, not a broken selector.
       if (page === 0 && result.articles.length === 0 && result.rejected === 0) assertParsedSomething(result.html, result.url);
 
@@ -501,6 +566,12 @@ export default {
         : `the hard ceiling of ${HARD_MAX_PAGES} pages was reached`;
       console.error(`⚠️  avature: ${entry.name} truncated at max_pages=${maxPages} (${jobs.length} postings): ${advice}`);
       markTruncated(jobs, 'page-cap', { fetched: jobs.length });
+=======
+      if (page === 0 && result.articles.length === 0) assertParsedSomething(result.html, result.url);
+
+      if (fresh === 0) break; // empty page / looped / offset ignored / last page
+      if (result.cards < PAGE_SIZE) break; // last page (raw card count, not the parsed one)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
     return jobs;
   },

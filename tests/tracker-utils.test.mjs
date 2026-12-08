@@ -24,7 +24,10 @@ import {
   loadCanonicalStates,
   foldStatusInput,
   resolveCanonicalState,
+<<<<<<< HEAD
   containedReportTarget,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } from '../tracker-utils.mjs';
 
 test('rebuildRow preserves the final cell with or without a trailing pipe', () => {
@@ -84,8 +87,14 @@ test('tracker paths follow the workspace selected by the tracker', () => {
     assert.equal(resolveWorkspaceRoot(tracker), canonicalRoot);
     assert.equal(resolvePdfIndexPath(tracker), join(canonicalRoot, 'data', 'pdf-index.tsv'));
 
+<<<<<<< HEAD
     process.env.CAREER_OPS_TRACKER = join(root, 'custom-applications.md');
     assert.equal(resolveTrackerPath(root), join(canonicalRoot, 'custom-applications.md'));
+=======
+    const alternate = join(root, 'custom-applications.md');
+    process.env.CAREER_OPS_TRACKER = alternate;
+    assert.equal(resolveTrackerPath(root), alternate);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     if (oldTracker === undefined) delete process.env.CAREER_OPS_TRACKER;
     else process.env.CAREER_OPS_TRACKER = oldTracker;
@@ -143,6 +152,7 @@ test('resolveWorkspaceRootFor keeps a symlinked data/ inside the repo (#3169)', 
     rmSync(parent, { recursive: true, force: true });
   }
 });
+<<<<<<< HEAD
 test('containedReportTarget refuses a report link that travels through a directory link out of the root', () => {
   const parent = mkdtempSync(join(tmpdir(), 'career-ops-report-link-'));
   const root = join(parent, 'repo');
@@ -206,3 +216,5 @@ test('containedReportTarget returns a dead target when there is no reports/ fold
     rmSync(parent, { recursive: true, force: true });
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

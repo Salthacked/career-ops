@@ -463,6 +463,7 @@ try {
     } else {
       fail(`jobbankca.fetch() returned ${fetched.length} valid job(s) and later-page job=${fetched.some((job) => job.title === 'role 100')} (expected 100/true)`);
     }
+<<<<<<< HEAD
     if (fetched.truncated === undefined) pass('jobbankca.fetch() leaves a fully read board unmarked');
     else fail(`jobbankca.fetch() marked a fully read board: ${JSON.stringify(fetched.truncated)}`);
 
@@ -483,6 +484,8 @@ try {
     } else {
       fail(`jobbankca.fetch() later-page failure: ${laterFailed.length} job(s), truncated = ${JSON.stringify(laterFailed.truncated)}`);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // ── fetch(): entry.max_pages configures the run, ctx.maxPages only caps it ──
@@ -519,6 +522,7 @@ try {
     } else {
       fail(`jobbankca.fetch() with one failing keyword returned ${JSON.stringify(fetched)}`);
     }
+<<<<<<< HEAD
     // ...but the failed keyword was never read, so the result says the board is
     // partial: scan.mjs logs it partial instead of reachable.
     if (fetched.truncated?.reason === 'fetch-error' && fetched.truncated.fetched === 1) {
@@ -526,6 +530,8 @@ try {
     } else {
       fail(`jobbankca.fetch() with one failing keyword: truncated = ${JSON.stringify(fetched.truncated)}`);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // ── fetch(): total outage throws ──

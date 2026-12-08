@@ -323,7 +323,11 @@ export function extractById(html, id) {
 export function extractTextById(html, id) {
   const raw = extractById(html, id);
   if (raw === null) return null;
+<<<<<<< HEAD
   return decodeEntities(raw.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
+=======
+  return decodeEntities(raw.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**

@@ -176,15 +176,21 @@ try {
   const truncated = await laterEmpty(`<html>${countHtml('3.596')}</html>`);
   if (truncated.jobs.length === 2 && truncated.warnings.length === 1 && truncated.warnings[0].includes('3596 postings reported')) pass('deutschebahn.fetch() keeps partials and warns when a page inside the reported total is empty');
   else fail(`deutschebahn.fetch() truncated walk wrong: ${JSON.stringify(truncated)}`);
+<<<<<<< HEAD
   // Each warned stop is also marked, so scan.mjs logs the board partial, not reachable.
   if (truncated.jobs.truncated?.reason === 'source-reports-more' && truncated.jobs.truncated.fetched === 2) pass('deutschebahn.fetch() marks the board partial when a page inside the reported total is empty');
   else fail(`deutschebahn.fetch() empty page inside the total: truncated = ${JSON.stringify(truncated.jobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const endOfBoard = await laterEmpty(`<html>${countHtml('2')}</html>`);
   const noCount = await laterEmpty('<html><h1>Suche</h1></html>');
   if (endOfBoard.jobs.length === 2 && endOfBoard.warnings.length === 0 && noCount.jobs.length === 2 && noCount.warnings.length === 0) pass('deutschebahn.fetch() ends silently when the offset reached the total or no count is reported');
   else fail(`deutschebahn.fetch() natural end wrong: end=${JSON.stringify(endOfBoard)} noCount=${JSON.stringify(noCount)}`);
+<<<<<<< HEAD
   if (endOfBoard.jobs.truncated === undefined && noCount.jobs.truncated === undefined) pass('deutschebahn.fetch() leaves a board that ended on its own unmarked');
   else fail(`deutschebahn.fetch() natural end was marked: end=${JSON.stringify(endOfBoard.jobs.truncated)} noCount=${JSON.stringify(noCount.jobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // max_pages safety valve — a small explicit cap stops the walk even though
   // every page keeps returning fresh ids (DB's board runs into the thousands,
@@ -206,6 +212,7 @@ try {
   else fail(`deutschebahn.fetch() max_pages cap wrong: ${capped.jobs.length} jobs after ${capCalls} calls`);
   if (capped.warnings.length === 1 && capped.warnings[0].includes('raise max_pages')) pass('deutschebahn.fetch() warns when max_pages cuts the walk after a full page');
   else fail(`deutschebahn.fetch() cap warning wrong: ${JSON.stringify(capped.warnings)}`);
+<<<<<<< HEAD
   if (capped.jobs.truncated?.reason === 'page-cap' && capped.jobs.truncated.fetched === 3) pass('deutschebahn.fetch() marks the board partial when max_pages cuts the walk');
   else fail(`deutschebahn.fetch() max_pages cut: truncated = ${JSON.stringify(capped.jobs.truncated)}`);
   // The health probe (ctx.maxPages: 1) reads one page, warns nothing and leaves
@@ -219,14 +226,19 @@ try {
     if (probeCalls === 1 && probed.warnings.length === 0 && probed.jobs.truncated === undefined) pass(`deutschebahn.fetch() reads one page under a ctx.maxPages: 1 probe and reports no cut (entry ${label})`);
     else fail(`deutschebahn.fetch() probe on entry ${label}: ${probeCalls} calls, warnings ${JSON.stringify(probed.warnings)}, truncated ${JSON.stringify(probed.jobs.truncated)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The reported total shows the capped walk already covered the board: no warning.
   const coveredPage = (id) => fullPage([id]).replace('</html>', `${countHtml('2.500')}</html>`);
   let coveredCalls = 0;
   const covered = await captureWarnings(async () => ({ jobs: await db.fetch({ name: 'Deutsche Bahn', api: 'https://db.jobs/service/search/de-de/5441588', max_pages: 3 }, { sleep: async () => {}, fetchText: async () => coveredPage(String(700150 + ++coveredCalls)) }) }));
   if (covered.jobs.length === 3 && covered.warnings.length === 0) pass('deutschebahn.fetch() stays silent at max_pages when the reported total is already covered');
   else fail(`deutschebahn.fetch() covered-cap wrong: ${JSON.stringify({ jobs: covered.jobs.length, warnings: covered.warnings })}`);
+<<<<<<< HEAD
   if (covered.jobs.truncated === undefined) pass('deutschebahn.fetch() leaves a capped walk that covered the reported total unmarked');
   else fail(`deutschebahn.fetch() covered cap was marked: ${JSON.stringify(covered.jobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // A later page that exhausts its retries keeps the pages already collected
   // and warns; under a liveness probe (ctx.maxPages) the rejection propagates.
@@ -234,8 +246,12 @@ try {
     let calls = 0;
     return {
       sleep: async () => {},
+<<<<<<< HEAD
       // A probe that reads two pages, so the failing page 1 is inside it.
       ...(probe ? { maxPages: 2 } : {}),
+=======
+      ...(probe ? { maxPages: 1 } : {}),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       fetchText: async () => {
         calls++;
         if (calls === 1) return fullPage(['630365', '631112']);
@@ -248,8 +264,11 @@ try {
   const partial = await captureWarnings(async () => ({ jobs: await db.fetch({ name: 'Deutsche Bahn', api: 'https://db.jobs/service/search/de-de/5441588' }, laterFailure(false)) }));
   if (partial.jobs.length === 2 && partial.warnings.length === 1 && partial.warnings[0].includes('page 1 failed') && !partial.warnings[0].includes('raise max_pages')) pass('deutschebahn.fetch() keeps partials and warns when a later page fails');
   else fail(`deutschebahn.fetch() later-page failure wrong: ${JSON.stringify({ jobs: partial.jobs.length, warnings: partial.warnings })}`);
+<<<<<<< HEAD
   if (partial.jobs.truncated?.reason === 'fetch-error' && partial.jobs.truncated.fetched === 2) pass('deutschebahn.fetch() marks the board partial when a later page fails');
   else fail(`deutschebahn.fetch() later-page failure: truncated = ${JSON.stringify(partial.jobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let probeError = null;
   try {
     await db.fetch({ name: 'Deutsche Bahn', api: 'https://db.jobs/service/search/de-de/5441588' }, laterFailure(true));

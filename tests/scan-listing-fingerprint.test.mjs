@@ -4,8 +4,12 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail } from './helpers.mjs';
 import { computeListingFingerprint } from '../listing-fingerprint.mjs';
+<<<<<<< HEAD
 import { parseScanHistoryLine } from '../lib/scan-history-columns.mjs';
 import { isOfferSeen, loadDedupSnapshot, markOfferSeen, formatScanHistoryRow, collectSeenUrls, retainVerifiedListingIdentities, migrateOfferToUrl, refreshListingKey, seenJobKey } from '../scan.mjs';
+=======
+import { isOfferSeen, loadDedupSnapshot, markOfferSeen, formatScanHistoryRow, collectSeenUrls, retainVerifiedListingIdentities, migrateOfferToUrl, refreshListingKey } from '../scan.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nscan.mjs — listing fingerprint participates in scan dedup');
 
@@ -21,6 +25,7 @@ const alias = {
   ...first,
   url: 'https://job-boards.greenhouse.io/acme/jobs/4012345?gh_src=career-site',
 };
+<<<<<<< HEAD
 // Same ATS identity, different posting. Used where a check must prove that a
 // rejection did not lend its listing key to another job. The Greenhouse alias
 // above is the same job, so the URL key already covers it.
@@ -28,6 +33,8 @@ const identityOnly = {
   ...first,
   url: 'https://jobs.example.test/same-identity',
 };
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const expectedKey = computeListingFingerprint({ strong: identity }).listing_key;
 
 try {
@@ -41,8 +48,13 @@ try {
 
   if (rows.length === 1) pass('two URLs for one ATS posting produce one accepted row in a scan');
   else fail(`two URL aliases produced ${rows.length} rows (expected 1)`);
+<<<<<<< HEAD
   if (parseScanHistoryLine(rows[0] || '').listing_key === expectedKey) pass('the accepted scan-history row persists the strong listing_key');
   else fail(`scan-history listing_key was ${JSON.stringify(parseScanHistoryLine(rows[0] || '').listing_key)}`);
+=======
+  if (rows[0]?.split('\t').at(-1) === expectedKey) pass('the accepted scan-history row persists the strong listing_key');
+  else fail(`scan-history listing_key was ${JSON.stringify(rows[0]?.split('\t').at(-1))}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const root = mkdtempSync(join(tmpdir(), 'co-listing-fingerprint-'));
   try {
@@ -100,8 +112,13 @@ try {
     const blocked = collectSeenUrls({
       scanHistoryText: `url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\tfingerprint\tposted_at\ttrust_score\ttrust_flags\tnormalized_company\trequisition_id\tlanguage\tlisting_key\n${acceptedUrl}\t2026-10-03\tgreenhouse\tStaff Engineer\tAcme\tskipped_blocked_host\tRemote\t\t\t\t\tacme\t\t\t${expectedKey}\n`,
     }, {}, { extraTokensFor: (_url, _portal, key) => key ? `listing:${key}` : null });
+<<<<<<< HEAD
     if (blocked.seen.has(seenJobKey(acceptedUrl)) && !blocked.seen.has(`listing:${expectedKey}`)
         && !isOfferSeen(identityOnly, blocked.seen, blocked.identityPromotableUrls)) {
+=======
+    if (blocked.seen.has(acceptedUrl) && !blocked.seen.has(`listing:${expectedKey}`)
+        && !isOfferSeen(alias, blocked.seen, blocked.identityPromotableUrls)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       pass('URL-specific history failures do not promote listing identity to aliases');
   } else fail('a URL-specific history failure promoted its listing identity');
 
@@ -121,7 +138,11 @@ try {
         pass(`${status} history ${pinsOwnUrl ? 'pins' : 'does not pin'} its own URL`);
       } else fail(`${status} history ${pinsOwnUrl ? 'released' : 'pinned'} its own URL`);
       if (!rejected.seen.has(`listing:${expectedKey}`)
+<<<<<<< HEAD
           && !isOfferSeen(identityOnly, rejected.seen, rejected.identityPromotableUrls)) {
+=======
+          && !isOfferSeen(alias, rejected.seen, rejected.identityPromotableUrls)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         pass(`${status} history leaves a live identity alias eligible`);
       } else fail(`${status} history suppressed a different URL through rejected listing identity`);
     }
@@ -131,7 +152,11 @@ try {
     // a following URL free to be retained after it verifies successfully.
     const verifySeen = new Set();
     markOfferSeen(first, verifySeen, { includeIdentity: false });
+<<<<<<< HEAD
     if (!isOfferSeen(identityOnly, verifySeen)) {
+=======
+    if (!isOfferSeen(alias, verifySeen)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const live = retainVerifiedListingIdentities([alias], verifySeen);
       if (live.length === 1 && verifySeen.has(`listing:${expectedKey}`)) {
         pass('verification retains identity only after a live alias is accepted');

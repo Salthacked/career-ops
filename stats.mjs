@@ -22,6 +22,7 @@ import { validateFlags } from './lib/cli-flags.mjs';
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { localToday } from './lib/local-today.mjs';
@@ -52,34 +53,53 @@ const ACTIVE_STATUSES = new Set(['Applied', 'Responded', 'Assessment', 'Intervie
 =======
 import { fileURLToPath, pathToFileURL } from 'url';
 import * as yaml from 'js-yaml';
+=======
+import { fileURLToPath } from 'url';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { localToday } from './lib/local-today.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 import { normalizeStatus, analyzeFromContent } from './followup-cadence.mjs';
+import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { parseStatusLogStages, recoverFunnelStages } from './funnel-stages.mjs';
+export { parseStatusLogStages } from './funnel-stages.mjs';
+import { parseScanHistoryLine } from './lib/scan-history-columns.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const APPS_FILE = join(ROOT, 'data', 'applications.md');
-const SCAN_HISTORY_FILE = join(ROOT, 'data', 'scan-history.tsv');
-const FOLLOWUPS_FILE = join(ROOT, 'data', 'follow-ups.md');
-const SCAN_RUNS_FILE = join(ROOT, 'data', 'scan-runs.tsv');
-const PORTALS_FILE = join(ROOT, 'portals.yml');
-const PORTAL_HEALTH_FILE = join(ROOT, 'data', 'portal-health.tsv');
+const DATA_ROOT = getCareerOpsRoot();
+const APPS_FILE = resolveTrackerPath(DATA_ROOT);
+const SCAN_HISTORY_FILE = join(DATA_ROOT, 'data', 'scan-history.tsv');
+const FOLLOWUPS_FILE = join(DATA_ROOT, 'data', 'follow-ups.md');
+const SCAN_RUNS_FILE = join(DATA_ROOT, 'data', 'scan-runs.tsv');
+const PORTALS_FILE = join(DATA_ROOT, 'portals.yml');
+const PORTAL_HEALTH_FILE = join(DATA_ROOT, 'data', 'portal-health.tsv');
 
-const CANONICAL_STATUSES = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
+const CANONICAL_STATUSES = ['Evaluated', 'Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
 
-// In-flight applications. Deliberately NARROWER than the dashboard's
-// ActiveApps (which also counts Evaluated): an evaluated-but-never-sent row is
-// a candidate, not an application in flight. Hired is a terminal success, not
+// In-flight applications, shared with the web Analytics and Go dashboard
+// ActiveApps: an evaluated-but-never-sent row is a candidate, not an
+// application in flight. Hired is a terminal success, not
 // in flight, so it is intentionally excluded here (but see PURSUED/funnel).
+<<<<<<< HEAD
 const ACTIVE_STATUSES = new Set(['Applied', 'Responded', 'Interview', 'Offer']);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const ACTIVE_STATUSES = new Set(['Applied', 'Responded', 'Assessment', 'Interview', 'Offer']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Rows that count toward avgScoreApplied — jobs the user actually pursued.
 // Plain avgScore mixes in SKIP/Discarded and understates real fit. Hired is
 // the fullest pursuit of all, so it belongs here.
 <<<<<<< HEAD
+<<<<<<< HEAD
 const PURSUED_STATUSES = new Set(['Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Hired', 'Rejected']);
 =======
 const PURSUED_STATUSES = new Set(['Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected']);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const PURSUED_STATUSES = new Set(['Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Hired', 'Rejected']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const pct = (part, total) => (total > 0 ? round1((part / total) * 100) : 0);
@@ -177,10 +197,14 @@ export function computeColdAppNums(trackerContent, followupsContent) {
  * Cumulative funnel: everX = "reached stage X or beyond, ever". The math
  * mirrors the dashboard's ComputeProgressMetrics (career.go): Rejected counts
 <<<<<<< HEAD
+<<<<<<< HEAD
  * into everApplied and everResponded (a rejection is a reply), Hired counts into every
 =======
  * into everApplied (a rejection proves a submission), Hired counts into every
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * into everApplied and everResponded (a rejection is a reply), Hired counts into every
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * stage through everOffer (a landed job proves the offer and everything before
  * it), and each later stage sums itself plus everything beyond it. Rates are
  * relative to everApplied.
@@ -199,12 +223,17 @@ export function computeColdAppNums(trackerContent, followupsContent) {
 export function computeFunnel(byStatus) {
   const n = (k) => byStatus[k] || 0;
 <<<<<<< HEAD
+<<<<<<< HEAD
   const everApplied = n('Applied') + n('Responded') + n('Assessment') + n('Interview') + n('Offer') + n('Hired') + n('Rejected');
   const everResponded = n('Responded') + n('Assessment') + n('Interview') + n('Offer') + n('Hired') + n('Rejected');
 =======
   const everApplied = n('Applied') + n('Responded') + n('Interview') + n('Offer') + n('Hired') + n('Rejected');
   const everResponded = n('Responded') + n('Interview') + n('Offer') + n('Hired');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const everApplied = n('Applied') + n('Responded') + n('Assessment') + n('Interview') + n('Offer') + n('Hired') + n('Rejected');
+  const everResponded = n('Responded') + n('Assessment') + n('Interview') + n('Offer') + n('Hired') + n('Rejected');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const everInterview = n('Interview') + n('Offer') + n('Hired');
   const everOffer = n('Offer') + n('Hired');
   return {
@@ -326,7 +355,11 @@ export function scanCompanyNames(content) {
   const names = new Set();
   for (const line of String(content ?? '').replace(/\r/g, '').split('\n')) {
     const row = parseScanHistoryLine(line);
+<<<<<<< HEAD
     if (!/^https?:\/\//.test(row.url) || FILTER_REJECTED_STATUSES.has(row.status.trim())) continue;
+=======
+    if (!/^https?:\/\//.test(row.url)) continue;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const company = row.company.trim();
     if (company) names.add(company.toLowerCase());
   }
@@ -386,6 +419,7 @@ export function computePortalStats(portalsYmlContent, scanStats, producingCompan
       const parts = line.split('\t');
       if (parts.length >= 3) {
 <<<<<<< HEAD
+<<<<<<< HEAD
         healthRecords.push({ ts: Date.parse(parts[0]), company: parts[1], status: parts[2] });
       }
     }
@@ -399,9 +433,14 @@ export function computePortalStats(portalsYmlContent, scanStats, producingCompan
       if (r.status === 'reachable' || r.status === 'empty' || r.status === 'partial') {
 =======
         healthRecords.push({ company: parts[1], status: parts[2] });
+=======
+        healthRecords.push({ ts: Date.parse(parts[0]), company: parts[1], status: parts[2] });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
     }
     const streaks = new Map();
+    const lastProbed = new Map();
+    let newestProbe = 0;
     for (const r of healthRecords) {
       // Mirrors scan.mjs computeConsecutiveFailures: healthy statuses reset,
       // every other status (slug_gone/network/auth/server/unknown) counts.
@@ -412,10 +451,14 @@ export function computePortalStats(portalsYmlContent, scanStats, producingCompan
         streaks.set(r.company, (streaks.get(r.company) || 0) + 1);
       }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (Number.isFinite(r.ts)) {
         if (r.ts > (lastProbed.get(r.company) || 0)) lastProbed.set(r.company, r.ts);
         if (r.ts > newestProbe) newestProbe = r.ts;
       }
+<<<<<<< HEAD
     }
     // A failure streak is evidence of a dead portal only while the entry is
     // still being PROBED. An entry that stops resolving to a provider writes
@@ -438,13 +481,36 @@ export function computePortalStats(portalsYmlContent, scanStats, producingCompan
       if (newestProbe && seen && newestProbe - seen > staleMs) continue;
       persistentlyDead++;
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
+    // A failure streak is evidence of a dead portal only while the entry is
+    // still being PROBED. An entry that stops resolving to a provider writes
+    // no further health rows — scan.mjs skips it at resolveEntries(), before
+    // the fetch loop that records health — so its final streak would stand as
+    // a permanent 🚨 that no fix can clear. That is how switching a broken
+    // board to scan_method: websearch (the documented remedy) leaves the
+    // warning lit forever, and a warning that cannot clear trains the reader
+    // to ignore the whole line.
+    //
+    // Staleness is measured against the newest row in this file rather than
+    // the wall clock, so a checkout whose scanner has been idle for months
+    // still reports its last known state instead of silently going green.
+    const staleMs = (cfg.portal_health_stale_days || 14) * 86400000;
     const threshold = cfg.portal_health_threshold || 3;
     for (const [company, streak] of streaks.entries()) {
+<<<<<<< HEAD
       if (streak >= threshold && configuredNames.has(String(company).toLowerCase())) {
         persistentlyDead++;
       }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      if (streak < threshold) continue;
+      if (!configuredNames.has(String(company).toLowerCase())) continue;
+      const seen = lastProbed.get(company);
+      if (newestProbe && seen && newestProbe - seen > staleMs) continue;
+      persistentlyDead++;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
 
@@ -476,16 +542,27 @@ export function computePortalRecommendations(portalsContent, scanContent, health
   const produced = new Set(scanCompanyNames(scanContent));
   const lastMatch = new Map();
   for (const line of String(scanContent ?? '').split('\n')) {
+<<<<<<< HEAD
     const { url, first_seen: seen, company, status } = parseScanHistoryLine(line.trimEnd());
     if (!/^https?:\/\//.test(url) || !validDate(seen) || !company || FILTER_REJECTED_STATUSES.has(status.trim())) continue;
     const key = company.trim().toLowerCase();
     if (!lastMatch.has(key) || seen > lastMatch.get(key)) lastMatch.set(key, seen);
+=======
+    const c = line.trimEnd().split('\t');
+    if (!/^https?:\/\//.test(c[0]) || !validDate(c[1]) || !c[4]) continue;
+    const key = c[4].trim().toLowerCase();
+    if (!lastMatch.has(key) || c[1] > lastMatch.get(key)) lastMatch.set(key, c[1]);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   const health = new Map();
   const healthRows = [];
   for (const line of String(healthContent ?? '').split('\n')) {
     const [date, company, status] = line.trimEnd().split('\t');
+<<<<<<< HEAD
     if (!validDate(date) || !company || !['reachable', 'empty', 'slug_gone', 'network', 'auth', 'server', 'unknown', 'rate_limit', 'rate_limited', 'unverified_zero', 'partial'].includes(status)) continue;
+=======
+    if (!validDate(date) || !company || !['reachable', 'empty', 'slug_gone', 'network', 'auth', 'server', 'unknown'].includes(status)) continue;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     healthRows.push({ date, company, status });
   }
   healthRows.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
@@ -495,8 +572,12 @@ export function computePortalRecommendations(portalsContent, scanContent, health
     h.firstObserved = date < h.firstObserved ? date : h.firstObserved;
     h.lastObserved = date;
     h.status = status;
+<<<<<<< HEAD
     // `partial` resets like reachable: the board answered (scan.mjs agrees).
     h.streak = status === 'reachable' || status === 'empty' || status === 'partial' ? 0 : h.streak + 1;
+=======
+    h.streak = status === 'reachable' || status === 'empty' ? 0 : h.streak + 1;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     health.set(key, h);
   }
   const buckets = { neverProduced: [], rotted: [], healthyButQuiet: [] };
@@ -513,6 +594,7 @@ export function computePortalRecommendations(portalsContent, scanContent, health
     const lastProduced = lastMatch.get(key) || null;
     const row = { company: company.name, ...h, lastProduced };
     if (produced.has(key) && h.streak >= threshold) {
+<<<<<<< HEAD
       // A 429 does not mean the slug changed. Slug guidance stays for the
       // other failures, where the board itself may have moved.
       // verify-portals.mjs writes `rate_limit`, scan.mjs writes `rate_limited`.
@@ -520,6 +602,9 @@ export function computePortalRecommendations(portalsContent, scanContent, health
         ? 'Retry later or reduce request frequency before considering removal; a rate limit does not prove the slug is wrong.'
         : 'Verify reachability and find the current ATS slug before considering removal; failures do not prove closure.';
       buckets.rotted.push({ ...row, recommendation });
+=======
+      buckets.rotted.push({ ...row, recommendation: 'Verify reachability and find the current ATS slug before considering removal; failures do not prove closure.' });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } else if (!produced.has(key) && Date.parse(h.firstObserved) <= cutoff) {
       buckets.neverProduced.push({ ...row, recommendation: 'Review title_filter and company-name matching before considering removal; no recorded matches does not prove a dead board.' });
     } else if (produced.has(key) && lastProduced && Date.parse(lastProduced) <= cutoff && h.streak === 0) {
@@ -657,6 +742,9 @@ export function computeRunStats(content) {
     });
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Distinguish "no runs recorded" from "every run was excluded as drifted". Returning null for
   // the second case hides the reason: the caller would report an absent scan section on a file
   // that is full of rows the header can no longer describe.
@@ -665,9 +753,12 @@ export function computeRunStats(content) {
       ? { totalRuns: 0, driftedRows, failedRuns: 0, lastRunDate: null, avgFoundPerRun: 0, avgNewPerRun: 0, filterRemovalPct: 0 }
       : null;
   }
+<<<<<<< HEAD
 =======
   if (rows.length === 0) return null;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Inclusion by 'completed', not exclusion by known failure names: any
   // status a future scan.mjs writes is excluded from trend averages until
   // this aggregator learns what it means. Rows from pre-status files default
@@ -706,10 +797,15 @@ export function computeAllStats({
   portalsFile = PORTALS_FILE,
   portalHealthFile = PORTAL_HEALTH_FILE,
 <<<<<<< HEAD
+<<<<<<< HEAD
   statusLogFile = join(dirname(appsFile), 'status-log.tsv'),
   prune = false,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  statusLogFile = join(dirname(appsFile), 'status-log.tsv'),
+  prune = false,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } = {}) {
   const read = (f) => (existsSync(f) ? readFileSync(f, 'utf-8') : null);
   const apps = read(appsFile);
@@ -719,9 +815,13 @@ export function computeAllStats({
   const runs = read(scanRunsFile);
   const portalHealth = read(portalHealthFile);
 <<<<<<< HEAD
+<<<<<<< HEAD
   const statusLog = read(statusLogFile);
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const statusLog = read(statusLogFile);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const trackerBase = apps ? computeTrackerStats(apps) : null;
   const scan = scanHist ? computeScanStats(scanHist) : null;
 
@@ -760,9 +860,13 @@ export function computeAllStats({
         scanRuns: !!runs,
         portalHealth: !!portalHealth,
 <<<<<<< HEAD
+<<<<<<< HEAD
         statusLog: !!statusLog,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+        statusLog: !!statusLog,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       },
     },
     tracker,
@@ -776,9 +880,13 @@ export function computeAllStats({
     scan,
     portals: portals ? computePortalStats(portals, scan, scanHist ? scanCompanyNames(scanHist) : [], portalHealth) : null,
 <<<<<<< HEAD
+<<<<<<< HEAD
     ...(prune ? { portalRecommendations: portals ? computePortalRecommendations(portals, scanHist, portalHealth) : null } : {}),
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    ...(prune ? { portalRecommendations: portals ? computePortalRecommendations(portals, scanHist, portalHealth) : null } : {}),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     followups: fups && apps ? computeFollowupStats(fups, trackerStatusByNum(apps)) : null,
     runs: runs ? computeRunStats(runs) : null,
   };
@@ -878,14 +986,19 @@ function printSummary(stats, { followupsEnabled = true } = {}) {
 // ── CLI flags + help ────────────────────────────────────────────────
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 const KNOWN_FLAGS = ['--summary', '--prune', '--help', '-h'];
 =======
 const KNOWN_FLAGS = ['--summary', '--help', '-h'];
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const KNOWN_FLAGS = ['--summary', '--prune', '--help', '-h'];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const USAGE = `Usage:
   node stats.mjs             # full JSON stats to stdout
   node stats.mjs --summary   # human-readable table
+<<<<<<< HEAD
 <<<<<<< HEAD
   node stats.mjs --prune     # include read-only portal recommendations (also with --summary)
   node stats.mjs --help|-h   # print this usage block and exit`;
@@ -899,11 +1012,15 @@ if (isMainModule(import.meta.url)) {
   if (args.includes('--summary')) printSummary(stats, { followupsEnabled: loadFollowupsEnabled() });
   else console.log(JSON.stringify(stats, null, 2));
 =======
+=======
+  node stats.mjs --prune     # include read-only portal recommendations (also with --summary)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   node stats.mjs --help|-h   # print this usage block and exit`;
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
 
+<<<<<<< HEAD
   if (args.includes('--help') || args.includes('-h')) {
     console.log(USAGE);
   } else {
@@ -912,4 +1029,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     else console.log(JSON.stringify(stats, null, 2));
   }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  validateFlags(args, KNOWN_FLAGS, USAGE);
+
+  const stats = computeAllStats({ prune: args.includes('--prune') });
+  if (args.includes('--summary')) printSummary(stats);
+  else console.log(JSON.stringify(stats, null, 2));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

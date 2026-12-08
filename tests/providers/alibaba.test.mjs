@@ -2,10 +2,14 @@
 // (talent.alibaba.com public JSON API). Added with the provider in the same
 // PR; follows the discovered-test layout from #1440.
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
 =======
 import { pass, fail, ROOT } from '../helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -203,11 +207,16 @@ try {
     content: { totalCount: 500, datas: Array.from({ length: 100 }, (_, i) => mkJob(5000 + i, `岗位E${i}`)) },
   }));
 <<<<<<< HEAD
+<<<<<<< HEAD
   const { result: cappedJobs, errors: cappedErrors } = await captureConsoleErrors(() =>
     alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx));
 =======
   await alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const { errors: cappedErrors } = await captureConsoleErrors(() =>
+    alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (capped.calls.length === 1) {
     pass('alibaba.fetch() honors entry.max_pages');
   } else {
@@ -215,11 +224,15 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (cappedErrors.some((line) => String(line).includes('truncated at 100 of 500 postings'))) {
     pass('alibaba.fetch() warns when max_pages truncates the board instead of stopping silently');
   } else {
     fail(`alibaba.fetch() truncation warnings = ${JSON.stringify(cappedErrors)}`);
   }
+<<<<<<< HEAD
   // The warned cut is also marked, so scan.mjs logs the board partial, not reachable.
   if (cappedJobs.truncated?.reason === 'page-cap' && cappedJobs.truncated.fetched === 100) {
     pass('alibaba.fetch() marks the board page-cap when max_pages truncates it');
@@ -257,17 +270,25 @@ try {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const probe = mkCtx(() => ({
     success: true,
     content: { totalCount: 500, datas: Array.from({ length: 100 }, (_, i) => mkJob(6000 + i, `岗位F${i}`)) },
   }));
   probe.ctx.maxPages = 1;
 <<<<<<< HEAD
+<<<<<<< HEAD
   const { result: probeJobs, errors: probeErrors } = await captureConsoleErrors(() =>
     alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL }, probe.ctx));
 =======
   const probeJobs = await alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL }, probe.ctx);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const { result: probeJobs, errors: probeErrors } = await captureConsoleErrors(() =>
+    alibaba.fetch({ name: '阿里巴巴', careers_url: ALI_URL }, probe.ctx));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (probe.calls.length === 1 && probe.calls[0].key === '' && probeJobs.length === 100) {
     pass('alibaba.fetch() honors the ctx.maxPages probe hint and defaults to a whole-board (empty keyword) query');
   } else {
@@ -275,13 +296,19 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (probeErrors.length === 0) {
     pass('alibaba.fetch() stays quiet when the ctx.maxPages probe, not max_pages, stops pagination');
   } else {
     fail(`alibaba.fetch() ctx.maxPages=1 warned: ${JSON.stringify(probeErrors)}`);
   }
+<<<<<<< HEAD
   if (probeJobs.truncated === undefined) pass('alibaba.fetch() leaves the ctx.maxPages probe unmarked');
   else fail(`alibaba.fetch() probe was marked: ${JSON.stringify(probeJobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // A board whose reported total never runs out still stops at the
   // DEFAULT_MAX_PAGES runaway guard, and says so.
@@ -301,8 +328,11 @@ try {
     fail(`alibaba.fetch() default cap: ${endless.calls.length} requests, ${endlessJobs.length} jobs, warnings ${JSON.stringify(endlessErrors)}`);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const blip = mkCtx(({ key }) => {
     if (key === '大模型') throw new Error('HTTP 503');
     return { success: true, content: { totalCount: 1, datas: [mkJob(7, '幸存岗位')] } };

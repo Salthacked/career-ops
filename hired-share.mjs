@@ -31,6 +31,7 @@ import { dirname, join } from 'path';
 import { execFileSync } from 'child_process';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { parseTrackerRow, resolveColumns, isSeparatorRow, isHeaderRow, parseMarkdownLinks, extractTrackerReportNumbers } from './tracker-parse.mjs';
 import { resolveTrackerPath, resolveWorkspaceRoot, writeFileAtomic, acquireTrackerLock, loadCanonicalStates, resolveCanonicalStateId } from './tracker-utils.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
@@ -48,6 +49,11 @@ function canonicalStates() {
   statesCache = loadCanonicalStates(join(CODEBASE_ROOT, 'templates', 'states.yml'));
   return statesCache;
 }
+=======
+import { parseTrackerRow, resolveColumns, isSeparatorRow, isHeaderRow } from './tracker-parse.mjs';
+import { resolveTrackerPath, resolveWorkspaceRoot, writeFileAtomic, acquireTrackerLock } from './tracker-utils.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const REPO_URL = 'https://github.com/career-ops-hq/career-ops';
 const TEMPLATE = 'i-got-hired.yml';
@@ -132,6 +138,7 @@ function saveState(root, s) {
   writeFileAtomic(p, JSON.stringify(s, null, 2) + '\n');
 }
 
+<<<<<<< HEAD
 /**
  * A report id in its canonical, unpadded form.
  *
@@ -183,20 +190,28 @@ function stateKeyFor(state, report) {
   return id in byReport ? id : matches[0];
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 async function recordDecision(root, report, status) {
   mkdirSync(join(root, 'data'), { recursive: true });
   const lock = await acquireTrackerLock(`${statePath(root)}.lock`, { tracker: statePath(root) });
   try {
     const state = loadState(root);
+<<<<<<< HEAD
     const key = stateKeyFor(state, report);
     if (status === 'drafted' && state.byReport[key]?.status === 'never') return;
     state.byReport[key] = { status, askedAt: new Date().toISOString() };
+=======
+    if (status === 'drafted' && state.byReport[report]?.status === 'never') return;
+    state.byReport[report] = { status, askedAt: new Date().toISOString() };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     saveState(root, state);
   } finally {
     lock.release();
   }
 }
 
+<<<<<<< HEAD
 /**
  * True for a target that points at this install rather than at the web.
  *
@@ -247,6 +262,8 @@ function reportNumberFromReportCell(cell) {
   return match ? Number(match[1]) : null;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** All tracker rows whose canonical state is Hired, as {report, role, company, location, date}. */
 export function hiredRows(trackerText) {
   const lines = trackerText.split('\n');
@@ -255,6 +272,7 @@ export function hiredRows(trackerText) {
   for (const line of lines) {
     if (!line.startsWith('|') || isSeparatorRow(line) || isHeaderRow(line)) continue;
     const row = parseTrackerRow(line, colmap);
+<<<<<<< HEAD
     // Exact canonical state, never a substring: `/hired/i` used to count any
     // future state containing "hired" (NotHired, PreHired) as a landed job.
     // resolveCanonicalStateId returns the canonical ID ("hired"), case-folded.
@@ -266,6 +284,13 @@ export function hiredRows(trackerText) {
     const loose = reportNumbers.length > 0 ? null : reportNumberFromReportCell(row.report ?? '');
     out.push({
       report: reportNumbers.length > 0 ? String(reportNumbers[0]) : (loose != null ? String(loose) : ''),
+=======
+    if (!row || !/hired/i.test(row.status ?? '')) continue;
+    // The Report cell is a markdown link ("[12](reports/12.md)"): the report
+    // number is its FIRST run of digits, never a digit-strip of the whole cell.
+    out.push({
+      report: (String(row.report ?? '').match(/\d+/) || [''])[0],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       role: row.role ?? '',
       company: row.company ?? '',
       location: row.location ?? '',
@@ -284,11 +309,18 @@ export function hiredRows(trackerText) {
  */
 export function weeksFromScanHistory(scanHistoryText, endIso) {
   if (!scanHistoryText || !endIso) return null;
+<<<<<<< HEAD
   // first_seen is the second column (url first), so read it by name: a match
   // anchored at the start of the line found no date in any real file.
   let earliest = null;
   for (const { first_seen: seen } of parsedScanHistory(scanHistoryText)) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(seen) && (!earliest || seen < earliest)) earliest = seen;
+=======
+  let earliest = null;
+  for (const line of scanHistoryText.split('\n')) {
+    const m = line.match(/^(\d{4}-\d{2}-\d{2})\t/);
+    if (m && (!earliest || m[1] < earliest)) earliest = m[1];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   if (!earliest) return null;
   const ms = new Date(`${endIso}T12:00:00Z`) - new Date(`${earliest}T12:00:00Z`);
@@ -318,6 +350,7 @@ export function buildIssueUrl({ role, companyType, story, feature, timeToHire, a
   return `${REPO_URL}/issues/new?${q.toString()}`;
 }
 
+<<<<<<< HEAD
 /**
  * How long the OS opener may take before it is killed.
  *
@@ -365,6 +398,12 @@ export function openInBrowser(url, exec = execFileSync) {
     exec(cmd, args, { stdio: 'ignore', timeout: OPENER_TIMEOUT_MS, windowsHide: true });
     return true;
   } catch { return false; }
+=======
+function openInBrowser(url) {
+  const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
+  const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+  try { execFileSync(cmd, args, { stdio: 'ignore' }); return true; } catch { return false; }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 async function main() {
@@ -372,6 +411,7 @@ async function main() {
   if (args.includes('--help') || args.includes('-h')) { console.log(USAGE); return; }
   const bad = validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
   if (bad) { process.exitCode = 1; return; }
+<<<<<<< HEAD
   // `--root ""` (a shell variable that expanded to nothing) passes
   // requireOperand, which refuses only `--root=` and a swallowed flag. Read as
   // absent, it read the configured data root's tracker, and `--mark` wrote
@@ -386,6 +426,8 @@ async function main() {
       return;
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Default to the configured data root (CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR /
   // .career-ops-data marker), not process.cwd(): with the user layer outside the
@@ -401,7 +443,11 @@ async function main() {
     // which said "later" long enough ago that ONE gentle re-mention is fair.
     const now = Date.now();
     const rows = hires.map((h) => {
+<<<<<<< HEAD
       const s = state.byReport[stateKeyFor(state, h.report)];
+=======
+      const s = state.byReport[h.report];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const staleLater = s?.status === 'later' && s.askedAt && (now - new Date(s.askedAt)) > 30 * 86400e3;
       return { ...h, asked: Boolean(s), status: s?.status ?? 'never-asked', mentionable: !s || staleLater };
     });
@@ -411,6 +457,7 @@ async function main() {
 
   const report = flagValue(args, '--report');
   if (!report) { console.error(`--report is required (or use --status).\n\n${USAGE}`); process.exitCode = 1; return; }
+<<<<<<< HEAD
   // A report id is a number: `--report 1x2` is a typo, not report 12.
   const reportId = normalizeReportId(report);
   if (reportId == null) {
@@ -420,6 +467,11 @@ async function main() {
   const hire = hires.find((h) => h.report === reportId);
   if (!hire) {
     console.error(`No tracker row with state Hired and report #${reportId}. Record the outcome first: node outcome.mjs ${reportId} hired`);
+=======
+  const hire = hires.find((h) => h.report === String(report).replace(/[^\d]/g, ''));
+  if (!hire) {
+    console.error(`No tracker row with state Hired and report #${report}. Record the outcome first: node outcome.mjs ${report} hired`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     process.exitCode = 1; return;
   }
 

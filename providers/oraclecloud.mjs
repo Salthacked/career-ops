@@ -59,12 +59,16 @@
 
 import { decodeEntities } from './_html-entities.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry, sleep } from './_http.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { isWorkModelOnly } from './greenhouse.mjs';
 =======
 import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry } from './_http.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry, sleep } from './_http.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // `oraclecloud(?:[1-9][0-9]?)?` = oraclecloud.com plus oraclecloud1.com …
 // oraclecloud99.com. No leading zero, at most two digits — a bounded family,
@@ -84,8 +88,12 @@ const INTER_PAGE_DELAY_MS = 250;  // WAF-aware spacing between same-host pages
 =======
 const MAX_PAGES = 25;             // safety cap (~5000 jobs); hard ceiling like workday
 const RETRY_POLICY = { retries: 3 };
+<<<<<<< HEAD
 const INTER_PAGE_DELAY_MS = 150;  // WAF-aware spacing between same-host pages
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const INTER_PAGE_DELAY_MS = 250;  // WAF-aware spacing between same-host pages
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // facetsList is a fixed constant on the finder; %3B is the encoded ';' separator.
 const FACETS_LIST = 'LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS';
@@ -155,6 +163,7 @@ function toEpochMs(value) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 function sleep(ms, ctx) {
   if (typeof ctx?.sleep === 'function') return ctx.sleep(ms);
@@ -162,6 +171,8 @@ function sleep(ms, ctx) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Resolve ORC coordinates from a portal entry. `entry.api` takes precedence
  * over `entry.careers_url` (mirrors greenhouse/ashby/smartrecruiters) so a
@@ -491,6 +502,9 @@ export default {
       // Stop conditions. NOTE: `hasMore` is unreliable on some tenants (e.g.
       // JPMC returns hasMore:false on EVERY page even with 7000+ jobs), so it's
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // NOT used to stop — trusting it caps the scan at one page.
       //
       // An empty page is always the end. A SHORT page is not: ORC serves fewer
@@ -501,6 +515,7 @@ export default {
       // than the number requested … even if not at the end of the collection"
       // (Google AIP-158). So a short page only ends the walk when the tenant
       // reports no total to check it against.
+<<<<<<< HEAD
       if (listLen === 0) { capped = false; break; }
       if (total !== null) {
         if (offset + PAGE_SIZE >= total) { capped = false; break; }
@@ -529,6 +544,12 @@ export default {
       if (listLen === 0 || listLen < PAGE_SIZE) break;
       if (total !== null && offset + PAGE_SIZE >= total) break;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      if (listLen === 0) break;
+      if (total !== null) {
+        if (offset + PAGE_SIZE >= total) break;
+      } else if (listLen < PAGE_SIZE) break;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
     return all;
   },

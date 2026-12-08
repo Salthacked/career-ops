@@ -1,12 +1,16 @@
 // tests/merge-tracker-url-dedup.test.mjs — URL-keyed deterministic dedup.
 //
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Drives the REAL merge-tracker.mjs CLI end-to-end against a temp tracker via
 // the CAREER_OPS_TRACKER / CAREER_OPS_ADDITIONS env hooks — the merge path is
 // where the bug lived, so asserting on the resulting tracker rows is what
 // actually proves the fix. normalizeUrl's own unit cases live in
 // tests/url-key.test.mjs.
 import { pass, fail, isolatedBatchStatePath } from './helpers.mjs';
+<<<<<<< HEAD
 =======
 // Unit-tests normalizeUrl (pure), then drives the REAL merge-tracker.mjs CLI
 // end-to-end against a temp tracker via the CAREER_OPS_TRACKER /
@@ -14,6 +18,8 @@ import { pass, fail, isolatedBatchStatePath } from './helpers.mjs';
 // asserting on the resulting tracker rows is what actually proves the fix.
 import { pass, fail } from './helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import assert from 'node:assert';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -21,17 +27,24 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 <<<<<<< HEAD
+<<<<<<< HEAD
 // The written cell is a markdown link since #3516; the KEY is its href, so the
 // assertions below read the href and check the rendering separately.
 import { extractCellUrl, extractReqNumber } from '../tracker-parse.mjs';
 =======
 import { normalizeUrl } from '../url-key.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// The written cell is a markdown link since #3516; the KEY is its href, so the
+// assertions below read the href and check the rendering separately.
+import { extractCellUrl } from '../tracker-parse.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MERGE = join(HERE, '..', 'merge-tracker.mjs');
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 // ───────────────────────── normalizeUrl (unit) ─────────────────────────
@@ -67,6 +80,8 @@ ok('anything that is not an http(s) posting yields NO key', () => {
 });
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ───────────────────────── merge-tracker (integration) ─────────────────────────
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | URL |';
 const SEP = '|---|---|---|---|---|---|---|---|---|---|';
@@ -90,12 +105,20 @@ function addTsv(env, name, cols) {
 }
 function runMerge(env, args = []) {
 <<<<<<< HEAD
+<<<<<<< HEAD
   // Pin the data root and the batch state to the fixture and drop every other
   // CAREER_OPS_* override, the way merge-tracker-cli-roots.test.mjs does.
   // Spreading process.env alone let CAREER_OPS_ROOT, CAREER_OPS_DATA_DIR,
   // CAREER_OPS_BATCH_STATE and CAREER_OPS_CODE_ROOT through from whoever ran the
   // suite, so a developer's real batch-state could decide whether a fixture row
   // merged. Unset, the batch state is the checkout's, which has the same effect.
+=======
+  // Pin the data root to the fixture and drop every other CAREER_OPS_* override,
+  // the way merge-tracker-cli-roots.test.mjs does. Spreading process.env alone
+  // let CAREER_OPS_ROOT, CAREER_OPS_DATA_DIR, CAREER_OPS_BATCH_STATE and
+  // CAREER_OPS_CODE_ROOT through from whoever ran the suite, so a developer's
+  // real batch-state could decide whether a fixture row merged.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const childEnv = {
     ...process.env,
     CAREER_OPS_ROOT: env.base,
@@ -104,6 +127,7 @@ function runMerge(env, args = []) {
     CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(env.addDir),
   };
   delete childEnv.CAREER_OPS_DATA_DIR;
+<<<<<<< HEAD
   delete childEnv.CAREER_OPS_CODE_ROOT;
   return execFileSync('node', [MERGE, '--allow-headerless', ...args], { encoding: 'utf-8', env: childEnv });
 =======
@@ -112,6 +136,11 @@ function runMerge(env, args = []) {
     env: { ...process.env, CAREER_OPS_TRACKER: env.tracker, CAREER_OPS_ADDITIONS: env.addDir },
   });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  delete childEnv.CAREER_OPS_BATCH_STATE;
+  delete childEnv.CAREER_OPS_CODE_ROOT;
+  return execFileSync('node', [MERGE, ...args], { encoding: 'utf-8', env: childEnv });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 function trackerRows(env) {
   // Exclude the markdown separator PRECISELY (not any `---`) so rows whose URL
@@ -129,12 +158,18 @@ function urlCell(row) {
   return cells[cells.length - 2] ?? '';
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** The posting URL the row keys on, whichever form the cell is written in. */
 function urlHref(row) {
   return extractCellUrl(urlCell(row));
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const cleanup = (env) => rmSync(env.base, { recursive: true, force: true });
 
 console.log('\nmerge-tracker — deterministic URL dedup');
@@ -163,14 +198,20 @@ ok('a NEW row is written WITH its URL (the key must exist to ever match)', () =>
     const rows = trackerRows(env);
     assert.equal(rows.length, 1);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.equal(urlHref(rows[0]), url, 'new row carries its posting URL');
     // ...and carries it as a labelled link (#3516) rather than a bare 141-char
     // URL. The label is derived, so it is asserted exactly: a hand-rolled one
     // could contain a pipe and shift every later column.
     assert.equal(urlCell(rows[0]), `[greenhouse](${url})`, 'new row renders the URL as a labelled markdown link');
+<<<<<<< HEAD
 =======
     assert.equal(urlCell(rows[0]), url, 'new row carries its posting URL');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     // …and the key is live immediately: a second TSV for a DIFFERENT posting at
     // the same company, with a fuzzy-matching title, must not collapse into it.
@@ -195,13 +236,19 @@ ok('THE REGRESSION: a 9-col re-eval UPDATES a URL-bearing row, never duplicates 
     assert.equal(rows.length, 1, `expected the row to be UPDATED, got ${rows.length} rows (duplicate)`);
     assert.ok(rows[0].includes('4.4/5'), 're-eval score written through');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // The row was written in the PRE-#3516 bare form and the addition carries
     // no url at all: the key must survive both the missing field and the cell's
     // change of form.
     assert.equal(urlHref(rows[0]), url, 'the row kept its key');
+<<<<<<< HEAD
 =======
     assert.equal(urlCell(rows[0]), url, 'the row kept its key');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally { cleanup(env); }
 });
 
@@ -238,10 +285,14 @@ ok('an update keeps the URL cell (key survives a re-eval)', () => {
     const rows = trackerRows(env);
     assert.equal(rows.length, 1);
 <<<<<<< HEAD
+<<<<<<< HEAD
     assert.equal(urlHref(rows[0]), url, 'update path did not blank the URL cell');
 =======
     assert.equal(urlCell(rows[0]), url, 'update path did not blank the URL cell');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    assert.equal(urlHref(rows[0]), url, 'update path did not blank the URL cell');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.ok(rows[0].includes('4.4/5'), 're-eval score written through');
   } finally { cleanup(env); }
 });
@@ -423,6 +474,9 @@ ok('--backfill-urls resolves a ROOT-relative reports/ link (the P0 regression)',
 });
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ─────────────── aggregator URLs are not requisition identities ───────────────
 //
 // The four cases below are one controlled contrast: same company, same role
@@ -503,6 +557,7 @@ ok('REGRESSION: two employer-board URLs are still proof of two distinct openings
   assert.equal(rows.length, 2, 'employer-controlled URLs still block the fuzzy tier');
 });
 
+<<<<<<< HEAD
 ok('one Workday posting with and without its /en-US/ locale stays ONE row', () => {
   const rows = mergeTwoWithUrls(
     'https://acme.wd5.myworkdayjobs.com/External/job/Remote-USA/Director-of-Marketing_R123',
@@ -532,11 +587,14 @@ ok('a re-evaluation of the same report updates the row across two spellings of o
   } finally { cleanup(env); }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ok('UNCHANGED: an addition with no URL cannot claim a row whose posting is known', () => {
   const rows = mergeTwoWithUrls('https://www.linkedin.com/jobs/view/4001', '');
   assert.equal(rows.length, 2, 'an absent key stays UNKNOWN, so the unkeyed addition inserts');
 });
 
+<<<<<<< HEAD
 // ─────────────── a seniority word on one title across two boards ───────────────
 //
 // The aggregator rule above leaves the fuzzy title match as the only evidence
@@ -827,6 +885,8 @@ ok('a sighting whose host also reads as a req number is noted without the host',
   assert.equal(extractReqNumber(notesCell(rows[0])), null, 'Notes carry no req number');
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ─────────────── …but the POSTING ID on one aggregator still is ───────────────
 //
 // "Aggregator on either side → unknown" was too coarse. Two DIFFERENT job IDs
@@ -857,8 +917,13 @@ ok('different IDs across the /jobs/view and ?currentJobId= shapes stay TWO rows'
 
 ok('slug-vs-id spellings of ONE LinkedIn posting still collapse to ONE row', () => {
   const rows = mergeTwoWithUrls(
+<<<<<<< HEAD
     'https://www.linkedin.com/jobs/view/4000001',
     'https://www.linkedin.com/jobs/view/director-of-marketing-at-acme-4000001');
+=======
+    'https://www.linkedin.com/jobs/view/4001',
+    'https://www.linkedin.com/jobs/view/director-of-marketing-at-acme-4001');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assertMerged(rows, 'same posting id → not evidence → fuzzy tier decides');
 });
 
@@ -869,6 +934,7 @@ ok('uk. vs www. host variants of ONE Indeed posting still collapse to ONE row', 
   assertMerged(rows, 'same posting id across regional hosts');
 });
 
+<<<<<<< HEAD
 ok('two Himalayas postings at one company stay TWO rows, Applied row intact (#4469)', () => {
   // The scanner path: providers/himalayas.mjs emits applicationLink (utm param
   // included). Two different job slugs are two postings, however close the titles.
@@ -897,6 +963,8 @@ ok('two Jobicy job ids stay TWO rows; one id stays ONE row (#4469)', () => {
     'https://www.jobicy.com/jobs/161691-director-of-marketing/'), 'same feed id');
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ok('KNOWN LIMITATION: an unmapped aggregator id shape over-merges two requisitions', () => {
   // This pins today's behaviour; it does not endorse it. JV_1 and JV_2 are two
   // DIFFERENT listings, and with no extractable id they fold into ONE row — the
@@ -972,8 +1040,11 @@ ok('a re-evaluation of the same report updates the row across bare URL vs ?lang=
   } finally { cleanup(env); }
 });
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ok('row with `---` in its URL (Workday slug) stays visible to dedup', () => {
   const env = makeEnv();
   try {
@@ -991,6 +1062,9 @@ ok('row with `---` in its URL (Workday slug) stays visible to dedup', () => {
   } finally { cleanup(env); }
 });
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // runMerge spreads process.env and overrides only CAREER_OPS_TRACKER and
 // CAREER_OPS_ADDITIONS, so CAREER_OPS_ROOT, CAREER_OPS_DATA_DIR,
@@ -1027,5 +1101,8 @@ ok('the merge ignores a batch-state inherited from the environment', () => {
     cleanup(env);
   }
 });
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

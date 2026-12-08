@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+<<<<<<< HEAD
 import { localToday } from '../lib/local-today.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -33,6 +34,10 @@ const CLEARED = [
   'CAREER_OPS_JDS', 'CAREER_OPS_ADDITIONS', 'CAREER_OPS_ACTIVITY_DIR',
   'CAREER_OPS_FOLLOWUPS_LOCK',
 ];
+=======
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function sandbox(status = 'Evaluated', notes = 'notes') {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-seed-'));
@@ -49,6 +54,7 @@ function sandbox(status = 'Evaluated', notes = 'notes') {
 }
 
 function setStatus(dir, args) {
+<<<<<<< HEAD
   const env = {
     ...process.env,
     CAREER_OPS_ROOT: dir,
@@ -56,15 +62,26 @@ function setStatus(dir, args) {
     CAREER_OPS_FOLLOWUPS: followups(dir),
   };
   for (const name of CLEARED) env[name] = '';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const r = spawnSync(process.execPath, [join(ROOT, 'set-status.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,
+<<<<<<< HEAD
     env,
+=======
+    env: { ...process.env, CAREER_OPS_TRACKER: join(dir, 'data', 'applications.md') },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   assert.equal(r.error, undefined, `spawn failed: ${r.error?.message}`);
   return { ...r, all: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 }
+<<<<<<< HEAD
+=======
+
+const followups = (dir) => join(dir, 'data', 'follow-ups.md');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const pinsFor = (dir, num) => {
   if (!existsSync(followups(dir))) return 0;
   return readFileSync(followups(dir), 'utf-8').split('\n').filter((l) => l.includes(`next #${num} `)).length;
@@ -98,6 +115,7 @@ test('it seeds beside the tracker it just wrote, not beside the repo', () => {
   }
 });
 
+<<<<<<< HEAD
 test('a pin stays in the sandbox when the parent follow-ups path and profile point elsewhere', () => {
   const dir = sandbox();
   const elsewhere = mkdtempSync(join(tmpdir(), 'career-ops-followups-elsewhere-'));
@@ -124,6 +142,8 @@ test('a pin stays in the sandbox when the parent follow-ups path and profile poi
   }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('re-running on an already-Applied row does not stack a second pin', () => {
   const dir = sandbox();
   try {
@@ -234,6 +254,7 @@ test('an apply date in the notes outranks today when --on is absent', () => {
   }
 });
 
+<<<<<<< HEAD
 function northwind(status, notes = 'panel notes') {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-applied-day-'));
   mkdirSync(join(dir, 'data'), { recursive: true });
@@ -406,6 +427,8 @@ test('--on wins over the day already on an Applied cell', () => {
   }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('--dry-run does not promise a pin the real run would refuse', () => {
   // The preview has to relax the Applied-status guard, because on a dry run the
   // row was deliberately not written and is still Evaluated. What it must NOT

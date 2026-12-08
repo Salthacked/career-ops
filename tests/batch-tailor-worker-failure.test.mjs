@@ -4,7 +4,10 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { pass, fail } from './helpers.mjs';
+<<<<<<< HEAD
 import { envWithPathOnly } from './helpers/fake-cli.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function check(label, run) {
   try { run(); pass(label); } catch (error) { fail(`${label}: ${error.message}`); }
@@ -36,9 +39,13 @@ require('node:module').syncBuiltinESMExports();
 `);
       const result = spawnSync(process.execPath, ['--require', stub, 'batch-tailor.mjs'], {
         cwd: new URL('..', import.meta.url), encoding: 'utf8',
+<<<<<<< HEAD
         // PATH is the empty sandbox: the stub above stands in for spawnSync, so
         // a real claude on this machine must not be found and resolved instead.
         env: envWithPathOnly(root, { CAREER_OPS_ROOT: root, CAREER_OPS_BATCH_STATE: state }),
+=======
+        env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_BATCH_STATE: state },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       });
       assert.equal(result.error, undefined);
       assert.equal(readFileSync(calls, 'utf8').trim().split('\n').length, 3);

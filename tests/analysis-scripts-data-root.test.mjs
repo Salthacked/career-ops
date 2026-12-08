@@ -81,7 +81,11 @@ test('funnel-velocity reads the configured data root', () => {
 test('calibrate reads the configured data root', () => {
   const f = fixture();
   try {
+<<<<<<< HEAD
     const r = run('calibrate.mjs', [], f);
+=======
+    const r = run('calibrate.mjs', ['--summary'], f);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.doesNotMatch(
       r.all,
       /No tracker found/i,
@@ -110,7 +114,11 @@ test('and none of them writes into the cwd it was launched from', () => {
   const f = fixture();
   try {
     run('funnel-velocity.mjs', ['--summary'], f);
+<<<<<<< HEAD
     run('calibrate.mjs', [], f);
+=======
+    run('calibrate.mjs', ['--summary'], f);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     run('weekly-digest.mjs', ['--summary'], f);
     assert.deepEqual(readdirSync(f.decoyCwd), [], 'a script wrote into the directory it was launched from');
   } finally { cleanup(f); }
@@ -128,6 +136,7 @@ test('system files still resolve from the CODE root, not the data root', () => {
   } finally { cleanup(f); }
 });
 
+<<<<<<< HEAD
 /**
  * The names a source binds to its own directory: __dirname and
  * import.meta.dirname always, plus every constant assigned
@@ -169,11 +178,14 @@ test('the code-root detector finds the binding whatever it is named', () => {
   assert.equal(flagged("const DATA_ROOT = getCareerOpsRoot();\nconst P = join(DATA_ROOT, 'config', 'profile.yml');"), 0);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('no analysis script derives a data path from its own directory', () => {
   // The structural half, in the spirit of #3511's check 6. That one greps for a
   // bare relative string literal; this spelling assigns __dirname to a constant
   // and joins user-layer paths onto it, which reads as correct and is not.
   const offenders = [];
+<<<<<<< HEAD
   const bound = {};
   for (const file of ['funnel-velocity.mjs', 'calibrate.mjs', 'weekly-digest.mjs', 'stats.mjs', 'company-history.mjs']) {
     const src = readFileSync(join(ROOT, file), 'utf-8');
@@ -185,5 +197,14 @@ test('no analysis script derives a data path from its own directory', () => {
   assert.ok(bound['stats.mjs'].includes('ROOT'), `stats.mjs's code root not found: ${bound['stats.mjs']}`);
   assert.ok(bound['funnel-velocity.mjs'].includes('CODE_ROOT'), `funnel-velocity.mjs's code root not found: ${bound['funnel-velocity.mjs']}`);
   assert.ok(bound['company-history.mjs'].includes('CAREER_OPS'), `company-history.mjs's code root not found: ${bound['company-history.mjs']}`);
+=======
+  const USER_LAYER = /join\(\s*(CAREER_OPS|CODE_ROOT)\s*,\s*'(data|interview-prep|reports|output|jds|documents)[/']/;
+  for (const file of ['funnel-velocity.mjs', 'calibrate.mjs', 'weekly-digest.mjs', 'stats.mjs', 'company-history.mjs']) {
+    const src = readFileSync(join(ROOT, file), 'utf-8');
+    for (const line of src.split('\n')) {
+      if (USER_LAYER.test(line)) offenders.push(`${file}: ${line.trim().slice(0, 80)}`);
+    }
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.deepEqual(offenders, [], `user-layer path(s) joined onto the code root:\n${offenders.join('\n')}`);
 });

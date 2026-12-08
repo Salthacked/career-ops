@@ -108,10 +108,15 @@ try {
     fail(`phenom fetch-error stop should log a truncation warning: ${JSON.stringify(partialWarnings)}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (partialJobs.phenomTruncated === true) pass('phenom.fetch() tags a fetch-error-truncated board phenomTruncated');
   else fail(`phenom fetch-error board should carry phenomTruncated, got ${partialJobs.phenomTruncated}`);
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (partialJobs.phenomTruncated === true) pass('phenom.fetch() tags a fetch-error-truncated board phenomTruncated');
+  else fail(`phenom fetch-error board should carry phenomTruncated, got ${partialJobs.phenomTruncated}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // fetch — a page that fails once (transient) then succeeds is recovered by
   // fetchJsonWithRetry: no truncation, no warning, full board returned.

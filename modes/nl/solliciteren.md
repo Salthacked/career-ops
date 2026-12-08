@@ -1,10 +1,14 @@
 # Modus: solliciteren - Live assistent voor sollicitatieformulieren
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 Interactieve modus voor wanneer de kandidaat een sollicitatieformulier invult in de Playwright-browser die dit project start. Leest wat er op het scherm staat, laadt context uit de vorige vacature-evaluatie en genereert gepersonaliseerde antwoorden voor elke vraag op het formulier.
 =======
 Interactieve modus voor wanneer de kandidaat een sollicitatieformulier in Chrome invult. Leest wat er op het scherm staat, laadt context uit de vorige vacature-evaluatie en genereert gepersonaliseerde antwoorden voor elke vraag op het formulier.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Interactieve modus voor wanneer de kandidaat een sollicitatieformulier invult in de Playwright-browser die dit project start. Leest wat er op het scherm staat, laadt context uit de vorige vacature-evaluatie en genereert gepersonaliseerde antwoorden voor elke vraag op het formulier.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Vereisten
 
@@ -15,12 +19,16 @@ Interactieve modus voor wanneer de kandidaat een sollicitatieformulier in Chrome
 
 ```text
 <<<<<<< HEAD
+<<<<<<< HEAD
 1. DETECTEREN     -> Open de vacature in de Playwright-browser van dit project
 2. IDENTIFICEREN  -> Haal bedrijf en functie uit de pagina
 3. ZOEKEN         -> Zoek een match in de bestaande rapporten in reports/
 4. LADEN          -> Lees het volledige rapport, `## Application Answers` en blok H (indien aanwezig), zodra de **Posting identity** vaststaat
 =======
 1. DETECTEREN     -> Lees het actieve Chrome-tabblad (screenshot/URL/titel)
+=======
+1. DETECTEREN     -> Open de vacature in de Playwright-browser van dit project
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 2. IDENTIFICEREN  -> Haal bedrijf en functie uit de pagina
 3. ZOEKEN         -> Zoek een match in de bestaande rapporten in reports/
 4. LADEN          -> Lees het volledige rapport en blok G (indien aanwezig)
@@ -32,11 +40,15 @@ Interactieve modus voor wanneer de kandidaat een sollicitatieformulier in Chrome
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Scope
 
 Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` and stay inside the directories it prints. Launch with `node apply-scope.mjs launch-options`. Do not read `DevToolsActivePort` or attach to an existing browser. Do not submit the form.
 
 
+<<<<<<< HEAD
 ## Stap 1 -- Ontdek de vacature
 
 **Met Playwright:** Start met `node apply-scope.mjs launch-options`, open de vacature in dat venster en lees titel, URL en zichtbare inhoud.
@@ -45,6 +57,11 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 **Met Playwright:** Maak een snapshot van de actieve pagina. Lees titel, URL en zichtbare inhoud.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+## Stap 1 -- Ontdek de vacature
+
+**Met Playwright:** Start met `node apply-scope.mjs launch-options`, open de vacature in dat venster en lees titel, URL en zichtbare inhoud.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 **Zonder Playwright:** Vraag de kandidaat om:
 - Deel een screenshot van het formulier (de Read-tool leest de afbeeldingen)
@@ -172,7 +189,7 @@ Als de kandidaat bevestigt dat de sollicitatie is verzonden:
 2. Update de sectie `## Application Answers` van het rapport met de definitieve antwoorden en `**State:** submitted` (formaat in `modes/apply.md` -> Step 8; blok H blijft het concept van de evaluatie en wordt niet gewijzigd)
 =======
 Als de kandidaat bevestigt dat de sollicitatie is verzonden:
-1. Update de status naar "Applied" via de canonieke CLI: `node set-status.mjs <report#> Applied` (bewerk de tabel `applications.md` niet met de hand)
+1. Update de status naar "Applied" via de canonieke CLI: `node set-status.mjs --report <report#> Applied` (bewerk de tabel `applications.md` niet met de hand)
 2. Update blok G van het rapport met de definitieve antwoorden alleen als bedrijf en rol nog exact overeenkomen met de rapportmetadata. Na een eenmalige aanpassing aan een andere rol moet eerst een afzonderlijk rapport voor die rol worden gemaakt of de volledige herbeoordeling worden uitgevoerd; overschrijf nooit het rapport van de oorspronkelijke rol
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 3. Stel de volgende stap voor: `/career-ops contacto` voor LinkedIn-contact met de rekruteringsmanager

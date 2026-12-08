@@ -5,7 +5,10 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -16,7 +19,11 @@ function cvWarning(t, cv) {
   const r = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--json', '--target', dir], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000, env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
   });
+<<<<<<< HEAD
   assert.equal(r.status, 0, describeSpawn(r));
+=======
+  assert.equal(r.status, 0, r.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return JSON.parse(r.stdout).warnings.find((w) => w.startsWith('cv.md:'));
 }
 

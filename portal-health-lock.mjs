@@ -5,10 +5,14 @@
 // read and write would otherwise be silently discarded.
 //
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The protocol — the lock directory, owner.json, the recover guard, stale
 // recovery and the token-checked release — is lib/dir-lock.mjs, shared with
 // every other lock in the core. This module picks the lock path, the timing
 // defaults and their env overrides, and the timeout error.
+<<<<<<< HEAD
 //
 // It used to carry its own copy, and that copy was the one that could free a
 // peer's lock: a failed owner.json write removed whatever sat at the lock path,
@@ -38,10 +42,14 @@ export { OWNERLESS_GRACE_MS } from './lib/dir-lock.mjs';
 //     which both believe they hold it — reintroducing the very interleaving
 //     this module exists to prevent, just gated behind a crash + contention
 //     window.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
-// Timing is caller-configurable (with these defaults) so tests can exercise
-// contention in milliseconds instead of waiting out a multi-second constant.
+// It used to carry its own copy, and that copy was the one that could free a
+// peer's lock: a failed owner.json write removed whatever sat at the lock path,
+// including a newer caller's live lock after an ENOENT (#5358).
 
+<<<<<<< HEAD
 import { mkdirSync, rmSync, statSync, writeFileSync, readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { randomUUID } from 'crypto';
@@ -51,11 +59,20 @@ import { randomUUID } from 'crypto';
 // classifiers live in pipeline-lock.mjs so the next finding lands once.
 import { isMkdirContention, rmLockArtifactSync } from './pipeline-lock.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { acquireDirLock, releaseOrWarn } from './lib/dir-lock.mjs';
+
+// Re-exported rather than redeclared: the floor is applied inside
+// lockRecoveryVerdict, so a local copy of the number would be a constant this
+// file no longer enforces — free to drift from the one that decides.
+export { OWNERLESS_GRACE_MS } from './lib/dir-lock.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const DEFAULT_STALE_MS = 30_000;
 const DEFAULT_RETRY_MS = 80;
 const DEFAULT_TIMEOUT_MS = 8_000;
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 // Two directories are ownerless by construction, not by accident: a lock
@@ -74,6 +91,8 @@ export const OWNERLESS_GRACE_MS = 1_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export class LockTimeoutError extends Error {
   constructor(lockDir, timeoutMs) {
     super(`portal-health lock timeout: ${lockDir} held > ${timeoutMs}ms`);
@@ -102,6 +121,7 @@ function lockDirFor(filePath) {
   return `${filePath}.lock`;
 }
 
+<<<<<<< HEAD
 /** Owner metadata for a lock directory, or null when missing/unreadable. */
 function readLockOwner(lockDir) {
   try {
@@ -144,6 +164,8 @@ function lockCanRecover(lockDir, staleMs) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Blocks until the lock on `filePath` is held, then returns a handle whose
  * release() frees it. Throws LockTimeoutError if the lock stays busy.
@@ -162,6 +184,9 @@ export async function acquirePortalHealthLock(filePath, options = {}) {
   const retryMs = options.retryMs ?? (Number(process.env.CAREER_OPS_PORTAL_HEALTH_LOCK_RETRY_MS) || DEFAULT_RETRY_MS);
   const staleMs = options.staleMs ?? (Number(process.env.CAREER_OPS_PORTAL_HEALTH_LOCK_STALE_MS) || DEFAULT_STALE_MS);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const lock = await acquireDirLock(lockDirFor(filePath), {
     timeoutMs,
     retryMs,
@@ -171,6 +196,7 @@ export async function acquirePortalHealthLock(filePath, options = {}) {
     timeoutError: ({ lockDir }) => new LockTimeoutError(lockDir, timeoutMs),
   });
   return { lockDir: lock.lockDir, release: lock.release };
+<<<<<<< HEAD
 =======
   const lockDir = lockDirFor(filePath);
   const recoverGuardDir = `${lockDir}.recover`;
@@ -274,6 +300,8 @@ export async function acquirePortalHealthLock(filePath, options = {}) {
     };
   }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** Acquires the lock on `filePath`, runs fn, and always releases it. */
@@ -283,9 +311,13 @@ export async function withPortalHealthLock(filePath, fn, options = {}) {
     return await fn();
   } finally {
 <<<<<<< HEAD
+<<<<<<< HEAD
     releaseOrWarn(lock);
 =======
     lock.release();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    releaseOrWarn(lock);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 }

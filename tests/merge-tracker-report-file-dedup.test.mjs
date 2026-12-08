@@ -39,7 +39,11 @@ function addTsv(env, name, cols) {
   writeFileSync(join(env.addDir, name), cols.join('\t'));
 }
 function runMerge(env, args = []) {
+<<<<<<< HEAD
   return execFileSync('node', [MERGE, '--allow-headerless', ...args], {
+=======
+  return execFileSync('node', [MERGE, ...args], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     encoding: 'utf-8',
     env: { ...process.env, CAREER_OPS_TRACKER: env.tracker, CAREER_OPS_ADDITIONS: env.addDir, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(env.addDir) },
   });
@@ -135,7 +139,11 @@ ok('the report-file tier does not stat every existing row\'s report', () => {
       'syncBuiltinESMExports();',
       "process.on('exit', () => fs.writeFileSync(process.env.COUNT_STAT_FILE, String(n)));",
     ].join('\n'));
+<<<<<<< HEAD
     execFileSync('node', ['--import', pathToFileURL(counter).href, MERGE, '--allow-headerless'], {
+=======
+    execFileSync('node', ['--import', pathToFileURL(counter).href, MERGE], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       encoding: 'utf-8',
       env: {
         ...process.env,

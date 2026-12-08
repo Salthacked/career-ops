@@ -32,7 +32,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 import { runInThisContext } from 'node:vm';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { USER_PATHS } from '../update-system.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -57,9 +60,16 @@ function loadGuard() {
   assert.ok(end > start, `${WORKFLOW} no longer consumes USER_PATHS via "const bad = files"`);
   const src = yaml.slice(start, end);
   assert.match(src, /isScaffold/, 'the extracted slice is missing the isScaffold exemption');
+<<<<<<< HEAD
   return runInThisContext(
     `(() => {\n${src}\nreturn (f) => USER_PATHS.some((re) => re.test(f)) && !isScaffold(f);\n})()`,
   );
+=======
+  // eslint-disable-next-line no-new-func
+  return new Function(
+    `${src}\nreturn (f) => USER_PATHS.some((re) => re.test(f)) && !isScaffold(f);`,
+  )();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** @returns {string[]} Repo-relative paths git tracks under `dir`. */
@@ -167,6 +177,7 @@ test('the guard exempts every tracked source under batch/', () => {
   // Without this the assertion below is satisfied by an empty list, which is
   // what a failed git call or a renamed directory produces.
   assert.ok(
+<<<<<<< HEAD
     tracked.length >= 7,
     `git ls-files found only ${tracked.length} tracked files under batch/ — the exemption ` +
       'check would pass vacuously',
@@ -175,6 +186,12 @@ test('the guard exempts every tracked source under batch/', () => {
     tracked.includes('batch/batch-prompt-match.md'),
     'expected tracked batch/ files to include batch/batch-prompt-match.md',
   );
+=======
+    tracked.length >= 6,
+    `git ls-files found only ${tracked.length} tracked files under batch/ — the exemption ` +
+      'check would pass vacuously',
+  );
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const blocked = tracked.filter(isBlocked);
   assert.deepEqual(

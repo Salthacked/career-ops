@@ -399,6 +399,7 @@ console.log('\n🧪 Testing manifestProbes (git output -> the rule\'s three ques
     fail('exists() does not resolve against the given root');
   }
 }
+<<<<<<< HEAD
 
 {
   // Given: upstream's manifest names a CASE VARIANT of a declared user file.
@@ -448,3 +449,5 @@ console.log('\n🧪 Testing manifestProbes (git output -> the rule\'s three ques
     fail(`folding over-refused — refused=${JSON.stringify(refused)}`);
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

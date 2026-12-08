@@ -5,6 +5,9 @@
  * into portals.yml.
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * verify-portals.mjs already probes every tracked company's ATS slug. Its
  * "tier 1" fast path is hardcoded to the three ATSes whose board URL carries a
  * parseable slug — Greenhouse, Ashby, Lever — and for a failing entry it
@@ -16,6 +19,7 @@
  * SAME probe/suggestion logic (no re-implementation, no HTML scraping, no
  * hardcoded company list) and patches the matching `tracked_companies` entry in
  * portals.yml.
+<<<<<<< HEAD
 =======
  * verify-portals.mjs already probes every tracked company's ATS slug and, for
  * a failing Greenhouse/Ashby/Lever entry, cross-probes slug variants across
@@ -25,6 +29,8 @@
  * (no re-implementation, no HTML scraping, no hardcoded company list) and
  * patches the matching `tracked_companies` entry in portals.yml.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Only entries verify-portals classifies as `missing` AND carries a
  * `suggested` alternate for are touched. Live/empty entries and genuinely
@@ -77,22 +83,49 @@ const USAGE = `Usage:
  *   node fix-slugs.mjs --fix         # write the resolved slugs back to portals.yml
  *   node fix-slugs.mjs --apply       # alias for --fix
  *   node fix-slugs.mjs --file <path> # use a specific portals file
+ *   node fix-slugs.mjs --help        # show this message (-h is an alias)
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'fs';
-import { resolve } from 'path';
-import { pathToFileURL } from 'url';
+import { existsSync, readFileSync } from 'fs';
+import { join, resolve } from 'path';
 
 import { verifyPortalsFile } from './verify-portals.mjs';
+import { replaceUserFile } from './tracker-utils.mjs';
+import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
 
+<<<<<<< HEAD
 const DEFAULT_PORTALS_PATH = process.env.CAREER_OPS_PORTALS || 'portals.yml';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// The data root's portals.yml, the same default verify-portals.mjs sweeps
+// (#4254). A bare 'portals.yml' resolved against the cwd, so under an external
+// data root (CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR / .career-ops-data) this
+// reported "nothing to fix" for the file verify-portals had just flagged, or
+// with --fix rewrote a stale copy in whatever directory it was run from.
+const DEFAULT_PORTALS_PATH = process.env.CAREER_OPS_PORTALS || join(getCareerOpsRoot(), 'portals.yml');
+
+const KNOWN_FLAGS = ['--apply', '--dry-run', '--file', '--fix', '--help', '-h'];
+const VALUE_FLAGS = ['--file'];
+
+const USAGE = `Usage:
+  node fix-slugs.mjs               # dry run (default, safe) — prints the diff, writes nothing
+  node fix-slugs.mjs --dry-run     # same as above, explicit
+  node fix-slugs.mjs --fix         # write the resolved slugs back to portals.yml
+  node fix-slugs.mjs --apply       # alias for --fix
+  node fix-slugs.mjs --file <path> # use a specific portals file
+  node fix-slugs.mjs --help        # show this message (-h is an alias)`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** Matches a `tracked_companies` list-item start line: `  - name: Foo`. */
 const NAME_LINE_RE = /^([ \t]*)-\s*name:\s*(.+?)\s*$/;
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * The value of a `name:` scalar as the YAML parser reads it. verify-portals
  * reports a company under its parsed name, so a block keyed by the raw text
  * (`"Foo Bar"`, `Foo Bar   # London`) never matched its result and the fix was
@@ -115,8 +148,11 @@ function nameScalar(raw) {
 }
 
 /**
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Split a portals.yml's raw text into per-company blocks, keyed by the exact
  * `name:` value, so a fix can be applied with plain line edits instead of a
  * full YAML re-serialization (which would drop every comment in the file).
@@ -138,10 +174,14 @@ export function splitCompanyBlocks(text) {
         blocks.push(current);
       }
 <<<<<<< HEAD
+<<<<<<< HEAD
       current = { name: nameScalar(m[2]), indent: m[1], startLine: i, endLine: null };
 =======
       current = { name: m[2].trim(), indent: m[1], startLine: i, endLine: null };
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      current = { name: nameScalar(m[2]), indent: m[1], startLine: i, endLine: null };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
   if (current) {
@@ -369,6 +409,9 @@ export function computeFixes(rawText, results, { dateStr = new Date().toISOStrin
   const pending = [];
   for (const r of results) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // `suggested` must carry a writable ats/slug. A result can now also carry
     // `suggested.rejectedAlternate` — a live board the identity gate refused — and
     // that is reporting only. Without this guard a rejected-only result would pass
@@ -376,9 +419,12 @@ export function computeFixes(rawText, results, { dateStr = new Date().toISOStrin
     // into portals.yml (#4230).
     if (r.status !== 'missing' || !r.suggested) continue;
     if (!r.suggested.ats || !r.suggested.slug) continue;
+<<<<<<< HEAD
 =======
     if (r.status !== 'missing' || !r.suggested) continue;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const block = blocksByName.get(r.name);
     if (!block) continue; // name mismatch — leave untouched rather than guess
     pending.push({ r, block });
@@ -424,6 +470,9 @@ function printDiff(fixes, { dryRun }) {
 async function main() {
   const args = process.argv.slice(2);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (hasFlag(args, '--file')) {
     const rawVal = flagValue(args, '--file');
@@ -435,6 +484,7 @@ async function main() {
 
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
 
+<<<<<<< HEAD
   const requestedWrite = args.includes('--fix') || args.includes('--apply');
   const dryRun = args.includes('--dry-run') || !requestedWrite;
 
@@ -447,6 +497,13 @@ async function main() {
   const fileFlag = args.indexOf('--file');
   const filePath = resolve(fileFlag === -1 ? DEFAULT_PORTALS_PATH : args[fileFlag + 1] || '');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const fix = args.includes('--fix') || args.includes('--apply');
+  const dryRun = !fix; // default is always safe — writing requires an explicit flag
+
+  const fileVal = flagValue(args, '--file');
+  const filePath = resolve(fileVal || DEFAULT_PORTALS_PATH);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (!existsSync(filePath)) {
     console.log(`fix-slugs: no portals file at ${filePath} — nothing to fix.`);
@@ -461,10 +518,14 @@ async function main() {
 
   if (!dryRun && fixes.length > 0) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     replaceUserFile(filePath, text);
 =======
     writeFileSync(filePath, text, 'utf-8');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    replaceUserFile(filePath, text);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.log(`\nportals.yml updated (${fixes.length} fixed).`);
   } else if (dryRun && fixes.length > 0) {
     console.log('\nRun with --fix to write these changes to portals.yml.');
@@ -473,10 +534,14 @@ async function main() {
 
 // Only run main() when invoked directly, not when imported by tests.
 <<<<<<< HEAD
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
 =======
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   main().catch((err) => {
     console.error(`fix-slugs failed: ${err.message}`);
     process.exit(1);

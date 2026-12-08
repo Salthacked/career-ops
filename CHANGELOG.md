@@ -1,6 +1,7 @@
 # Changelog
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## [1.41.0](https://github.com/career-ops-hq/career-ops/compare/career-ops-v1.40.0...career-ops-v1.41.0) (2026-12-01)
 
 
@@ -843,6 +844,8 @@
 * **scan:** reuse a board response from the last 15 minutes and recheck older ones with ETag ([#6105](https://github.com/career-ops-hq/career-ops/issues/6105)) ([7bd516b](https://github.com/career-ops-hq/career-ops/commit/7bd516b9eaeaf8e3918003240dfa75ca2577218f))
 * **verify-ats:** keep the style scanner linear without per-char allocation ([#6442](https://github.com/career-ops-hq/career-ops/issues/6442)) ([6452019](https://github.com/career-ops-hq/career-ops/commit/64520190aeea7c8f065820c94e1a17d1149dbf14))
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## [1.38.0](https://github.com/career-ops-hq/career-ops/compare/career-ops-v1.37.0...career-ops-v1.38.0) (2026-10-23)
 
 
@@ -2066,8 +2069,11 @@
 * **web:** Today primary action opens the report ([#2967](https://github.com/santifer/career-ops/issues/2967)) ([74781e6](https://github.com/santifer/career-ops/commit/74781e6d66784bff97e15c507db7383a7fa2ab59))
 * **workspace:** keep artifacts and PDF metadata in the tracker's workspace ([d3dbd63](https://github.com/santifer/career-ops/commit/d3dbd63bf915a9a17efdc055f0a675b6163a1269))
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## [1.27.0](https://github.com/santifer/career-ops/compare/career-ops-v1.26.0...career-ops-v1.27.0) (2026-08-18)
 
 

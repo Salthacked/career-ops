@@ -8,6 +8,7 @@
 // country_eligibility filter and visa_filter all read that field, and without
 // it every Greenhouse board passed those filters blind.
 
+<<<<<<< HEAD
 import { departmentTeamFields, sourceLabels } from './_department-team.mjs';
 import { htmlToText } from './_html-to-text.mjs';
 import { coerceId } from './_ids.mjs';
@@ -62,6 +63,12 @@ function parseDetailConfig(entry) {
 const LEGACY_BOARD_HOSTS = new Set(['boards.greenhouse.io', 'boards.eu.greenhouse.io']);
 const JOB_BOARD_HOSTS = new Set(['job-boards.greenhouse.io', 'job-boards.eu.greenhouse.io']);
 const BOARD_SLUG_RE = /^[A-Za-z0-9._-]+$/;
+=======
+import { htmlToText } from './_html-to-text.mjs';
+import { coerceId } from './_ids.mjs';
+
+const LEGACY_BOARD_HOSTS = new Set(['boards.greenhouse.io', 'boards.eu.greenhouse.io']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ALLOWED_GREENHOUSE_HOSTS = new Set([
   'boards-api.greenhouse.io',
@@ -94,6 +101,7 @@ function resolveApiUrl(entry) {
     assertGreenhouseUrl(api);
     return api;
   }
+<<<<<<< HEAD
   const url = typeof entry?.careers_url === 'string' ? entry.careers_url.trim() : '';
   // job-boards[.eu].greenhouse.io/<slug>, and the legacy boards[.eu] host that
   // still 301s there with the same slug. Both are read from the PARSED url,
@@ -125,6 +133,38 @@ function resolveApiUrl(entry) {
   if (!slug || slug.toLowerCase() === 'embed' || slug === '.' || slug.includes('..') || !BOARD_SLUG_RE.test(slug)) {
     return null;
   }
+=======
+  const url = entry.careers_url || '';
+  const match = url.match(/job-boards(?:\.eu)?\.greenhouse\.io\/([^/?#]+)/);
+  let slug = match ? match[1] : null;
+  // Legacy boards[.eu].greenhouse.io/<slug>, which still 301s to job-boards[.eu]
+  // with the same slug. Read from the PARSED url, never a regex over the raw
+  // string: that one also found "boards.greenhouse.io/acme" inside the path of
+  // a boards-api URL and returned acme's board.
+  if (!slug) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === 'https:' && LEGACY_BOARD_HOSTS.has(parsed.hostname)) {
+        slug = parsed.pathname.split('/').find(Boolean) ?? null;
+      }
+    } catch {
+      // unparseable url: no board to read
+    }
+  }
+  // Embed boards carry the token in ?for= (e.g. /embed/job_board?for=stripe).
+  // The path segment is literally "embed", which resolves to a nonexistent
+  // board and 404s — the token is the only usable slug.
+  if (!slug || slug === 'embed') {
+    try {
+      // Only a Greenhouse URL names a board in ?for=: on any other site the param
+      // is unrelated (example.com/jobs?for=stripe) and must not select a board.
+      slug = new URL(assertGreenhouseUrl(url)).searchParams.get('for');
+    } catch {
+      // unparseable, non-HTTPS or non-Greenhouse URL: no board to read
+    }
+  }
+  if (!slug || slug === 'embed') return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`;
 }
 
@@ -279,6 +319,9 @@ export function buildOfficeMap(json) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── Posting body → plain text ────────────────────────────────────────
 // With content=true the list response embeds each posting's body as
 // DOUBLE-encoded HTML: the JSON string carries entity-escaped markup
@@ -287,23 +330,32 @@ export function buildOfficeMap(json) {
 // tags are gone. That pipeline (and its rationale) now lives in
 // _html-to-text.mjs, shared with the providers added in #3175's phase 2;
 // this wrapper keeps greenhouse's tested export name.
+<<<<<<< HEAD
 //
 // The body is kept whole (no DESCRIPTION_CAP), like ashby, lever, gem and
 // join, because the description filters read the end of a JD too, where visa
 // wording usually sits. Measured on 7,933 public Greenhouse postings (2026-11-26),
 // 6,959 ran past 4,000 characters (median 6,161), and the cut hid 106
 // sponsorship refusals from visa_filter and 538 offers from strict mode.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Entity-decoded markup → stripped plain text. Exported for tests.
  * @param {unknown} content
  */
 export function contentToText(content) {
+<<<<<<< HEAD
   return htmlToText(content, { cap: Infinity });
 }
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return htmlToText(content);
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** @type {Provider} */
 export default {
   id: 'greenhouse',
@@ -317,10 +369,17 @@ export default {
     }
   },
 
+<<<<<<< HEAD
   // Titles, URLs and dates only: the same list without content=true. A fraction
   // of fetch()'s bytes (5 live boards sampled 2026-10-07: 99 KB against 1.67 MB).
   // scan-ats-full.mjs uses it to rule a board out before paying for fetch();
   // nothing here is filtered on.
+=======
+  // Titles, URLs and dates only: the same list without content=true, and no
+  // /offices lookup. A fraction of fetch()'s bytes (5 live boards sampled
+  // 2026-10-07: 99 KB against 1.67 MB). scan-ats-full.mjs uses it to rule a
+  // board out before paying for fetch(); nothing here is filtered on.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   async fetchListing(entry, ctx) {
     const apiUrl = resolveApiUrl(entry);
     if (!apiUrl) throw new Error(`greenhouse: cannot derive API URL for ${entry.name}`);
@@ -329,19 +388,33 @@ export default {
     // expensive request.
     const listUrl = new URL(apiUrl);
     listUrl.searchParams.delete('content');
+<<<<<<< HEAD
     const json = /** @type {any} */ (await fetchBoardListJson(ctx, assertGreenhouseUrl(listUrl.href), { redirect: 'error' }));
     return usableBoardJobs(json, entry)
       .map(/** @param {any} j */ j => ({ title: j.title, url: j.absolute_url, postedAt: toEpochMs(j.first_published) }));
+=======
+    const json = /** @type {any} */ (await ctx.fetchJson(assertGreenhouseUrl(listUrl.href), { redirect: 'error' }));
+    const jobs = Array.isArray(json?.jobs) ? json.jobs : [];
+    return jobs
+      .filter(/** @param {any} j */ j => j.absolute_url)
+      .map(/** @param {any} j */ j => ({ title: j.title || '', url: j.absolute_url, postedAt: toEpochMs(j.first_published) }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 
   async fetch(entry, ctx) {
     const apiUrl = resolveApiUrl(entry);
     if (!apiUrl) throw new Error(`greenhouse: cannot derive API URL for ${entry.name}`);
     assertGreenhouseUrl(apiUrl);
+<<<<<<< HEAD
     // content=true embeds each posting's body and offices[] in the list response
     // (one request, no per-job detail fetches or /offices lookup). searchParams.set
     // is idempotent, so an entry.api that already pins the param can't end up
     // with a duplicate.
+=======
+    // content=true embeds each posting's body in the list response (one
+    // request, no per-job detail fetches). searchParams.set is idempotent, so
+    // an entry.api that already pins the param can't end up with a duplicate.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const listUrl = new URL(apiUrl);
     listUrl.searchParams.set('content', 'true');
     // Re-validate the final href: the guard chain runs on the exact string
@@ -349,6 +422,7 @@ export default {
     const listHref = assertGreenhouseUrl(listUrl.href);
     // redirect:'error' prevents SSRF via server-side redirects; combined with
     // assertGreenhouseUrl above it guarantees the final hostname stays in the allowlist.
+<<<<<<< HEAD
 <<<<<<< HEAD
     /** @type {any} */
     let json;
@@ -453,8 +527,12 @@ export default {
     if (cityless.some(/** @param {any} j */ j => !Array.isArray(j.offices))) {
 =======
     const json = /** @type {any} */ (await ctx.fetchJson(apiUrl, { redirect: 'error' }));
+=======
+    const json = /** @type {any} */ (await ctx.fetchJson(listHref, { redirect: 'error' }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const jobs = Array.isArray(json?.jobs) ? json.jobs : [];
     const usable = jobs.filter(/** @param {any} j */ j => j.absolute_url);
+    const boardSlug = new URL(apiUrl).pathname.match(/^\/v1\/boards\/([^/]+)\/jobs\/?$/)?.[1] || '';
 
     // Only pay for /offices when this board actually hides its cities there.
     let officeMap = null;
@@ -538,13 +616,33 @@ export default {
       let location = j.location?.name || '';
       if (officeMap && isWorkModelOnly(location)) {
         const offices = officeMap.get(j.id);
-        if (offices && offices.size > 0) location = [location, ...offices].join(' · ');
+        // Sorted, not in /offices traversal order. The set is built by walking
+        // the office tree, so the order is Greenhouse's, and it is not promised
+        // to be stable between responses. Unsorted, a board that re-orders its
+        // offices rewrites this string, which changes the posting's location
+        // dedupe key (scan.mjs `normalizeLocationForDedup`) and the row already
+        // written to scan-history.tsv — so a posting nothing changed about
+        // reads as new. Sorting costs nothing and removes the dependency.
+        if (offices && offices.size > 0) location = [location, ...[...offices].sort()].join(' · ');
       }
+      const description = contentToText(j.content);
       return {
         title: j.title || '',
         url: j.absolute_url,
         company: entry.name,
+        listingIdentity: boardSlug && (typeof j.id === 'string' || (typeof j.id === 'number' && Number.isSafeInteger(j.id)))
+          ? { ats_provider: 'greenhouse', board_slug: boardSlug, posting_id: String(j.id) }
+          : undefined,
+        // Native identifiers, captured verbatim at ingest. `requisition_id` is the
+        // employer's own req id and is what survives a repost or an ATS host move
+        // (schema.org/JobPosting `identifier`); `id` is the board-post id.
+        externalId: coerceId(j.id),
+        requisitionId: coerceId(j.requisition_id),
         location,
+        // Omitted entirely when the board ships no body — same shape as
+        // cryptocurrencyjobs/remotli, so "no signal" stays distinguishable
+        // from an empty string downstream.
+        ...(description ? { description } : {}),
         postedAt: toEpochMs(j.first_published),
       };
     });

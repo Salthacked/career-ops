@@ -283,12 +283,18 @@ tracked_companies:
     const scan = () => execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
       cwd: dir,
 <<<<<<< HEAD
+<<<<<<< HEAD
       // The sandbox is the lane's data root: scan's output defaults are
       // anchored to CAREER_OPS_ROOT, not to the child's cwd.
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
 =======
       env: { ...process.env, CAREER_OPS_PORTALS: portals },
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      // The sandbox is the lane's data root: scan's output defaults are
+      // anchored to CAREER_OPS_ROOT, not to the child's cwd.
+      env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });

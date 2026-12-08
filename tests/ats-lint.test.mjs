@@ -78,6 +78,7 @@ test('ats-rules.yml: no accepted section header is invented past the doc', () =>
   }
 });
 
+<<<<<<< HEAD
 // #4798: auditAts judges rendered output, atsLint judges an unrendered
 // template, and a rule that depends on content cannot pass or fail before
 // render. Every rule says which kind it is, so a dispatch between the two
@@ -122,6 +123,8 @@ test('findings and skips carry the rule scope, so a caller can partition them', 
   for (const s of result.skipped) assert.ok(['structural', 'content'].includes(s.scope), `${s.id}: skip carries a scope`);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('detector map and rules file name exactly the same detectors', () => {
   const named = new Set(rules.map((r) => r.detect).filter(Boolean));
   const registered = new Set(Object.keys(ATS_DETECTORS));
@@ -525,7 +528,11 @@ test('the CLI refuses a non-HTML template rather than reporting it clean', () =>
   assert.equal(tex.stdout.trim(), '', 'nothing that looks like a clean result may be printed');
 
   const html = cli(['lint', 'cv']);
+<<<<<<< HEAD
   assert.equal(html.status, 0, describeSpawn(html, `the html path must still work`));
+=======
+  assert.equal(html.status, 0, `the html path must still work: ${html.stderr}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(JSON.parse(html.stdout).ok, true);
 });
 
@@ -539,7 +546,11 @@ test('the CLI test helper does not inherit CAREER_OPS_PROFILE', () => {
   process.env.CAREER_OPS_PROFILE = profile;
   try {
     const html = cli(['lint', 'cv']);
+<<<<<<< HEAD
     assert.equal(html.status, 0, describeSpawn(html, `an ambient CAREER_OPS_PROFILE must not reach the child`));
+=======
+    assert.equal(html.status, 0, `an ambient CAREER_OPS_PROFILE must not reach the child: ${html.stderr}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.equal(JSON.parse(html.stdout).ok, true);
   } finally {
     if (prior === undefined) delete process.env.CAREER_OPS_PROFILE;
@@ -554,7 +565,11 @@ test('the CLI test helper does not inherit CAREER_OPS_PROFILE', () => {
 // different --rules-path being garbage. The contract the loader enforces is the
 // one ats-rules.yml's own header states.
 test('a rules file whose entries are malformed is an error, not a clean pass', () => {
+<<<<<<< HEAD
   const VALID = 'id: x\n    rule: X\n    severity: warning\n    scope: structural\n    detect: null\n'
+=======
+  const VALID = 'id: x\n    rule: X\n    severity: warning\n    detect: null\n'
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     + '    unimplemented_because: pending\n    source:\n      - q\n    must_not_flag: n\n';
   const cases = [
     ['an empty entry', 'rules:\n  - {}\n', /id/i],
@@ -563,9 +578,12 @@ test('a rules file whose entries are malformed is an error, not a clean pass', (
     ['no id', `rules:\n  - ${VALID.replace('id: x\n    ', '')}`, /id/i],
     ['no rule name', `rules:\n  - ${VALID.replace('rule: X\n    ', '')}`, /rule/i],
     ['a non-warning severity', `rules:\n  - ${VALID.replace('severity: warning', 'severity: error')}`, /severity/i],
+<<<<<<< HEAD
     ['no scope', `rules:\n  - ${VALID.replace('scope: structural\n    ', '')}`, /scope/i],
     ['a scope that is neither structural nor content', `rules:\n  - ${VALID.replace('scope: structural', 'scope: both')}`, /scope/i],
     ['a scope inherited from Object.prototype', `rules:\n  - ${VALID.replace('scope: structural', 'scope: toString')}`, /scope/i],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     ['no source quote', `rules:\n  - ${VALID.replace('source:\n      - q\n    ', '')}`, /source/i],
     ['an empty source list', `rules:\n  - ${VALID.replace('source:\n      - q', 'source: []')}`, /source/i],
     ['no must_not_flag', `rules:\n  - ${VALID.replace('must_not_flag: n\n', '')}`, /must_not_flag/i],
@@ -596,7 +614,11 @@ test('a rules file whose entries are malformed is an error, not a clean pass', (
 // yet, and has to stay loadable, or the validator would delete the open items.
 test('a valid rule with a null detector still loads and still skips', () => {
   const rulesPath = join(mkdtempSync(join(tmpdir(), 'atsrules-')), 'ats-rules.yml');
+<<<<<<< HEAD
   writeFileSync(rulesPath, 'rules:\n  - id: x\n    rule: X\n    severity: warning\n    scope: structural\n'
+=======
+  writeFileSync(rulesPath, 'rules:\n  - id: x\n    rule: X\n    severity: warning\n'
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     + '    detect: null\n    unimplemented_because: pending\n    source:\n      - q\n    must_not_flag: n\n');
   const loaded = loadAtsRules(rulesPath);
   assert.equal(loaded.rules.length, 1);
@@ -618,10 +640,18 @@ test('the CLI honours --fallback on lint, the same as on resolve', () => {
   assert.notEqual(cli(['lint', 'cv', missing]).status, 0, 'lint without --fallback must refuse');
 
   const resolved = cli(['resolve', 'cv', missing, '--fallback']);
+<<<<<<< HEAD
   assert.equal(resolved.status, 0, describeSpawn(resolved, `resolve --fallback must answer`));
   assert.match(resolved.stdout.trim(), /cv-template\.html$/, 'it falls back to the standard template');
 
   const linted = cli(['lint', 'cv', missing, '--fallback']);
   assert.equal(linted.status, 0, describeSpawn(linted, `lint --fallback must answer too`));
+=======
+  assert.equal(resolved.status, 0, `resolve --fallback must answer: ${resolved.stderr}`);
+  assert.match(resolved.stdout.trim(), /cv-template\.html$/, 'it falls back to the standard template');
+
+  const linted = cli(['lint', 'cv', missing, '--fallback']);
+  assert.equal(linted.status, 0, `lint --fallback must answer too: ${linted.stderr}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(JSON.parse(linted.stdout).ok, true);
 });

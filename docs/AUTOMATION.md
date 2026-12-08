@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 # Automation: recurring scans, a zero-token triage, and a follow-up sweep
 
 `career-ops` offers to scan for you on a schedule ("just say *scan every 3 days*"),
@@ -11,15 +12,23 @@ sweep** that drafts (never sends) chase-up emails for aging applications.
 Four independent pieces, smallest first. You can use any of them on their own.
 =======
 # Automation: recurring scans + a zero-token triage
+=======
+# Automation: recurring scans, a zero-token triage, and a follow-up sweep
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 `career-ops` offers to scan for you on a schedule ("just say *scan every 3 days*"),
 but the actual scheduling is left to your operating system. This page ships the
-recipe: how to run the scanner unattended, and a cheap, zero-token **triage** pass
-that turns a pile of freshly-scanned URLs into a short "worth a look" list — *before*
-you spend any tokens evaluating them.
+recipes: how to run the scanner unattended, a cheap zero-token **triage** pass
+that turns a pile of freshly-scanned URLs into a short "worth a look" list —
+*before* you spend any tokens evaluating them — and an unattended **follow-up
+sweep** that drafts (never sends) chase-up emails for aging applications.
 
+<<<<<<< HEAD
 Two independent pieces, smallest first. You can use either on its own.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Three independent pieces, smallest first. You can use any of them on their own.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 - **[1. Schedule the scan](#1-schedule-the-scan)** — run `node scan.mjs` on cron /
   launchd / Windows Task Scheduler. Zero tokens: the scanner only reads public
@@ -29,16 +38,22 @@ Two independent pieces, smallest first. You can use either on its own.
   `config/profile.yml`, and writes a shortlist you actually open. No web, no JD
   extraction, no PDFs, no subagents.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **[3. Automate the follow-up sweep](#3-automate-the-follow-up-sweep)** — a
   headless `claude -p` call on the same cron/launchd pattern, driven by
   `scripts/followup-sweep.sh`, that drafts follow-ups for overdue applications
   to a file for you to review. Costs tokens (it's LLM-driven, not a script),
   but never sends anything on its own.
+<<<<<<< HEAD
 - **[4. Run the full ATS sweep on a laptop](#4-run-the-full-ats-sweep-on-a-laptop)**
   — the long `scan-ats-full.mjs` sweep with `--resume` and a keep-awake wrapper, so
   a sleep mid-run does not restart it from board 0.
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 > Everything here is **local-first**: your CV, profile, and pipeline stay on your
 > machine — none of your data is uploaded. The scan does reach out to *public*
@@ -48,12 +63,18 @@ Two independent pieces, smallest first. You can use either on its own.
 > only step that spends tokens.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 > Companion page: [Keeping portals.yml live](KEEPING_PORTALS_LIVE.md) covers the
 > house rule that keeps the scan list itself current (companies get auto-added as
 > they come up) and the zero-token commands to validate `portals.yml` afterwards.
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ---
 
 ## 1. Schedule the scan
@@ -77,6 +98,9 @@ the `PATH` the scheduler uses (schedulers often run with a minimal environment �
 an absolute path to `node` if in doubt, e.g. `which node`).
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 Two ways to schedule, both local and token-free:
 
 - **A. A fixed scan** of `scan.mjs` on one cadence, with the OS scheduler.
@@ -86,9 +110,12 @@ Two ways to schedule, both local and token-free:
 ### A. Fixed scan with `scan.mjs`
 
 #### Linux — cron
+<<<<<<< HEAD
 =======
 ### macOS / Linux — cron
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Edit your crontab with `crontab -e` and add one line. This runs at 9am on every
 3rd day **of the month** (the 1st, 4th, 7th, … 31st) — note that `*/3` in the
@@ -107,12 +134,18 @@ absorb the days you don't need — `0 9 * * *` — or on weekdays only, at 8am:
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 macOS also runs cron, but launchd below survives sleep better.
 
 #### macOS — launchd
 =======
 ### macOS — launchd (survives sleep better than cron)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+macOS also runs cron, but launchd below survives sleep better.
+
+#### macOS — launchd
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Save as `~/Library/LaunchAgents/io.career-ops.scan.plist`, then
 `launchctl load ~/Library/LaunchAgents/io.career-ops.scan.plist`:
@@ -123,10 +156,14 @@ Save as `~/Library/LaunchAgents/io.career-ops.scan.plist`, then
 <plist version="1.0">
 <dict>
 <<<<<<< HEAD
+<<<<<<< HEAD
   <key>Label</key> <string>io.career-ops.scan</string>
 =======
   <key>Label</key>            <string>io.career-ops.scan</string>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  <key>Label</key> <string>io.career-ops.scan</string>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   <key>ProgramArguments</key>
   <array>
     <string>/usr/local/bin/node</string>
@@ -135,6 +172,7 @@ Save as `~/Library/LaunchAgents/io.career-ops.scan.plist`, then
   <key>WorkingDirectory</key> <string>/path/to/career-ops</string>
   <key>StartCalendarInterval</key>
   <dict>
+<<<<<<< HEAD
 <<<<<<< HEAD
     <key>Hour</key><integer>9</integer>
     <key>Minute</key><integer>0</integer>
@@ -146,6 +184,12 @@ Save as `~/Library/LaunchAgents/io.career-ops.scan.plist`, then
   </dict>
   <key>StandardOutPath</key>   <string>/path/to/career-ops/data/scan.log</string>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    <key>Hour</key><integer>9</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key> <string>/path/to/career-ops/data/scan.log</string>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   <key>StandardErrorPath</key> <string>/path/to/career-ops/data/scan.log</string>
 </dict>
 </plist>
@@ -164,10 +208,14 @@ replace the `StartCalendarInterval` block with an interval in seconds:
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 #### Windows — Task Scheduler
 =======
 ### Windows — Task Scheduler
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+#### Windows — Task Scheduler
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```powershell
 $action  = New-ScheduledTaskAction -Execute "node.exe" -Argument "scan.mjs" -WorkingDirectory "C:\path\to\career-ops"
@@ -176,6 +224,9 @@ Register-ScheduledTask -TaskName "career-ops scan" -Action $action -Trigger $tri
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### B. Scheduled scans page (web UI)
 
 The Scheduled scans page runs due scans automatically on Windows, macOS and Linux.
@@ -212,6 +263,7 @@ The task runs in the current user's interactive session, so you must be logged i
 
 The macOS and Linux worker records each check in `<store>.tick`, next to the
 scheduled jobs store (`data/scheduled-jobs.json.tick` by default); the page reads
+<<<<<<< HEAD
 that file for "Last OS check". On Windows the page reads the task's last run time
 from Task Scheduler instead, so there is no tick file.
 
@@ -244,6 +296,15 @@ host cron line), and set `CAREER_OPS_SCHEDULER=external` for the web process.
 The runner stamps `<store>.tick` on every start, and the page then shows
 "Ready" while the last check is under 35 minutes old, and "No recent check"
 after that, instead of looking for a crontab line or a launchd agent.
+=======
+that file for "Last OS check". The installer bakes `CAREER_OPS_ROOT`,
+`CAREER_OPS_DATA_DIR` and `CAREER_OPS_SCHEDULED_JOBS_PATH` into the job when they
+are set in the shell that runs it. The web process must get the same values, for
+example in `web/.env.local`, or the page reads a different store and tick file.
+The installer does not read `web/.env.local`, so export the values in your shell
+when you install (for example `CAREER_OPS_ROOT=/path/to/data sh web/scripts/install-scan-schedule.sh`).
+Run the installer again after you change them.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 After any of these, new postings land in `data/pipeline.md` under `## Pending` on
 each run. Next you decide which are worth your attention — cheaply.
@@ -319,12 +380,19 @@ that already cleared a free title/location filter.
 ---
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## 3. Automate the follow-up sweep
 
 Unlike the scan (deterministic, zero-token), a follow-up sweep needs an LLM to
 read `data/applications.md`, decide what's overdue, and draft each email —
 so this piece runs `claude -p` (or your CLI's headless equivalent, see
+<<<<<<< HEAD
 `modes/_headless.md`) instead of a plain Node script.
+=======
+`AGENTS.md` → Headless / Batch Mode) instead of a plain Node script.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 `scripts/followup-sweep.sh` wraps that call. It:
 
@@ -334,6 +402,7 @@ so this piece runs `claude -p` (or your CLI's headless equivalent, see
    read the cadence (`node followup-cadence.mjs`), draft a follow-up for
    every overdue/urgent entry, and **write the drafts to a dated file**
    (`output/followup-drafts-{date}.md`) instead of trying to act on them.
+<<<<<<< HEAD
    Headless `claude -p` denies any tool call that would need approval, so
    the script allows exactly what that takes: the read-only scripts the mode
    runs (`followup-cadence.mjs`, `funnel-velocity.mjs`,
@@ -346,6 +415,8 @@ so this piece runs `claude -p` (or your CLI's headless equivalent, see
    applies to other shell commands, and a command such as `node -e` can
    write files, so keep such a rule out of the settings this job runs with
    if you want the sweep strictly draft-only.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 3. Logs start/end to `data/followup-sweep.log` (gitignored).
 4. Exits before starting Claude when follow-ups are turned off: with
    `follow_ups.enabled: false` in `config/profile.yml` the sweep calls
@@ -419,6 +490,7 @@ a hard expiry (e.g. 7 days). For an automation you want to survive
 indefinitely, independent of whether you have a chat window open, hand it to
 the OS scheduler instead and let it invoke the CLI headlessly.
 
+<<<<<<< HEAD
 ### Queue a recurring alert without a pile
 
 A scheduled job that drops a request into the agent inbox
@@ -437,6 +509,8 @@ Pick a prefix only this job writes. Every pending item whose request starts
 with it is ticked with `superseded by a newer item`; resolved items and
 requests you queued yourself under a different wording are left alone.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### Gate what a scan-and-score run merges into the tracker
 
 If you also run a scan-and-score agent (custom, or one you've built per
@@ -455,6 +529,7 @@ silently discarding the evaluation itself.
 
 ---
 
+<<<<<<< HEAD
 ## 4. Run the full ATS sweep on a laptop
 
 `node scan-ats-full.mjs` (the reverse ATS sweep, `npm run scan:full`) reads
@@ -530,6 +605,8 @@ and the next run starts from board 0, and that progress is lost.
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## How this fits the rest of career-ops
 
 - **Zero-token by default.** Scheduling and triage cost nothing; only the eval you

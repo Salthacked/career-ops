@@ -83,7 +83,11 @@ const ISO_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HEADER_DATE_RE = /^\s*\*\*[^*\n]+?\*\*\s*:?\s*(\d{4}-\d{2}-\d{2})(?!\d)/;
 const FILENAME_DATE_RE = /(\d{4}-\d{2}-\d{2})\.md$/i;
 // merge-tracker.mjs mergeNotes(): `Re-eval 2026-10-02 (3.8→4.1)`.
+<<<<<<< HEAD
 const REEVAL_MARKER_RE = /\bre-?(?:evaluated|evaluation|eval)\b[\s:]*(\d{4}-\d{2}-\d{2})(?!\d)/gi;
+=======
+const REEVAL_MARKER_RE = /\bre-?eval(?:uated|uation)?\b[\s:]*(\d{4}-\d{2}-\d{2})(?!\d)/gi;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Variables that tell git where a repository is. With one of them inherited
 // (a git hook sets GIT_DIR), the working directory would stop deciding which
@@ -443,6 +447,7 @@ function printSummary(report) {
 
 if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
+<<<<<<< HEAD
   // `--tracker ""` (a shell variable that expanded to nothing) passes
   // requireOperand, which refuses only `--tracker=` and a swallowed flag. Read
   // as absent, it checked the data root's tracker instead of the one asked for.
@@ -452,6 +457,8 @@ if (isMainModule(import.meta.url)) {
     console.error('Error: --tracker requires a value');
     process.exit(1);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
 
   if (hasFlag(args, '--json') && hasFlag(args, '--summary')) fail('Choose one of --json or --summary.');

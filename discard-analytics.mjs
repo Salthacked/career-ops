@@ -5,6 +5,7 @@
  * The discard log (data/discard.log, or batch/logs/discard.log for batch runs)
  * is the only record of what the filters threw away and why. This script reads
  * it and produces a summary of rejection reasons, domains, and daily volume,
+<<<<<<< HEAD
  * plus the most-discarded URLs for the candidate to review by hand.
  *
  * Read-only: never modifies the log.
@@ -19,6 +20,15 @@
  * their latest reason and lets the candidate judge whether the gate is
  * costing them real roles. It never infers a rule change; that is a guess
  * wearing a number. Combine it with --reason to review one reason's URLs.
+=======
+ * plus the most frequent title_mismatch URLs for the candidate to review.
+ *
+ * Read-only: never modifies the log.
+ *
+ * The top title_mismatch section is deliberately dumb — it lists the URLs and
+ * lets the candidate judge whether a keyword is costing them real roles. It
+ * never infers which keyword to add; that is a guess wearing a number.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Run: node discard-analytics.mjs [--log <path>] [--reason <pattern>] [--top N] [--since YYYY-MM-DD]
  *
@@ -30,9 +40,12 @@ import { readFileSync, existsSync, statSync } from 'fs';
 import { join } from 'path';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { flagValue, safeIntFlag, validateFlags } from './lib/cli-flags.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { parseDate } from './lib/parse-date.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Parse a discard log's contents into entries.
@@ -62,6 +75,7 @@ export function parseDiscardLog(text) {
 }
 
 /**
+<<<<<<< HEAD
  * Order two log timestamps as instants. ISO8601 strings do not sort as text
  * (`10:00:00.500Z` sorts before `10:00:00Z`, and offsets differ), so both are
  * parsed; an unparseable one falls back to text order.
@@ -78,6 +92,8 @@ function compareTimestamps(a, b) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Aggregate parsed entries into sorted reason/domain/day counts.
  *
  * @param {Array<{timestamp:string, url:string, reason:string}>} entries
@@ -86,14 +102,22 @@ function compareTimestamps(a, b) {
  *   byReason: Array<[string, number]>,
  *   byDomain: Array<[string, number]>,
  *   byDay: Array<[string, number]>,
+<<<<<<< HEAD
  *   byUrl: Array<{url: string, count: number, lastReason: string}>
+=======
+ *   titleMismatch: Array<[string, number]>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * }}
  */
 export function aggregateDiscards(entries) {
   const reasonCounts = {};
   const domainCounts = {};
   const dayCounts = {};
+<<<<<<< HEAD
   const urlStats = new Map();
+=======
+  const titleMismatchCounts = {};
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   for (const e of entries) {
     reasonCounts[e.reason] = (reasonCounts[e.reason] || 0) + 1;
@@ -103,6 +127,7 @@ export function aggregateDiscards(entries) {
     } catch { /* malformed URL */ }
     const day = e.timestamp.slice(0, 10);
     dayCounts[day] = (dayCounts[day] || 0) + 1;
+<<<<<<< HEAD
     const stat = urlStats.get(e.url) || { url: e.url, count: 0, lastReason: '', lastTimestamp: '' };
     stat.count += 1;
     if (stat.count === 1 || compareTimestamps(e.timestamp, stat.lastTimestamp) >= 0) {
@@ -110,16 +135,27 @@ export function aggregateDiscards(entries) {
       stat.lastReason = e.reason;
     }
     urlStats.set(e.url, stat);
+=======
+    if (e.reason.includes('title_mismatch')) {
+      titleMismatchCounts[e.url] = (titleMismatchCounts[e.url] || 0) + 1;
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   const byReason = Object.entries(reasonCounts).sort((a, b) => b[1] - a[1]);
   const byDomain = Object.entries(domainCounts).sort((a, b) => b[1] - a[1]);
   const byDay = Object.entries(dayCounts).sort((a, b) => a[0].localeCompare(b[0]));
+<<<<<<< HEAD
   const byUrl = [...urlStats.values()]
     .sort((a, b) => b.count - a.count || a.url.localeCompare(b.url))
     .map(({ url, count, lastReason }) => ({ url, count, lastReason }));
 
   return { total: entries.length, byReason, byDomain, byDay, byUrl };
+=======
+  const titleMismatch = Object.entries(titleMismatchCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+  return { total: entries.length, byReason, byDomain, byDay, titleMismatch };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -158,10 +194,17 @@ export function renderSummary(agg, topN, firstDate, lastDate) {
   }
   lines.push('');
 
+<<<<<<< HEAD
   if (agg.byUrl.length > 0) {
     lines.push(`Most-discarded URLs (top ${topN}, check by hand for wrong rejections):`);
     for (const { url, count, lastReason } of agg.byUrl.slice(0, topN)) {
       lines.push(`  ${pad(count, 5)} ${url}  (${lastReason})`);
+=======
+  if (agg.titleMismatch.length > 0) {
+    lines.push(`Top title_mismatch URLs (review for keyword tuning):`);
+    for (const [url, count] of agg.titleMismatch.slice(0, topN)) {
+      lines.push(`  ${count}. ${url}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
     lines.push('');
   }
@@ -177,6 +220,7 @@ export function renderSummary(agg, topN, firstDate, lastDate) {
 // ── CLI entry point ────────────────────────────────────────────────────────
 
 if (isMainModule(import.meta.url)) {
+<<<<<<< HEAD
   // Before any work. argValue() below used indexOf(), which cannot see
   // `--log=path`, `--since=2026-08-26`, `--reason=x` or `--top=5`: the value
   // was dropped and the run used the default log and no filter at exit 0.
@@ -229,6 +273,24 @@ if (isMainModule(import.meta.url)) {
     console.error(`Error: --log requires a value\n${USAGE}`);
     process.exit(1);
   }
+=======
+  if (process.argv.includes('-h') || process.argv.includes('--help')) {
+    console.log('Usage: node discard-analytics.mjs [--log <path>] [--reason <pattern>] [--top N] [--since YYYY-MM-DD]');
+    console.log('  Analyzes the discard log for filter tuning insights.');
+    process.exit(0);
+  }
+
+  function argValue(flag) {
+    const i = process.argv.indexOf(flag);
+    return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : null;
+  }
+
+  const filterReason = argValue('--reason');
+  const parsedTopN = Number(argValue('--top') || '10');
+  const topN = Number.isInteger(parsedTopN) && parsedTopN > 0 ? parsedTopN : 10;
+  const sinceDate = argValue('--since');
+  const customLog = argValue('--log');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const logFile = customLog || join(getCareerOpsRoot(), 'data/discard.log');
   let logStat = null;

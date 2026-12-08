@@ -16,12 +16,15 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+<<<<<<< HEAD
 import { extractCellUrl } from '../tracker-parse.mjs';
 
 function postingHref(row) {
   const cells = row.split('|').map(s => s.trim());
   return extractCellUrl(cells[cells.length - 2] ?? '');
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -60,7 +63,11 @@ test('merge-tracker merges with the status as written when templates/states.yml 
 
     const env = { ...process.env, CAREER_OPS_ROOT: dataRoot };
     for (const k of ['CAREER_OPS_DATA_DIR', 'CAREER_OPS_TRACKER', 'CAREER_OPS_ADDITIONS', 'CAREER_OPS_BATCH_STATE']) delete env[k];
+<<<<<<< HEAD
     const r = spawnSync(process.execPath, [join(codeRoot, 'merge-tracker.mjs'), '--allow-headerless'], {
+=======
+    const r = spawnSync(process.execPath, [join(codeRoot, 'merge-tracker.mjs')], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       cwd: tmp, env, encoding: 'utf-8', timeout: 60_000,
     });
     const out = `${r.stdout ?? ''}${r.stderr ?? ''}`;
@@ -74,6 +81,7 @@ test('merge-tracker merges with the status as written when templates/states.yml 
     rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });
+<<<<<<< HEAD
 
 test('an Applied row keeps its posting when templates/states.yml is missing', (t) => {
   const tmp = mkdtempSync(join(tmpdir(), 'career-ops-no-states-applied-'));
@@ -125,3 +133,5 @@ test('an Applied row keeps its posting when templates/states.yml is missing', (t
     rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

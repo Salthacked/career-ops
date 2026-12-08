@@ -304,6 +304,9 @@ Before rendering, run the shared fact validator against the assembled cover
 letter HTML. It checks metric-like claims plus explicitly asserted employers,
 titles, and tools against `cv.md`, `article-digest.md`, and the optional
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 `config/cv-facts.json` allowlist. The answers on this payload count only for a
 number the letter states as a plan. The validator returns a stable `pass`, `warn`, or `block` verdict. Advisory
 `warn_phrases` do not stop PDF generation. A block verdict stops PDF generation.
@@ -320,12 +323,15 @@ or `article-digest.md`. A verified exception belongs in `config/cv-facts.json`.
 
 An `answers` object is also a source. Its string values count, including a
 nested list such as gap answers. The rendered letter is not a source for itself.
+<<<<<<< HEAD
 =======
 `config/cv-facts.json` allowlist. The validator returns a stable `pass`, `warn`,
 or `block` verdict. Advisory `warn_phrases` do not stop PDF generation; a
 `block` verdict does, so add the missing evidence or obtain a verified
 allowlist exception first.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Assemble the JSON payload:
 
@@ -361,7 +367,12 @@ Assemble the JSON payload:
     "{Step 6 answer B, verbatim}",
     "{Step 6 answer C, verbatim}",
     "{Step 6 answer D, verbatim}"
+<<<<<<< HEAD
   ]
+=======
+  ],
+  "output_path": "output/{company-slug}-{role-slug}-cover.pdf"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 ```
 

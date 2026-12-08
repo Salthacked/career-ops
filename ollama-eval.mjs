@@ -27,6 +27,7 @@ import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
 import { localToday } from './lib/local-today.mjs';
@@ -35,6 +36,11 @@ import { TSV_ADDITION_HEADER } from './tracker-parse.mjs';
 import { outputLanguageInstruction, parseModesDir, parseOutputLanguage } from './profile-language.mjs';
 import { assembleEvalModeText, describeEvalModeFiles, resolveEvalModeFiles } from './lib/eval-mode-files.mjs';
 =======
+=======
+import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { TSV_ADDITION_HEADER } from './tracker-parse.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { outputLanguageInstruction, parseOutputLanguage } from './profile-language.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 import {
@@ -42,6 +48,7 @@ import {
 } from './reserve-report-num.mjs';
 import { TokenAccumulator, formatBreakdown, normalizeOpenAIUsage } from './utils/token-tracker.mjs';
 import { buildBudgetedPrompt } from './lib/context-budget.mjs';
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { untrustedInput } from './lib/untrusted-input.mjs';
 import { assertLlmRequestAllowed } from './lib/llm-outbound.mjs';
@@ -56,6 +63,11 @@ import { NO_INVENTED_PAY_RULE, normalizeEvaluationText } from './lib/eval-eviden
 installPiiInterceptor();
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import {
+  isPostingUrl, normalizedTrackerScore, slugifyCompany, tsvSafe,
+} from './lib/tracker-addition.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const tracker = new TokenAccumulator();
 tracker.recordZeroToken('scan');
@@ -91,11 +103,24 @@ const PATHS = {
 =======
   shared:  join(ROOT, 'modes', '_shared.md'),
   oferta:  join(ROOT, 'modes', 'oferta.md'),
+<<<<<<< HEAD
   cv:      join(ROOT, 'cv.md'),
   profile: join(ROOT, 'modes', '_profile.md'),
   profileYml: join(ROOT, 'config', 'profile.yml'),
   reports: join(ROOT, 'reports'),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  cv:      join(DATA_ROOT, 'cv.md'),
+  profile: join(DATA_ROOT, 'modes', '_profile.md'),
+  profileYml: getProfilePath(),
+  reports: join(DATA_ROOT, 'reports'),
+  // CAREER_OPS_ADDITIONS mirrors merge-tracker.mjs:43. Writing under DATA_ROOT
+  // regardless would drop the addition somewhere the merge it instructs never
+  // looks, so the evaluation would sit there unread.
+  trackerAdditions: process.env.CAREER_OPS_ADDITIONS
+    ? process.env.CAREER_OPS_ADDITIONS
+    : join(DATA_ROOT, 'batch', 'tracker-additions'),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 };
 
 // ---------------------------------------------------------------------------
@@ -147,6 +172,7 @@ let baseUrl   = (process.env.OLLAMA_BASE_URL || 'http://localhost:11434').replac
 // Context window for the request AND the prompt budget. Defaults to the previous hardcoded
 // 32768, so behaviour is unchanged unless OLLAMA_NUM_CTX is set. Raise it for a model with a
 // bigger window; `ollama show` reports each model's ceiling (qwen2.5 caps at 32768).
+<<<<<<< HEAD
 // Digits only: parseInt read "32k" as 32, a 32-token context, and the prompt was
 // cut to fit it.
 const numCtxRaw = (process.env.OLLAMA_NUM_CTX || '32768').trim();
@@ -164,6 +190,13 @@ if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2_147_483_
   console.error(`❌  Invalid OLLAMA_TIMEOUT_MS: "${process.env.OLLAMA_TIMEOUT_MS}" — must be a positive integer of at most 2147483647 (milliseconds).`);
   process.exit(1);
 }
+=======
+const numCtx = parseInt(process.env.OLLAMA_NUM_CTX || '32768', 10);
+if (Number.isNaN(numCtx) || numCtx <= 0) {
+  console.error(`❌  Invalid OLLAMA_NUM_CTX: "${process.env.OLLAMA_NUM_CTX}" — must be a positive integer (tokens).`);
+  process.exit(1);
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 let saveReport = true;
 
 // Value flags are read through lib/cli-flags.mjs, which sees both
@@ -215,6 +248,19 @@ for (let i = 0; i < args.length; i++) {
       console.error(`    ${err.message}`);
       process.exit(1);
     }
+<<<<<<< HEAD
+=======
+  } else if (args[i] === '--model' && args[i + 1]) {
+    modelName = args[++i];
+  } else if (args[i] === '--url' && args[i + 1]) {
+    baseUrl = args[++i].replace(/\/$/, '');
+  } else if (args[i] === '--posting-url' && args[i + 1]) {
+    postingUrl = args[++i];
+  } else if (args[i] === '--no-save') {
+    saveReport = false;
+  } else if (!args[i].startsWith('--')) {
+    jdText += (jdText ? '\n' : '') + args[i];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 }
 
@@ -358,8 +404,12 @@ const { contextBody, budgetReport } = buildBudgetedPrompt({
   maxTokens: numCtx, // matches options.num_ctx below
 =======
   jdText,
+<<<<<<< HEAD
   maxTokens: 32_768, // matches options.num_ctx below
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  maxTokens: numCtx, // matches options.num_ctx below
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 if (budgetReport.compressed) {
@@ -454,14 +504,18 @@ try {
         { role: 'system', content: systemPrompt },
         { role: 'user',   content: `JOB DESCRIPTION TO EVALUATE:\n\n${jdText}` },
       ],
-      stream: false,
+      // stream:true so response headers arrive with the FIRST token. With stream:false
+      // Ollama sends nothing until the whole report is generated, and Node's undici client
+      // gives up at its own 300s headersTimeout — a deadline neither OLLAMA_TIMEOUT_MS nor
+      // AbortSignal.timeout controls, which surfaced as a bare "fetch failed" at 5:01.
+      stream: true,
       // Ollama's native /api/chat reads generation params from `options` only.
       // This call targets that endpoint (NOT the OpenAI-compatible /v1 route,
       // which ignores `options` and has no num_ctx equivalent), so both the
       // deterministic temperature and the enlarged context window actually take
       // effect. Without num_ctx here Ollama defaults to a 2048-token context and
       // silently truncates the prompt; without temperature it runs at 0.8.
-      options: { temperature: 0.4, num_ctx: 32768 },
+      options: { temperature: 0.4, num_ctx: numCtx },
     }),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     signal: AbortSignal.timeout(timeoutMs),
@@ -474,6 +528,7 @@ try {
     await exitWhenDrained(1);
   }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
   // Streamed /api/chat is newline-delimited JSON: one object per token, the last carrying
   // done:true and the token counts.
@@ -506,10 +561,17 @@ try {
       }
     }
   };
+=======
+  // Streamed /api/chat is newline-delimited JSON: one object per token, the last carrying
+  // done:true and the token counts.
+  let acc = '', buf = '', promptCount = 0, evalCount = 0;
+  const decoder = new TextDecoder();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   for await (const chunk of res.body) {
     buf += decoder.decode(chunk, { stream: true });
     let nl;
     while ((nl = buf.indexOf('\n')) !== -1) {
+<<<<<<< HEAD
       const line = buf.slice(0, nl);
       buf = buf.slice(nl + 1);
       consumeLine(line);
@@ -518,12 +580,48 @@ try {
 =======
   const data = await res.json();
   evaluationText = data.message?.content?.trim();
+=======
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line) continue;
+      let obj;
+      try { obj = JSON.parse(line); } catch { continue; }
+      if (obj.error) {
+        console.error(`❌  Ollama error: ${obj.error}`);
+        process.exit(1);
+      }
+      if (obj.message?.content) acc += obj.message.content;
+      if (obj.done) {
+        promptCount = obj.prompt_eval_count ?? 0;
+        evalCount = obj.eval_count ?? 0;
+      }
+    }
+  }
+  // Flush a final line that arrived without a trailing newline. Ollama terminates every
+  // chunk with one, but a body that ends mid-line would otherwise be dropped silently.
+  const tail = buf.trim();
+  if (tail) {
+    try {
+      const obj = JSON.parse(tail);
+      if (obj.error) {
+        console.error(`❌  Ollama error: ${obj.error}`);
+        process.exit(1);
+      }
+      if (obj.message?.content) acc += obj.message.content;
+      if (obj.done) {
+        promptCount = obj.prompt_eval_count ?? promptCount;
+        evalCount = obj.eval_count ?? evalCount;
+      }
+    } catch { /* a truncated final line is not recoverable; the empty-response check below reports it */ }
+  }
+  evaluationText = acc.trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Native /api/chat reports tokens as prompt_eval_count / eval_count, not an
   // OpenAI-shaped `usage` object; map them through the shared normalizer.
   const usage = normalizeOpenAIUsage({
-    prompt_tokens: data.prompt_eval_count,
-    completion_tokens: data.eval_count,
-    total_tokens: (data.prompt_eval_count ?? 0) + (data.eval_count ?? 0),
+    prompt_tokens: promptCount,
+    completion_tokens: evalCount,
+    total_tokens: promptCount + evalCount,
   });
   tracker.record('evaluation', usage);
   if (!evaluationText) {
@@ -600,9 +698,24 @@ if (saveReport) {
 =======
     reservedNumbers   = await reserveReportNumbers(1, { rootDir: ROOT, reportsDir: PATHS.reports });
     const num         = formatReportNumber(reservedNumbers[0]);
+<<<<<<< HEAD
     const today       = new Date().toISOString().split('T')[0];
     const companySlug = company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // LOCAL calendar day (#3070). This one value becomes three things that have to
+    // agree with each other and with the user's calendar: the report FILENAME
+    // ({num}-{slug}-{today}.md), the report's own `**Date:**` header, and the date
+    // column of the tracker row written for it.
+    //
+    // On the UTC day an evaluation run on a Sunday evening in the Americas produces
+    // 042-acme-2026-08-18.md, dated the 18th, in a tracker row dated the 18th —
+    // while every other date the user sees, and every date the other scripts now
+    // stamp, says the 17th. The filename is the part that cannot be corrected
+    // later: reports are addressed by it.
+    const today       = localToday();
+    const companySlug = slugifyCompany(company);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const filename    = `${num}-${companySlug}-${today}.md`;
     const reportPath  = join(PATHS.reports, filename);
 
@@ -624,6 +737,7 @@ ${evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END_SUMMARY---/, '').tri
     writeFileSync(reportPath, withJdArchiveSection(reportContent, jdText), 'utf-8');
     console.log(`\n✅  Report saved: reports/${filename}`);
 
+<<<<<<< HEAD
     if (!trackable) {
       console.warn(`\n⚠️   The reply has no ${summary ? 'company and role in its SCORE_SUMMARY' : 'SCORE_SUMMARY block'}, so no tracker row was written.`);
       console.warn('    Re-run the evaluation, or use a model that follows the report format.');
@@ -665,6 +779,43 @@ ${evaluationText.replace(/---SCORE_SUMMARY---[\s\S]*?---END_SUMMARY---/, '').tri
       console.log(`\n📊  Tracker addition saved: batch/tracker-additions/${additionName}`);
       console.log('    Run `node merge-tracker.mjs` to merge it into the tracker.');
     }
+=======
+    // AGENTS.md Pipeline Integrity rule 1: never hand the user a row to paste
+    // into data/applications.md. Evaluations persist as a tracker addition and
+    // merge-tracker.mjs applies dedup, status validation, report-link
+    // normalization and the tracker lock. A pasted literal skipped all of that,
+    // and at 8 cells it was also silently dropped by every reader's width guard.
+    // Field order is the TSV contract's -- status BEFORE score; merge-tracker
+    // swaps them into the tracker's own column order, resolved by name.
+    const additionName = `${num}-${companySlug}.tsv`;
+    const trackerFields = [
+      String(parseInt(num, 10)),
+      today,
+      tsvSafe(company),
+      tsvSafe(role),
+      'Evaluated',
+      normalizedTrackerScore(score),
+      '❌',
+      `[${num}](reports/${filename})`,
+      tsvSafe(`Ollama evaluation (${modelName})`),
+    ];
+    // Optional tenth field, labelled in the header below so it resolves by name.
+    // Pass 0 can then match on it instead of waiting for --backfill-urls.
+    if (postingUrl) trackerFields.push(tsvSafe(postingUrl));
+    // Header row first (#3517/#3706): merge-tracker resolves the fields by name,
+    // so this row cannot be ingested into the wrong columns. The optional URL
+    // needs its own label -- values are read BY label, so a tenth field the
+    // header does not name is not mis-mapped, it is dropped.
+    const additionHeader = postingUrl ? `${TSV_ADDITION_HEADER}\turl` : TSV_ADDITION_HEADER;
+    mkdirSync(PATHS.trackerAdditions, { recursive: true });
+    writeFileSync(
+      join(PATHS.trackerAdditions, additionName),
+      `${additionHeader}\n${trackerFields.join('\t')}\n`,
+      'utf-8',
+    );
+    console.log(`\n📊  Tracker addition saved: batch/tracker-additions/${additionName}`);
+    console.log('    Run `node merge-tracker.mjs` to merge it into the tracker.');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
 <<<<<<< HEAD
     console.warn(`⚠️   Could not save evaluation (${saveStage}): ${err.message}`);

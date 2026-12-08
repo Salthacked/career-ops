@@ -30,17 +30,24 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 /** Run the validator against a throwaway DATA root, leaving the repo alone. */
 function runAgainst(dataRoot) {
+<<<<<<< HEAD
   // Keep the validator off the developer's exported profile override: with
   // CAREER_OPS_PROFILE set in the parent shell, the child validator would read
   // that file instead of the fixture's config/profile.yml, and the profile
   // assertions would pass or fail on the developer's own data.
   const env = { ...process.env, CAREER_OPS_ROOT: dataRoot };
   delete env.CAREER_OPS_PROFILE;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const r = spawnSync(process.execPath, [join(ROOT, 'cv-sync-check.mjs')], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,
+<<<<<<< HEAD
     env,
+=======
+    env: { ...process.env, CAREER_OPS_ROOT: dataRoot },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   assert.equal(r.error, undefined, `spawn failed: ${r.error?.message}`);
   return { ...r, all: `${r.stdout ?? ''}${r.stderr ?? ''}` };
@@ -70,7 +77,11 @@ test('a missing cv.md is reported as an error, not a crash', () => {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-sync-check-'));
   try {
     const r = runAgainst(dir);
+<<<<<<< HEAD
     assert.equal(r.status, 1, describeSpawn(r));
+=======
+    assert.equal(r.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(r.stdout, /cv\.md not found/);
     assert.ok(!looksLikeCrash(r.all));
   } finally {
@@ -143,6 +154,7 @@ test('importing the module runs no checks', async () => {
   assert.equal(r.status, 0, describeSpawn(r, r.stderr));
   assert.equal(r.stdout.trim(), 'imported');
 });
+<<<<<<< HEAD
 
 // The profile check used to ask whether the file CONTAINED the string
 // `"Jane Smith"`. The shipped template documents optional fields with
@@ -279,3 +291,5 @@ test('directories at the CV and profile paths are reported together', () => {
     rmSync(dir, { recursive: true, force: true, maxRetries: 10 });
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -11,8 +11,12 @@
 // one of them past a rendering fix, and the registry still read `✓ approved`.
 //
 // Every case below pins one property that makes the check worth having:
+<<<<<<< HEAD
 // a SHA that trails its release is stale even when nothing else moved; a SHA
 // after the release (a tag the author never released) is ahead, not stale; an
+=======
+// a SHA that trails its release is stale even when nothing else moved; an
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // entry whose author never cut a release is not stale; and a lookup that
 // FAILED is never reported as fresh — a network error that reads as green is
 // the failure mode that let this rot in the first place.
@@ -24,7 +28,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+<<<<<<< HEAD
 import { checkRegistryFreshness, fetchLatestRelease, fetchPinPosition } from '../validate-plugin-registry.mjs';
+=======
+import { checkRegistryFreshness, fetchLatestRelease } from '../validate-plugin-registry.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const SHA_A = 'a'.repeat(40);
 const SHA_B = 'b'.repeat(40);
@@ -62,7 +70,10 @@ test('a pin that equals the latest release commit is fresh', async () => {
     });
     assert.equal(res.length, 1);
     assert.equal(res[0].status, 'fresh');
+<<<<<<< HEAD
     assert.equal(res[0].position, 'identical');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.equal(res[0].id, 'alpha');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
@@ -72,17 +83,23 @@ test('a pin behind the latest release is stale, and names both commits', async (
   try {
     const res = await checkRegistryFreshness(root, {
       fetchRelease: async () => ({ tag: 'v0.2.0', sha: SHA_B }),
+<<<<<<< HEAD
       comparePin: async () => ({ status: 'behind', aheadBy: 0 }),
     });
     assert.equal(res[0].status, 'stale');
     assert.equal(res[0].position, 'behind');
     assert.equal(res[0].detail, 'pin trails v0.2.0');
+=======
+    });
+    assert.equal(res[0].status, 'stale');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.equal(res[0].pinnedSha, SHA_A);
     assert.equal(res[0].releaseSha, SHA_B);
     assert.equal(res[0].releaseTag, 'v0.2.0');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+<<<<<<< HEAD
 test('a pin AFTER the latest release is ahead, not stale', async () => {
   // The live case: a plugin author tags v0.1.2 and never publishes a release
   // for it, so /releases/latest still answers v0.1.0. The registry pins the
@@ -142,6 +159,8 @@ test('a fresh pin makes no comparison request', async () => {
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('an entry whose repo published no release is not stale', async () => {
   const root = makeRegistry([entry('alpha', SHA_A)]);
   try {
@@ -171,7 +190,10 @@ test('every entry is checked, and one bad entry does not mask the rest', async (
         if (repo.endsWith('gamma')) return { tag: 'v9.9.9', sha: SHA_B };
         return { tag: 'v0.1.0', sha: SHA_A };
       },
+<<<<<<< HEAD
       comparePin: async () => ({ status: 'behind', aheadBy: 0 }),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     });
     // Proves the loop actually ran over all three rather than short-circuiting.
     assert.equal(res.length, 3);
@@ -358,6 +380,7 @@ test('the production entry path runs end to end with no injection at all', async
     rmSync(root, { recursive: true, force: true });
   }
 });
+<<<<<<< HEAD
 
 // ── fetchPinPosition: the compare call, with the HTTP layer injected ─────────
 
@@ -415,3 +438,5 @@ test('fetchPinPosition accepts every documented status', async () => {
     assert.equal(pos.status, status);
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

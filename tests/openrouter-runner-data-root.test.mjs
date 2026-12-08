@@ -52,9 +52,13 @@ function makeDataRoot() {
 
 // CAREER_OPS_TRACKER and CAREER_OPS_REPORTS_DIR are cleared: both outrank the
 // resolved root, so leaving a developer's own exports in place would mask the bug
+<<<<<<< HEAD
 // and point the allocator at their real reports directory (#3988). The batch
 // state is the fixture's: by default the allocator reads the checkout's, where a
 // failed row would move the number these cases assert on.
+=======
+// and point the allocator at their real reports directory (#3988).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function env(dir, extra = {}) {
   return {
     ...process.env,
@@ -62,7 +66,10 @@ function env(dir, extra = {}) {
     CAREER_OPS_ROOT: '',
     CAREER_OPS_TRACKER: '',
     CAREER_OPS_REPORTS_DIR: '',
+<<<<<<< HEAD
     CAREER_OPS_BATCH_STATE: join(dir, 'batch', 'batch-state.tsv'),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     ...extra,
   };
 }
@@ -333,6 +340,7 @@ for (const dir of cleanup) rmSync(dir, { recursive: true, force: true, maxRetrie
   const systemReads = [...src.matchAll(/readSystemFile\('([^']+)'\)/g)].map((m) => m[1]);
   const SYSTEM_MODES = ['modes/_shared.md', 'modes/oferta.md', 'modes/auto-pipeline.md', 'modes/apply.md'];
   const stray = systemReads.filter((f) => !SYSTEM_MODES.includes(f));
+<<<<<<< HEAD
   // resolveEvalModeFiles() lists the market mode sets under CODE_ROOT/modes
   // and returns only modes/... paths, which the runner then reads through
   // readSystemFile().
@@ -341,6 +349,12 @@ for (const dir of cleanup) rmSync(dir, { recursive: true, force: true, maxRetrie
     && !/^const CODE_ROOT = __dirname;$/.test(line.trim())
     && !/path\.join\(CODE_ROOT, relPath\)/.test(line)
     && !/resolveEvalModeFiles\(CODE_ROOT, /.test(line));
+=======
+  const otherUses = src.split('\n').filter((line) => line.includes('CODE_ROOT')
+    && !line.trim().startsWith('//')
+    && !/^const CODE_ROOT = __dirname;$/.test(line.trim())
+    && !/path\.join\(CODE_ROOT, relPath\)/.test(line));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (systemReads.length > 0 && stray.length === 0 && otherUses.length === 0) {
     pass('CODE_ROOT is reached only through readSystemFile(), and only for system modes');
   } else {

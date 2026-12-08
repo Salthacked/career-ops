@@ -12,7 +12,10 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { spawnSync } from 'node:child_process';
+<<<<<<< HEAD
 import { fileURLToPath } from 'node:url';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import {
   validateTenant,
   validateBoardCode,
@@ -36,7 +39,10 @@ import {
   DayforceChallengeError,
   ALLOWED_HOST,
 } from '../scan-dayforce.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 test('importing the scanner ignores the caller argv', () => {
   const moduleUrl = new URL('../scan-dayforce.mjs', import.meta.url).href;
@@ -45,7 +51,11 @@ test('importing the scanner ignores the caller argv', () => {
     ['--input-type=module', '--eval', `await import(${JSON.stringify(moduleUrl)})`, '--', '--tenant'],
     { encoding: 'utf8' },
   );
+<<<<<<< HEAD
   assert.strictEqual(result.status, 0, describeSpawn(result));
+=======
+  assert.strictEqual(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.strictEqual(result.stderr, '');
 });
 
@@ -59,6 +69,7 @@ test('parseArgs reads CLI options only when explicitly called', () => {
   assert.throws(() => parseArgs(['--tenant', '--debug']), /--tenant requires a value/);
 });
 
+<<<<<<< HEAD
 test('parseArgs honors --tenant=value instead of scanning every board', () => {
   // indexOf('--tenant') cannot see the `=` form: the value was silently
   // dropped, singleTenant came back null, and the run scanned every board.
@@ -103,6 +114,8 @@ test('the CLI accepts --tenant=value past flag validation', () => {
   assert.match(unknown.stderr, /unrecognized flag\(s\): --bogus/, describeSpawn(unknown));
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('validateTenant/validateBoardCode — alphanumeric + _/- only', () => {
   assert.strictEqual(validateTenant('gnghcm'), true);
   assert.strictEqual(validateTenant('first-national'), true);

@@ -24,6 +24,7 @@
 
 import { readFileSync, existsSync, statSync, realpathSync, writeFileSync, symlinkSync, rmSync } from 'fs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { join, dirname, relative, resolve, sep } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
@@ -38,6 +39,15 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { load as yamlLoad } from 'js-yaml';
 import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { join, dirname, relative, resolve, sep } from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { resolveColumns, parseTrackerRow, firstLinkTarget } from './tracker-parse.mjs';
+import { validateFlags, flagValue, hasFlag } from './lib/cli-flags.mjs';
+import { loadCanonicalStates, resolveCanonicalStateId } from './tracker-utils.mjs';
+import { rankSkipBlockers, parseRequirementImportance } from './skip-blockers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 import { getCareerOpsRoot, getProfilePath, rawTrackerPath, resolveTrackerPath } from './path-resolver.mjs';
 
@@ -54,6 +64,7 @@ const TRACKER_DIR = dirname(resolve(rawTrackerPath(CAREER_OPS)));
 const CV_FILE = join(CAREER_OPS, 'cv.md');
 const PROFILE_FILE = getProfilePath();
 const STATES_FILE = join(ROOT, 'templates/states.yml');
+<<<<<<< HEAD
 
 // Canonical reports-root containment. A tracker link resolves to a candidate
 // path; accept it only if it stays inside the repo's reports/ directory. Two
@@ -99,6 +110,8 @@ function readTextIfExists(path) {
     throw err;
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Canonical reports-root containment. A tracker link resolves to a candidate
 // path; accept it only if it stays inside the repo's reports/ directory. Two
@@ -165,11 +178,15 @@ const LOW_FIT_SCORE = 4.0;
 // exported here so existing importers of extractSkills keep working unchanged.
 import { extractSkills } from './skill-extract.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { isMainModule } from './lib/is-main-module.mjs';
 import { browserLaunchOptions } from './lib/browser-launch.mjs';
 import { rejectPrivateOrInvalid, validateUrlSecurity as validateResolvedAddresses } from './liveness-browser.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { isMainModule } from './lib/is-main-module.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export { extractSkills };
 
 // --- Known-skills text assembly ---
@@ -220,10 +237,14 @@ export function yamlValueText(raw, onParseFailure) {
   let doc;
   try {
 <<<<<<< HEAD
+<<<<<<< HEAD
     doc = loadYaml(raw);
 =======
     doc = yamlLoad(raw);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    doc = loadYaml(raw);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     if (onParseFailure) onParseFailure(err);
     return raw;
@@ -236,10 +257,14 @@ export function yamlValueText(raw, onParseFailure) {
   // An unguarded walk chases that forever and dies with a RangeError, killing
   // the whole run — the parse try/catch above cannot help, because the throw
 <<<<<<< HEAD
+<<<<<<< HEAD
   // happens here, not in loadYaml(). The WeakSet also collapses a non-cyclic
 =======
   // happens here, not in yamlLoad(). The WeakSet also collapses a non-cyclic
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // happens here, not in loadYaml(). The WeakSet also collapses a non-cyclic
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // alias reused in several places, which is harmless: the caller turns this
   // into a Set of skills, so emitting a value once is sufficient.
   const seen = new WeakSet();
@@ -483,6 +508,7 @@ export function aggregateGaps(reports, knownSkills, companyNames = new Set()) {
     .sort((a, b) => b.reports - a.reports);
 
   return { gaps, excludedAsKnown, excludedAsCompanyName, totalLowFit };
+<<<<<<< HEAD
 }
 
 /**
@@ -509,6 +535,8 @@ export function computeTargetedGaps(jdText, knownText) {
     (known.has(skill) ? excludedAsKnown : gaps).push(skill);
   }
   return { gaps, excludedAsKnown, knownSkills: [...known].sort() };
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -566,6 +594,7 @@ function analyze(minReports) {
     reportsLinked += 1;
     // Tracker links are normalized relative to the tracker file's directory
 <<<<<<< HEAD
+<<<<<<< HEAD
     // (see merge-tracker.mjs); resolve against it as spelled and as realpathed
     // (see TRACKER_DIR), with a root-relative fallback.
     // The read is attempted directly instead of probing with existsSync first,
@@ -581,6 +610,17 @@ function analyze(minReports) {
     // which costs a full stat per report and races with the read (#2385).
     const candidates = new Set([join(dirname(APPS_FILE), linkMatch[1]), join(CAREER_OPS, linkMatch[1])]);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // (see merge-tracker.mjs); resolve against it as spelled and as realpathed
+    // (see TRACKER_DIR), with a root-relative fallback.
+    // The read is attempted directly instead of probing with existsSync first,
+    // which costs a full stat per report and races with the read (#2385).
+    const candidates = new Set([
+      join(TRACKER_DIR, linkTarget),
+      join(dirname(APPS_FILE), linkTarget),
+      join(CAREER_OPS, linkTarget),
+    ]);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     let content = null;
     for (const p of candidates) {
       if (!withinReports(p)) continue;
@@ -590,10 +630,14 @@ function analyze(minReports) {
     if (content === null) continue;
     reportsRead += 1;
 <<<<<<< HEAD
+<<<<<<< HEAD
     const { score, gapText, hasMachineSummary, requirements } = parseReportGaps(content);
 =======
     const { score, gapText, hasMachineSummary } = parseReportGaps(content);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const { score, gapText, hasMachineSummary, requirements } = parseReportGaps(content);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (hasMachineSummary) reportsWithMachineSummary += 1;
     const trackerScore = parseFloat(row.score);
     parsedReports.push({
@@ -691,14 +735,20 @@ function runSelfTest() {
 
   // The extractSkills canonicalization/boundary fixtures now live with the
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // module in tests/skill-extract.test.mjs (#1896), and the known-skills comment
   // handling lives in tests/upskill-known-skills.test.mjs (#5183). upskill's
   // self-test keeps the aggregation/suppression/targeted checks that are
   // upskill's own logic.
+<<<<<<< HEAD
 =======
   // module in tests/skill-extract.test.mjs (#1896). upskill's self-test keeps
   // the aggregation/suppression/targeted checks that are upskill's own logic.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Over-suppression guard: cv "Java" must NOT swallow a "JavaScript" gap,
   // and cv "AWS" must not swallow GCP/Azure. This is the failure mode the
@@ -875,6 +925,7 @@ soft_gaps:
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
   // --- known-skills text: comments must never register as known skills ---
   // A comment recording that the user does NOT have something must not make it
@@ -985,12 +1036,14 @@ soft_gaps:
     }
   }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (failures.length > 0) {
     console.error(`upskill self-test failed: ${failures.join('; ')}`);
     process.exit(1);
   }
-  console.log('upskill self-test OK (extraction, suppression guards, weighting, tiering, report parsing, known-skills comment handling)');
+  console.log('upskill self-test OK (extraction, suppression guards, weighting, tiering, report parsing)');
   process.exit(0);
 }
 
@@ -1063,6 +1116,9 @@ async function validateUrlSecurity(urlString) {
 //
 // Same shape as the other CLIs in this repo (add-entry.mjs, detect-reposts.mjs,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // contacts.mjs, check-table-freshness.mjs, ...), and now literally the same code:
 // lib/is-main-module.mjs. The hand-rolled comparison this comment used to describe
 // accepted a real defect — reached through a SYMLINK the two sides never matched,
@@ -1093,6 +1149,7 @@ const USAGE = `Usage:
   node upskill.mjs <url>                  # same as --url-text <url>
   node upskill.mjs --self-test            # run the pure-function self-tests
   node upskill.mjs --help                 # show this message`;
+<<<<<<< HEAD
 
 if (isMain) {
   const args = process.argv.slice(2);
@@ -1137,20 +1194,35 @@ if (isMain) {
 // (test-all.mjs, the modes, package scripts) uses the real path, and matching the
 // repo convention is worth more here than covering a path nothing takes.
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 if (isMain) {
   const args = process.argv.slice(2);
+  // requireOperand: neither value flag caught a MISSING operand on its own, so
+  // this is the shared guard's case, not an own-validator exemption.
+  // `--min-reports --summary` read '--summary' as the count, parseInt gave NaN
+  // and the aggregate branch silently fell back to 5 — a gap map for a threshold
+  // nobody asked for, at exit 0. `--url-text --help` printed usage and exited 0
+  // before the "provide a valid URL" check below could run (#2961). The
+  // non-numeric fallback (`--min-reports abc` → 5) is separate behaviour and is
+  // deliberately left alone here.
+  validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
   if (args.includes('--self-test')) runSelfTest();
 
   // ====== SECURE TARGETED MODE PHASE 2a IMPLEMENTATION ======
-  const urlTextIdx = args.indexOf('--url-text');
+  const urlTextGiven = hasFlag(args, '--url-text');
   const directUrl = args.find(arg => arg.startsWith('http://') || arg.startsWith('https://'));
 
-  if (urlTextIdx !== -1 || directUrl) {
+  if (urlTextGiven || directUrl) {
     (async () => {
       let targetText = '';
+<<<<<<< HEAD
       const inputSource = urlTextIdx !== -1 ? args[urlTextIdx + 1] : directUrl;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      const inputSource = urlTextGiven ? flagValue(args, '--url-text') : directUrl;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
       if (!inputSource) {
         console.error('Error: Please provide a valid URL or file path after --url-text');
@@ -1300,14 +1372,18 @@ if (isMain) {
   } else {
     // ====== ORIGINAL AGGREGATE MODE PIPELINE ======
 <<<<<<< HEAD
+<<<<<<< HEAD
     const minReportsRaw = flagValue(args, '--min-reports');
     // Validated as a positive integer at the top of the CLI.
     const MIN_REPORTS = minReportsRaw === undefined ? 5 : Number(minReportsRaw);
 =======
     const minReportsIdx = args.indexOf('--min-reports');
+=======
+    const minReportsRaw = flagValue(args, '--min-reports');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const MIN_REPORTS = (() => {
-      if (minReportsIdx === -1 || args[minReportsIdx + 1] === undefined) return 5;
-      const n = parseInt(args[minReportsIdx + 1], 10);
+      if (minReportsRaw === undefined) return 5;
+      const n = parseInt(minReportsRaw, 10);
       return Number.isNaN(n) || n < 1 ? 5 : n;
     })();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

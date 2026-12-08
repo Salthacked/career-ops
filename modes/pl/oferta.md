@@ -192,7 +192,14 @@ Nazwy pól w nagłówku (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF
 ```markdown
 # Ocena: {Firma} -- {Rola}
 
+<<<<<<< HEAD
 **Date:** {YYYY-MM-DD}
+=======
+**Data:** {YYYY-MM-DD}
+**Archetyp:** {wykryty}
+**Score:** {X/5}
+**Decyzja:** {Aplikuj | Rozważ | Najpierw sprawdź | Pomiń}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **URL:** {URL oferty}
 **Via:** {agencja/firma rekrutacyjna, lub — przy aplikacji bezpośredniej}
 **Archetype:** {wykryty}
@@ -202,6 +209,8 @@ Nazwy pól w nagłówku (`Date`, `URL`, `Archetype`, `Score`, `Legitimacy`, `PDF
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
 **PDF:** {ścieżka lub w toku}
 **GitHub evidence:** {`notice` ze sprawdzenia, przetłumaczony na `language.output`; ta linia tylko przy stale}
+
+{zdanie o aplikacji, skopiowane słowo w słowo}
 
 {zdanie o aplikacji, skopiowane słowo w słowo}
 
@@ -300,7 +309,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ### 2. Zapisz w trackerze
 
+<<<<<<< HEAD
 **ZAWSZE** zapisz w trackerze. Zapisz TSV (reguła 9 w `_shared.md`) i scal go przez `node merge-tracker.mjs`; nigdy nie dopisuj wiersza bezpośrednio do `data/applications.md`. Jeśli firma + rola już są w trackerze, nie twórz drugiego wiersza: scalanie rozpozna ponowną ocenę, a status lub notatki zmienia `node set-status.mjs`. Pola:
+=======
+**ZAWSZE** zapisz w trackerze. Zapisz TSV (reguła 9 w `_shared.md`) i scal go przez `node merge-tracker.mjs`; nigdy nie dopisuj wiersza bezpośrednio do `data/applications.md`. Pola:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Następny kolejny numer
 - Dzisiejsza data
 - Firma (faktyczny pracodawca; przez agencję bez znanego pracodawcy `?` i opis w notatkach)

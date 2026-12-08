@@ -5,7 +5,11 @@ import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+<<<<<<< HEAD
 import { findDuplicateCandidates, companyRelation, stripLocationSuffix } from '../precheck-duplicate.mjs';
+=======
+import { findDuplicateCandidates, companyRelation } from '../precheck-duplicate.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nprecheck-duplicate — read-only pre-apply duplicate check');
 
@@ -43,6 +47,7 @@ try {
   if (r.candidates[0]?.num === 1 && r.candidates[0].reason === 'url') pass('URL match (tracking params stripped) ranks first');
   else fail(`URL match: ${JSON.stringify(r.candidates)}`);
 
+<<<<<<< HEAD
   // 1b. Another spelling of one posting is still its URL: canonicalJobKey().
   const spelled = [
     { num: 5, date: '2026-04-01', company: 'Acme', role: 'Data Engineer', status: 'Applied', notes: '', url: 'https://boards.greenhouse.io/acme/jobs/4001' },
@@ -70,6 +75,8 @@ try {
   if (hits.join('|') === '5:url|5:url|6:url||||8:url|||11:url|') pass('another spelling of the same posting is a URL match, locale and apply-form spellings of a Workday posting included; another id, or a generic path in another case, with extra slashes or another ?ref=, is not');
   else fail(`same-posting spellings: ${JSON.stringify(hits)}`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // 2. Repost under a new title but the same requisition ID.
   r = json(['--company', 'Northwind Hospital', '--title', 'Service Desk Lead', '--req', 'JR-1001']);
   if (r.candidates[0]?.num === 1 && r.candidates[0].reason === 'req') pass('same requisition ID at the same company matches');
@@ -153,6 +160,7 @@ try {
   if (w && w.warning === true) pass('a bold/dated Rejected status still sets the warning flag');
   else fail('decorated Rejected status should warn');
 
+<<<<<<< HEAD
   // 13. Issue #5997: separator-less req IDs and location-suffixed titles (fictional tracker).
   const root2 = join(work, 'root2');
   mkdirSync(join(root2, 'data'), { recursive: true });
@@ -210,6 +218,8 @@ try {
   if (keep.every(k => stripLocationSuffix(k) === k) && drop.every(d => stripLocationSuffix(d) === 'Analyst')) pass('compound labels are stripped only when every component is recognised');
   else fail(`compound labels: ${[...keep, ...drop].map(x => stripLocationSuffix(x)).join(' | ')}`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // 12. A lookup with no usable key is rejected, not reported as "no duplicate".
   const rejects = (args) => {
     try { run(args); return false; } catch (e) { return e.status === 1; }

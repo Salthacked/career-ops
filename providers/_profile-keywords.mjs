@@ -17,26 +17,37 @@
 
 import { existsSync, readFileSync } from 'fs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { loadYaml } from '../lib/yaml-document.mjs';
 import { getProfilePath } from '../path-resolver.mjs';
 =======
 import * as yaml from 'js-yaml';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { loadYaml } from '../lib/yaml-document.mjs';
+import { getProfilePath } from '../path-resolver.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Matches the CAREER_OPS_PROFILE override already honored by scan.mjs,
 // cv-templates.mjs, followup-cadence.mjs, plugins/_engine.mjs, and
 // test-all.mjs — without this, a user with that env var set would get
 // silently different fallback behavior here than everywhere else.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Read at call time, not at import: a module-level constant froze whatever
 // the variable held when the first provider loaded, so a test could not
 // isolate the fallback from a developer's own CAREER_OPS_PROFILE.
 function defaultProfilePath() {
   return getProfilePath();
 }
+<<<<<<< HEAD
 =======
 const DEFAULT_PROFILE_PATH = process.env.CAREER_OPS_PROFILE || 'config/profile.yml';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function cleanKeywords(value) {
   const arr = Array.isArray(value) ? value : [];
@@ -71,6 +82,7 @@ export function profileTargetKeywords(profile) {
  * @returns {string[]}
  */
 <<<<<<< HEAD
+<<<<<<< HEAD
 export function resolveProfileKeywords(profilePath = defaultProfilePath()) {
   if (!existsSync(profilePath)) return [];
   try {
@@ -81,6 +93,12 @@ export function resolveProfileKeywords(profilePath = DEFAULT_PROFILE_PATH) {
   try {
     const profile = yaml.load(readFileSync(profilePath, 'utf-8')) || {};
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+export function resolveProfileKeywords(profilePath = defaultProfilePath()) {
+  if (!existsSync(profilePath)) return [];
+  try {
+    const profile = loadYaml(readFileSync(profilePath, 'utf-8')) || {};
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return profileTargetKeywords(profile);
   } catch {
     return [];

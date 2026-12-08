@@ -11,6 +11,7 @@
  *     → a VISIBLE duplicate row you can see and fix.
  * So we strip only a denylist of known tracking params, lowercase the host,
 <<<<<<< HEAD
+<<<<<<< HEAD
  * force https, drop non-identity fragments + a trailing slash, and sort the
  * remaining query — and KEEP every functional query param (e.g. gh_jid, which
  * on some corporate-hosted Greenhouse boards is the canonical posting id).
@@ -19,6 +20,11 @@
  * query — and KEEP every functional query param (e.g. gh_jid, which on some
  * corporate-hosted Greenhouse boards is the canonical posting id).
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * force https, drop non-identity fragments + a trailing slash, and sort the
+ * remaining query — and KEEP every functional query param (e.g. gh_jid, which
+ * on some corporate-hosted Greenhouse boards is the canonical posting id).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * This mirrors RFC 3986 §6, whose comparison ladder runs simple-string →
  * syntax-based → scheme-based → protocol-based, and whose stated design goal is
@@ -39,6 +45,7 @@
  * one shared key, so unrelated employers compared equal on it.
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
  * The tracker scripts compare posting URLs through it, and scan.mjs takes its
  * fragment and language-param handling from it, so the scanner and the tracker
  * do not keep two copies that can drift apart.
@@ -56,6 +63,18 @@ import { resolveHimalayasPosting } from './himalayas-posting.mjs';
  */
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * The tracker scripts compare posting URLs through it, and scan.mjs takes its
+ * fragment and language-param handling from it, so the scanner and the tracker
+ * do not keep two copies that can drift apart.
+ */
+
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { linkedInPathJobId } from './lib/linkedin-url.mjs';
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Query params that identify a click/campaign, never the posting itself. Keep
 // this list literal and board-specific; see the RFC note above on why generic
 // names are absent.
@@ -66,6 +85,7 @@ const TRACKING_PARAMS = [
   /^msclkid$/i, /^gbraid$/i, /^wbraid$/i, /^yclid$/i, /^ttclid$/i, /^twclid$/i, /^li_fat_id$/i, /^mkt_tok$/i,
 ];
 
+<<<<<<< HEAD
 // The generic names `source`, `src` and `ref` stay out of TRACKING_PARAMS (see
 // the RFC note above), but their VALUE can settle it: `source=LinkedIn` or
 // `src=Job Boards: LinkedIn` names the board a click came from, never a
@@ -129,6 +149,8 @@ export function stripTrackingParams(raw) {
     + (hashStart < 0 ? '' : raw.slice(hashStart));
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Multi-employer job boards that re-list requisitions hosted elsewhere. One
 // opening routinely carries a LinkedIn URL, an Indeed URL and the employer's
 // own ATS URL at the same time, so two of these URLs are two spellings of an
@@ -157,7 +179,11 @@ const AGGREGATOR_SUPPLEMENT = [
   'glassdoor.com',   // primary board; employers post directly
   'ziprecruiter.com', // primary board; employers post directly
   'dice.com',        // primary board for tech; employers post directly
+<<<<<<< HEAD
   'wellfound.com',   // primary board for startups; employers post directly; providers/wellfound.mjs
+=======
+  'wellfound.com',   // primary board for startups; employers post directly
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Boards this repository's own scanner reads (#3652). Each host is emitted by
   // the provider named beside it, so a row arriving through scan, pipeline and
   // evaluate carries one of these URLs rather than an employer-controlled one.
@@ -179,6 +205,7 @@ const AGGREGATOR_SUPPLEMENT = [
   'nodesk.co',          // multi-employer remote board, board-controlled URLs; providers/nodesk.mjs
   'themuse.com',        // multi-employer board, board-controlled URLs; providers/themuse.mjs
   'echojobs.io',        // multi-employer board; providers/echojobs.mjs is retired (#2976), so historical rows only
+<<<<<<< HEAD
   // Job boards and search sites that list many employers' jobs under their own URLs.
   // Kept here, not in the shared file, so scan.mjs's repost warning does not fire on them.
   'builtinchicago.org',   // board (Built In city site)
@@ -242,6 +269,8 @@ const AGGREGATOR_SUPPLEMENT = [
   'careers.acams.org',    // association board
   'jobs.garp.org',        // association board
   'jobs.hiringourheroes.org', // association board
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 
 /** Path to the shared scraper list, overridable the same way scan.mjs allows. */
@@ -331,6 +360,7 @@ function foldHostname(host) {
 // guessed regex that reads two spellings of one posting as two IDs splits that
 // posting into two rows, which is the failure direction this file exists to
 // avoid; a missing extractor merely leaves the pair UNKNOWN, i.e. exactly the
+<<<<<<< HEAD
 // behaviour shipped for #3652. LinkedIn and Indeed are the shapes this repo already
 // resolves in liveness-api.mjs (see its `linkedin` provider) and exercises in
 // tests/liveness-api-linkedin.test.mjs — not inferred from the URLs' looks.
@@ -341,6 +371,11 @@ function foldHostname(host) {
 // is /jobs/{id}-{slug} where {id} equals the feed item's numeric `id`.
 // Wellfound is read by providers/wellfound.mjs, whose job URLs are
 // /jobs/{id}-{slug} with the listing's numeric `id`.
+=======
+// behaviour shipped for #3652. The two below are the shapes this repo already
+// resolves in liveness-api.mjs (see its `linkedin` provider) and exercises in
+// tests/liveness-api-linkedin.test.mjs — not inferred from the URLs' looks.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // Extractors are keyed on the DOMAIN, never on the path: `/jobs/view/{id}` is
 // also Workable's employer-board shape, where it means something else.
@@ -355,6 +390,7 @@ const AGGREGATOR_POSTING_ID = {
     const jk = u.searchParams.get('jk') ?? u.searchParams.get('vjk');
     return jk && /^[\w-]+$/.test(jk) ? jk : null;
   },
+<<<<<<< HEAD
   // himalayas.app/companies/{companySlug}/jobs/{jobSlug}, parsed by the resolver
   // the liveness check already uses (himalayas-posting.mjs). A job slug is unique
   // within its company: a second posting with the same title gets a numeric suffix
@@ -385,6 +421,8 @@ const AGGREGATOR_POSTING_ID = {
   // answers a redirect to /jobs/{id}-{slug} and is never a posting URL
   // itself, so it is not read here.
   'wellfound.com': (u) => /^\/jobs\/(\d+)-[^/]+\/?$/.exec(u.pathname)?.[1] ?? null,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 };
 
 /**
@@ -404,11 +442,14 @@ function parseAggregator(raw) {
   for (const d of aggregatorDomains()) {
     if (host === d || host.endsWith(`.${d}`)) { domain = d; break; }
   }
+<<<<<<< HEAD
   // Jobgether posts for partner employers it does not name, on its own Lever
   // board, so only the board's path tells it apart from an employer's.
   if (!domain && /^jobs(\.eu)?\.lever\.co$/.test(host) && url.pathname.split('/')[1]?.toLowerCase() === 'jobgether') {
     domain = 'jobgether.com';
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return domain ? { url, domain } : null;
 }
 
@@ -428,6 +469,7 @@ export function isAggregatorUrl(raw) {
 }
 
 /**
+<<<<<<< HEAD
  * The aggregator board a posting URL is on, as its listed domain.
  *
  * Answers "are these two URLs on the same board?" when neither carries a
@@ -442,6 +484,8 @@ export function aggregatorDomain(raw) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Extract the requisition identity an aggregator URL carries.
  *
  * Two of these are comparable ONLY when `domain` matches: one opening is listed
@@ -460,6 +504,7 @@ export function aggregatorPostingId(raw) {
   return id ? { domain: agg.domain, id } : null;
 }
 
+<<<<<<< HEAD
 // A hash-routed board names its posting in the fragment: `#/job/{id}`,
 // `#/jobs/{id}`, with an optional trailing slash, `#!` prefix and query.
 const FRAGMENT_POSTING_ROUTE = /^#!?\/jobs?\/([^/?#]+)\/?(?:\?([^#]*))?$/i;
@@ -477,13 +522,19 @@ export function fragmentPostingId(hash) {
   try { return decodeURIComponent(match[1]) || null; } catch { return null; }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Promote a known identity-bearing SPA fragment into a functional query key
  * before generic URL normalization drops the fragment. Most fragments are
  * presentation-only. The narrow exceptions are recognized `#/job/{id}` and
+<<<<<<< HEAD
  * `#/jobs/{id}` routes, including a trailing slash and a `#!` prefix.
  * A lang, language, or locale query inside that fragment is copied onto the
  * comparison URL. MokaHR keeps its established board-specific key.
+=======
+ * `#/jobs/{id}` routes; MokaHR keeps its established board-specific key.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * The emitted/public URL remains untouched; this mutates only the URL object
  * used to build a comparison key.
@@ -491,11 +542,16 @@ export function fragmentPostingId(hash) {
  * @param {URL} url
  */
 export function promoteKnownFragmentIdentity(url) {
+<<<<<<< HEAD
   const match = FRAGMENT_POSTING_ROUTE.exec(url.hash);
+=======
+  const match = /^#\/jobs?\/([^/?#]+)(?:\?[^#]*)?$/i.exec(url.hash);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!match) return;
   let jobId;
   try { jobId = decodeURIComponent(match[1]); } catch { return; }
   if (!jobId) return;
+<<<<<<< HEAD
   if (match[2]) {
     const frag = new URLSearchParams(match[2]);
     const copied = new Set();
@@ -508,6 +564,8 @@ export function promoteKnownFragmentIdentity(url) {
       }
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (url.hostname.toLowerCase() === 'app.mokahr.com') {
     url.searchParams.append('mokahr_job_id', jobId);
     return;
@@ -515,6 +573,7 @@ export function promoteKnownFragmentIdentity(url) {
   url.searchParams.append('_career_ops_fragment_job_id', jobId);
 }
 
+<<<<<<< HEAD
 /**
  * Give one Microsoft requisition one URL shape. Microsoft's careers site
  * (Eightfold) serves a posting at `/careers/job/{pid}` and at
@@ -574,6 +633,8 @@ export function googleCareersJobId(raw) {
 ];
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Reduce a posting URL to a stable comparison key.
  *
@@ -603,6 +664,7 @@ export function normalizeUrl(raw) {
 
   u.protocol = 'https:';            // http vs https is the same posting
 <<<<<<< HEAD
+<<<<<<< HEAD
   u.hostname = foldHostname(u.hostname);
   promoteKnownFragmentIdentity(u);
   canonicalizeKnownPostingUrl(u);
@@ -611,6 +673,11 @@ export function normalizeUrl(raw) {
   u.hostname = u.hostname.toLowerCase();
   u.hash = '';                      // fragments never identify the posting
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  u.hostname = foldHostname(u.hostname);
+  promoteKnownFragmentIdentity(u);
+  u.hash = '';                      // unrecognized fragments do not identify it
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Drop tracking params, keep functional ones, sort for order-independence.
   const keep = [];
@@ -630,6 +697,9 @@ export function normalizeUrl(raw) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Query params naming the language a posting page renders in. An ATS that
 // serves every language version of one posting at one URL tells the versions
 // apart by one of these (Personio `?language=`, Recruitee `?lang=`). scan.mjs
@@ -637,6 +707,7 @@ export function normalizeUrl(raw) {
 // the same names.
 export const LANGUAGE_PARAMS = ['language', 'lang', 'locale'];
 
+<<<<<<< HEAD
 /** Drop a language query from a known job fragment and report it.
  *  promoteKnownFragmentIdentity copies that query onto the comparison URL,
  *  which would put the language back into a key that just had it removed.
@@ -666,6 +737,8 @@ function stripFragmentLanguage(url) {
   return { language, script };
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * The posting a URL names, apart from the language it asks for.
  *
@@ -693,11 +766,14 @@ export function postingLanguageKey(raw) {
     }
     u.searchParams.delete(name);
   }
+<<<<<<< HEAD
   const fromFragment = stripFragmentLanguage(u);
   if (!language && fromFragment.language) {
     language = fromFragment.language;
     script = fromFragment.script;
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return { key: normalizeUrl(u.href), language, script };
 }
 
@@ -773,8 +849,12 @@ export function languageSubtag(value) {
  * What two posting URLs say about whether they name the same posting.
  *
  * - `'no-key'`: either side has no key — no evidence at all.
+<<<<<<< HEAD
  * - `'same'`: the same page in the same language, or both without one. Two
  *   spellings of one posting count as one page (sameJobSpelling()).
+=======
+ * - `'same'`: the same page in the same language, or both without one.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * - `'distinct'`: two different pages, or the same page in two known,
  *   different languages — two language versions of one posting are kept as
  *   two tracker rows. Two known, different SCRIPTS of one language count here
@@ -792,6 +872,7 @@ export function languageSubtag(value) {
  * @returns {'no-key'|'same'|'distinct'|'one-sided-language'}
  */
 export function postingUrlRelation(rawA, rawB) {
+<<<<<<< HEAD
   return relatePostingLanguageKeys(postingLanguageKey(rawA), postingLanguageKey(rawB));
 }
 
@@ -808,6 +889,12 @@ export function postingUrlRelation(rawA, rawB) {
 export function relatePostingLanguageKeys(a, b) {
   if (!a.key || !b.key) return 'no-key';
   if (a.key !== b.key && !sameJobSpelling(a.key, b.key)) return 'distinct';
+=======
+  const a = postingLanguageKey(rawA);
+  const b = postingLanguageKey(rawB);
+  if (!a.key || !b.key) return 'no-key';
+  if (a.key !== b.key) return 'distinct';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (a.language === b.language) {
     // One language, two scripts: two versions, not one page. Only when BOTH
     // sides actually state a script — `zh` vs `zh-Hant` stays 'same', because
@@ -818,6 +905,7 @@ export function relatePostingLanguageKeys(a, b) {
   return a.language && b.language ? 'distinct' : 'one-sided-language';
 }
 
+<<<<<<< HEAD
 export const PATH_FOLD_HOSTS = /^(?:jobs\.(?:eu\.)?lever\.co|jobs\.ashbyhq\.com|apply\.workable\.com|[\w-]+\.wd[\w-]*\.myworkdayjobs\.com|wd[\w-]*\.myworkdaysite\.com|jobs\.jobvite\.com|[\w-]+\.teamtailor\.com|[\w-]+\.recruitee\.com)$/;
 
 /**
@@ -1011,4 +1099,18 @@ export function postingKey(raw) {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+/**
+ * One key per posting: the board's own posting id on a known aggregator, so a
+ * LinkedIn alert link and the plain /jobs/view/ link agree, else normalizeUrl.
+ *
+ * @param {string} raw
+ * @returns {string} '' when the input is not a usable posting URL
+ */
+export function postingKey(raw) {
+  const agg = aggregatorPostingId(raw);
+  return agg ? `${agg.domain}:${agg.id}` : normalizeUrl(raw);
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export default normalizeUrl;

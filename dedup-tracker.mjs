@@ -27,13 +27,20 @@ import {
 import { resolveColumns, parseTrackerRow, isUnsetUrlCell, normalizeVia, extractReqNumber, extractTrackerReportLinks, parseScore, normalizeTextKey } from './tracker-parse.mjs';
 =======
 import { readFileSync, copyFileSync, existsSync, mkdirSync } from 'fs';
-import { dirname } from 'path';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
+import { postingUrlRelation } from './url-key.mjs';
 import {
-  openTrackerTransaction, rebuildRow, resolveTrackerPath, normalizeCompany,
+  openTrackerTransaction, rebuildRow, normalizeCompany, companiesMatchIgnoringCorporateForm,
+  MIN_STEM_CHARS, loadCanonicalStates, resolveCanonicalStateId, resolveCanonicalState,
 } from './tracker-utils.mjs';
+<<<<<<< HEAD
 import { resolveColumns, parseTrackerRow, normalizeVia } from './tracker-parse.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { resolveColumns, parseTrackerRow, normalizeVia, extractReqNumber, parseScore } from './tracker-parse.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { validateFlags } from './lib/cli-flags.mjs';
 
 const CAREER_OPS = getCareerOpsRoot();
@@ -60,9 +67,12 @@ const cliArgs = process.argv.slice(2);
 
 validateFlags(cliArgs, KNOWN_FLAGS, USAGE);
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const DRY_RUN = process.argv.includes('--dry-run');
 
 // Status advancement order (higher = more advanced in pipeline), keyed by
@@ -70,6 +80,7 @@ const DRY_RUN = process.argv.includes('--dry-run');
 // alias, localized form) resolves to its id through states.yml, so a new alias
 // needs no change in this file.
 // Applied > Rejected because an active application outranks a terminal state.
+<<<<<<< HEAD
 const STATUS_RANK = {
   'skip': 0,
   'discarded': 0,
@@ -119,56 +130,51 @@ mkdirSync(dirname(APPS_FILE), { recursive: true });
 =======
 // Status advancement order (higher = more advanced in pipeline)
 // Aplicado > Rechazado because active application > terminal state
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const STATUS_RANK = {
-  // English canonicals (states.yml labels)
   'skip': 0,
   'discarded': 0,
   'rejected': 1,
   'evaluated': 2,
   'applied': 3,
   'responded': 4,
-  'interview': 5,
-  'offer': 6,
+  'assessment': 5,
+  'interview': 6,
+  'offer': 7,
   // Hired outranks everything: the accepted-job record must never lose a
-  // dedup contest to a repost row (aliases from templates/states.yml).
-  'hired': 7,
-  'accepted': 7,
-  'accept': 7,
-  // Spanish aliases — kept for backwards compat with existing tracker data
-  'no_aplicar': 0,
-  'no aplicar': 0,
-  'descartado': 0,
-  'descartada': 0,
-  'rechazado': 1,  // Terminal — below active states
-  'rechazada': 1,
-  'evaluada': 2,
-  'aplicado': 3,
-  'respondido': 4,
-  'entrevista': 5,
-  'oferta': 6,
-  'contratado': 7,
-  'contratada': 7,
+  // dedup contest to a repost row.
+  'hired': 8,
 };
 
-/**
- * Normalize tracker status text before ranking or comparing it.
- *
- * Existing trackers can contain bold Markdown wrappers or legacy dates appended
- * to the status cell. Dedup needs the canonical status word only, in lowercase,
- * so advanced-state protection works the same for old and new tracker rows.
- *
- * @param {string} status - Raw status cell from applications.md.
- * @returns {string} Lowercase status key with Markdown/date noise removed.
- */
-function normalizeStatus(status) {
-  return String(status ?? '')
-    .replace(/\*\*/g, '')
-    .replace(/\s+\d{4}-\d{2}-\d{2}.*$/, '')
-    .trim()
-    .toLowerCase();
+// templates/states.yml is system layer: it lives beside this script, not in the
+// data root. It is the only place a status spelling is defined, so without it
+// no row can be ranked, and a row ranked 0 is one this script may delete. Stop
+// before touching the tracker rather than rank from a partial vocabulary.
+//
+// A file that parses but does not define one of the ranked states is the same
+// hazard, only narrower: every spelling of that state resolves to nothing and
+// ranks 0. `states: []` is the limiting case, where that is every row.
+const STATES_FILE = join(dirname(fileURLToPath(import.meta.url)), 'templates', 'states.yml');
+let CANONICAL_STATES;
+try {
+  CANONICAL_STATES = loadCanonicalStates(STATES_FILE);
+  const defined = new Set(CANONICAL_STATES.map((s) => s.id.toLowerCase()));
+  const undefinedIds = Object.keys(STATUS_RANK).filter((id) => !defined.has(id));
+  if (undefinedIds.length > 0) throw new Error(`it defines no state with id ${undefinedIds.join(', ')}`);
+} catch (err) {
+  console.error(`Cannot rank statuses from ${STATES_FILE}: ${err.message}`);
+  console.error('dedup-tracker ranks every status through that file and will not guess without it. Nothing was changed.');
+  process.exit(1);
 }
 
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Ensure the target tracker directory exists in both normal and fixture mode.
+mkdirSync(dirname(APPS_FILE), { recursive: true });
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Convert a tracker status into its pipeline-advancement rank.
  *
@@ -311,6 +317,7 @@ function normalizeRole(role) {
  * @returns {boolean} True when both rows carry a URL and the URLs name two postings.
  */
 function urlsConflict(a, b) {
+<<<<<<< HEAD
   return relatePostingLanguageKeys(cachedLanguageKey(a), cachedLanguageKey(b)) === 'distinct';
 }
 
@@ -375,6 +382,9 @@ function cachedLanguageKey(row) {
   languageKeys.set(row, key);
   compareStats.urlKeys++;
   return key;
+=======
+  return postingUrlRelation(a.url, b.url) === 'distinct';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -390,7 +400,11 @@ function cachedLanguageKey(row) {
  * @returns {boolean}
  */
 function languageOnOneSide(a, b) {
+<<<<<<< HEAD
   return relatePostingLanguageKeys(cachedLanguageKey(a), cachedLanguageKey(b)) === 'one-sided-language';
+=======
+  return postingUrlRelation(a.url, b.url) === 'one-sided-language';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -495,6 +509,9 @@ if (!existsSync(APPS_FILE)) {
 
 let trackerTransaction = null;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 let statusHooks = null;
 let localToday = null;
 let committed = false;
@@ -503,12 +520,15 @@ const releaseClaims = [];
 // a real status change for that row number, so it gets the status hooks once
 // the write has landed.
 const promotions = [];
+<<<<<<< HEAD
 // Removed row number -> the row that kept its place, for the follow-up log.
 const removedInto = [];
 let preLiveNums = new Set();
 let liveNums = new Set();
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 let COLMAP;
 if (!DRY_RUN) {
   try {
@@ -566,6 +586,9 @@ console.log(`📊 ${entries.length} entries loaded`);
 // Pinned by tests/source-no-nul-bytes.test.mjs.
 const BLIND_KEY = '\u0000blind-via:';
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Pre-filter bucket for the pair-wise company gate below. Rows that could name
 // one employer under a different corporate form ("Acme Widgets, APC" vs "Acme
@@ -582,12 +605,18 @@ const BLIND_KEY = '\u0000blind-via:';
 // which pairs get compared, never whether they merge, so an over-wide bucket
 // costs a few extra comparisons while an over-narrow one leaves a duplicate
 // row in applications.md forever.
+<<<<<<< HEAD
 function companyBucketKey(entry) {
   return cachedCompany(entry).key.slice(0, MIN_STEM_CHARS);
+=======
+function companyBucketKey(name) {
+  return normalizeCompany(name).slice(0, MIN_STEM_CHARS);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // True when two rows name the same employer: identical under normalizeCompany,
 // or one is the other with a corporate-form tail ("Acme Widgets" / "Acme
+<<<<<<< HEAD
 // Widgets, APC"). corporateFormTokensMatch() is the token half of
 // companiesMatchIgnoringCorporateForm(), OR-ed with the exact check because
 // that rule returns false for two IDENTICAL names (equal token length) — that
@@ -602,6 +631,17 @@ function sameCompany(a, b) {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Widgets, APC"). companiesMatchIgnoringCorporateForm() is OR-ed with the
+// exact check because it returns false for two IDENTICAL names (equal token
+// length) — that is the exact tier's business. Deletion is still decided by
+// roleMatch + the status-rank guard; this only widens which pairs reach them.
+function sameCompany(a, b) {
+  return normalizeCompany(a) === normalizeCompany(b)
+    || companiesMatchIgnoringCorporateForm(a, b);
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const groups = new Map();
 for (const entry of entries) {
   // Every row, including a blind `?` that groups by Via instead. The company
@@ -611,10 +651,14 @@ for (const entry of entries) {
   const key = String(entry.company).trim() === '?'
     ? BLIND_KEY + normalizeVia(entry.via || '')
 <<<<<<< HEAD
+<<<<<<< HEAD
     : companyBucketKey(entry);
 =======
     : normalizeCompany(entry.company);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    : companyBucketKey(entry.company);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!groups.has(key)) groups.set(key, []);
   groups.get(key).push(entry);
 }
@@ -648,7 +692,10 @@ for (const [company, companyEntries] of groups) {
 
     for (let j = i + 1; j < companyEntries.length; j++) {
       if (processed.has(j)) continue;
+<<<<<<< HEAD
       compareStats.pairs++;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // Named rows share a bucket, not an employer: gate the pair on the
       // corporate-form-aware identity so suffix variants merge but two distinct
       // employers sharing a prefix do not. The gate is against EVERY existing
@@ -661,11 +708,16 @@ for (const [company, companyEntries] of groups) {
       // and are gated on the re-post window instead.
       const companyOk = isBlindGroup
         ? withinBlindWindow(companyEntries[i].date, companyEntries[j].date)
+<<<<<<< HEAD
         : cluster.every((m) => sameCompany(m, companyEntries[j]));
+=======
+        : cluster.every((m) => sameCompany(m.company, companyEntries[j].company));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // roleMatch() only compares against the seed row, so a seed with no URL
       // would admit two rows naming different postings and one would be
       // deleted. Check the candidate's URL and requisition id against every
       // member already in.
+<<<<<<< HEAD
       // roleMatch against the seed is not enough. A Rejected row can join on
       // shared report identity, and a later exact-title row would then join
       // through the seed alone and delete the rejection.
@@ -673,6 +725,10 @@ for (const [company, companyEntries] of groups) {
           && !cluster.some(member => urlsConflict(member, companyEntries[j])
             || reqNumsConflict(member, companyEntries[j])
             || !roleMatch(member, companyEntries[j]))) {
+=======
+      if (companyOk && roleMatch(companyEntries[i], companyEntries[j])
+          && !cluster.some(member => urlsConflict(member, companyEntries[j]) || reqNumsConflict(member, companyEntries[j]))) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         cluster.push(companyEntries[j]);
         processed.add(j);
       }
@@ -713,6 +769,7 @@ for (const [company, companyEntries] of groups) {
         // never ran.
         const promoted = stripStatusDecoration(bestStatus);
         const parts = lines[lineIdx].split('|').map(s => s.trim());
+<<<<<<< HEAD
         parts[COLMAP.status] = promoted;
         lines[lineIdx] = rebuildRow(parts) + (lines[lineIdx].endsWith('\r') ? '\r' : '');
         const donorNum = cluster.find(e => e.status === bestStatus)?.num;
@@ -781,6 +838,13 @@ for (const [company, companyEntries] of groups) {
         lines[keeper.lineIdx] = rebuildRow(parts) + (lines[keeper.lineIdx].endsWith('\r') ? '\r' : '');
         keeper.url = donor.url;
         console.log(`  🔗 #${keeper.num}: posting URL kept from #${donor.num}`);
+=======
+        parts[COLMAP.status] = bestStatus;
+        lines[lineIdx] = rebuildRow(parts);
+        const donorNum = cluster.find(e => e.status === bestStatus)?.num;
+        console.log(`  📝 #${keeper.num}: status promoted to "${bestStatus}" (from #${donorNum})`);
+        promotions.push({ keeper, from: keeper.status, to: bestStatus, donorNum });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
     }
 
@@ -788,6 +852,14 @@ for (const [company, companyEntries] of groups) {
     let mergedNotes = String(keeper.notes || '').trim();
     const originalNotes = mergedNotes;
     for (let k = 1; k < cluster.length; k++) {
+      const dupReport = String(cluster[k].report || '').trim();
+      const dupReportNum = extractReportNum(dupReport);
+      if (dupReportNum !== null && dupReportNum !== extractReportNum(keeper.report)) {
+        const reportNote = `also evaluated in ${dupReport}`;
+        if (!mergedNotes.includes(dupReport)) {
+          mergedNotes = mergedNotes && mergedNotes !== 'N/A' && mergedNotes !== '-' ? `${mergedNotes}; ${reportNote}` : reportNote;
+        }
+      }
       const dupNotes = String(cluster[k].notes || '').trim();
       if (dupNotes && dupNotes !== 'N/A' && dupNotes !== '❌' && dupNotes !== 'pending' && dupNotes !== '-') {
         if (!mergedNotes.includes(dupNotes)) {
@@ -833,6 +905,9 @@ if (!DRY_RUN && removed > 0) {
   const backupPath = `${APPS_FILE}.bak`;
   copyFileSync(APPS_FILE, backupPath);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Loaded only when a status moves, so a run that just drops duplicates keeps
   // the import closure it always had.
   if (promotions.length > 0) {
@@ -840,6 +915,7 @@ if (!DRY_RUN && removed > 0) {
     ({ localToday } = await import('./lib/local-today.mjs'));
     for (const p of promotions) releaseClaims.push(statusHooks.claimStatusActivity(p.keeper, `dedup-tracker → ${p.to}`));
   }
+<<<<<<< HEAD
   trackerTransaction.replace(lines.join('\n'));
   // Inside the lock window, like set-status's own append. The removed row's
   // history stays under its old number; this row says where the kept row's
@@ -884,6 +960,27 @@ if (!DRY_RUN && removed > 0) {
   trackerTransaction.replace(lines.join('\n'));
   console.log(`✅ Written to ${APPS_FILE} (backup: ${backupPath})`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  trackerTransaction.replace(lines.join('\n'));
+  console.log(`✅ Written to ${APPS_FILE} (backup: ${backupPath})`);
+  // Inside the lock window, like set-status's own append. The removed row's
+  // history stays under its old number; this row says where the kept row's
+  // status came from. dedup-tracker did not observe the transition, it found
+  // it, so funnel-velocity counts the row but keeps it out of day-math: dated
+  // today, it would otherwise read as "applied today".
+  const ledgerState = status => resolveCanonicalState(status, CANONICAL_STATES) ?? '-';
+  for (const p of promotions) {
+    statusHooks.appendStatusTransition(APPS_FILE, {
+      num: p.keeper.num,
+      date: localToday(),
+      from: ledgerState(p.from),
+      to: ledgerState(p.to),
+      source: 'dedup-tracker',
+      note: `from #${p.donorNum}`,
+    });
+  }
+  committed = true;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } else if (DRY_RUN) {
   console.log('(dry-run — no changes written)');
 } else {
@@ -899,6 +996,7 @@ liveNums = new Set(entries.filter(e => !committed || !linesToRemove.has(e.lineId
 // After the tracker lock is released: both hooks re-read the row this run
 // wrote, and the follow-up seeder takes its own lock.
 try {
+<<<<<<< HEAD
   // The removed rows' follow-ups and contacts belong to the row that kept
   // their place. Left under the old number the kept row shows none, and the
   // Applied seeding below would start its cadence over. A move that fails is
@@ -950,6 +1048,8 @@ try {
       console.error(`⚠ pending follow-up moves could not be saved (${pendingPath}): ${err.message}`);
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (committed) {
     for (const p of promotions) {
       const to = resolveCanonicalState(p.to, CANONICAL_STATES);
@@ -961,6 +1061,7 @@ try {
 } finally {
   for (const release of releaseClaims) release();
 }
+<<<<<<< HEAD
 
 // Off unless a test asks. The counts are how many times the keys were built,
 // so a pair loop that recomputes them fails the bound instead of only looking
@@ -973,3 +1074,5 @@ if (process.env.CAREER_OPS_DEDUP_STATS === '1') {
   trackerTransaction?.close();
 }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

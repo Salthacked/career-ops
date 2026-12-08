@@ -93,16 +93,24 @@ expectCause(
     'Browser logs:',
     '<launching> /pw/chrome-headless-shell --no-sandbox',
     '<launched> pid=9',
+<<<<<<< HEAD
     '[pid=9][err] [1021/101010.000:FATAL:ozone_platform_x11.cc(240)] Missing X server or $DISPLAY',
     'Call log:',
   ].join('\n')));
   if (cause.kind === 'launch-failed' && /Missing X server/.test(cause.detail) && !/--no-sandbox/.test(cause.detail)) {
+=======
+    '[pid=9][err] [1021/101010.000:FATAL:zygote_host_impl_linux.cc(127)] No usable sandbox!',
+    'Call log:',
+  ].join('\n')));
+  if (cause.kind === 'launch-failed' && /No usable sandbox!/.test(cause.detail) && !/--no-sandbox/.test(cause.detail)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     pass('any other failure keeps the browser stderr line, not the launch command line');
   } else {
     fail(`any other failure should keep the browser stderr line: got ${JSON.stringify(cause)}`);
   }
 }
 
+<<<<<<< HEAD
 // Chromium asked for its sandbox and could not start it: its own two messages,
 // whichever applies, with the FATAL log prefix dropped.
 expectCause(
@@ -127,6 +135,8 @@ expectCause(
   { kind: 'sandbox-unavailable', detail: 'The SUID sandbox helper binary was found, but is not configured correctly.' },
 );
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 expectCause(
   'a failure without browser logs falls back to the first line of the message',
   'browserType.launch: Timeout 180000ms exceeded.\nCall log:\n  - <launching>',

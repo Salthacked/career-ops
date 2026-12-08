@@ -38,6 +38,9 @@ version: 1.0.0
     --page-margin: 0.6in;
     --rail-width: 96px;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     /* #3242: unchanged default — see templates/cv-template.html. */
     --job-break-inside: auto;
     /* Whether a Projects entry may split across a page break. Unchanged
@@ -46,8 +49,11 @@ version: 1.0.0
        one unit, never split", which removes the one-word widow a description
        can leave above its tech line, at the cost of a bottom gap. */
     --project-break-inside: auto;
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   @page { margin: var(--page-margin); }
 
@@ -108,6 +114,9 @@ version: 1.0.0
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .header-title {
     font-size: 12px;
     font-weight: 600;
@@ -118,8 +127,11 @@ version: 1.0.0
     line-height: 1.2;
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .contact-row {
     margin-top: 2px;
     font-size: 9px;
@@ -129,6 +141,9 @@ version: 1.0.0
   .contact-row a { color: #4a5260; text-decoration: none; }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* Generated on the item BEFORE it, so a wrap cannot start a line with the
      separator. See cv-template.html for the full rationale. */
   .contact-row > *:not(:last-child)::after {
@@ -143,9 +158,12 @@ version: 1.0.0
     margin-inline: 4px;
     color: #b0b7c2;
   }
+<<<<<<< HEAD
 =======
   .separator { margin: 0 4px; color: #b0b7c2; }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   /* === SECTIONS ===
      Each section is a two-part flex row: a fixed label rail on the left and the
@@ -239,6 +257,9 @@ version: 1.0.0
     color: #6b7480;
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   /* Floated full-width so it drops below the role · location line instead
      of splitting it; the bullets clear it. */
@@ -252,8 +273,11 @@ version: 1.0.0
     margin-top: 2px;
   }
   .job-context ~ ul { clear: both; }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .job-location::before {
     content: "  \00B7  ";
     color: #b0b7c2;
@@ -305,10 +329,15 @@ version: 1.0.0
   .edu-year { font-size: 8.5px; color: #626b78; white-space: nowrap; }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   .edu-location { font-size: 8.5px; color: #6b7480; }
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  .edu-location { font-size: 8.5px; color: #6b7480; }
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .edu-desc { text-align: justify; }
 
   /* === CERTIFICATIONS === */
@@ -335,6 +364,9 @@ version: 1.0.0
   .skill-category { font-weight: 700; color: var(--accent-color); }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* === GDPR / RODO CONSENT (footer) === */
   /* Opt-in footer slot filled from payload.consent. Empty by default — the
      :empty rule hides the div (and its border-top) when no consent text is
@@ -351,8 +383,11 @@ version: 1.0.0
   }
   .cv-consent:empty { display: none; }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* === PAGE BREAK CONTROL === */
   .header,
   .edu-item,
@@ -364,6 +399,9 @@ version: 1.0.0
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* #3242: opt-in — see the --job-break-inside default above. */
   .job {
     page-break-inside: var(--job-break-inside, auto);
@@ -380,6 +418,7 @@ version: 1.0.0
      break-after: avoid to it also binds the following section in Chromium:
      a body that fits one full page can then move wholesale past the header.
      Keep the rail labels free to fragment at section boundaries. */
+<<<<<<< HEAD
   .job-company,
   .job-role,
   .job-location,
@@ -390,12 +429,22 @@ version: 1.0.0
   .job-role,
   .job-location,
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  .job-company,
+  .job-role,
+  .job-location,
+  .job-context,
+  .edu-location,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   .project-title {
     break-after: avoid;
     page-break-after: avoid;
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* Keep a project's tech line attached to the description above it, so a bare
      "Python | github.com/..." line is never stranded atop the next page. */
   .project-tech {
@@ -403,8 +452,11 @@ version: 1.0.0
     page-break-before: avoid;
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /* === RTL (Arabic) support === */
   html[lang="ar"] body {
     direction: rtl;
@@ -455,6 +507,7 @@ version: 1.0.0
   <div class="header">
     <h1>{{NAME}}</h1>
 <<<<<<< HEAD
+<<<<<<< HEAD
     {{TITLE_BLOCK}}
     <div class="contact-row">
       <a href="tel:{{PHONE}}">{{PHONE}}</a>
@@ -462,16 +515,19 @@ version: 1.0.0
       <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
       <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
 =======
+=======
+    {{TITLE_BLOCK}}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     <div class="contact-row">
       <a href="tel:{{PHONE}}">{{PHONE}}</a>
-      <span class="separator">|</span>
       <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
-      <span class="separator">|</span>
       <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
-      <span class="separator">|</span>
       <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
+<<<<<<< HEAD
       <span class="separator">|</span>
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       <span>{{LOCATION}}</span>
     </div>
   </div>
@@ -537,11 +593,17 @@ version: 1.0.0
   <!-- END -->
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   <!-- GDPR / RODO consent -->
   <div class="cv-consent">{{CONSENT}}</div>
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  <!-- GDPR / RODO consent -->
+  <div class="cv-consent">{{CONSENT}}</div>
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 </div>
 </body>
 </html>

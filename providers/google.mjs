@@ -2,9 +2,12 @@
 /** @typedef {import('./_types.js').Provider} Provider */
 import { coerceId } from './_ids.mjs';
 import { htmlToText } from './_html-to-text.mjs';
+<<<<<<< HEAD
 import { decodeEntities } from './_html-entities.mjs';
 import { fetchTextWithRetry, sleep } from './_http.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Google provider — Google Careers is server-rendered, so the results page HTML
 // contains every job link:
@@ -20,6 +23,7 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 // A card without that markup falls back to the entry name, the link's
 // aria-label or slug for the title, and a blank location.
 //
+<<<<<<< HEAD
 // PAGINATION. The results are paged with a 1-based `page` query parameter
 // (omitted on page 1), 20 cards per full page, newest first under
 // `sort_by=date`. Until 2026-11-08 this provider read only the first page,
@@ -40,12 +44,31 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 // is only a date lookup: the cards stay the source of every job, so a missing or
 // changed block just leaves `postedAt` absent (read as "unknown", never "stale")
 // instead of blanking the board.
+=======
+// FIRST PAGE ONLY, and that is a robots.txt constraint, not an oversight.
+// google.com/robots.txt disallows the paginated results URLs for every crawler:
+//
+//   Disallow: /about/careers/applications/jobs/results?page=
+//   Disallow: /about/careers/applications/jobs/results/?page=
+//   Disallow: /about/careers/applications/jobs/results?*&page=
+//   Disallow: /about/careers/applications/jobs/results/?*&page=
+//
+// with no Allow under /about/careers that could take precedence (RFC 9309 §2.2.2
+// longest-match). career-ops declines Lagou for the same reason — see
+// docs/SUPPORTED_JOB_BOARDS.md: "The project does not route around that stated
+// restriction." So this provider never sends `page`, which leaves one results
+// page per query (~20 postings). `sort_by=date` makes that page the NEWEST
+// postings, which is what a scanner run on a schedule wants; pages beyond the
+// first are unreachable without the disallowed parameter, so `max_pages` does
+// not apply to this provider.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // Config (portals.yml):
 //   provider: google
 //   google:
 //     location: "United States"      # optional
 //     queries: ["business strategy", "business operations", ...]
+<<<<<<< HEAD
 //   max_pages: 10                     # optional, per query
 //
 // FULL BOARD (opt-in, `google: { full_board: true }`). The query walk reads
@@ -109,11 +132,21 @@ const ANCHOR_RE = /<a\b[^>]*?\bhref\s*=\s*["']?(?:[^"'\s>]*\/)?jobs\/results\/(\
 // card the parser cannot read still counts toward a full page (#7320 review).
 // The bare listing link ("jobs/results/?…") has no path segment and is skipped.
 const POSTING_LINK_RE = /\bhref\s*=\s*["']?(?:[^"'\s>]*\/)?jobs\/results\/([^"'\s>?#/]+)/gi;
+=======
+
+const BASE = 'https://www.google.com/about/careers/applications/jobs/results/';
+// One request per query: no `page` parameter exists in any URL this provider builds.
+// The anchor that closes each card; the markup since the previous anchor is that
+// card. Google serves the href relative ("jobs/results/…"); a path prefix is
+// tolerated, and the URL is rebuilt from BASE either way.
+const ANCHOR_RE = /<a\b[^>]*?\bhref="(?:[^"]*\/)?jobs\/results\/(\d+)-([a-z0-9-]+)[^"]*"[^>]*>/g;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const H3_RE = /<h3\b[^>]*>([^<]+)<\/h3>/g;
 const EMPLOYER_LINE_RE = /<p class="l103df">([\s\S]*?)<\/p>/g;
 const ARIA_TITLE_RE = /\baria-label="Learn more about ([^"]+)"/;
 // "+2 more" is Google collapsing the rest of the list, not a place.
 const MORE_RE = /^\+\d+ more$/;
+<<<<<<< HEAD
 // The start of each inline data block; its JSON runs to a later ", sideChannel:".
 const CALLBACK_START_RE = /AF_initDataCallback\(\{key:\s*'[^']*',\s*hash:\s*'[^']*',\s*data:/g;
 const SIDE_CHANNEL_RE = /,\s*sideChannel:/g;
@@ -127,6 +160,8 @@ const MAX_BLOCK_END_TRIES = 20;
 // the future is a misread too (milliseconds read as seconds, say).
 const MIN_POSTED_EPOCH_S = 946684800;
 const MAX_POSTED_SKEW_S = 86_400;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const DEFAULT_QUERIES = [
   'business strategy', 'business operations', 'strategy and operations',
   'corporate development', 'financial planning',
@@ -138,6 +173,7 @@ function getConfig(entry) {
   return { location: c.location || 'United States', queries };
 }
 
+<<<<<<< HEAD
 /** @param {any} entry @returns {boolean} */
 function isFullBoard(entry) {
   return entry?.google?.full_board === true;
@@ -151,6 +187,8 @@ export function resolveMaxPages(entry) {
   return full ? FULL_BOARD_DEFAULT_MAX_PAGES : DEFAULT_MAX_PAGES;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function titleFromSlug(slug) {
   return slug.replace(/-/g, ' ').replace(/\s+/g, ' ').trim()
     .replace(/\b\w/g, (c) => c.toUpperCase());
@@ -178,15 +216,22 @@ export function parseResultsPage(html) {
   const cards = [];
   let prevEnd = 0;
   for (const a of String(html).matchAll(ANCHOR_RE)) {
+<<<<<<< HEAD
     const [tag, id, slug = ''] = a;
+=======
+    const [tag, id, slug] = a;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const card = html.slice(prevEnd, a.index);
     prevEnd = /** @type {number} */ (a.index) + tag.length;
     const h3 = lastMatch(H3_RE, card);
     const aria = tag.match(ARIA_TITLE_RE);
     const title = (h3 && text(h3[1])) || (aria && text(aria[1])) || titleFromSlug(slug);
+<<<<<<< HEAD
     // No title anywhere: not a row the scan's filters can judge. Leave it out,
     // and the walk counts it as an unread posting.
     if (!title) continue;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const line = lastMatch(EMPLOYER_LINE_RE, card);
     let employer = '';
     let locations = [];
@@ -202,6 +247,7 @@ export function parseResultsPage(html) {
   return cards;
 }
 
+<<<<<<< HEAD
 /**
  * The distinct postings a results page links to, before card parsing drops
  * any. Keyed by the numeric ID when the path starts with one, the same key
@@ -398,6 +444,8 @@ async function fetchFeed(entry, ctx) {
     }));
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** @type {Provider} */
 
 export default {
@@ -408,6 +456,7 @@ export default {
   },
 
   async fetch(entry, ctx) {
+<<<<<<< HEAD
     if (isFeed(entry)) return fetchFeed(entry, ctx);
     const full = isFullBoard(entry);
     const { location, queries: configured } = getConfig(entry);
@@ -549,5 +598,28 @@ export default {
     return Object.assign(jobs, {
       queryScope: { config: 'google.queries', queries: queriesToRun.map(String).filter(q => q.trim()) },
     });
+=======
+    const { location, queries } = getConfig(entry);
+    // A probe only needs to know the board answers, so it spends one query.
+    const probing = Number(/** @type {any} */ (ctx)?.maxPages) > 0;
+    const byId = new Map();
+    for (const q of (probing ? queries.slice(0, 1) : queries)) {
+      // URLSearchParams, not hand-built encodeURIComponent: q and location come from
+      // portals.yml, and URLSearchParams never throws on a malformed string.
+      const url = `${BASE}?${new URLSearchParams({ q: String(q), location: String(location), sort_by: 'date' })}`;
+      const html = await ctx.fetchText(url, { redirect: 'error' });
+      for (const { id, slug, title, employer, locations } of parseResultsPage(html)) {
+        if (byId.has(id)) continue;
+        byId.set(id, {
+          title,
+          url: `${BASE}${id}-${slug}`,
+          company: employer || entry.name,
+          location: locations.join('; '),
+          ...(coerceId(id) ? { externalId: /** @type {string} */ (coerceId(id)) } : {}),
+        });
+      }
+    }
+    return [...byId.values()];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 };

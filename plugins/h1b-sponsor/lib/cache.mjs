@@ -6,6 +6,7 @@ import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 import { getCareerOpsRoot } from '../../../path-resolver.mjs';
 
 // Under the data root every other writer uses (CAREER_OPS_ROOT, the
@@ -29,6 +30,14 @@ export function defaultCacheDir() {
     return fileURLToPath(new URL('../../../data/cache/h1b', import.meta.url));
   }
 }
+=======
+
+// Anchored to the repo root, not process.cwd(): running the CLI from another
+// directory must reuse the one cache tree instead of creating a stray one and
+// re-burning the 30/hr anonymous budget. cache.mjs lives at
+// plugins/h1b-sponsor/lib/, so three levels up is the repo root.
+const DEFAULT_DIR = fileURLToPath(new URL('../../../data/cache/h1b', import.meta.url));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const DEFAULT_TTL_DAYS = 90;
 const DEFAULT_NEG_TTL_DAYS = 30;
 const DAY_MS = 86_400_000;
@@ -48,7 +57,11 @@ function entryPath(cacheDir, name) {
 }
 
 export async function readCache(name, opts = {}) {
+<<<<<<< HEAD
   const cacheDir = opts.cacheDir ?? defaultCacheDir();
+=======
+  const cacheDir = opts.cacheDir ?? DEFAULT_DIR;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const ttlDays = Number.isFinite(opts.ttlDays) ? opts.ttlDays : DEFAULT_TTL_DAYS;
   const negTtlDays = Number.isFinite(opts.negativeTtlDays) ? opts.negativeTtlDays : DEFAULT_NEG_TTL_DAYS;
 
@@ -84,7 +97,11 @@ export async function readCache(name, opts = {}) {
 }
 
 export async function writeCache(name, data, opts = {}) {
+<<<<<<< HEAD
   const cacheDir = opts.cacheDir ?? defaultCacheDir();
+=======
+  const cacheDir = opts.cacheDir ?? DEFAULT_DIR;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const negative = opts.negative === true;
 
   await mkdir(cacheDir, { recursive: true });

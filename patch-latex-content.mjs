@@ -18,7 +18,10 @@ import { existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { applyPatches, buildManifest } from './lib/latex-content.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { replaceUserFile } from './tracker-utils.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 async function main() {
   const args = process.argv.slice(2).filter(a => a !== '--help');

@@ -6,6 +6,7 @@
 
 import { strict as assert } from 'assert';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, existsSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -14,11 +15,19 @@ import { reserveReportNumbers, releaseReportNumbers } from '../reserve-report-nu
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 =======
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
+=======
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, existsSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { tmpdir } from 'os';
 import { join } from 'path';
+import { spawnSync } from 'child_process';
 import { reserveReportNumbers, releaseReportNumbers } from '../reserve-report-num.mjs';
+<<<<<<< HEAD
 import { pass, fail } from './helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, NODE, ROOT } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Reserve one slot in a scratch root and report which number it got. Released
 // afterwards so the assertion reflects the occupancy scan, not leftover state.
@@ -87,6 +96,9 @@ for (const c of cases) {
   }
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Regression: `--help`/`-h` used to fall through the CLI's cmd dispatch into
 // the default reserve-1 path — silently burning a real report-number slot
@@ -112,5 +124,8 @@ for (const flag of ['--help', '-h']) {
     rmSync(dir, { recursive: true, force: true });
   }
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -25,10 +25,15 @@
 // Crawl limits are deliberately tight, as the contributor asked: at most 3
 // pages and 15 postings per entry, with a random 2-5 s pause between pages.
 
+<<<<<<< HEAD
 import { boundedPositiveInt } from './_config-utils.mjs';
 import { decodeEntities } from './_html-entities.mjs';
 import { fetchTextWithRetry, sleep } from './_http.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+import { decodeEntities } from './_html-entities.mjs';
+import { fetchTextWithRetry, sleep } from './_http.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const MAX_PAGES = 3; // also the hard cap: a typo cannot turn one entry into a ban-prone crawl
 const DEFAULT_MAX_JOBS = 15;
@@ -50,7 +55,17 @@ const POSTING_HREF_RE = /href="(?:https:\/\/[a-z]{2}\.computrabajo\.com)?\/ofert
 
 /** @param {string} s */
 function clean(s) {
+<<<<<<< HEAD
   return decodeEntities(String(s).replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
+=======
+  return decodeEntities(String(s).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+
+/** Keep user overrides bounded so a typo cannot turn one board into a ban-prone crawl. */
+function boundedPositiveInt(value, fallback, cap) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? Math.min(parsed, cap) : fallback;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -150,10 +165,17 @@ export default {
       // Newest first (the board's own "Fecha" sort). Employers can pay Computrabajo to
       // feature a posting ("Empleo destacado"), and those cards are interleaved in every
       // sort order; a `by=` the user put in their URL wins.
+<<<<<<< HEAD
       // `/ofertas-de-trabajo/` used to drop the sort because robots.txt disallowed
       // `*by=` there; rule 6 changed in #6691 (robots.txt no longer gates a provider),
       // so the sort is sent on every path (#6694).
       if (!pageUrl.searchParams.has('by')) {
+=======
+      // robots.txt disallows `/ofertas-de-trabajo/*by=`, so no sort is sent there, not even one from the URL.
+      if (pageUrl.pathname.startsWith('/ofertas-de-trabajo/')) {
+        pageUrl.searchParams.delete('by');
+      } else if (!pageUrl.searchParams.has('by')) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         pageUrl.searchParams.set('by', 'publicationtime');
       }
       pageUrl.searchParams.set('p', String(page));
@@ -203,10 +225,13 @@ export default {
         }
         jobs.push({ title: card.title, url: card.url, company: card.company, location: card.location });
       }
+<<<<<<< HEAD
       // A full page that brought the walk to max_jobs is a cap stop even when its
       // last cards repeat ids already seen (featured postings recur): the inner
       // loop only sees the cap when another new id follows. As in magneto.mjs.
       if (!probing && stopReason === 'complete' && cards.length >= OBSERVED_PAGE_SIZE && jobs.length >= maxJobs) stopReason = 'cap';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (stopReason === 'cap' || fresh === 0 || jobs.length >= maxJobs) break;
       if (page === maxPages && !probing && cards.length >= OBSERVED_PAGE_SIZE) stopReason = 'cap';
     }
@@ -214,12 +239,15 @@ export default {
     if (stopReason === 'cap') {
       console.warn(`[computrabajo] ${entry.name}: stopped at the provider's crawl limit (${maxPages} page(s), ${maxJobs} posting(s)); the search has more results. Narrow the search URL to see them.`);
     }
+<<<<<<< HEAD
     // A partly read board says so in the return value, so scan.mjs logs it
     // `partial` instead of `reachable` (lib/board-truncation.mjs). stopReason
     // already says why the walk stopped; it drives the marker as themuse.mjs does.
     if (!probing && stopReason !== 'complete') {
       markTruncated(jobs, stopReason === 'cap' ? 'page-cap' : stopReason, { fetched: jobs.length });
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return jobs;
   },
 };

@@ -119,7 +119,11 @@ try {
     const jobs = parsePlatsbankenResponse(response([ad()]));
     const job = jobs[0];
     if (jobs.length === 1 && job.title === 'Backend engineer' && job.company === 'Acme AB'
+<<<<<<< HEAD
       && job.location === 'Stockholm, Stockholms län, Sverige' && job.description === 'Build the thing.'
+=======
+      && job.location === 'Stockholm' && job.description === 'Build the thing.'
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       && job.url === 'https://arbetsformedlingen.se/platsbanken/annonser/31581608'
       && job.externalId === '31581608') {
       pass('parsePlatsbankenResponse maps headline/employer/location/description/url/externalId');
@@ -148,6 +152,7 @@ try {
       fail(`unparseable date produced postedAt = ${JSON.stringify(undated.postedAt)}`);
     }
 
+<<<<<<< HEAD
     if (job.closesAt === '2026-11-11') {
       pass('parsePlatsbankenResponse keeps application_deadline as the calendar day 2026-11-11');
     } else {
@@ -170,6 +175,13 @@ try {
       [{ city: 'SOLLEFTEÅ', municipality: 'Sollefteå', region: 'Västernorrlands län', country: 'Sverige' }, 'SOLLEFTEÅ, Västernorrlands län, Sverige'],
       [{ city: 'Gotland', region: 'Gotland', country: 'Sverige' }, 'Gotland, Sverige'],
       [{ region: 'Skåne län', country: 'Sverige' }, 'Skåne län, Sverige'],
+=======
+    // Location falls back city → municipality → region → country, and is '' —
+    // never undefined — when the ad carries no address at all.
+    const fallbacks = [
+      [{ municipality: 'Göteborg', region: 'Västra Götalands län', country: 'Sverige' }, 'Göteborg'],
+      [{ region: 'Skåne län', country: 'Sverige' }, 'Skåne län'],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       [{ country: 'Sverige' }, 'Sverige'],
       [{}, ''],
     ];
@@ -178,7 +190,11 @@ try {
       const got = parsePlatsbankenResponse(response([ad({ workplace_address: address })]))[0].location;
       if (got !== expected) { locationOk = false; fail(`location fallback ${JSON.stringify(address)} = ${JSON.stringify(got)}, expected ${JSON.stringify(expected)}`); }
     }
+<<<<<<< HEAD
     if (locationOk) pass('parsePlatsbankenResponse formats place, region, country without repeats, "" when absent');
+=======
+    if (locationOk) pass('parsePlatsbankenResponse falls back city → municipality → region → country → ""');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     const noDescription = parsePlatsbankenResponse(response([ad({ description: null })]))[0];
     if (noDescription.description === undefined && !('description' in noDescription)) {
@@ -446,6 +462,7 @@ try {
 
   // ── fetch(): recall-first — one failed keyword does not abort the others ──
   {
+<<<<<<< HEAD
     const captureStderr = async (run) => {
       const original = console.error;
       const lines = [];
@@ -488,11 +505,24 @@ try {
     if (quiet.length === 0) pass('platsbanken.fetch() prints nothing when every keyword answers');
     else fail(`platsbanken.fetch() printed with every keyword answering: ${JSON.stringify(quiet)}`);
 
+=======
+    const fetched = await platsbanken.fetch(
+      { provider: 'platsbanken', name: 'Partial failure', platsbanken: { keywords: ['bad', 'good'] } },
+      {
+        sleep: async () => {},
+        fetchJson: async (url) => {
+          if (new URL(url).searchParams.get('q') === 'bad') throw new Error('network error');
+          return response([ad({ id: '12345678', headline: 'ok' })]);
+        },
+      },
+    );
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (fetched.length === 1 && fetched[0].title === 'ok') {
       pass('platsbanken.fetch(): a failed keyword does not abort keywords that still succeed');
     } else {
       fail(`platsbanken.fetch() with one failing keyword returned ${JSON.stringify(fetched.map((j) => j.title))}`);
     }
+<<<<<<< HEAD
     // The failed keyword's share of the board was never read, so the board is
     // partial, not complete (#6820).
     if (fetched.truncated && fetched.truncated.reason === 'fetch-error' && fetched.truncated.fetched === 1) {
@@ -527,6 +557,8 @@ try {
     );
     if (!fetched.truncated) pass('platsbanken.fetch(): a health probe whose keywords answer is not marked truncated');
     else fail(`a probe was marked truncated: ${JSON.stringify(fetched.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // A later-page failure keeps the pages already collected.
@@ -543,11 +575,14 @@ try {
     );
     if (fetched.length === 100) pass('platsbanken.fetch() keeps the pages already collected when a later page fails');
     else fail(`platsbanken.fetch() returned ${fetched.length} rows after a later-page failure (expected 100)`);
+<<<<<<< HEAD
     if (fetched.truncated && fetched.truncated.reason === 'fetch-error' && fetched.truncated.fetched === 100) {
       pass('platsbanken.fetch() marks the board truncated (fetch-error) when a later page fails');
     } else {
       fail(`a later-page failure should mark jobs.truncated = { reason: 'fetch-error', fetched: 100 }, got ${JSON.stringify(fetched.truncated)}`);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // ── fetch(): total outage throws ──
@@ -593,6 +628,7 @@ try {
 
     const fullPages = (url) => response(Array.from({ length: 100 }, (_, i) => ad({ id: `${new URL(url).searchParams.get('offset')}${i}` })));
 
+<<<<<<< HEAD
     let entryCapJobs;
     const entryCapText = await captureStderr(async () => {
       entryCapJobs = await platsbanken.fetch(
@@ -607,6 +643,12 @@ try {
     } else {
       fail(`entry-cap truncation should set jobs.truncated = { reason: 'page-cap', fetched: 200 }, got ${JSON.stringify(entryCapJobs?.truncated)}`);
     }
+=======
+    const entryCapText = await captureStderr(() => platsbanken.fetch(
+      { provider: 'platsbanken', name: 'CapEntry', platsbanken: { keywords: ['x'] }, max_pages: 2 },
+      { sleep: async () => {}, fetchJson: async (url) => fullPages(url) },
+    ));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (/raise max_pages on this entry/.test(entryCapText) && /CapEntry/.test(entryCapText)) {
       pass('platsbanken.fetch() warns to raise max_pages when the entry cap truncates the walk');
     } else {
@@ -623,6 +665,7 @@ try {
 
     // At the source's own ceiling the advice has to change: raising max_pages
     // cannot buy a page Platsbanken does not serve.
+<<<<<<< HEAD
     let sourceCapJobs;
     const sourceCapText = await captureStderr(async () => {
       sourceCapJobs = await platsbanken.fetch(
@@ -635,6 +678,12 @@ try {
     } else {
       fail(`source-ceiling truncation should set jobs.truncated.reason = 'source-cap', got ${JSON.stringify(sourceCapJobs?.truncated)}`);
     }
+=======
+    const sourceCapText = await captureStderr(() => platsbanken.fetch(
+      { provider: 'platsbanken', name: 'CapSource', platsbanken: { keywords: ['x'] }, max_pages: 21 },
+      { sleep: async () => {}, fetchJson: async (url) => fullPages(url) },
+    ));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (/offset ceiling/.test(sourceCapText) && !/raise max_pages/.test(sourceCapText)) {
       pass('platsbanken.fetch() names the source ceiling instead of advising raise max_pages when the source is the limit');
     } else {
@@ -646,6 +695,7 @@ try {
       fail(`source-ceiling warning reported the wrong row count: ${JSON.stringify(sourceCapText)}`);
     }
 
+<<<<<<< HEAD
     let probeJobs;
     const probeText = await captureStderr(async () => {
       probeJobs = await platsbanken.fetch(
@@ -673,6 +723,14 @@ try {
     } else {
       fail(`a complete walk should not set jobs.truncated (got ${completeJobs.length} rows, ${JSON.stringify(completeJobs.truncated)})`);
     }
+=======
+    const probeText = await captureStderr(() => platsbanken.fetch(
+      { provider: 'platsbanken', name: 'ProbeSilent', platsbanken: { keywords: ['x'] }, max_pages: 5 },
+      { maxPages: 1, sleep: async () => {}, fetchJson: async (url) => fullPages(url) },
+    ));
+    if (probeText === '') pass('platsbanken.fetch() stays silent during a health probe');
+    else fail(`a probe produced output: ${JSON.stringify(probeText)}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 } catch (e) {
   fail(`platsbanken provider tests crashed: ${e.message}`);

@@ -192,7 +192,14 @@ I nomi dei campi dell'intestazione (`Date`, `URL`, `Archetype`, `Score`, `Legiti
 ```markdown
 # Valutazione: {Azienda} -- {Ruolo}
 
+<<<<<<< HEAD
 **Date:** {YYYY-MM-DD}
+=======
+**Data:** {YYYY-MM-DD}
+**Archetipo:** {rilevato}
+**Punteggio:** {X/5}
+**Decisione:** {Candidarsi | Valutare | Approfondire prima | Scartare}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **URL:** {URL dell'annuncio}
 **Via:** {agenzia/società di selezione, oppure — per candidatura diretta}
 **Archetype:** {rilevato}
@@ -202,6 +209,8 @@ I nomi dei campi dell'intestazione (`Date`, `URL`, `Archetype`, `Score`, `Legiti
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
 **PDF:** {percorso del file o in attesa}
 **GitHub evidence:** {la `notice` del controllo, tradotta in `language.output`; questa riga solo se stale}
+
+{la frase candidarsi o no, copiata parola per parola}
 
 {la frase candidarsi o no, copiata parola per parola}
 
@@ -300,7 +309,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ### 2. Registrare nel tracker
 
+<<<<<<< HEAD
 Registrare **SEMPRE** la valutazione nel tracker. Scrivere un TSV (regola 9 di `_shared.md`) e unirlo con `node merge-tracker.mjs`; non scrivere mai una riga direttamente in `data/applications.md`. Se azienda + ruolo sono già nel tracker, nessuna seconda riga: il merge riconosce la nuova valutazione, e stato o note si cambiano con `node set-status.mjs`. Campi:
+=======
+Registrare **SEMPRE** la valutazione nel tracker. Scrivere un TSV (regola 9 di `_shared.md`) e unirlo con `node merge-tracker.mjs`; non scrivere mai una riga direttamente in `data/applications.md`. Campi:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Prossimo numero sequenziale
 - Data odierna
 - Azienda (il datore di lavoro effettivo; tramite agenzia senza datore noto `?` e una descrizione nelle note)

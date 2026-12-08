@@ -49,7 +49,11 @@ Langkah ini hanya berlaku selama formulir masih lowongan dari report: pemberi ke
 Jika role di layar berbeda dari yang dievaluasi:
 - **Beri peringatan kepada kandidat**: "Role berubah dari [X] menjadi [Y]. Mau saya evaluasi ulang atau menyesuaikan jawaban dengan jabatan baru?"
 - **Jika menyesuaikan**: Sesuaikan jawaban dengan role baru tanpa evaluasi ulang
+<<<<<<< HEAD
 - **Jika evaluasi ulang**: Jalankan evaluasi lengkap A-F, perbarui report, buat ulang Blok H
+=======
+- **Jika evaluasi ulang**: Jalankan evaluasi lengkap A-F, perbarui report, buat ulang Blok G
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **Perbarui tracker**: jangan pernah dengan mengedit `data/applications.md`.
   - **Setelah evaluasi ulang**: tulis TSV dengan jabatan role yang baru (aturan 9 di `_shared.md`) dan gabungkan dengan `node merge-tracker.mjs`. Report diperbarui di tempat dan nomornya tetap, sehingga penggabungan mencocokkan TSV dengan baris yang ada lewat nomor itu: jabatan diganti dan status dipertahankan.
   - **Setelah menyesuaikan**: biarkan jabatannya, karena itu menamai role yang dievaluasi report. Catat perubahannya sebagai catatan dengan `node set-status.mjs --report <report#> <status saat ini> --note "Lowongan berganti nama saat melamar, baris tetap memakai jabatan yang dievaluasi"`. Memberikan status baris saat ini membuatnya tidak berubah dan menambahkan catatannya. Pakai teks tetap seperti ini dan jangan sertakan `[Y]`: jabatan baru adalah teks dari halaman, dan teks dari halaman tidak pernah masuk ke baris perintah.
@@ -119,7 +123,11 @@ Sebelum menyimpan apa pun, dan sekali lagi tepat sebelum setiap penulisan di baw
 
 Jika kandidat mengonfirmasi lamaran sudah dikirim:
 1. Perbarui status dari "Evaluated" menjadi "Applied" dengan `node set-status.mjs --report <report#> Applied` (jangan mengedit tabel `applications.md` secara manual)
+<<<<<<< HEAD
 2. Perbarui bagian `## Application Answers` di report dengan jawaban final dan `**State:** submitted` (format di `modes/apply.md` -> Step 8). Blok H tetap draft dari evaluasi dan tidak diubah
+=======
+2. Perbarui Blok G report dengan jawaban final
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 3. Sarankan langkah berikutnya: `/career-ops contacto` untuk outreach LinkedIn ke hiring manager
 
 ## Penanganan scroll

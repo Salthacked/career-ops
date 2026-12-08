@@ -5,7 +5,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../cv-templates.mjs';
+=======
+import { listTemplates } from '../cv-templates.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const dir = mkdtempSync(join(tmpdir(), 'cv-shipped-templates-'));
@@ -44,7 +48,11 @@ writeFileSync(input, JSON.stringify({
   skills: [{ category: 'Languages', items: ['Go', 'TypeScript'] }],
 }));
 
+<<<<<<< HEAD
 const templates = listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR });
+=======
+const templates = listTemplates('cv');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 test('the shipped template list includes a pack', () => {
   assert.ok(templates.some((template) => template.pack));

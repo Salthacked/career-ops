@@ -30,12 +30,20 @@ const script = join(sandbox, 'generate-pdf.mjs');
 // imported lazily, so a sandbox without it would pass every entry unchecked
 // only if the gate were never reached. Here it must be reached.
 for (const file of [
+<<<<<<< HEAD
   'generate-pdf.mjs', 'verify-cv-facts.mjs', 'cv-lexicons.mjs', 'cv-voice.mjs', 'theme-style.mjs', 'cv-experience-order.mjs',
+=======
+  'generate-pdf.mjs', 'verify-cv-facts.mjs', 'theme-style.mjs', 'cv-experience-order.mjs',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   'tracker-utils.mjs', 'tracker-parse.mjs', 'tracker-aliases.json', 'pipeline-lock.mjs',
   'cv-sections-core.mjs', 'path-resolver.mjs',
 ]) copyFileSync(join(ROOT, file), join(sandbox, file));
 mkdirSync(join(sandbox, 'lib'), { recursive: true });
+<<<<<<< HEAD
 for (const file of ['is-main-module.mjs', 'page-format.mjs', 'browser-launch.mjs', 'dir-lock.mjs', 'rename-retry.mjs', 'lock-path.mjs', 'yaml-document.mjs', 'local-today.mjs', 'cv-markdown.mjs', 'cv-section-aliases.mjs']) {
+=======
+for (const file of ['is-main-module.mjs', 'page-format.mjs', 'dir-lock.mjs', 'yaml-document.mjs']) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   copyFileSync(join(ROOT, 'lib', file), join(sandbox, 'lib', file));
 }
 mkdirSync(join(sandbox, 'data'), { recursive: true });
@@ -74,10 +82,15 @@ writeFileSync(join(sandbox, 'cv.md'), '# Jordan Example\n\n- Led a team of 4 eng
 writeFileSync(join(sandbox, 'honest.html'), cvDoc('Led a team of 4 engineers and cut p95 latency by 30%.'), 'utf-8');
 writeFileSync(join(sandbox, 'inflated.html'), cvDoc('Led a team of 40 engineers and cut p95 latency by 30%.'), 'utf-8');
 writeFileSync(join(sandbox, 'honest-too.html'), cvDoc('Cut p95 latency by 30%.'), 'utf-8');
+<<<<<<< HEAD
 // Counts the extractor cannot read (its lexicon covers English, German and
 // French, not Spanish): the gate warns, and says why.
 writeFileSync(join(sandbox, 'spanish.html'), cvDoc('Dirigió 45 técnicos de mantenimiento en 3 obras.'), 'utf-8');
 writeFileSync(join(sandbox, 'stock.html'), cvDoc('Spearheaded a team of 4 engineers and cut p95 latency by 30%.'), 'utf-8');
+=======
+// Counts the English-only extractor cannot read: the gate warns, and says why.
+writeFileSync(join(sandbox, 'french.html'), cvDoc('Dirigé 45 techniciens de maintenance sur 3 chantiers.'), 'utf-8');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function run(args) {
   const result = spawnSync(NODE, [script, ...args], {
@@ -150,6 +163,7 @@ try {
   // The warning carries its reason (#5348). runFactGate printed the header and
   // the advisory phrases but never the coverage note, so a document the gate
   // could not read showed "CV fact check warning" with nothing under it.
+<<<<<<< HEAD
   const spanish = run(['spanish.html', 'single/spanish.pdf']);
   if (spanish.status === 0
       && /CV fact check warning: spanish\.html/.test(spanish.output)
@@ -168,6 +182,16 @@ try {
     pass('a stock verb the CV did not use blocks the PDF before render');
   } else {
     fail(`stock verb: status=${stock.status}\n${stock.output.trim()}`);
+=======
+  const french = run(['french.html', 'single/french.pdf']);
+  if (french.status === 0
+      && /CV fact check warning: french\.html/.test(french.output)
+      && /not checked: 2 count-like claims/.test(french.output)
+      && /45 techniciens/.test(french.output)) {
+    pass('a warning prints what the gate could not check, not just the header');
+  } else {
+    fail(`single-file coverage warning: status=${french.status}\n${french.output.trim()}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   const singleSkipped = run(['inflated.html', 'single/inflated-skipped.pdf', '--skip-fact-check']);

@@ -24,6 +24,9 @@ export const SUB_BASELINE_SENIORITY = new Set([
 ]);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // A stated level — "Insurance Specialist II", "Registered Nurse 3", "Data
 // Engineer Level 2" — is the employer's own statement that this requisition is
 // not its sibling: a different pay band, scope and req number under one base
@@ -52,8 +55,11 @@ export const LEVEL_TOKENS = new Map([
 // of two levels states both.
 const LEVEL_RE = /(?:^|[\s,(\/\-\u2013\u2014])(?:level|lvl|grade|tier)?\s*(i{1,3}|iv|vi?|[1-6])(?=$|[\s,)\/\-\u2013\u2014])/giu;
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Tokens that almost every role shares must not count as strong matching
 // signal. This set covers seniority, work mode, contract shape, locations, and
 // other words that frequently appear in titles without identifying the opening.
@@ -217,6 +223,29 @@ function extractSeniorities(title) {
   );
 }
 
+// Short acronyms are invisible to the tokenizer (it drops every word of three
+// letters or fewer except SHORT_SPECIALTY), so "Enterprise Account Executive -
+// DNB" and "Enterprise Account Executive - FSI" tokenize identically. Read them
+// from the raw title instead, and only when written in capitals inside a title
+// that is not itself all capitals: the capitals are what mark a segment, region
+// or platform code ("FSI", "GCP", "DE") rather than a short common word. The
+// noise list holds capitalised words that carry no requisition identity.
+const SHORT_ACRONYM_NOISE = new Set([
+  'ALL', 'AND', 'FOR', 'THE', 'NEW', 'FTE', 'PTE', 'LLC', 'INC', 'LTD',
+  'SR', 'JR', 'II', 'III', 'IV', 'VI',
+]);
+
+export function extractShortAcronyms(title) {
+  const text = String(title ?? '');
+  // Any letter that is not upper case (lower case, or a script without case
+  // such as Japanese or Arabic) means the title is not written in capitals,
+  // whatever the script around the code.
+  const letters = text.replace(/[^\p{L}]/gu, '');
+  if (letters === '' || letters.replace(/\p{Lu}/gu, '') === '') return new Set();
+  const found = text.match(/(?<![A-Za-z0-9])[A-Z]{2,3}(?![A-Za-z0-9])/g) ?? [];
+  return new Set(found.filter(w => !SHORT_ACRONYM_NOISE.has(w)));
+}
+
 /**
  * Check whether two titles state the same seniority words.
  *
@@ -364,6 +393,9 @@ export function roleFuzzyMatch(a, b) {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A content word on EACH side that the other title lacks is two
   // disagreements, not a loose rewrite of one opening. The subset guard above
   // only sees a word on one side, and the Jaccard cut-off below cannot see
@@ -393,8 +425,11 @@ export function roleFuzzyMatch(a, b) {
   const acrB = extractShortAcronyms(b);
   if ([...acrA].some(w => !acrB.has(w)) && [...acrB].some(w => !acrA.has(w))) return false;
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Use a true set-based Jaccard ratio. Dividing by the smaller title inflates
   // matches for roles that share a long generic prefix but differ in specialty.
   const union = new Set([...wordsA, ...wordsB]).size;

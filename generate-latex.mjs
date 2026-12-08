@@ -28,6 +28,13 @@ import { fileURLToPath } from 'url';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
+<<<<<<< HEAD
+=======
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+
+const INSTALL_HINT = 'node install-latex-engine.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -318,8 +325,12 @@ export async function runLatexFactGate(content, { root = getCareerOpsRoot(), ext
   if (!existsSync(cvPath)) return { verdict: 'skipped', reason: `no cv.md in ${root}` };
   // Imported lazily, as generate-pdf.mjs does: a test that copies this script
   // alone into a temp workspace has no cv.md and never reaches the import.
+<<<<<<< HEAD
   const { assertFacts, stripMarkup } = await import('./verify-cv-facts.mjs');
   const { voiceIssues, voiceTellMessage, voiceDashWarning, candidateOwnWords } = await import('./cv-voice.mjs');
+=======
+  const { assertFacts } = await import('./verify-cv-facts.mjs');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // An explicit --source that does not exist is a mistyped path, not an empty
   // source. Read as empty, it would leave the claims it was passed to back
   // unsupported and blame the CV instead of the path.
@@ -327,6 +338,7 @@ export async function runLatexFactGate(content, { root = getCareerOpsRoot(), ext
   const missing = extraPaths.filter(p => !existsSync(p));
   if (missing.length) return { verdict: 'block', reason: `--source file not found: ${missing.join(', ')}` };
   const sourcePaths = [cvPath, join(root, 'article-digest.md'), ...extraPaths];
+<<<<<<< HEAD
   // The voice check allows wording the candidate wrote: cv.md, any --source
   // file, voice-dna.md, and the cv-facts allow lists. article-digest.md
   // backs facts, not phrasing.
@@ -346,6 +358,11 @@ export async function runLatexFactGate(content, { root = getCareerOpsRoot(), ext
     const result = assertFacts(content, { sourcePaths, configPath: join(root, 'config', 'cv-facts.json'), label });
     if (result.verdict === 'block' || !voiceWarning) return { verdict: result.verdict, result };
     return { verdict: 'warn', result, reason: voiceWarning, voiceWarning };
+=======
+  try {
+    const result = assertFacts(content, { sourcePaths, configPath: join(root, 'config', 'cv-facts.json'), label });
+    return { verdict: result.verdict, result };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     return { verdict: 'block', reason: err.message };
   }
@@ -444,19 +461,29 @@ async function main() {
   if (factCheck.result?.configMissing) {
     console.error('⚠️  No config/cv-facts.json — forbidden/advisory phrase checks did not run.');
   }
+<<<<<<< HEAD
   if (factCheck.voiceWarning) console.error(`⚠️  ${factCheck.voiceWarning}`);
   if (factCheck.verdict === 'warn' && factCheck.result) {
+=======
+  if (factCheck.verdict === 'warn') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const { printFactWarnings } = await import('./verify-cv-facts.mjs');
     console.error(`⚠️  CV fact check warning: ${basename(absPath)}`);
     printFactWarnings(factCheck.result, console.error);
   }
 
   const report = await compileLatexFile(absPath, content, outputPath || null, compileOnly);
+<<<<<<< HEAD
   report.factCheck = {
     verdict: factCheck.verdict,
     ...(factCheck.reason ? { reason: factCheck.reason } : {}),
     ...(factCheck.result ? { configMissing: factCheck.result.configMissing } : {}),
   };
+=======
+  report.factCheck = factCheck.result
+    ? { verdict: factCheck.verdict, configMissing: factCheck.result.configMissing }
+    : { verdict: factCheck.verdict, reason: factCheck.reason };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   console.log(JSON.stringify(report, null, 2));
   if (report.postCompileError) console.error(report.postCompileError);
   process.exit(report.compiled ? 0 : 1);

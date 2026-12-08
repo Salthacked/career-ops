@@ -167,12 +167,15 @@ try {
     [['#senior #удаленка', 'QA Engineer'], 'a hashtag-only first line whose next line is a role acronym'],
     [['#middle #гибрид', 'Тестировщик'], 'a hashtag-only first line whose next line is a one-word Russian role'],
     [['#lead', 'Руководитель отдела'], 'a hashtag-only first line whose next line names a head of department'],
+<<<<<<< HEAD
     [['#remote', 'Релокация', 'Senior Engineer'], 'a relocation term on the hashtag template'],
     [['#remote', 'Relocation to Serbia', 'Senior Engineer'], 'a relocation phrase on the hashtag template'],
     [['#remote', 'Гибрид Москва', 'Senior Engineer'], 'a work format and a city on the hashtag template'],
     [['#remote', 'Гибрид (Москва)', 'Senior Engineer'], 'a work format and a parenthesised city on the hashtag template'],
     [['Data Engineer', 'от 200 000 до 230 000 ₽', 'Relocation available'], 'a relocation phrase after the salary line'],
     [['Go Developer в Relocation available'], 'a relocation phrase after `в`'],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // #4455: a title packing several pipe-delimited metadata tags is a
     // different shape from "Title | Employer" — the non-greedy `[^|]`
     // capture can only land on the LAST segment, which is whichever tag the
@@ -198,6 +201,7 @@ try {
     else fail(`employerName(hashtag + "${token}") = ${JSON.stringify(got)}, want ''`);
   }
 
+<<<<<<< HEAD
   // Positional shapes (2026-10-31): the employer is read from where the
   // channel template puts it, with no label. Each line below is a real
   // first line (or first lines) from the channel named.
@@ -251,6 +255,8 @@ try {
     else fail(`employerName(${label}) = ${JSON.stringify(got)}, want ''`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // --- policy: link -----------------------------------------------------------
   const links = [
     ['https://kontur.ru/career/vacancy/12345?utm_source=tg', 'employer', 'an employer page'],
@@ -258,6 +264,7 @@ try {
     ['https://neklo.peopleforce.io/careers/v/1234', 'employer', 'a tenant ATS host'],
     ['https://getmatch.ru/vacancies/33927-data-engineer?s=bot', 'board', 'a board\'s per-vacancy page'],
     ['https://www.linkedin.com/jobs/view/4123456789/', 'board', 'a LinkedIn job page'],
+<<<<<<< HEAD
     // career.habr.com is a subdomain of habr.com, a long-read host: the board
     // check must come first, or every Proglib channel's links are dropped.
     ['https://career.habr.com/vacancies/1000169492', 'board', 'a Habr Career vacancy (a habr.com subdomain)'],
@@ -273,6 +280,8 @@ try {
     ['https://www.remocate.app/jobs/staff-software-engineer-backend-recoveries-affirm', null, 'a Remocate mirror page (operator not declared yet)'],
     ['https://offerclaw.app/vacancy/chief-technology-officer-tekhnicheskiy-direktor-83351aab', null, 'an offerclaw mirror page (operator not declared yet)'],
     ['https://hellowehire.com/jobs/middle-business-analyst-t24-vietnam-company-fdcfb8fcb5', null, 'a recruiter intake page on a shared ATS'],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     ['https://getmatch.ru/companies/PLln3LRJ-ostrovok', null, 'a board\'s company page'],
     ['https://www.linkedin.com/posts/example-user-000000000_activity-1', null, 'a LinkedIn post'],
     ['https://acme.example/blog/2024/company-update', null, 'a dated blog post (a bare year segment is not a vacancy id)'],
@@ -418,6 +427,7 @@ try {
     } else fail(`actual role ${JSON.stringify(role)} became ${JSON.stringify(job)}`);
   }
 
+<<<<<<< HEAD
   // A post that names the agency up top and says further down that the
   // employer is withheld is the agency's post: dropped. A post that only
   // withholds the salary is not (both measured on Proglib, 2026-10-31).
@@ -460,6 +470,8 @@ try {
   if (elapsed < 1000 && formatRun?.title.startsWith('офисофис')) pass(`a run of 60 work-format words ending in a digit is read in ${elapsed.toFixed(0)}ms, not backtracked`);
   else fail(`format run took ${elapsed.toFixed(0)}ms, post = ${JSON.stringify(formatRun)}`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // --- fetch: redirect guard, mapping, paging ------------------------------
   const calls = [];
   const ctx = {
@@ -503,6 +515,7 @@ try {
   if (capped.length === 1 && errs.length === 0) pass('ctx.maxPages caps paging below the entry\'s max_pages without a truncation warning');
   else fail(`ctx.maxPages=1 made ${capped.length} requests, warnings=${JSON.stringify(errs)}`);
 
+<<<<<<< HEAD
   // max_pages: 1 on the entry: the probe's one page is also the entry's last.
   // It is still a probe, so it stays silent (#7180); a real scan still warns.
   const probeAtCap = [];
@@ -521,6 +534,8 @@ try {
   if (scanAtCapErrs.length === 1 && /raise max_pages/.test(scanAtCapErrs[0])) pass('a real scan of a max_pages: 1 entry still warns that the inventory is a prefix');
   else fail(`scan at max_pages: 1 warnings=${JSON.stringify(scanAtCapErrs)}`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Rule 3: the entry's own cap reached before the window is a loud prefix.
   const warned = [];
   console.error = (...a) => { warned.push(a.join(' ')); };

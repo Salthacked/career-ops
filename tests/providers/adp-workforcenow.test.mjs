@@ -46,6 +46,7 @@ try {
   if (hitApi) pass('adp-workforcenow.detect() honors api: over a non-ADP careers_url');
   else fail('adp-workforcenow.detect() should honor api: over careers_url');
 
+<<<<<<< HEAD
   // lang propagation — tenants whose career center is configured for a
   // non-en_US locale return totalNumber 0 when lang/locale are missing or
   // mismatched (verified live 2026-11-07 on three en_CA tenants), so the
@@ -79,6 +80,8 @@ try {
     fail(`adp-workforcenow.detect() should not inherit another tenant's lang, returned ${JSON.stringify(hitOtherTenant)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Missing cid or ccId → null, not a throw.
   if (adp.detect({ name: 'X', careers_url: 'https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=only-cid' }) === null) {
     pass('adp-workforcenow.detect() returns null when ccId is missing');
@@ -279,6 +282,7 @@ try {
   if (hourly === null) pass('extractSalary() skips hourly free-text rates and non-ISO currency symbols');
   else fail(`extractSalary() should skip hourly rates, got ${JSON.stringify(hourly)}`);
 
+<<<<<<< HEAD
   const freeText = (value) => extractSalary({ customFieldGroup: { stringFields: [
     { nameCode: { codeValue: 'SalaryRange' }, stringValue: value },
     { nameCode: { codeValue: 'CurrencySymbolOrCode' }, stringValue: 'USD' },
@@ -296,6 +300,8 @@ try {
   assert.deepEqual(gradeWithText(140000, 160000, '140000.00 to 160000.00 (USD) Annually'), { min: 140000, max: 160000, currency: 'USD' });
   pass('extractSalary() reads no annual salary from an hourly payGradeRange');
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── parseListPage ────────────────────────────────────────────────────────
 
   const cfg = { cid: CID, ccId: CCID, companyName: 'ExampleCo' };
@@ -404,6 +410,7 @@ try {
   }
 
   {
+<<<<<<< HEAD
     // Same-tenant api+careers_url where only careers_url carries lang: the
     // resolved en_CA must reach EVERY request the provider makes — first list
     // page, the next page, and each detail call — as both lang and locale.
@@ -448,6 +455,8 @@ try {
   }
 
   {
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // The provider's own page ceiling must apply even when the feed never
     // becomes empty and reports more rows than the ceiling can cover.
     let calls = 0;

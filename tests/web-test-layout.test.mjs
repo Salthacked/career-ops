@@ -248,6 +248,9 @@ if (!existsSync(WEB_PKG)) {
   // never execute.
   const TEST_FILE = /(?:\.test\.(?:mjs|js|ts|tsx)|^test-.*\.(?:mjs|js|ts|tsx))$/;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Scoped to what web/ TRACKS (#3890): walkFiles enumerates the index now, so
   // `node_modules`, `.next`, `out`, `dist` and `coverage` drop out because git
   // does not track them, not because this file remembered to list them. That
@@ -257,6 +260,7 @@ if (!existsSync(WEB_PKG)) {
   // populated web/node_modules is ~400 MB (see test-all.mjs's copy-exclusion
   // note), and the index never walks into it at all.
   const found = walkFiles(WEB, TEST_FILE)
+<<<<<<< HEAD
 =======
   // node_modules matters for speed, not just noise: a populated
   // web/node_modules is ~400 MB (see test-all.mjs's copy-exclusion note).
@@ -264,6 +268,8 @@ if (!existsSync(WEB_PKG)) {
 
   const found = walkFiles(WEB, TEST_FILE, SKIP_DIRS)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .map((p) => relative(WEB, p).split(sep).join('/'));
 
   const pkg = JSON.parse(readFileSync(WEB_PKG, 'utf8'));

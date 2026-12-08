@@ -11,8 +11,13 @@
  * go in a separate `overdue` group; rows where a closing marker was found but
  * no date could be read go in `unparsed`, so nothing is silently dropped.
  *
+<<<<<<< HEAD
  * Zero LLM. The report only reads. It writes nothing, and no tracker
  * column is added (issue #5412).
+=======
+ * Zero LLM, read-only: nothing is ever written to the tracker or any other
+ * file, and no tracker column or schema is involved (issue #5412).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Recognized dates, each introduced by `closes`, `closing date`, `closing`,
  * `deadline` or `apply by` (optionally followed by `:`, `on`, `by`, `is` and a
@@ -32,6 +37,7 @@
  *      node closing-soon.mjs --status Evaluated,Applied
  *      node closing-soon.mjs --today 2026-10-17     (deterministic runs/tests)
  *      node closing-soon.mjs --tracker path/to/applications.md --jds path/to/jds
+<<<<<<< HEAD
  *      node closing-soon.mjs --clashes              (interview days with closings piling up)
  *      node closing-soon.mjs --clashes --clash-min 3 --interviews path/to/active-interviews.md
  *
@@ -44,6 +50,12 @@
 
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname, resolve } from 'path';
+=======
+ */
+
+import { readFileSync, existsSync } from 'fs';
+import { join, dirname } from 'path';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 
@@ -54,17 +66,23 @@ import { localToday } from './lib/local-today.mjs';
 import { parseDate } from './lib/parse-date.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
+<<<<<<< HEAD
 import { parseActiveInterviews, findColumn } from './process-quality.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 const STATES_FILE = join(CODE_ROOT, 'templates/states.yml');
 
 export const DEFAULT_WITHIN_DAYS = 7;
 export const DEFAULT_STATUS = 'Evaluated';
+<<<<<<< HEAD
 export const DEFAULT_CLASH_MIN = 2;
 
 /** Interview Status values that no longer hold a date (emoji prefixes tolerated). */
 const TERMINAL_INTERVIEW_RE = /\b(?:rejected|declined|ghosted|done)\b/i;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * A `Mon D` date (no year) that already passed by more than this many days is
@@ -92,15 +110,24 @@ const MONTH_RE = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|
 // no date a reader could act on).
 const MARKER_RE = /\b(closes|closing\s+date|closing|deadline|apply\s+by)\b/gi;
 const LEAD_IN_RE = new RegExp(
+<<<<<<< HEAD
   '^\\s*[:=\\-\u2013\u2014]?\\s*(?:(?:on|by|is|at)\\s+)*'
+=======
+  '^\\s*[:=\\-\u2013\u2014]?\\s*(?:(?:on|by|is|at)\\s+)?'
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   + '(?:(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\\.?,?\\s+)?',
   'i',
 );
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?![\d-])/;
+<<<<<<< HEAD
 const MON_D_Y_RE = new RegExp(`^(${MONTH_RE})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\s*,?\\s*(\\d{4})(?![\\w/])`, 'i');
 const MON_D_RE = new RegExp(`^(${MONTH_RE})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\w/])(?!\\s+\\d{3,})`, 'i');
 const COMMA_NUMBER_RE = /^\s*,\s*\d/;
 const COMMA_TIME_RE = /^\s*,\s*(?:(?:0?[1-9]|1[0-2])(?::[0-5]\d)?\s*[ap]m|(?:[01]?\d|2[0-3]):[0-5]\d)\b/i;
+=======
+const MON_D_Y_RE = new RegExp(`^(${MONTH_RE})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\s*,?\\s*(\\d{4})(?!\\d)`, 'i');
+const MON_D_RE = new RegExp(`^(${MONTH_RE})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\d/])(?!\\s*,?\\s*\\d{3,})`, 'i');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const NUMERIC_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/;
 const DATEISH_RE = new RegExp(`^(?:\\d|${MONTH_RE}\\b)`, 'i');
 
@@ -145,11 +172,14 @@ function readDate(tail, today) {
 
   m = MON_D_RE.exec(tail);
   if (m) {
+<<<<<<< HEAD
     // A numeric suffix after the comma can be a time or an unsupported year.
     const suffix = tail.slice(m[0].length);
     if (COMMA_NUMBER_RE.test(suffix) && !COMMA_TIME_RE.test(suffix)) {
       return { unparsed: 'unrecognized date format' };
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const month = MONTHS[m[1].toLowerCase()];
     const day = Number(m[2]);
     const year = today.getUTCFullYear();
@@ -254,12 +284,18 @@ function tagEnd(html, start) {
 /**
  * Flatten HTML to plain text for date matching only (never rendered): comments
  * and script/style blocks are dropped, tags (including quoted attribute values)
+<<<<<<< HEAD
  * become spaces, and the few entities that matter are decoded. No regex runs
  * over the input, so hostile markup cannot trigger backtracking. Each closer is
  * searched for once, and an unterminated '<' costs nothing when no '>' follows
  * within MAX_TAG_CHARS. Only a '<' with a quoted '>' in its window scans that
  * window, so the worst case is MAX_TAG_CHARS per '<'. Best-effort, not an HTML
  * parser.
+=======
+ * become spaces, and the few entities that matter are decoded. A single linear
+ * pass, so hostile markup cannot trigger regex backtracking; best-effort, not
+ * an HTML parser.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 export function htmlToText(html) {
   const lower = html.toLowerCase();
@@ -282,7 +318,10 @@ export function htmlToText(html) {
     return at;
   };
   let out = '';
+<<<<<<< HEAD
   let gt = html.indexOf('>'); // nothing between the last scanned '<' and gt is a '>'
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let i = 0;
   while (i < html.length) {
     const lt = html.indexOf('<', i);
@@ -300,6 +339,7 @@ export function htmlToText(html) {
         const gt = close === -1 ? -1 : lower.indexOf('>', close);
         if (gt !== -1) end = gt + 1;
       }
+<<<<<<< HEAD
       if (end === -1 && /[a-z!/]/i.test(html[lt + 1] ?? '')) {
         // A tag cannot close without a '>' inside its window, so skip the scan
         // when the next '>' is beyond it. gt only moves forward, which keeps a
@@ -307,6 +347,9 @@ export function htmlToText(html) {
         if (gt !== -1 && gt <= lt) gt = html.indexOf('>', lt + 1);
         if (gt !== -1 && gt < lt + MAX_TAG_CHARS) end = tagEnd(html, lt);
       }
+=======
+      if (end === -1 && /[a-z!/]/i.test(html[lt + 1] ?? '')) end = tagEnd(html, lt);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
     if (end === -1) { out += '<'; i = lt + 1; } else { out += ' '; i = end; }
   }
@@ -404,6 +447,7 @@ export function computeClosingSoon(trackerMd, { today, within = DEFAULT_WITHIN_D
   return { closingSoon, overdue, unparsed, rowsChecked };
 }
 
+<<<<<<< HEAD
 /**
  * Interview days that closing dates pile up on.
  *
@@ -442,14 +486,22 @@ export function computeClashes(closingSoon, interviewsMd, { today, within = DEFA
   return clashes;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- CLI ---
 
 const KNOWN_FLAGS = [
   '--within', '--status', '--today', '--tracker', '--jds',
+<<<<<<< HEAD
   '--clashes', '--clash-min', '--interviews',
   '--json', '--summary', '--help', '-h',
 ];
 const VALUE_FLAGS = ['--within', '--status', '--today', '--tracker', '--jds', '--clash-min', '--interviews'];
+=======
+  '--json', '--summary', '--help', '-h',
+];
+const VALUE_FLAGS = ['--within', '--status', '--today', '--tracker', '--jds'];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const USAGE = `Usage:
   node closing-soon.mjs                         # JSON report (default)
@@ -459,6 +511,7 @@ const USAGE = `Usage:
   node closing-soon.mjs --today <YYYY-MM-DD>    # evaluate as of a fixed date
   node closing-soon.mjs --tracker <path>        # a different applications.md
   node closing-soon.mjs --jds <dir>             # a different jds/ captures directory
+<<<<<<< HEAD
   node closing-soon.mjs --clashes               # also flag interview days with closings piling up
   node closing-soon.mjs --clash-min <N>         # closings needed for a clash (default ${DEFAULT_CLASH_MIN}; needs --clashes)
   node closing-soon.mjs --interviews <path>     # a different active-interviews.md (needs --clashes)
@@ -466,6 +519,12 @@ const USAGE = `Usage:
 
 The report reads Notes (and jds/ captures when Notes have no closing marker)
 and writes nothing.`;
+=======
+  node closing-soon.mjs --help                  # show this message
+
+Read-only: reads Notes (and jds/ captures when Notes have no closing marker)
+and never writes to the tracker or any other file.`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function fail(message) {
   console.error(message);
@@ -473,7 +532,11 @@ function fail(message) {
 }
 
 function printSummary(report) {
+<<<<<<< HEAD
   const { metadata, closingSoon, overdue, unparsed, clashes } = report;
+=======
+  const { metadata, closingSoon, overdue, unparsed } = report;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const clip = (s, n) => (String(s).length > n ? `${String(s).slice(0, n - 1)}\u2026` : String(s));
   const table = (rows, lastLabel, lastOf) => {
     console.log(`  ${'#'.padEnd(5)}${'Company'.padEnd(24)}${'Role'.padEnd(30)}${'Status'.padEnd(11)}${'Closes'.padEnd(12)}${lastLabel}`);
@@ -495,6 +558,7 @@ function printSummary(report) {
   for (const r of unparsed) {
     console.log(`  #${r.num} ${clip(r.company, 22)} \u2014 "${r.text}" (${r.reason}; ${r.source})`);
   }
+<<<<<<< HEAD
   if (clashes) {
     console.log(`\nInterview-day clashes: ${clashes.length}`);
     for (const c of clashes) {
@@ -504,11 +568,14 @@ function printSummary(report) {
       console.log(`  -> ${c.closing.length} posting(s) close on or the day before this interview: submit these before the interview.`);
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   console.log(`\nRows checked: ${metadata.rowsChecked}\n`);
 }
 
 if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
+<<<<<<< HEAD
   // `--tracker ""` (a shell variable that expanded to nothing) passes
   // requireOperand, which refuses only `--tracker=` and a swallowed flag. Read
   // as absent, it checked the data root's tracker instead of the one asked for,
@@ -525,6 +592,11 @@ if (isMainModule(import.meta.url)) {
   if (hasFlag(args, '--json') && hasFlag(args, '--summary')) {
     fail('Choose one of --json or --summary.');
   }
+=======
+  validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+
+  if (hasFlag(args, '--json') && hasFlag(args, '--summary')) fail('Choose one of --json or --summary.');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const valueOf = (flag) => (hasFlag(args, flag) ? flagValue(args, flag) : null);
 
@@ -546,6 +618,7 @@ if (isMainModule(import.meta.url)) {
     within = Number(withinArg);
   }
 
+<<<<<<< HEAD
   const clashesOn = hasFlag(args, '--clashes');
   if (!clashesOn && (hasFlag(args, '--clash-min') || hasFlag(args, '--interviews'))) {
     fail('--clash-min and --interviews only apply together with --clashes.');
@@ -559,6 +632,8 @@ if (isMainModule(import.meta.url)) {
     clashMin = Number(clashMinArg);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let statuses;
   try {
     statuses = resolveStatusFilter(valueOf('--status') ?? DEFAULT_STATUS);
@@ -566,7 +641,10 @@ if (isMainModule(import.meta.url)) {
     fail(err.message);
   }
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const dataRoot = getCareerOpsRoot();
   const trackerPath = valueOf('--tracker') || resolveTrackerPath(dataRoot);
   const jdsDir = valueOf('--jds') || join(dataRoot, 'jds');
@@ -596,6 +674,7 @@ if (isMainModule(import.meta.url)) {
     warnings,
   };
 
+<<<<<<< HEAD
   if (clashesOn) {
     const interviewsDefault = existsSync(join(dataRoot, 'data/active-interviews.md'))
       ? join(dataRoot, 'data/active-interviews.md')
@@ -617,6 +696,8 @@ if (isMainModule(import.meta.url)) {
     report.clashes = computeClashes(result.closingSoon, interviewsMd, { today, within, clashMin });
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (hasFlag(args, '--summary')) {
     printSummary(report);
     for (const w of warnings) console.log(w);

@@ -22,7 +22,10 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { acquireTrackerLock, openTrackerTransaction } from '../tracker-utils.mjs';
+<<<<<<< HEAD
 import { describeWriterTimeout } from './helpers/writer-timeout.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { waitForContentionMarker } from './helpers/tracker-contention-marker.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -123,7 +126,10 @@ async function runWhileLocked({
   verifyOutput,
   mutateWhileLocked,
   beforeMutationOutput = null,
+<<<<<<< HEAD
   isolateDataRoot = false,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }) {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-writer-lock-'));
   const tracker = join(dir, 'applications.md');
@@ -149,10 +155,13 @@ async function runWhileLocked({
     CAREER_OPS_TRACKER_DB: db,
     CAREER_OPS_TRACKER_LOCK: lockDir,
     CAREER_OPS_TRACKER_LOCK_RETRY_MS: '20',
+<<<<<<< HEAD
     // Opt-in for writers that also read sibling data files (active-interviews,
     // follow-ups): point the data root at the fixture dir so a developer's real
     // data can never change the outcome.
     ...(isolateDataRoot ? { CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_FOLLOWUPS: '' } : {}),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
   const launchWriter = (timeoutMs, markerPath = null) => {
     let stdout = '';
@@ -172,11 +181,14 @@ async function runWhileLocked({
       },
       stdio: ['pipe', 'pipe', 'pipe'],
     });
+<<<<<<< HEAD
     const launchedAt = Date.now();
     // 'exit' can come well before 'close' on a loaded runner, so a timeout can
     // tell a writer that finished from one that did not (#5514).
     let exitedAt = null;
     child.once('exit', () => { exitedAt = Date.now(); });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     child.stdout.on('data', chunk => { stdout += chunk; });
     child.stderr.on('data', chunk => { stderr += chunk; });
     let closed = false;
@@ -188,8 +200,11 @@ async function runWhileLocked({
     return {
       child,
       closePromise,
+<<<<<<< HEAD
       launchedAt,
       exitedAt: () => exitedAt,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       closed: () => closed,
       output: () => ({ stdout, stderr }),
     };
@@ -200,6 +215,7 @@ async function runWhileLocked({
       deadline(timeoutMs).then(() => null),
     ]);
     if (result === null) {
+<<<<<<< HEAD
       // Read before the kill, which brings an exit of its own.
       const exitedBeforeKill = run.exitedAt();
       run.child.kill('SIGKILL');
@@ -211,6 +227,17 @@ async function runWhileLocked({
 
   const evidence = {
     probe: null, reachedPrompt: null, watched: false, marker: null, reachedLockAt: null, markerNotAwaited: null, lockDir, run: null,
+=======
+      run.child.kill('SIGKILL');
+      result = await run.closePromise;
+      return { ...result, timedOut: true };
+    }
+    return { ...result, timedOut: false };
+  };
+
+  const evidence = {
+    probe: null, reachedPrompt: null, watched: false, marker: null, markerNotAwaited: null, lockDir, run: null,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     cleanupError: null,
   };
   try {
@@ -272,8 +299,12 @@ async function runWhileLocked({
         } else {
           // Stops early once the writer has exited: no marker can arrive then.
           evidence.marker = await waitForContentionMarker(markerPath, HARNESS_WAIT_MS, { stopWhen: run.closed });
+<<<<<<< HEAD
           if (evidence.marker) evidence.reachedLockAt = Date.now();
           else markerFirstMissed = name;
+=======
+          if (!evidence.marker) markerFirstMissed = name;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         }
       }
       // Simulate the current lock owner committing another row. The waiting
@@ -286,13 +317,17 @@ async function runWhileLocked({
     } finally {
       lock.release();
     }
+<<<<<<< HEAD
     const releasedAt = Date.now();
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     const result = await waitForWriter(run, HARNESS_WAIT_MS);
     const { stdout, stderr } = run.output();
     const after = existsSync(tracker) ? readFileSync(tracker, 'utf-8') : '';
     evidence.run = {
       ...result,
+<<<<<<< HEAD
       timing: {
         launchedAt: run.launchedAt,
         reachedLockAt: evidence.reachedLockAt,
@@ -301,6 +336,8 @@ async function runWhileLocked({
         exitedAt: result.exitedAt,
         waitMs: HARNESS_WAIT_MS,
       },
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       stdout,
       stderr,
       after,
@@ -384,10 +421,14 @@ function writerCase({
       const { run, reachedPrompt } = await outcome;
       assert.notEqual(reachedPrompt, false, say('did not reach the pre-lock review prompt before the fixture mutation'));
       const detail = `exit=${run.code}, timedOut=${run.timedOut}\n${run.stdout}${run.stderr}\n${run.after}`;
+<<<<<<< HEAD
       // Says which of three things a timeout was, measured against a starved
       // Windows box where none of them was a writer stuck on a handle (#5514).
       assert.equal(run.timedOut, false, say(`writer did not exit in time after lock release: `
         + `${run.timedOut ? describeWriterTimeout(run.timing) : ''} (${detail})`));
+=======
+      assert.equal(run.timedOut, false, say(`writer hung after lock release (${detail})`));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.equal(run.code, 0, say(`writer failed after lock release (${detail})`));
       assert.ok(run.updated, say(`writer did not make its update (${detail})`));
       assert.ok(run.concurrentKept, say(`writer lost the row committed while it waited (${detail})`));
@@ -428,6 +469,7 @@ writerCase({
 });
 
 writerCase({
+<<<<<<< HEAD
   name: 'close-stale',
   script: 'close-stale.mjs',
   isolateDataRoot: true,
@@ -442,6 +484,8 @@ writerCase({
 });
 
 writerCase({
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   name: 'tracker-delete',
   script: 'tracker.mjs',
   args: ['delete', '--num', '1'],

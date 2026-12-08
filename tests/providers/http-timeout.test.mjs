@@ -15,8 +15,12 @@ import { pass, fail, ROOT, withLocalServerAs } from '../helpers.mjs';
 import { createServer } from 'node:http';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
+<<<<<<< HEAD
 import { pass, fail, ROOT } from '../helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, ROOT, withLocalServerAs } from '../helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nProvider — _http timeout');
 
@@ -62,13 +66,24 @@ const viaLocal = (fn) => withLocalServerAs(base, `http://127.0.0.1:${server.addr
 const isAbort = (err) => { const e = err?.cause ?? err; return e?.name === 'AbortError' || e?.name === 'TimeoutError' || /abort|timed? ?out/i.test(String(err?.message ?? '')); };
 =======
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
+<<<<<<< HEAD
 const base = `http://127.0.0.1:${server.address().port}`;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// The provider guard refuses a loopback destination, so the requests go to a
+// public-looking origin and the transport is pointed at the local server.
+const base = 'http://stalls.example.test';
+const viaLocal = (fn) => withLocalServerAs(base, `http://127.0.0.1:${server.address().port}`, fn);
+// A refusal by the guard is an error too, and the two stalled-body checks
+// below pass on ANY rejection. Make sure what they time is the abort.
+const isAbort = (err) => { const e = err?.cause ?? err; return e?.name === 'AbortError' || e?.name === 'TimeoutError' || /abort|timed? ?out/i.test(String(err?.message ?? '')); };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // 1. Stalled body must abort within the timeout window, not hang.
 {
   const t0 = Date.now();
   try {
+<<<<<<< HEAD
 <<<<<<< HEAD
     await hardTimeout(viaLocal(() => fetchJson(`${base}/stall`, { timeoutMs: 300 })), 8_000, 'fetchJson /stall');
     fail('fetchJson resolved on a stalled body');
@@ -78,11 +93,19 @@ const base = `http://127.0.0.1:${server.address().port}`;
     else if (elapsed < MAX_ABORT_MS) pass(`fetchJson aborted stalled body read in ${elapsed}ms`);
 =======
     await hardTimeout(fetchJson(`${base}/stall`, { timeoutMs: 300 }), 8_000, 'fetchJson /stall');
+=======
+    await hardTimeout(viaLocal(() => fetchJson(`${base}/stall`, { timeoutMs: 300 })), 8_000, 'fetchJson /stall');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     fail('fetchJson resolved on a stalled body');
-  } catch {
+  } catch (err) {
     const elapsed = Date.now() - t0;
+<<<<<<< HEAD
     if (elapsed < MAX_ABORT_MS) pass(`fetchJson aborted stalled body read in ${elapsed}ms`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    if (!isAbort(err)) fail(`fetchJson /stall failed for another reason than the abort: ${err?.message}`);
+    else if (elapsed < MAX_ABORT_MS) pass(`fetchJson aborted stalled body read in ${elapsed}ms`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     else fail(`fetchJson took ${elapsed}ms to abort a stalled body (timeout not covering body read)`);
   }
 }
@@ -92,6 +115,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
   const t0 = Date.now();
   try {
 <<<<<<< HEAD
+<<<<<<< HEAD
     await hardTimeout(viaLocal(() => fetchText(`${base}/stall`, { timeoutMs: 300 })), 8_000, 'fetchText /stall');
     fail('fetchText resolved on a stalled body');
   } catch (err) {
@@ -100,11 +124,19 @@ const base = `http://127.0.0.1:${server.address().port}`;
     else if (elapsed < MAX_ABORT_MS) pass(`fetchText aborted stalled body read in ${elapsed}ms`);
 =======
     await hardTimeout(fetchText(`${base}/stall`, { timeoutMs: 300 }), 8_000, 'fetchText /stall');
+=======
+    await hardTimeout(viaLocal(() => fetchText(`${base}/stall`, { timeoutMs: 300 })), 8_000, 'fetchText /stall');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     fail('fetchText resolved on a stalled body');
-  } catch {
+  } catch (err) {
     const elapsed = Date.now() - t0;
+<<<<<<< HEAD
     if (elapsed < MAX_ABORT_MS) pass(`fetchText aborted stalled body read in ${elapsed}ms`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    if (!isAbort(err)) fail(`fetchText /stall failed for another reason than the abort: ${err?.message}`);
+    else if (elapsed < MAX_ABORT_MS) pass(`fetchText aborted stalled body read in ${elapsed}ms`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     else fail(`fetchText took ${elapsed}ms to abort a stalled body`);
   }
 }
@@ -112,15 +144,22 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // 3. Happy path still works after the refactor.
 {
 <<<<<<< HEAD
+<<<<<<< HEAD
   const ok = await viaLocal(() => fetchJson(`${base}/ok`, { timeoutMs: 2_000 }));
 =======
   const ok = await fetchJson(`${base}/ok`, { timeoutMs: 2_000 });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const ok = await viaLocal(() => fetchJson(`${base}/ok`, { timeoutMs: 2_000 }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (ok && ok.ok === true) pass('fetchJson still parses a completed body');
   else fail(`fetchJson happy path broken: ${JSON.stringify(ok)}`);
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // 4. CAREER_OPS_HTTP_TIMEOUT_MS overrides the default budget.
 // A board that returns its whole catalogue in one response can outlast the 10s
 // default, and the abort surfaces as an unreachable portal rather than as a
@@ -160,17 +199,31 @@ const base = `http://127.0.0.1:${server.address().port}`;
 }
 
 // 5. The env var reaches the real request budget, not just the helper.
+<<<<<<< HEAD
 // The module is already loaded here, so this also checks that the value is read
 // per request. Stall a request that passes no timeoutMs. If the env read is ever
 // disconnected, the request waits out the 10s default and the hard timeout below
 // fails the test.
+=======
+// The default is read once at module load, so load a fresh instance with the
+// variable set and stall a request that passes no timeoutMs. If the env read
+// is ever disconnected (e.g. DEFAULT_TIMEOUT_MS hardcoded back to 10_000), the
+// request waits out the 10s default and the hard timeout below fails the test.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 {
   const prev = process.env.CAREER_OPS_HTTP_TIMEOUT_MS;
   process.env.CAREER_OPS_HTTP_TIMEOUT_MS = '300';
   try {
+<<<<<<< HEAD
     const t0 = Date.now();
     try {
       await hardTimeout(viaLocal(() => fetchJson(`${base}/stall`)), 4_000, 'fetchJson /stall with env budget');
+=======
+    const fresh = await import(`${pathToFileURL(join(ROOT, 'providers/_http.mjs')).href}?env-timeout`);
+    const t0 = Date.now();
+    try {
+      await hardTimeout(viaLocal(() => fresh.fetchJson(`${base}/stall`)), 4_000, 'fetchJson /stall with env budget');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       fail('fetchJson resolved on a stalled body under CAREER_OPS_HTTP_TIMEOUT_MS');
     } catch (err) {
       const elapsed = Date.now() - t0;
@@ -184,6 +237,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
   }
 }
 
+<<<<<<< HEAD
 // 6. A value set only in the data root's .env reaches the request budget.
 // scan.mjs imports _http.mjs statically and loads .env after that, so this runs
 // the real import order in a child process. Its fetch never answers and uses no
@@ -227,5 +281,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 for (const s of sockets) s.destroy();
 server.close();

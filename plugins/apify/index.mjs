@@ -131,8 +131,12 @@ function saveJd(normalized, descriptionBody, sourceLabel, root) {
     const filepath = join(jdsDir, filename);
     relPath = `${JDS_DIR}/${filename}`;
     if (existsSync(filepath)) return relPath;
+<<<<<<< HEAD
     // The local day, like every other date the repo stamps (lib/local-today.mjs).
     const today = localToday();
+=======
+    const today = new Date().toISOString().slice(0, 10);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const frontmatter = yaml.dump({
       title: normalized.title,
       company: normalized.company,

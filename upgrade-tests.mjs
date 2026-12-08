@@ -14,6 +14,7 @@
  *
  * Usage:
 <<<<<<< HEAD
+<<<<<<< HEAD
  *   node upgrade-tests.mjs --pr-gate     # newest old tag -> HEAD, one leg per
  *                                        # dismiss-marker state (untracked/tracked)
  *   node upgrade-tests.mjs --canary      # planted user-file clobber must go RED
@@ -52,20 +53,41 @@ const GITHUB_API_HOST = 'api.github.com';
 const REF_API_UNREACHED = 'could not reach the GitHub ref API';
 =======
  *   node upgrade-tests.mjs --pr-gate     # newest old tag -> HEAD, one leg
+=======
+ *   node upgrade-tests.mjs --pr-gate     # newest old tag -> HEAD, one leg per
+ *                                        # dismiss-marker state (untracked/tracked)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   node upgrade-tests.mjs --canary      # planted user-file clobber must go RED
  *   node upgrade-tests.mjs --local-paths # a declared fork-local path survives (#2421)
+ *   node upgrade-tests.mjs --user-layer-refusal # a user-layer manifest entry is refused,
+ *                                        # the update completes, rollback leaves it alone
+ *   node upgrade-tests.mjs --failed-install # npm install fails: apply says so and exits 1,
+ *                                        # rollback reinstalls the restored package.json
  */
-import { execFileSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import { createHash } from 'crypto';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync, realpathSync } from 'fs';
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync, realpathSync } from 'fs';
 import { tmpdir } from 'os';
-import { join, dirname } from 'path';
+import { delimiter, join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { seedFixture, loadExpectations } from './seed-fixture.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
+<<<<<<< HEAD
 const CANONICAL = 'https://github.com/santifer/career-ops.git';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const CANONICAL = 'https://github.com/career-ops-hq/career-ops.git';
+// Tags cut before the move to career-ops-hq ship an updater that still
+// fetches the old address; both must resolve to the local mirror or an
+// upgrade-from-old-tag scenario silently reaches the real network.
+const CANONICAL_LEGACY = 'https://github.com/santifer/career-ops.git';
+const GITHUB_API_HOST = 'api.github.com';
+// What apply() prints when its cross-check against the GitHub ref API gets no
+// answer, so a leg can tell that the API stayed out of reach (see runLeg).
+const REF_API_UNREACHED = 'could not reach the GitHub ref API';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const TAG_RE = /^career-ops-v(\d+)\.(\d+)\.(\d+)$/;
 
 function git(cwd, ...args) {
@@ -112,15 +134,21 @@ function writeGitConfig(work, mirror) {
   const cfg = join(work, 'gitconfig');
   const url = pathToFileURL(mirror).href;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   writeFileSync(cfg, `[user]\n\tname = upgrade-tests\n\temail = upgrade-tests@career-ops.test\n[url "${url}"]\n\tinsteadOf = ${CANONICAL}\n\tinsteadOf = ${CANONICAL_LEGACY}\n[safe]\n\tdirectory = *\n`);
   // Read by curl through CURL_HOME (see hermeticEnv): sends api.github.com to a
   // closed local port, so the ref API cannot answer. Only that host, and only
   // curl: apply() also runs npm, which the leg needs and which curl config
   // never reaches.
   writeFileSync(join(work, '.curlrc'), `connect-to = "${GITHUB_API_HOST}:443:127.0.0.1:9"\n`);
+<<<<<<< HEAD
 =======
   writeFileSync(cfg, `[user]\n\tname = upgrade-tests\n\temail = upgrade-tests@career-ops.test\n[url "${url}"]\n\tinsteadOf = ${CANONICAL}\n[safe]\n\tdirectory = *\n`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return cfg;
 }
 
@@ -140,6 +168,9 @@ function hermeticEnv(cfg) {
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_CONFIG_COUNT: '0',
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Hermeticity is not only a git concern. #3845 made apply() resolve its
     // target through resolveTargetRef(), whose default 'release' channel
     // curls RELEASES_API. The redirects above rewrite git URLs onto the local
@@ -170,8 +201,11 @@ function hermeticEnv(cfg) {
     // be cross-checked" note and goes on, which is the answer that is true of
     // a mirror: there is no upstream to compare the target with.
     CURL_HOME: dirname(cfg),
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -203,6 +237,9 @@ function pickOracle(mirror, oldTag, targetSha, systemPaths) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Where a commit keeps its SYSTEM_PATHS: lib/update-manifest.mjs since #5554,
 // update-system.mjs before it. Same rule as the updater's manifestSystemPathsAt.
 const MANIFEST_MODULE = 'lib/update-manifest.mjs';
@@ -222,17 +259,24 @@ function injectManifestEntry(wt, entry) {
   return file;
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function isAncestor(cwd, tag, sha) {
   try { git(cwd, 'merge-base', '--is-ancestor', tag, sha); return true; } catch { return false; }
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null, dismissMarker = 'untracked' }) {
 =======
 export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null }) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null, dismissMarker = 'untracked' }) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const work = realpathSync(mkdtempSync(join(tmpdir(), 'upgrade-leg-')));
   const failures = [];
   const ok = (cond, msg) => { console.log(`  ${cond ? 'PASS' : 'FAIL'} [${label}] ${msg}`); if (!cond) failures.push(msg); };
@@ -246,6 +290,7 @@ export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null 
     // new-path assertion below. A refactor that renames the constant would make
     // the regex miss; fail loud rather than dereference null.
 <<<<<<< HEAD
+<<<<<<< HEAD
     const { file: manifestFile, source: targetManifest } = manifestSourceAt(mirror, targetSha);
     const sysMatch = targetManifest.match(/const\s+SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\];/);
     if (!sysMatch) throw new Error(`Could not locate SYSTEM_PATHS in the target's ${manifestFile} (constant renamed?) — refusing to run a leg with no managed-path set`);
@@ -254,6 +299,11 @@ export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null 
     const sysMatch = targetUpdater.match(/const\s+SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\];/);
     if (!sysMatch) throw new Error(`Could not locate SYSTEM_PATHS in the target's update-system.mjs (constant renamed?) — refusing to run a leg with no managed-path set`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const { file: manifestFile, source: targetManifest } = manifestSourceAt(mirror, targetSha);
+    const sysMatch = targetManifest.match(/const\s+SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\];/);
+    if (!sysMatch) throw new Error(`Could not locate SYSTEM_PATHS in the target's ${manifestFile} (constant renamed?) — refusing to run a leg with no managed-path set`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const targetSystemPaths = Array.from(sysMatch[1].matchAll(/['"]([^'"]+)['"]/g), (m) => m[1]);
 
     const { oracle, changed } = pickOracle(mirror, oldTag, targetSha, targetSystemPaths);
@@ -274,6 +324,9 @@ export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null 
     const { manifest } = seedFixture(install, { state });
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Dismiss an update before applying one — the shape a user reaches by
     // running `update-system.mjs dismiss` and then `apply`. Both marker states
     // have to be exercised, because apply() branches on trackedness and each
@@ -304,8 +357,11 @@ export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null 
       }
     }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // New-path delta for the #1998-class assertion: concrete files in the
     // target's SYSTEM_PATHS that don't exist at the old tag but do at target.
     const newConcrete = targetSystemPaths.filter((p) => !p.endsWith('/'))
@@ -313,6 +369,9 @@ export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null 
       .filter((p) => { try { git(mirror, 'cat-file', '-e', `${targetSha}:${p}`); return true; } catch { return false; } });
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // The updater that runs first and makes the cross-check is the old install's.
     const oldUpdater = git(mirror, 'show', `${oldTag}:update-system.mjs`);
     // The fixture is an explicit installation acceptance test, so pass the
@@ -325,6 +384,7 @@ export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null 
     });
     const exitCode = run.status ?? 1;
     const output = `${run.stdout ?? ''}${run.stderr ?? ''}${run.error ? `\n${run.error.message}` : ''}`;
+<<<<<<< HEAD
 =======
     let exitCode = 0, output = '';
     try {
@@ -334,11 +394,16 @@ export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null 
       });
     } catch (e) { exitCode = e.status ?? 1; output = `${e.stdout ?? ''}${e.stderr ?? ''}`; }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     // Ordered assertions — user-layer manifest BEFORE any repo script runs
     // (doctor's autoCopy writes user-layer files).
     ok(exitCode === 0, `apply exits 0 (got ${exitCode})`);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Proof that the ref API was out of reach, from an install whose apply()
     // asks it at all (#3805 onwards). If curl ever stops reading CURL_HOME, or
     // the API moves to another host, this fails on every run, instead of the
@@ -370,11 +435,14 @@ export function runLeg({ oldTag, targetSha, label = oldTag, mutateMirror = null 
       const dirty = git(install, 'status', '--porcelain', '--', '.update-dismissed');
       ok(dirty === '', `tracked dismiss marker: no deletion left behind (git status: ${dirty || 'clean'})`);
     }
+<<<<<<< HEAD
 =======
     let installOracle = null;
     try { installOracle = git(install, 'rev-parse', `HEAD:${oracle}`); } catch { /* leave null */ }
     ok(installOracle === oracleBlob, `upgrade executed: ${oracle} blob matches target (non-vacuity oracle)`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     for (const [f, hash] of Object.entries(manifest)) {
       const p = join(install, f);
       ok(existsSync(p) && sha256(p) === hash, `user file byte-identical: ${f}`);
@@ -445,6 +513,9 @@ function prGate() {
   if (!newestOld) { console.error('No release tag is an ancestor of HEAD — fetch tags first (CI: fetch-depth: 0)'); process.exit(1); }
   console.log(`PR gate: ${newestOld} -> ${targetSha.slice(0, 8)}`);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Two legs, one per dismiss-marker state. apply() branches on trackedness and
   // each branch has its own failure mode, so a single leg leaves the other one
   // ungated — dropping the tracked-marker push is invisible to the untracked
@@ -462,12 +533,15 @@ function prGate() {
   // together, but deriving it from `ranAny` keeps that an observation rather
   // than an assumption a later third leg could quietly break.
   console.log(!ranAny ? 'SKIPPED: nothing in the managed set changed — this leg qualified nothing'
+<<<<<<< HEAD
 =======
   const { failures, skipped } = runLeg({ oldTag: newestOld, targetSha });
   // THREE states, never two: a skipped leg qualified nothing, so calling it
   // GREEN would report a pass that never ran.
   console.log(skipped ? 'SKIPPED: nothing in the managed set changed — this leg qualified nothing'
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     : failures.length ? `RED: ${failures.length} failure(s)` : 'GREEN');
   process.exit(failures.length ? 1 : 0);
 }
@@ -478,6 +552,7 @@ function canary() {
   const targetSha = git(ROOT, 'rev-parse', 'HEAD');
   const newestOld = newestAncestorTag(targetSha);
   if (!newestOld) { console.error('No release tag is an ancestor of HEAD'); process.exit(1); }
+<<<<<<< HEAD
 <<<<<<< HEAD
   const { failures, output } = runLeg({
     oldTag: newestOld, targetSha, label: 'canary',
@@ -502,19 +577,35 @@ function canary() {
       git(wt, 'add', 'update-system.mjs');
 =======
   const { failures } = runLeg({
+=======
+  const { failures, output } = runLeg({
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     oldTag: newestOld, targetSha, label: 'canary',
     mutateMirror: (mirror, work) => {
-      // Poison commit: track cv.md and add it to SYSTEM_PATHS so the old
-      // updater checks it out over the user's CV.
+      // Poison only the throwaway target updater: after its own safety checks
+      // and coherent-install verification have passed, write a sentinel over
+      // the user's CV. This keeps the canary independent of manifest policy —
+      // including when the old release already validates target manifests —
+      // and asks whether the harness's byte-integrity oracle catches a clobber.
       const wt = join(work, 'poison-wt');
       git(mirror, 'worktree', 'add', wt, 'main');
-      writeFileSync(join(wt, 'cv.md'), '# CLOBBERED BY UPDATE\n');
+      const completion = "    console.log(`\\nUpdate complete: v${local} → v${remote}`);";
       const updater = readFileSync(join(wt, 'update-system.mjs'), 'utf-8')
-        .replace(/const\s+SYSTEM_PATHS\s*=\s*\[/, "const SYSTEM_PATHS = [\n  'cv.md',");
+        .replace(
+          completion,
+          `    writeFileSync(join(ROOT, 'cv.md'), '# CLOBBERED BY UPDATE\\n');\n${completion}`,
+        );
+      if (updater === readFileSync(join(wt, 'update-system.mjs'), 'utf-8')) {
+        throw new Error('Could not inject the canary user-file clobber');
+      }
       writeFileSync(join(wt, 'update-system.mjs'), updater);
+<<<<<<< HEAD
       // -f: cv.md is gitignored (user layer) — the poison must force-track it.
       git(wt, 'add', '-f', 'cv.md', 'update-system.mjs');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      git(wt, 'add', 'update-system.mjs');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       git(wt, '-c', 'user.name=canary', '-c', 'user.email=canary@test', 'commit', '-qm', 'canary: poison');
       const sha = git(wt, 'rev-parse', 'HEAD');
       git(mirror, 'worktree', 'remove', '--force', wt);
@@ -524,6 +615,9 @@ function canary() {
   });
   const clobbered = failures.some((f) => f.startsWith('user file byte-identical: cv.md'));
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const refused = /Refused \d+ manifest entry\(ies\) naming the user layer:[\s\S]*\bcv\.md\b/.test(output || '');
   if (clobbered || refused) {
     console.log(clobbered
@@ -532,10 +626,13 @@ function canary() {
     process.exit(0);
   }
   console.error('CANARY RED: planted clobber was neither refused nor detected — do not trust this gate');
+<<<<<<< HEAD
 =======
   if (clobbered) { console.log('CANARY GREEN: harness detected the planted user-file clobber'); process.exit(0); }
   console.error('CANARY RED: planted clobber was NOT detected — the harness cannot fail; do not trust its green');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   process.exit(1);
 }
 
@@ -583,6 +680,7 @@ function localPathsLeg() {
     git(mirror, 'worktree', 'add', wt, 'main');
     writeFileSync(join(wt, FORK_FILE), '# UPSTREAM VERSION — must never land on top of the fork\n');
 <<<<<<< HEAD
+<<<<<<< HEAD
     const manifestFile = injectManifestEntry(wt, FORK_FILE);
     git(wt, 'add', '-f', FORK_FILE, manifestFile);
 =======
@@ -592,6 +690,10 @@ function localPathsLeg() {
     writeFileSync(join(wt, 'update-system.mjs'), updater);
     git(wt, 'add', '-f', FORK_FILE, 'update-system.mjs');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const manifestFile = injectManifestEntry(wt, FORK_FILE);
+    git(wt, 'add', '-f', FORK_FILE, manifestFile);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     commit(wt, 'poison: upstream adopts a path a fork already owns');
     const targetSha = git(wt, 'rev-parse', 'HEAD');
     git(mirror, 'worktree', 'remove', '--force', wt);
@@ -616,10 +718,14 @@ function localPathsLeg() {
     let exitCode = 0, output = '';
     try {
 <<<<<<< HEAD
+<<<<<<< HEAD
       output = execFileSync(process.execPath, ['update-system.mjs', 'apply', '--confirm'], {
 =======
       output = execFileSync(process.execPath, ['update-system.mjs', 'apply'], {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      output = execFileSync(process.execPath, ['update-system.mjs', 'apply', '--confirm'], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         cwd: install, encoding: 'utf-8', timeout: 300000,
         env: hermeticEnv(cfg),
       });
@@ -647,6 +753,9 @@ function localPathsLeg() {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** User-layer refusal leg (#3782): a target manifest entry naming the user
  *  layer is refused entry by entry, never by aborting the update.
  *
@@ -661,7 +770,10 @@ function localPathsLeg() {
  */
 function userLayerRefusalLeg() {
   const USER_FILE = 'cv.md';
+<<<<<<< HEAD
   const ENV_FILE = '.env';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const baseSha = git(ROOT, 'rev-parse', 'HEAD');
   const oldTag = newestAncestorTag(baseSha);
   if (!oldTag) { console.error('No release tag is an ancestor of HEAD — fetch tags first (CI: fetch-depth: 0)'); process.exit(1); }
@@ -685,11 +797,15 @@ function userLayerRefusalLeg() {
     git(mirror, 'worktree', 'add', wt, 'main');
     writeFileSync(join(wt, USER_FILE), '# UPSTREAM VERSION — must never land on top of the user\n');
     const manifestFile = injectManifestEntry(wt, USER_FILE);
+<<<<<<< HEAD
     // Same poison for .env: newly protected by this change, so the leg pins
     // its byte-identity through apply and rollback, not just cv.md's.
     writeFileSync(join(wt, ENV_FILE), 'UPSTREAM_SECRET=must-never-land\n');
     injectManifestEntry(wt, ENV_FILE);
     git(wt, 'add', '-f', USER_FILE, ENV_FILE, manifestFile);
+=======
+    git(wt, 'add', '-f', USER_FILE, manifestFile);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     git(wt, '-c', 'user.name=upgrade-tests', '-c', 'user.email=upgrade-tests@career-ops.test', 'commit', '-qm', 'poison: manifest names the user layer');
     const targetSha = git(wt, 'rev-parse', 'HEAD');
     git(mirror, 'worktree', 'remove', '--force', wt);
@@ -704,10 +820,13 @@ function userLayerRefusalLeg() {
     writeFileSync(join(install, USER_FILE), userContent);
     const before = sha256(join(install, USER_FILE));
     const intact = () => existsSync(join(install, USER_FILE)) && sha256(join(install, USER_FILE)) === before;
+<<<<<<< HEAD
     const envContent = 'API_KEY=user-own-secret\n';
     writeFileSync(join(install, ENV_FILE), envContent);
     const envBefore = sha256(join(install, ENV_FILE));
     const envIntact = () => existsSync(join(install, ENV_FILE)) && sha256(join(install, ENV_FILE)) === envBefore;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     const applied = run(install, cfg, 'apply', '--confirm');
     ok(applied.exitCode === 0, `apply completes despite the user-layer manifest entry (exit ${applied.exitCode})`);
@@ -715,23 +834,32 @@ function userLayerRefusalLeg() {
       new RegExp(`Refused \\d+ manifest entry\\(ies\\) naming the user layer:[\\s\\S]*\\b${USER_FILE.replace('.', '\\.')}\\b`).test(applied.output),
       `apply refuses the entry out loud (${USER_FILE})`,
     );
+<<<<<<< HEAD
     ok(
       applied.output.split('\n').some((line) => line.trim() === ENV_FILE),
       `apply refuses the entry out loud (${ENV_FILE})`,
     );
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     ok(applied.output.includes('Update complete'), 'apply reports the update as complete');
     ok(
       git(install, 'rev-parse', 'HEAD:update-system.mjs') === git(mirror, 'rev-parse', `${targetSha}:update-system.mjs`),
       'the rest of the update landed (updater matches the target)',
     );
     ok(intact(), `user file is byte-identical after apply: ${USER_FILE}`);
+<<<<<<< HEAD
     ok(envIntact(), `user file is byte-identical after apply: ${ENV_FILE}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     const rolledBack = run(install, cfg, 'rollback');
     ok(rolledBack.exitCode === 0, `rollback of that update succeeds (exit ${rolledBack.exitCode})`);
     ok(rolledBack.output.includes('Rollback complete'), 'rollback reports completion');
     ok(intact(), `user file is byte-identical after rollback: ${USER_FILE}`);
+<<<<<<< HEAD
     ok(envIntact(), `user file is byte-identical after rollback: ${ENV_FILE}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     ok(
       git(install, 'status', '--porcelain', '--', USER_FILE).startsWith('??') || git(install, 'status', '--porcelain', '--', USER_FILE) === '',
       `rollback neither staged nor committed ${USER_FILE}`,
@@ -835,6 +963,7 @@ function failedInstallLeg() {
       ok(existsSync(p) && sha256(p) === hash, `user file byte-identical: ${f}`);
     }
 
+<<<<<<< HEAD
     // Work the user staged between the update and the rollback stays staged
     // and stays out of the rollback commit (#3504).
     const staged = 'my-notes/staged-before-rollback.md';
@@ -844,11 +973,14 @@ function failedInstallLeg() {
     if (git(install, 'diff', '--cached', '--name-only') !== staged) throw new Error(`could not stage ${staged} on its own (ignored path?) — pick another path`);
     const updateCommit = git(install, 'rev-parse', 'HEAD');
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const working = join(work, 'stubs-working');
     const { saw } = writeNpmStubs(working, { npmFails: false });
     rolledBack = run(install, withStubs(hermeticEnv(cfg), working), 'rollback');
     ok(rolledBack.exitCode === 0, `rollback succeeds (exit ${rolledBack.exitCode})`);
     ok(rolledBack.output.includes('Rollback complete'), 'rollback reports completion');
+<<<<<<< HEAD
     // The oracle is whatever the update commit changed, since which managed
     // files differ between the newest release and HEAD varies by PR.
     const updateFiles = git(install, 'diff-tree', '--no-commit-id', '--name-only', '-r', updateCommit).split('\n').filter(Boolean);
@@ -857,6 +989,8 @@ function failedInstallLeg() {
       'rollback commits its restore of every file the update changed, on top of the update commit');
     ok(!rollbackFiles.includes(staged), `the rollback commit leaves out ${staged}, which the user staged (#3504)`);
     ok(git(install, 'diff', '--cached', '--name-only').split('\n').includes(staged), `${staged} is still staged after rollback (#3504)`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     ok(readFileSync(join(install, 'package.json'), 'utf-8') === packageBefore, 'rollback restored package.json');
     ok(existsSync(saw) && readFileSync(saw, 'utf-8') === packageBefore,
       'rollback ran npm install against the restored package.json');
@@ -875,6 +1009,7 @@ function failedInstallLeg() {
   process.exit(failures.length ? 1 : 0);
 }
 
+<<<<<<< HEAD
 /** Local-edit leg (#2337, #5759): a system file this install changed itself is
  *  kept by a real `apply`, and overwritten only under `--force`.
  *
@@ -1409,10 +1544,14 @@ if (isMainModule(import.meta.url)) {
 =======
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const mode = process.argv[2];
   if (mode === '--pr-gate') prGate();
   else if (mode === '--canary') canary();
   else if (mode === '--local-paths') localPathsLeg();
+<<<<<<< HEAD
 <<<<<<< HEAD
   else if (mode === '--user-layer-refusal') userLayerRefusalLeg();
   else if (mode === '--failed-install') failedInstallLeg();
@@ -1425,4 +1564,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 =======
   else { console.error('Usage: node upgrade-tests.mjs --pr-gate | --canary | --local-paths'); process.exit(1); }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  else if (mode === '--user-layer-refusal') userLayerRefusalLeg();
+  else if (mode === '--failed-install') failedInstallLeg();
+  else { console.error('Usage: node upgrade-tests.mjs --pr-gate | --canary | --local-paths | --user-layer-refusal | --failed-install'); process.exit(1); }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

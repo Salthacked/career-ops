@@ -313,6 +313,9 @@ try {
     }
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── PCSX tenants: same host, other endpoint ───────────────────────────────
   // Eightfold is moving tenants from /api/apply/v2/jobs to /api/pcsx/search. A
   // migrated tenant answers 403 on the classic path, which this provider used to
@@ -461,6 +464,7 @@ try {
       : fail(`429 handling: ${jobs.length} jobs, urls=${[...new Set(calls.map((c) => c.url.split('?')[0]))].join(' ')}`);
   }
 
+<<<<<<< HEAD
   // A rate limit is a request to slow down, not a signal that the board ended
   // (#6633): the walk waits, doubles its page delay per 429, and asks for the
   // same page again — and the board completes. This fixture's 429s carry NO
@@ -755,6 +759,8 @@ try {
       : fail(`validation error retried: ${calls} calls, waits=${waits.join(',')}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // PCSX names its fields differently from v2. These keys are a live
   // /api/pcsx/search position (careers.qualcomm.com, 2026-10-07): postedTs and
   // atsJobId, never v2's t_create / ats_job_id / canonicalPositionUrl. Fed
@@ -853,6 +859,7 @@ try {
       ? pass('eightfold tags a max_pages-truncated board eightfoldTruncated, and not a complete one')
       : fail(`max_pages tag: capped=${capped.length}/${capped.eightfoldTruncated} roomy=${roomy.length}/${roomy.eightfoldTruncated}`);
 
+<<<<<<< HEAD
     // A response with no `count`: a walk that stops at max_pages on a full page
     // is still a cut, warned about and tagged; a short page at the ceiling is
     // still the board's own end.
@@ -896,6 +903,11 @@ try {
     // A probe never reports a max_pages cut (#7180), whichever cap limited the
     // walk: a ctx.maxPages below, equal to or above max_pages warns nothing and
     // tags nothing. With max_pages: 1 an equal probe is every probe.
+=======
+    // Under a probe, the stop is classified by whichever cap limited the walk:
+    // a ctx.maxPages below max_pages is the probe's own budget (no warning, no
+    // tag); one equal to or above it leaves max_pages as the limit.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const errors = [];
     const origError = console.error;
     console.error = (...args) => { errors.push(args.join(' ')); };
@@ -914,8 +926,13 @@ try {
     below.jobs.length === 10 && below.jobs.eightfoldTruncated === undefined && below.warned === 0
       ? pass('eightfold neither tags nor warns when a probe below max_pages stops the walk')
       : fail(`probe below max_pages: ${below.jobs.length} jobs, tag=${below.jobs.eightfoldTruncated}, warnings=${below.warned}`);
+<<<<<<< HEAD
     [equal, above].every((r) => r.jobs.length === 20 && r.jobs.eightfoldTruncated === undefined && r.warned === 0)
       ? pass('eightfold neither tags nor warns when a probe at or above max_pages ends at the cap')
+=======
+    [equal, above].every((r) => r.jobs.length === 20 && r.jobs.eightfoldTruncated === true && r.warned === 1)
+      ? pass('eightfold tags and warns when max_pages, not the probe, stops the walk')
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       : fail(`probe at/above max_pages: equal=${equal.jobs.eightfoldTruncated}/${equal.warned} above=${above.jobs.eightfoldTruncated}/${above.warned}`);
   }
 
@@ -942,6 +959,7 @@ try {
       : fail(`pcsx pacing: pcsx=${JSON.stringify(sleeps)} v2=${JSON.stringify(v2Sleeps)}`);
   }
 
+<<<<<<< HEAD
   // ── eightfold.queries: opt-in keyword search (#7792) ─────────────────────
   // A large tenant's full walk is long enough for Eightfold's edge to 429 it
   // partway. An entry may list search terms instead: one walk per query, the
@@ -1378,6 +1396,8 @@ try {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`eightfold provider tests crashed: ${e.message}`);
 }

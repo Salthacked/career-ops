@@ -6,6 +6,7 @@
  */
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { accessSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { execFileSync } from 'child_process';
 import { homedir } from 'os';
@@ -97,29 +98,71 @@ try {
 // CLIs the doctor recognises.
 =======
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
+=======
+import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
+import { execFileSync } from 'child_process';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { homedir } from 'os';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import * as yaml from 'js-yaml';
-import dotenv from 'dotenv';
+import { findTitleFilterConflicts } from './lib/title-filter-conflicts.mjs';
+import { sectionState, scanHeadings, SECTIONS } from './lib/personalization.mjs';
 import { discoverPlugins, pluginRoots, pluginStatus } from './plugins/_engine.mjs';
-import { resolveExtractorMode } from './browser-extract.mjs';
+import { getCareerOpsRoot, getProfilePath, hasProfileOverride } from './path-resolver.mjs';
 import { parseConfigByExtension } from './jsonc-parse.mjs';
-import { validateFlags } from './lib/cli-flags.mjs';
+import { validateFlags, flagValue } from './lib/cli-flags.mjs';
 import { geminiNodeFloor } from './lib/gemini-node-floor.mjs';
+import { SKILL_ENTRYPOINTS } from './scaffolder/bin/skill-entrypoints.mjs';
+import { nodeFloor } from './lib/node-floor.mjs';
+import { classifyChromiumLaunchError } from './lib/chromium-launch-error.mjs';
+import { findExperienceSections, parseCompanyHeading, EXPERIENCE_HEADING_NAMES } from './lib/cv-markdown.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 
+// Modules that import an npm package (directly or through their own imports)
+// load here, after the fact, instead of as static imports. A static import of
+// a missing package fails while Node links the module graph, before a single
+// line of this file runs, so a copy with no node_modules (a ZIP download, a
+// copy made without `npm install`) died with a raw ERR_MODULE_NOT_FOUND stack
+// from the very check that exists to report missing dependencies. Loading them
+// dynamically lets that failure be caught and reported with the fix.
+let hasYamlContent, loadYaml, dotenv, AGENT_CLIS, validateProfile, EXAMPLE_PATH, resolveExtractorMode;
+try {
+  [
+    { hasYamlContent, loadYaml },
+    { default: dotenv },
+    { AGENT_CLIS },
+    { validateProfile, EXAMPLE_PATH },
+    { resolveExtractorMode },
+  ] = await Promise.all([
+    import('./lib/yaml-document.mjs'),
+    import('dotenv'),
+    import('./lib/agent-cli.mjs'),
+    import('./validate-profile.mjs'),
+    import('./browser-extract.mjs'),
+  ]);
+} catch (err) {
+  let missing = [];
+  try { missing = findMissingDependencies(__dirname); } catch { /* no readable package.json: rethrow below */ }
+  if (err?.code !== 'ERR_MODULE_NOT_FOUND' || missing.length === 0) throw err;
+  console.error(`career-ops dependencies are not installed in ${__dirname} (missing: ${missing.join(', ')}), so doctor cannot run its checks.\nFix: run \`npm install\` in ${__dirname}, then run doctor again.`);
+  process.exit(1);
+}
+
 // CLIs the doctor recognises.
+<<<<<<< HEAD
 const VALID_CLIS = ['claude', 'codex', 'opencode', 'antigravity', 'grok', 'qwen', 'kimi', 'copilot', 'gemini'];
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // --help ran the full diagnostic and printed the report at exit 0 (#2856), so
 // a mistyped flag was indistinguishable from a clean run — and --targe
 // silently diagnosed THIS checkout instead of the one asked for. Handled via
 // lib/cli-flags.mjs's validateFlags() (#2775), which rejects unrecognized
 // flags before --help so `--help --bogus` still errors.
+<<<<<<< HEAD
 <<<<<<< HEAD
 const KNOWN_FLAGS = ['--target', '--json', '--init-templates', '--strict', '--cli', '--check-data', '--help', '-h'];
 
@@ -131,10 +174,18 @@ const KNOWN_FLAGS = ['--target', '--json', '--strict', '--cli', '--help', '-h'];
 
 // Both take their value as the next argv token.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const KNOWN_FLAGS = ['--target', '--json', '--init-templates', '--strict', '--cli', '--help', '-h'];
+
+// Both take a value, as the next argv token or as `--flag=value`. validateFlags
+// accepts either form, so both are read with flagValue(): an indexOf() lookup
+// cannot see `--target=<path>` and would diagnose this checkout instead.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const VALUE_FLAGS = ['--target', '--cli'];
 
 const USAGE = `Usage:
   node doctor.mjs                    # run the setup diagnostic
+<<<<<<< HEAD
 <<<<<<< HEAD
   node doctor.mjs --json             # read-only machine-readable onboarding state
   node doctor.mjs --json --init-templates # create missing personalization files for onboarding
@@ -184,18 +235,60 @@ const profileFromEnvFile = (root) => {
 =======
   node doctor.mjs --json             # machine-readable onboarding state
   node doctor.mjs --strict           # also probe portals.yml ATS slugs (network)
+=======
+  node doctor.mjs --json             # read-only machine-readable onboarding state
+  node doctor.mjs --json --init-templates # create missing personalization files for onboarding
+  node doctor.mjs --strict           # also probe portals.yml entries (network)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   node doctor.mjs --target <path>    # diagnose another career-ops checkout
   node doctor.mjs --cli <name>       # check a specific CLI's integration
   node doctor.mjs --help             # show this message
 
-CLIs: ${VALID_CLIS.join(', ')}`;
+CLIs: ${AGENT_CLIS.join(', ')}`;
 
-validateFlags(argv, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
+// requireOperand: without it, `--target --json` reads --json as the target
+// path (flagValue() below takes the next token as-is), and the
+// doctor silently diagnoses a directory literally named "--json" at exit 0
+// (#3087) — this is the onboarding entrypoint, so that's a user told to
+// create files that already exist. Nothing more specific to say than the
+// shared message.
+validateFlags(argv, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
 
+<<<<<<< HEAD
 const targetIdx = argv.indexOf('--target');
 const projectRoot =
   targetIdx !== -1 && argv[targetIdx + 1] ? argv[targetIdx + 1] : __dirname;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const explicitTarget = flagValue(argv, '--target') || null;
+const projectRoot = explicitTarget || getCareerOpsRoot();
+// --target diagnoses a whole other checkout, so that checkout's profile is the
+// one that counts; otherwise CAREER_OPS_PROFILE applies as it does everywhere.
+// With no override the path is the root the doctor started from: the human run
+// loads the root's whole .env later, and a CAREER_OPS_ROOT in it must not move
+// this one check to another root.
+const profilePathFor = (root) => (explicitTarget || !hasProfileOverride() ? getProfilePath(root) : getProfilePath());
+// Only scan.mjs, the evaluators, openai-tailor.mjs and openrouter-runner load a .env; most readers
+// of the profile see the process environment alone. Doctor reports what they see,
+// so an override set only in the root's .env is looked up for the advice below
+// but never counted as a found profile.
+const profileFromEnvFile = (root) => {
+  try {
+    const value = dotenv.parse(readFileSync(join(root, '.env'))).CAREER_OPS_PROFILE;
+    return value?.trim() ? value.trim() : null;
+  } catch {
+    return null; // no .env, or unreadable
+  }
+};
+// node_modules and .git belong to the CODE checkout, not the resolved data
+// root — under a split checkout (CAREER_OPS_ROOT/CAREER_OPS_DATA_DIR or the
+// .career-ops-data marker) those are two different directories, and neither
+// ever holds the other's artifacts (career-ops#3867 finding 6). --target is
+// the one case that means "diagnose this whole other checkout" — code layer
+// included — so it keeps pointing both roots at the same place, matching how
+// tests/doctor-tracked-bak-files.test.mjs already exercises it.
+const codeRoot = explicitTarget || __dirname;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const JSON_OUT = argv.includes('--json');
 const INIT_TEMPLATES = argv.includes('--init-templates');
 if (INIT_TEMPLATES && !JSON_OUT) {
@@ -216,8 +309,7 @@ const CHECK_DATA = argv.includes('--check-data');
 
 const cliFlag = flagValue(argv, '--cli') ?? null;
 
-const cliIdx = argv.indexOf('--cli');
-const cliFlag = cliIdx !== -1 ? argv[cliIdx + 1] : null;
+const cliFlag = flagValue(argv, '--cli') ?? null;
 
 // ANSI colors (only on TTY)
 const isTTY = process.stdout.isTTY;
@@ -227,6 +319,7 @@ const yellow = (s) => isTTY ? `\x1b[33m${s}\x1b[0m` : s;
 const dim = (s) => isTTY ? `\x1b[2m${s}\x1b[0m` : s;
 
 function checkNodeVersion() {
+<<<<<<< HEAD
 <<<<<<< HEAD
   return nodeFloor(process.versions.node);
 }
@@ -291,6 +384,9 @@ function checkBillingSource() {
     label: `Node.js >= 18 (found v${versionStr})`,
     fix: 'Install Node.js 22.5.0 or later from https://nodejs.org',
   };
+=======
+  return nodeFloor(process.versions.node);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // El check mas frecuente de la comunidad, medido: 8 personas en 4 semanas
@@ -382,6 +478,7 @@ function checkDependencies() {
   return {
     pass: false,
     label: `Dependencies missing: ${missing.join(', ')}`,
+<<<<<<< HEAD
     fix: isPluginInstallCopy(codeRoot)
       ? 'Start a new Claude Code session: the plugin\'s SessionStart hook installs them and reports any npm error'
       : 'Run: npm install',
@@ -403,6 +500,12 @@ function checkPluginInstall(root) {
   return { pass: true, label: `Claude Code plugin install: your files live in ${root}` };
 }
 
+=======
+    fix: 'Run: npm install',
+  };
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The web UI is optional, so missing web/ dependencies are a warning: only
 // `npm run ui` needs them, and a CLI-only install never does.
 function checkWebDependencies() {
@@ -568,6 +671,20 @@ function checkSkillEntrypoints(root) {
   };
 }
 
+<<<<<<< HEAD
+=======
+// The browsers `npx playwright install` downloads are dynamically linked against
+// FHS library paths, so on NixOS they fail to start (libglib-2.0.so.0 not
+// found). The flake dev shell points Playwright at nixpkgs' patched browsers
+// instead, and is the only fix that works there.
+function playwrightInstallFix() {
+  if (existsSync('/etc/NIXOS')) {
+    return 'On NixOS, run career-ops inside the flake dev shell (`nix develop`, or `direnv allow`) and re-enter it after `npm install`. Do not run `npx playwright install`: NixOS cannot run the browsers it downloads. See docs/NIXOS.md.';
+  }
+  return 'Run: npx playwright install chromium';
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Missing shared libraries are a host problem, not a download problem: the
 // browser is there and `npx playwright install` skips it. Playwright's own
 // remedy is install-deps, which installs system packages and so needs root.
@@ -584,7 +701,11 @@ function isDebianLike() {
 }
 
 function playwrightDepsFix() {
+<<<<<<< HEAD
   if (isNixOS()) return playwrightInstallFix();
+=======
+  if (existsSync('/etc/NIXOS')) return playwrightInstallFix();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // On Windows the missing pieces are Media Foundation DLLs. install-deps
   // installs them through Playwright's install_media_pack.ps1, which enables a
   // Windows Server feature and so needs an administrator shell; Windows N
@@ -602,6 +723,7 @@ function playwrightDepsFix() {
   return `Run: ${sudo}npx playwright install-deps chromium`;
 }
 
+<<<<<<< HEAD
 // Set by the suites that spawn doctor many times to test other checks: each
 // browser launch costs seconds, and two per run add up to timeouts under load.
 const SKIP_BROWSER_ENV = 'CAREER_OPS_DOCTOR_SKIP_BROWSER';
@@ -609,6 +731,9 @@ const skipBrowserLaunch = () => Boolean(process.env[SKIP_BROWSER_ENV]);
 
 async function checkPlaywright(browserProcessEnv) {
   if (skipBrowserLaunch()) return { pass: true, label: `Playwright chromium: skipped (${SKIP_BROWSER_ENV} is set)` };
+=======
+async function checkPlaywright() {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let chromium;
   try {
     ({ chromium } = await import('playwright'));
@@ -636,6 +761,7 @@ async function checkPlaywright(browserProcessEnv) {
   // which can succeed on the system Chrome with this one missing.
   const override = resolveBrowserExecutable({ projectRoot, processEnv: browserProcessEnv });
   try {
+<<<<<<< HEAD
     browser = await chromium.launch(browserLaunchOptions(
       { headless: true },
       { projectRoot, processEnv: browserProcessEnv, localContentOnly: true },
@@ -646,11 +772,16 @@ async function checkPlaywright(browserProcessEnv) {
         ? `Playwright chromium installed (using the ${override.source === 'env' ? 'configured' : 'auto-detected'} browser at ${override.path})`
         : 'Playwright chromium installed',
     };
+=======
+    browser = await chromium.launch({ headless: true });
+    return { pass: true, label: 'Playwright chromium installed' };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     // Only a missing binary is fixed by installing it. Everything else means
     // the binary is present and failed to start, so the advice follows the
     // error Playwright reported instead of repeating a no-op install.
     const cause = classifyChromiumLaunchError(err);
+<<<<<<< HEAD
     // Either cause can be sidestepped by pointing career-ops at a
     // Chromium-family browser the machine already has.
     const overrideHint = override
@@ -660,11 +791,17 @@ async function checkPlaywright(browserProcessEnv) {
         + ' PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/browser, or'
         + ' CAREER_OPS_BROWSER_AUTODETECT=true to detect an installed'
         + ' Brave/Chrome/Edge, in your shell or the data-root .env.';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (cause.kind === 'missing-executable') {
       return {
         pass: false,
         label: 'Playwright chromium not installed',
+<<<<<<< HEAD
         fix: playwrightInstallFix() + overrideHint,
+=======
+        fix: playwrightInstallFix(),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       };
     }
     if (cause.kind === 'missing-libraries') {
@@ -678,7 +815,11 @@ async function checkPlaywright(browserProcessEnv) {
     return {
       pass: false,
       label: `Playwright chromium is installed but failed to launch: ${cause.detail}`,
+<<<<<<< HEAD
       fix: 'Reinstalling will not fix this, because the browser is already installed. If doctor runs inside a sandbox or container, check that it allows a browser process to start.' + overrideHint,
+=======
+      fix: 'Reinstalling will not fix this, because the browser is already installed. If doctor runs inside a sandbox or container, check that it allows a browser process to start.',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     };
   } finally {
     try { await browser?.close(); } catch { /* ignore */ }
@@ -687,19 +828,26 @@ async function checkPlaywright(browserProcessEnv) {
 
 // Per-CLI MCP config registry. `plugins: true` marks a CLI whose MCP servers
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // can also arrive from outside the project root: from .claude.json or from an
 // installed plugin (see isPlaywrightMcpFromClaudeJson, isPlaywrightMcpFromPlugin).
 // `userFiles` marks a CLI whose USER-level config can also carry servers
 // (see opencodeUserConfigFiles).
+<<<<<<< HEAD
 =======
 // can also arrive from an installed plugin, i.e. from outside the project root
 // (see isPlaywrightMcpFromPlugin).
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const MCP_CONFIGS = [
   { cli: 'claude',   files: ['.mcp.json', '.claude/settings.json', '.claude/settings.local.json'], plugins: true },
   // opencode.jsonc is JSONC: OpenCode accepts comments and trailing commas
   // there, and JSON.parse throwing on them used to read as "no MCP server
   // configured" (#2252).
+<<<<<<< HEAD
 <<<<<<< HEAD
   { cli: 'opencode', files: ['opencode.json', 'opencode.jsonc'], userFiles: () => opencodeUserConfigFiles() },
   { cli: 'omp',      files: ['.omp/mcp.json', '.omp/.mcp.json', 'mcp.json', '.mcp.json'] },
@@ -719,14 +867,24 @@ function isPlaywrightServer(server, { allowDisabled = false } = {}) {
   return blob.includes('@playwright/mcp') || blob.includes('mcp-server-playwright');
 =======
   { cli: 'opencode', files: ['opencode.json', 'opencode.jsonc'] },
+=======
+  { cli: 'opencode', files: ['opencode.json', 'opencode.jsonc'], userFiles: () => opencodeUserConfigFiles() },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 
-// Server qualifies if its definition references the @playwright/mcp package.
+// Server qualifies if its definition references the @playwright/mcp package,
+// or the `mcp-server-playwright` binary that package installs. nixpkgs ships
+// the binary on its own (pkgs.playwright-mcp, in the flake dev shell), so a
+// NixOS config names the command and never mentions the npm package.
 function isPlaywrightServer(server) {
   if (!server || typeof server !== 'object') return false;
   const blob = JSON.stringify(server).toLowerCase();
+<<<<<<< HEAD
   return blob.includes('@playwright/mcp');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return blob.includes('@playwright/mcp') || blob.includes('mcp-server-playwright');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Any bucket shape that can hold a server map. A plugin's own .mcp.json is a
@@ -1223,6 +1381,63 @@ function claudeConfigDir() {
   return process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 }
 
+// OpenCode's USER-level config sources, in ASCENDING precedence order
+// (opencode.ai/docs/config#precedence-order: global → $OPENCODE_CONFIG →
+// project): ~/.config/opencode/opencode.json[c] (XDG_CONFIG_HOME honored),
+// then $OPENCODE_CONFIG_DIR as a second config-directory candidate, then the
+// $OPENCODE_CONFIG file. Config sources MERGE — the custom directory is
+// loaded after the global config and overrides it, it never replaces it — so
+// setting $OPENCODE_CONFIG_DIR must not take the default global dir out of
+// the scan. Same reasoning as isPlaywrightMcpFromClaudeJson: a server
+// installed at user level is installed and working, so a project-only scan
+// would report a machine that has Playwright MCP as unconfigured. Missing or
+// malformed files read as null.
+function opencodeUserConfigFiles() {
+  const names = ['opencode.json', 'opencode.jsonc'];
+  const files = [];
+  const globalDir = process.env.XDG_CONFIG_HOME
+    ? join(process.env.XDG_CONFIG_HOME, 'opencode')
+    : join(homedir(), '.config', 'opencode');
+  for (const name of names) files.push(join(globalDir, name));
+  const customDir = process.env.OPENCODE_CONFIG_DIR;
+  if (customDir && customDir !== globalDir) {
+    for (const name of names) files.push(join(customDir, name));
+  }
+  if (process.env.OPENCODE_CONFIG) files.push(process.env.OPENCODE_CONFIG);
+  return files;
+}
+
+// The MCP server map one OpenCode config source contributes: the documented
+// flat shape (`mcp: { name: {...} }`), the `mcp: { servers: {...} }` wrapper
+// seen in the wild, and — for configs copied between CLIs — Claude's
+// `mcpServers` bucket.
+function opencodeServerMap(cfg) {
+  if (!cfg || typeof cfg !== 'object') return {};
+  const mcp = (cfg.mcp && typeof cfg.mcp === 'object') ? cfg.mcp : {};
+  const { servers, ...flat } = mcp;
+  return {
+    ...(cfg.mcpServers && typeof cfg.mcpServers === 'object' ? cfg.mcpServers : {}),
+    ...(servers && typeof servers === 'object' ? servers : {}),
+    ...flat,
+  };
+}
+
+// OpenCode MERGES config sources — "Configuration files are merged together,
+// not replaced", later sources overriding earlier ones per SERVER NAME, with
+// `enabled: false` keeping a server from starting (opencode.ai/docs/config,
+// opencode.ai/docs/mcp-servers). So an any-file-contains scan is wrong in
+// both directions: a project file that redefines the inherited `playwright`
+// name — as a disable or as a replacement — must win over a user-level
+// server, and a user-level server must still count when the project file
+// never mentions it. Configs arrive in ASCENDING precedence order; the
+// answer is about the EFFECTIVE entry.
+function hasPlaywrightInMergedOpenCode(configs) {
+  const effective = {};
+  for (const cfg of configs) Object.assign(effective, opencodeServerMap(cfg));
+  return Object.values(effective)
+    .some((def) => def && def.enabled !== false && isPlaywrightServer(def));
+}
+
 // A Claude Code plugin declares its MCP servers in its own .mcp.json, which
 // lives under the user's config dir - never in the project root. The
 // project-root scan below therefore reports "not detected" on a machine where
@@ -1230,14 +1445,23 @@ function claudeConfigDir() {
 // offer-liveness verification in AGENTS.md cannot be met (#2752).
 //
 // Only ENABLED plugins count: an installed-but-disabled plugin still ships its
-// manifest on disk, but registers no server. Enumeration is driven by the two
-// manifests rather than by walking plugins/cache, so a large cache costs
-// nothing and disabled plugins are never read.
-function isPlaywrightMcpFromPlugin() {
+// manifest on disk, but registers no server. Claude Code merges enabledPlugins
+// across user config (~/.claude/settings.json), project config
+// (.claude/settings.json), and project-local config
+// (.claude/settings.local.json), with project settings taking precedence over
+// user settings (#3698). Enumeration is driven by the manifests rather than by
+// walking plugins/cache, so a large cache costs nothing and disabled plugins
+// are never read.
+function isPlaywrightMcpFromPlugin(root) {
   const configDir = claudeConfigDir();
 
-  const enabled = readConfigIfPresent(join(configDir, 'settings.json'))?.enabledPlugins;
-  if (!enabled || typeof enabled !== 'object') return false;
+  const enabled = [
+    readConfigIfPresent(join(configDir, 'settings.json'))?.enabledPlugins,
+    root ? readConfigIfPresent(join(root, '.claude', 'settings.json'))?.enabledPlugins : null,
+    root ? readConfigIfPresent(join(root, '.claude', 'settings.local.json'))?.enabledPlugins : null,
+  ].filter((e) => e && typeof e === 'object')
+    .reduce((acc, e) => Object.assign(acc, e), {});
+  if (!Object.keys(enabled).length) return false;
 
   const installed = readConfigIfPresent(join(configDir, 'plugins', 'installed_plugins.json'))?.plugins;
   if (!installed || typeof installed !== 'object') return false;
@@ -1245,16 +1469,56 @@ function isPlaywrightMcpFromPlugin() {
   return Object.entries(enabled).some(([key, on]) => {
     if (on !== true) return false;
     const entries = Array.isArray(installed[key]) ? installed[key] : [];
-    return entries.some(({ installPath } = {}) => {
+    // Read installPath off the entry rather than destructuring it: the `= {}`
+    // default only covers `undefined`, so a manifest carrying a literal `null`
+    // entry - valid JSON, and what a half-written install leaves behind - threw
+    // a TypeError here. That is worse than the miss this function was added to
+    // fix (#2752): doctor dies before printing, so every other check vanishes
+    // with it and the output looks like a broken install rather than one
+    // unconfigured plugin.
+    return entries.some((entry) => {
+      const installPath = entry?.installPath;
       if (typeof installPath !== 'string' || !installPath) return false;
       return hasPlaywrightIn(readConfigIfPresent(join(installPath, '.mcp.json')), { bare: true });
     });
   });
 }
 
+// `claude mcp add` writes to .claude.json, not to any file in the checkout
+// (#4392): user scope under the top-level `mcpServers`, local scope (the
+// default) under `projects[<dir>].mcpServers`. The file lives in
+// CLAUDE_CONFIG_DIR when that is set, otherwise directly in the home dir -
+// beside ~/.claude/, not inside it.
+//
+// Claude Code on Windows can store one directory under both C:\... and C:/...
+// with the server under only one of them, while process.cwd() returns the
+// backslash form. So keys are compared with slashes and case folded, and every
+// matching key counts, not just the first.
+function isPlaywrightMcpFromClaudeJson(root) {
+  const dir = process.env.CLAUDE_CONFIG_DIR || homedir();
+  const cfg = readConfigIfPresent(join(dir, '.claude.json'));
+  if (!cfg || typeof cfg !== 'object') return false;
+  if (hasPlaywrightIn(cfg)) return true;
+  if (!root || !cfg.projects || typeof cfg.projects !== 'object') return false;
+  const norm = (p) => p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+  const target = norm(root);
+  return Object.entries(cfg.projects)
+    .some(([key, project]) => norm(key) === target && hasPlaywrightIn(project));
+}
+
 function isPlaywrightMcpConfigured(root, activeCli) {
   const entry = MCP_CONFIGS.find((c) => c.cli === activeCli);
   if (!entry) return false; // known CLI but no MCP file mapping; caller warns
+  // OpenCode reads every source below (user-level configs, then the project)
+  // and MERGES them, so the question is about the effective server map — not
+  // whether any one file mentions the package (hasPlaywrightInMergedOpenCode).
+  if (entry.userFiles) {
+    const configs = [
+      ...entry.userFiles(),
+      ...entry.files.map((rel) => join(root, ...rel.split('/'))),
+    ].map(readConfigIfPresent).filter(Boolean);
+    return hasPlaywrightInMergedOpenCode(configs);
+  }
   const inProject = entry.files.some((rel) => {
     const file = join(root, ...rel.split('/'));
     return hasPlaywrightIn(readConfigIfPresent(file));
@@ -1262,41 +1526,66 @@ function isPlaywrightMcpConfigured(root, activeCli) {
   if (inProject) return true;
   // Gated behind the project scan, so an already-configured project pays no
   // extra I/O and non-plugin CLIs never touch the user config dir.
-  return entry.plugins === true && isPlaywrightMcpFromPlugin();
+  return entry.plugins === true
+    && (isPlaywrightMcpFromClaudeJson(root) || isPlaywrightMcpFromPlugin(root));
 }
 
 // CLI resolution: --cli flag > $CAREER_OPS_CLI > .env (CAREER_OPS_CLI=...) >
-// default ('claude'). An unknown value at ANY level returns the sentinel
-// 'unknown' and produces no output — CLI-dependent checks are silently
-// skipped. .env parsing is best-effort: missing file is normal, malformed
-// values are caught per call below.
+// runtime marker (OPENCODE=1 → opencode) > checkout hint (an opencode.json
+// with no Claude MCP config beside it) > default ('claude'). An unknown value
+// at ANY level returns the sentinel 'unknown' and produces no output —
+// CLI-dependent checks are silently skipped. .env parsing is best-effort:
+// missing file is normal, malformed values are caught per call below.
 function resolveActiveCli() {
   if (cliFlag !== undefined && cliFlag !== null) {
-    if (!VALID_CLIS.includes(cliFlag)) {
-      return { cli: 'unknown', source: 'flag', warning: `Unknown --cli "${cliFlag}". Valid: ${VALID_CLIS.join(', ')}.` };
+    if (!AGENT_CLIS.includes(cliFlag)) {
+      return { cli: 'unknown', source: 'flag', warning: `Unknown --cli "${cliFlag}". Valid: ${AGENT_CLIS.join(', ')}.` };
     }
     return { cli: cliFlag, source: 'flag' };
   }
   if (process.env.CAREER_OPS_CLI) {
-    if (!VALID_CLIS.includes(process.env.CAREER_OPS_CLI)) {
-      return { cli: 'unknown', source: 'env', warning: `CAREER_OPS_CLI="${process.env.CAREER_OPS_CLI}" is not a recognized CLI. Valid: ${VALID_CLIS.join(', ')}.` };
+    if (!AGENT_CLIS.includes(process.env.CAREER_OPS_CLI)) {
+      return { cli: 'unknown', source: 'env', warning: `CAREER_OPS_CLI="${process.env.CAREER_OPS_CLI}" is not a recognized CLI. Valid: ${AGENT_CLIS.join(', ')}.` };
     }
     return { cli: process.env.CAREER_OPS_CLI, source: 'env' };
   }
   // .env is best-effort: missing file → fall through to default. dotenv does
   // not throw on a missing path when `quiet: true`, so no try/catch is needed.
+  // The load must not make a .env-only CAREER_OPS_PROFILE look like a shell one.
+  const hadProfileOverride = hasProfileOverride();
   dotenv.config({ path: join(projectRoot, '.env'), quiet: true });
+  if (!hadProfileOverride) delete process.env.CAREER_OPS_PROFILE;
   if (process.env.CAREER_OPS_CLI) {
-    if (!VALID_CLIS.includes(process.env.CAREER_OPS_CLI)) {
-      return { cli: 'unknown', source: '.env', warning: `CAREER_OPS_CLI in .env is not a recognized CLI. Valid: ${VALID_CLIS.join(', ')}.` };
+    if (!AGENT_CLIS.includes(process.env.CAREER_OPS_CLI)) {
+      return { cli: 'unknown', source: '.env', warning: `CAREER_OPS_CLI in .env is not a recognized CLI. Valid: ${AGENT_CLIS.join(', ')}.` };
     }
     return { cli: process.env.CAREER_OPS_CLI, source: '.env' };
+  }
+  // Runtime marker: OpenCode stamps OPENCODE=1 on every process it runs.
+  // Without this, doctor started from inside OpenCode falls through to the
+  // claude default and then scans Claude's MCP configs — reporting "Playwright
+  // MCP not detected" on a machine where it is configured in opencode.json.
+  // Exact match: a user who sets OPENCODE=0 to opt out keeps the default.
+  if (process.env.OPENCODE === '1') {
+    return { cli: 'opencode', source: 'auto' };
+  }
+  // Checkout hint: an opencode.json/opencode.jsonc in the launch directory
+  // with NO Claude MCP config beside it means this checkout is driven from
+  // OpenCode (shell runs inside OpenCode are already caught by the marker
+  // above; a checkout carrying .mcp.json/.claude config stays on the claude
+  // default, so dual-config checkouts behave exactly as before).
+  const cwd = process.cwd();
+  const hasOpenCodeCfg = ['opencode.json', 'opencode.jsonc'].some((f) => existsSync(join(cwd, f)));
+  const hasClaudeCfg = ['.mcp.json', '.claude/settings.json', '.claude/settings.local.json']
+    .some((f) => existsSync(join(cwd, f)));
+  if (hasOpenCodeCfg && !hasClaudeCfg) {
+    return { cli: 'opencode', source: 'auto' };
   }
   return { cli: 'claude', source: 'default' };
 }
 
 function checkPlaywrightMcp(root, activeCli) {
-  // Unknown CLI (typo / not in VALID_CLIS).
+  // Unknown CLI (typo / not in AGENT_CLIS).
   if (activeCli === 'unknown') return null;
 
   // Known CLI without an MCP file mapping.
@@ -1320,10 +1609,10 @@ function checkPlaywrightMcp(root, activeCli) {
     label: `Playwright MCP tools not detected (active CLI: ${activeCli})`,
     fix: [
       entry.plugins
-        ? `No project-level MCP config, and no enabled plugin providing one, was detected for ${activeCli}.`
+        ? `No project-level MCP config, no server in .claude.json (~/.claude.json, or $CLAUDE_CONFIG_DIR/.claude.json when set), and no enabled plugin providing one, was detected for ${activeCli}.`
         : `No project-level MCP config was detected for ${activeCli}.`,
       activeCli === 'opencode'
-        ? 'Add the Playwright MCP server to opencode.json (see opencode.example.json) or pass --cli <name> if you actually run a different CLI.'
+        ? 'Add the Playwright MCP server to opencode.json (project; see opencode.example.json) or to the global ~/.config/opencode/opencode.json[c] (or $OPENCODE_CONFIG), or pass --cli <name> if you actually run a different CLI.'
         : `Add the Playwright MCP server to your ${activeCli} config, or install a plugin that provides it (e.g. /plugin install playwright@claude-plugins-official).`,
     ],
   };
@@ -1486,7 +1775,10 @@ const USER_LAYER_PREREQS = [
   },
   {
     path: 'config/profile.yml',
+<<<<<<< HEAD
     blocksExit: true,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     emptyImpact: 'evaluations and scans have none of your targeting',
     fix: [
       'Run: node onboard-write.mjs --answers <answers.json> [--target <data-root>]',
@@ -1512,7 +1804,11 @@ const USER_LAYER_PREREQS = [
   },
 ];
 
+<<<<<<< HEAD
 const CLI_NAMES = 'claude, codex, opencode, qwen, agy or grok';
+=======
+const CLI_NAMES = 'claude, codex, gemini, opencode, qwen, agy or grok';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // The lane variables (CAREER_OPS_PORTALS, CAREER_OPS_PIPELINE) move one file
 // out of the data root, and the scanner reads them (path-resolver.mjs), so
@@ -1534,8 +1830,12 @@ function emptyYamlPrereqs(root) {
   return USER_LAYER_PREREQS.filter((prereq) => {
     if (!prereq.emptyImpact || !prereqPresent(root, prereq)) return false;
     try {
+<<<<<<< HEAD
       const value = loadYaml(readFileSync(prereqFile(root, prereq), 'utf-8'));
       return value == null || (Object.prototype.toString.call(value) === '[object Object]' && Object.keys(value).length === 0);
+=======
+      return !hasYamlContent(readFileSync(prereqFile(root, prereq), 'utf-8'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } catch {
       return false;
     }
@@ -1558,6 +1858,7 @@ function checkEnvFileProfile(root) {
   };
 }
 
+<<<<<<< HEAD
 // A setup YAML that is present but that the runtime loader cannot parse, as a
 // failing check, or null. Every reader goes through loadYaml, so this rejects
 // exactly what a scan or an evaluation would: malformed syntax and a stream of
@@ -1593,6 +1894,10 @@ function checkPrereq(prereq) {
   const { path, fix } = prereq;
   const invalid = invalidYamlPrereq(projectRoot, prereq);
   if (invalid) return invalid;
+=======
+function checkPrereq(prereq) {
+  const { path, fix } = prereq;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (emptyYamlPrereqs(projectRoot).includes(prereq)) {
     return { warn: true, label: `${path} ${EMPTY_YAML_REASON}; ${prereq.emptyImpact}`, fix };
   }
@@ -1600,10 +1905,17 @@ function checkPrereq(prereq) {
     return { pass: true, label: `${path} found` };
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (path === 'config/profile.yml' && !explicitTarget && hasProfileOverride()) {
     const named = profilePathFor(projectRoot);
     return {
       pass: false,
+=======
+  if (path === 'config/profile.yml' && !explicitTarget && hasProfileOverride()) {
+    const named = profilePathFor(projectRoot);
+    return {
+      warn: true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       label: `${path} not found (CAREER_OPS_PROFILE names ${named})`,
       fix: [`Create ${named}, or unset CAREER_OPS_PROFILE to use the profile in the data root`],
     };
@@ -1611,11 +1923,16 @@ function checkPrereq(prereq) {
   const fromEnvFile = path === 'config/profile.yml' && !explicitTarget ? profileFromEnvFile(projectRoot) : null;
   if (fromEnvFile) {
     return {
+<<<<<<< HEAD
       pass: false,
+=======
+      warn: true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       label: `${path} not found (.env sets CAREER_OPS_PROFILE=${fromEnvFile}, but most commands never load .env)`,
       fix: [`Export CAREER_OPS_PROFILE=${fromEnvFile} in your shell so every command sees it, or remove it from .env and put the profile at ${profilePathFor(projectRoot)}`],
     };
   }
+<<<<<<< HEAD
   // cv.md and config/profile.yml are the files a run cannot score without.
   // The other two stay warnings: a checkout can be healthy and still unfinished.
   if (prereq.blocksExit) {
@@ -1623,6 +1940,8 @@ function checkPrereq(prereq) {
   }
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return { warn: true, label: `${path} not found (user setup required)`, fix };
 }
 
@@ -1869,6 +2188,7 @@ function checkCvShape(root) {
   };
 }
 
+<<<<<<< HEAD
 // The user's own templates under data/templates/ (#5777). Advisory: a template
 // that stopped resolving, or lost a slot every shipped variant keeps, is named
 // here instead of surfacing at render time.
@@ -1929,6 +2249,23 @@ function checkProfileShape(root) {
   return {
     warn: true,
     label: `${label}: ${actionable.length} issue${actionable.length === 1 ? '' : 's'} — ${why}`,
+=======
+function checkProfileShape(root) {
+  const profilePath = profilePathFor(root);
+  if (!existsSync(profilePath)) return null;   // the prereq check owns "absent"
+  let findings;
+  try {
+    const example = existsSync(EXAMPLE_PATH) ? readFileSync(EXAMPLE_PATH, 'utf-8') : '';
+    findings = validateProfile(readFileSync(profilePath, 'utf-8'), example).findings;
+  } catch (err) {
+    return { warn: true, label: `config/profile.yml could not be read (${err.message})` };
+  }
+  const actionable = findings.filter((f) => f.level !== 'info');
+  if (actionable.length === 0) return { pass: true, label: 'config/profile.yml: shape OK' };
+  return {
+    warn: true,
+    label: `config/profile.yml: ${actionable.length} issue${actionable.length === 1 ? '' : 's'} — settings under an unrecognized key have no effect`,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     fix: actionable.map((f) => f.message),
   };
 }
@@ -1976,13 +2313,17 @@ async function main() {
     geminiNodeFloor(activeCli, process.versions.node),
     checkBillingSource(),
     checkDependencies(),
+    checkWebDependencies(),
+    checkTrackedBakFiles(codeRoot),
+    checkSkillEntrypoints(codeRoot),
     await checkPlaywright(),
-    checkPlaywrightMcp(projectRoot, activeCli),
+    checkPlaywrightMcp(process.cwd(), activeCli),
     checkScanExtractor(projectRoot),
     ...USER_LAYER_PREREQS.map(checkPrereq),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     checkFonts(),
     checkPersonalization(projectRoot),
+<<<<<<< HEAD
     // The shape check quotes the parser's message for a profile that does not
     // parse, and that message can carry file content (an alias or tag name).
     // The prereq line above already reports the broken file, by position only.
@@ -2004,6 +2345,22 @@ async function main() {
 
   // Network-bound portals.yml reachability probe — only under --strict.
   if (STRICT && prereqChecks.get('portals.yml').pass !== false) {
+=======
+    checkProfileShape(projectRoot),
+    checkTitleFilterConflicts(projectRoot),
+    checkCvShape(projectRoot),
+    checkAutoDir('data'),
+    checkPipelineFile(),
+    checkAutoDir('output'),
+    checkAutoDir('reports'),
+    checkPlugins(projectRoot),
+    // checkPrereq already explains the .env case when the profile is missing.
+    prereqPresent(projectRoot, { path: 'config/profile.yml' }) ? checkEnvFileProfile(projectRoot) : null,
+  ].filter(Boolean);
+
+  // Network-bound portals.yml reachability probe — only under --strict.
+  if (STRICT) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     checks.push(await checkPortalSlugs(projectRoot));
   }
 
@@ -2039,6 +2396,7 @@ async function main() {
   const setupNote = setupMissing.length > 0
     ? `Setup is not finished (${setupMissing.length} file${setupMissing.length === 1 ? '' : 's'} missing: ${setupMissing.map(({ path }) => path).join(', ')})`
     : null;
+<<<<<<< HEAD
   // --target forces codeRoot and projectRoot to the same path, so equality
   // alone would drop --target and let onboard-write follow getCareerOpsRoot().
   const quoteOnboard = process.platform === 'win32' ? quotePowerShell : quoteSh;
@@ -2056,6 +2414,9 @@ async function main() {
   }
   setupSteps.push(`Open your AI CLI in the checkout (${CLI_NAMES}) and it walks you through setup by chatting.`);
   const setupHint = setupSteps.join(' ');
+=======
+  const setupHint = `Open your AI CLI in this folder (${CLI_NAMES}) and it walks you through setup by chatting.`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (failures > 0) {
     console.log(`Result: ${failures} issue${failures === 1 ? '' : 's'} found. Fix them and run \`npm run doctor\` again.`);
     if (setupNote) {
@@ -2093,13 +2454,19 @@ const PERSONALIZATION_FILES = [
     path: 'modes/_profile.md',
     template: 'modes/_profile.template.md',
     impact: 'evaluations score against the template author\'s targeting, not yours',
+<<<<<<< HEAD
     emptyImpact: 'evaluations have no archetypes or targeting from your modes/_profile.md',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
   {
     path: 'modes/_brief.md',
     template: 'modes/_brief.template.md',
     impact: 'triage reads literal {placeholders} instead of your archetypes',
+<<<<<<< HEAD
     emptyImpact: 'triage has none of your archetypes',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 ];
 
@@ -2114,7 +2481,11 @@ function templatePlaceholders(text) {
 // content. Missing files are NOT reported here — that is `missing`'s job.
 function unpersonalizedFiles(root) {
   const out = [];
+<<<<<<< HEAD
   for (const { path, template, impact, emptyImpact } of PERSONALIZATION_FILES) {
+=======
+  for (const { path, template, impact } of PERSONALIZATION_FILES) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const targetPath = join(root, ...path.split('/'));
     // The checkout's template first, as the web reads it, so doctor and the web
     // agree on which sections are still template text even when a separate data
@@ -2134,12 +2505,20 @@ function unpersonalizedFiles(root) {
     // placeholder, so it would pass as personalized while the web asks for
     // every section (#5340).
     if (!target.trim()) {
+<<<<<<< HEAD
       out.push({ path, reason: 'is empty', impact: emptyImpact });
+=======
+      out.push({ path, reason: 'is empty', impact });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       continue;
     }
     if (path === 'modes/_profile.md') {
       // A _profile.md written in the user's own structure, without any of the
+<<<<<<< HEAD
       // nine ## Your … headings, is quiet here rather than reported as missing
+=======
+      // eight ## Your … headings, is quiet here rather than reported as missing
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // every section (#5126). Missing prerequisites speak for absent files.
       const userHeadings = new Set(scanHeadings(target).heads.filter((h) => h.level === 2).map((h) => h.heading));
       const hasAnyTemplateHeading = SECTIONS.some((s) => userHeadings.has(s.heading));
@@ -2155,9 +2534,13 @@ function unpersonalizedFiles(root) {
         continue;
       }
       const states = sectionState(target, tpl);
+<<<<<<< HEAD
       // An optional section counts as unfilled only once its heading is in the file.
       const optional = new Set(SECTIONS.filter((s) => s.optional).map((s) => s.heading));
       const unfilled = states.filter((s) => s.state !== 'filled' && !(optional.has(s.heading) && !userHeadings.has(s.heading)));
+=======
+      const unfilled = states.filter((s) => s.state !== 'filled');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (unfilled.length > 0) {
         const n = unfilled.length;
         const templateCount = unfilled.filter((s) => s.state === 'template').length;
@@ -2257,7 +2640,11 @@ function onboardingState(root) {
     const rootTemplatePath = join(root, ...template.split('/'));
     const templatePath = existsSync(rootTemplatePath) ? rootTemplatePath : join(__dirname, ...template.split('/'));
     // Diagnosis must not create user files. Copy only during explicit onboarding.
+<<<<<<< HEAD
     if (INIT_TEMPLATES && userLayerWritable && !existsSync(targetPath) && existsSync(templatePath)) {
+=======
+    if (INIT_TEMPLATES && !existsSync(targetPath) && existsSync(templatePath)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       try {
         mkdirSync(dirname(targetPath), { recursive: true });
         copyFileSync(templatePath, targetPath, constants.COPYFILE_EXCL);
@@ -2275,6 +2662,7 @@ function onboardingState(root) {
   const { cli: activeCli, source: cliSource, warning: cliWarning } = resolveActiveCli();
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   // MCP project configuration belongs to the launch checkout. `root` is the
   // user-data layer and may point elsewhere under split-checkout installs.
   const mcpCheck = checkPlaywrightMcp(process.cwd(), activeCli);
@@ -2282,6 +2670,14 @@ function onboardingState(root) {
   const unpersonalized = [
     ...unpersonalizedFiles(root),
     ...emptyPrereqs.map(({ path, emptyImpact }) => ({ path, reason: EMPTY_YAML_REASON, impact: emptyImpact })),
+=======
+  // MCP project configuration belongs to the launch checkout. `root` is the
+  // user-data layer and may point elsewhere under split-checkout installs.
+  const mcpCheck = checkPlaywrightMcp(process.cwd(), activeCli);
+  const unpersonalized = [
+    ...unpersonalizedFiles(root),
+    ...emptyYamlPrereqs(root).map(({ path, emptyImpact }) => ({ path, reason: EMPTY_YAML_REASON, impact: emptyImpact })),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ];
   const titleFilterIssues = titleFilterConflicts(root);
   // Every other check in this function is data-layer and correctly uses this
@@ -2292,6 +2688,7 @@ function onboardingState(root) {
   const bakCheck = checkTrackedBakFiles(codeRoot);
   const skillCheck = checkSkillEntrypoints(codeRoot);
   const cvShape = checkCvShape(root);
+<<<<<<< HEAD
   const userTemplates = checkUserTemplates(root);
   const envFileProfile = checkEnvFileProfile(root);
   const invalidYaml = USER_LAYER_PREREQS.map((prereq) => invalidYamlPrereq(root, prereq)).filter(Boolean);
@@ -2311,9 +2708,17 @@ function onboardingState(root) {
   const playwrightMcp = activeCli !== 'unknown' && activeCli !== 'unset' && MCP_CONFIGS.find((c) => c.cli === activeCli)
 =======
   const mcpCheck = checkPlaywrightMcp(root, activeCli);
+=======
+  const envFileProfile = checkEnvFileProfile(root);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const warnings = [
     ...(cliWarning ? [cliWarning] : []),
     ...(mcpCheck?.warn ? [`${mcpCheck.label}\n→ ${[].concat(mcpCheck.fix || []).join('\n  ')}`] : []),
+    ...(bakCheck.warn ? [`${bakCheck.label}\n→ ${[].concat(bakCheck.fix || []).join('\n  ')}`] : []),
+    ...(skillCheck.warn ? [`${skillCheck.label}\n→ ${[].concat(skillCheck.fix || []).join('\n  ')}`] : []),
+    ...(cvShape?.warn ? [`${cvShape.label}\n→ ${[].concat(cvShape.fix || []).join('\n  ')}`] : []),
+    ...(envFileProfile ? [`${envFileProfile.label}\n→ ${envFileProfile.fix.join('\n  ')}`] : []),
+    ...unpersonalized.map((u) => `${u.path} ${u.reason} — ${u.impact}\n→ Personalize it from cv.md before running evaluations.`),
   ];
 
   const playwrightMcp = activeCli !== 'unknown' && MCP_CONFIGS.find((c) => c.cli === activeCli)
@@ -2328,8 +2733,13 @@ function onboardingState(root) {
     // Travels in the JSON so a consumer can tell "nothing enabled" from "the
     // config did not parse" — the two used to be the same empty list.
     pluginConfigError = error;
+<<<<<<< HEAD
     plugins = activePlugins(codeRoot, root).map((m) => {
       const s = pluginState(m, cfg);
+=======
+    plugins = discoverPlugins(pluginRoots(root)).map((m) => {
+      const s = pluginStatus(m, cfg);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       return { id: m.id, hooks: m.hooks, enabled: s.enabled, missingEnv: s.missingEnv };
     });
   } catch { plugins = []; }
@@ -2353,10 +2763,23 @@ function onboardingState(root) {
 =======
     onboardingNeeded: missing.length > 0,
     missing,
+    // Non-blocking by design: career-ops is meant to work out of the box, so an
+    // unedited personalization file must not gate the whole system. It DOES have
+    // to be visible — surfaced as its own field the agent can branch on rather
+    // than a string it has to pattern-match out of `warnings`.
+    unpersonalized,
+    // Present only when it fired: a coherent title_filter adds no key.
+    ...(titleFilterIssues ? { titleFilterConflicts: titleFilterIssues } : {}),
     warnings,
     autoCopied,
     plugins,
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // Only present when it happened, so existing consumers see no new key on a
+    // healthy run and a broken config is impossible to read as "none enabled".
+    ...(pluginConfigError ? { pluginConfigError } : {}),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     playwright_mcp: playwrightMcp,
     active_cli: activeCli,
     cli_source: cliSource,

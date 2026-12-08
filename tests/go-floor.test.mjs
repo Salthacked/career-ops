@@ -6,11 +6,19 @@
 // go.mod required 1.26.0). Every place that pins a Go version must satisfy the
 // floor, so a go.mod bump fails here instead of inside the container.
 
+<<<<<<< HEAD
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\n🔎 Go floor (Dockerfile, workflow pins and install docs satisfy dashboard/go.mod)');
+=======
+import { readFileSync, readdirSync } from 'fs';
+import { join } from 'path';
+import { pass, fail, ROOT } from './helpers.mjs';
+
+console.log('\n🔎 Go floor (Dockerfile and workflow pins satisfy dashboard/go.mod)');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf-8');
 
@@ -22,6 +30,7 @@ function atLeast(v, min) {
   return true;
 }
 
+<<<<<<< HEAD
 /**
  * Compares full version values, treating omitted components as zero.
  * @param {string} v Version to check.
@@ -36,6 +45,8 @@ function atLeastPadded(v, min) {
   return true;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── The comparison ───────────────────────────────────────────────────
 for (const [v, min, want] of [
   ['1.23.4', '1.26.0', false],
@@ -50,6 +61,7 @@ for (const [v, min, want] of [
   else fail(`${v} vs ${min} floor: expected ${want ? 'satisfies' : 'is below'}`);
 }
 
+<<<<<<< HEAD
 // ── Full-precision comparison for human-readable minimums ────────────
 for (const [v, min, want] of [
   ['1.26', '1.26.1', false],
@@ -61,6 +73,8 @@ for (const [v, min, want] of [
   else fail(`${v} vs ${min} floor with padded precision: expected ${want ? 'satisfies' : 'is below'}`);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── The pins ─────────────────────────────────────────────────────────
 const floor = read('dashboard/go.mod').match(/^go\s+(\d+(?:\.\d+){1,2})\s*$/m)?.[1];
 if (!floor) {
@@ -83,6 +97,7 @@ if (!floor) {
     else if (atLeast(v, floor)) pass(`${where} (${v}) satisfies dashboard/go.mod's go ${floor}`);
     else fail(`${where} is ${v} but dashboard/go.mod requires go ${floor} — bump it`);
   }
+<<<<<<< HEAD
 
   // ── The install docs ───────────────────────────────────────────────
   // A "Go X.Y+" minimum in prose. build-dashboard.mjs reads go.mod for its
@@ -103,4 +118,6 @@ if (!floor) {
   }
   if (claims > 0) pass(`checked ${claims} stated Go minimums across ${docs.length} files`);
   else fail('found no "Go X.Y+" minimum in the README, docs/ or dashboard/README.md — the scan matched nothing, so it checked nothing');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

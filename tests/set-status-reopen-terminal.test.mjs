@@ -5,7 +5,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -31,12 +34,20 @@ function setStatus(from, to) {
 
 test('leaving a terminal state warns on stderr', () => {
   const r = setStatus('Rejected', 'Applied');
+<<<<<<< HEAD
   assert.equal(r.status, 0, describeSpawn(r));
+=======
+  assert.equal(r.status, 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(r.stderr, /#7 was Rejected, a terminal state\. Reopened as Applied\./);
 });
 
 test('a forward move from an open state does not warn', () => {
   const r = setStatus('Evaluated', 'Applied');
+<<<<<<< HEAD
   assert.equal(r.status, 0, describeSpawn(r));
+=======
+  assert.equal(r.status, 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.doesNotMatch(r.stderr, /terminal state/);
 });

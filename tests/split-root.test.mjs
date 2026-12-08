@@ -26,19 +26,26 @@
 // worker replaced: a preloaded fetch stub stands in for OpenRouter, a `claude`
 // stub on PATH stands in for the batch worker.
 //
+<<<<<<< HEAD
 // The web cases below cover four web modules that look up a system file
 // (a core script, templates/states.yml or a mode) and that no other suite runs
 // with the data root outside the checkout. Each runs in a child
 // (tests/helpers/split-root-web-probe.mjs) with cwd <checkout>/web and
 // CAREER_OPS_CODE_ROOT unset, as `next start` runs.
 //
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Run:  node --test tests/split-root.test.mjs
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+<<<<<<< HEAD
   chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync,
+=======
+  chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -94,6 +101,7 @@ function splitEnv(extra = {}) {
 
 // ── openrouter-runner.mjs ───────────────────────────────────────────────────
 
+<<<<<<< HEAD
 const VALID_EVALUATION = `
 **URL:** https://example.com/job/123
 **Score:** 4.2/5
@@ -137,16 +145,25 @@ Prepare STAR stories for distributed systems troubleshooting and latency reducti
 Verified direct company board with transparent company information. High Confidence.
 `;
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Preloaded with --import. Records the request the runner would have sent to
 // OpenRouter and answers it; any other request fails, so the test cannot reach
 // the network.
 const FETCH_STUB = `
 import { writeFileSync } from 'node:fs';
+<<<<<<< HEAD
 const EVAL_REPLY = ${JSON.stringify(VALID_EVALUATION)};
 globalThis.fetch = async (url, init = {}) => {
   if (!String(url).endsWith('/chat/completions')) throw new Error('split-root fixture: unexpected fetch ' + url);
   writeFileSync(process.env.SPLIT_ROOT_CAPTURE, String(init.body));
   const body = { choices: [{ message: { content: EVAL_REPLY } }], usage: {} };
+=======
+globalThis.fetch = async (url, init = {}) => {
+  if (!String(url).endsWith('/chat/completions')) throw new Error('split-root fixture: unexpected fetch ' + url);
+  writeFileSync(process.env.SPLIT_ROOT_CAPTURE, String(init.body));
+  const body = { choices: [{ message: { content: '**Legitimacy:** High\\n\\nScore: 4.2/5\\n\\nFixture evaluation.' } }], usage: {} };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 };
 `;
@@ -161,11 +178,16 @@ function sentSystemPrompt(base, dataRoot, args) {
   const r = spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, join(ROOT, 'openrouter-runner.mjs'), ...args], {
     cwd, encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'],
     // A pinned model skips the free-model listing, the runner's other request.
+<<<<<<< HEAD
     // The batch state is the fixture's: the allocator reads the checkout's by
     // default, and a failed row there would move the report number.
     env: splitEnv({
       CAREER_OPS_ROOT: dataRoot,
       CAREER_OPS_BATCH_STATE: join(dataRoot, 'batch', 'batch-state.tsv'),
+=======
+    env: splitEnv({
+      CAREER_OPS_ROOT: dataRoot,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       OPENROUTER_API_KEY: 'split-root-fixture-key',
       CAREER_OPS_MODEL: 'fixture/model',
       SPLIT_ROOT_CAPTURE: capture,
@@ -179,10 +201,13 @@ function sentSystemPrompt(base, dataRoot, args) {
 }
 
 const systemMode = (name) => readFileSync(join(ROOT, 'modes', name), 'utf8');
+<<<<<<< HEAD
 // The runner drops the tool sections from the mode text it sends (#5809), so
 // compare against the checkout's file as the runner sends it.
 const { stripToolInstructions } = await import(pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href);
 const sentMode = (name) => stripToolInstructions(systemMode(name));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 test('openrouter-runner evaluate: system modes come from the checkout, user files from the data root', () => {
   const base = mkdtempSync(join(tmpdir(), 'split-root-or-eval-'));
@@ -194,8 +219,13 @@ test('openrouter-runner evaluate: system modes come from the checkout, user file
 
     const prompt = sentSystemPrompt(base, dataRoot, ['evaluate', 'Acme Corp is hiring a Senior Platform Engineer in Berlin.']);
 
+<<<<<<< HEAD
     assert.ok(prompt.includes(sentMode('_shared.md')), 'the system prompt is missing the checkout\'s modes/_shared.md');
     assert.ok(prompt.includes(sentMode('oferta.md')), 'the system prompt is missing the checkout\'s modes/oferta.md');
+=======
+    assert.ok(prompt.includes(systemMode('_shared.md')), 'the system prompt is missing the checkout\'s modes/_shared.md');
+    assert.ok(prompt.includes(systemMode('oferta.md')), 'the system prompt is missing the checkout\'s modes/oferta.md');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.ok(prompt.includes('DATA-ROOT-PROFILE-MARKER'), 'the system prompt is missing the data root\'s modes/_profile.md');
     assert.ok(prompt.includes('DATA-ROOT-CV-MARKER'), 'the system prompt is missing the data root\'s cv.md');
     assert.ok(prompt.includes('Data Root Candidate'), 'the system prompt is missing the data root\'s config/profile.yml');
@@ -214,8 +244,13 @@ test('openrouter-runner apply: modes/apply.md comes from the checkout', () => {
     const dataRoot = makeDataRoot(base);
     const prompt = sentSystemPrompt(base, dataRoot, ['apply', '1']);
 
+<<<<<<< HEAD
     assert.ok(prompt.includes(sentMode('_shared.md')), 'the system prompt is missing the checkout\'s modes/_shared.md');
     assert.ok(prompt.includes(sentMode('apply.md')), 'the system prompt is missing the checkout\'s modes/apply.md');
+=======
+    assert.ok(prompt.includes(systemMode('_shared.md')), 'the system prompt is missing the checkout\'s modes/_shared.md');
+    assert.ok(prompt.includes(systemMode('apply.md')), 'the system prompt is missing the checkout\'s modes/apply.md');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.ok(prompt.includes('DATA-ROOT-PROFILE-MARKER'), 'the system prompt is missing the data root\'s modes/_profile.md');
   } finally {
     rmSync(base, { recursive: true, force: true });
@@ -393,7 +428,11 @@ test('batch-runner: with no data root configured, nothing about the checkout lay
 
     const r = runBatch(checkout, {});
     const output = `${r.stdout}\n${r.stderr}`;
+<<<<<<< HEAD
     assert.equal(r.status, 0, describeSpawn(r, `batch-runner exited ${r.status}:\n${output}`));
+=======
+    assert.equal(r.status, 0, `batch-runner exited ${r.status}:\n${output}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     const prompt = readFileSync(join(checkout.captureDir, 'system-prompt.md'), 'utf8');
     assert.ok(prompt.includes('CHECKOUT-DECOY-PROFILE'), 'the default layout no longer injects the checkout\'s modes/_profile.md');
@@ -408,6 +447,7 @@ test('batch-runner: with no data root configured, nothing about the checkout lay
     rmSync(base, { recursive: true, force: true });
   }
 });
+<<<<<<< HEAD
 
 // ── web/src: system-file lookups no other suite runs under a split root ─────
 
@@ -497,3 +537,5 @@ test('web app/api/cv/ingest/route.ts: never reads modes/cv-ingest.md from the da
     }
   });
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

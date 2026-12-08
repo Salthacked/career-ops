@@ -22,7 +22,11 @@
 6. **ストーリーバンク**（`interview-prep/story-bank.md`）— 新しく出てきたストーリーを追加する
 7. **CV**（`cv.md`）+ `article-digest.md`（存在すれば）— 提案する回答を実体験に根拠づけるため
 8. **撤回済みの主張**（`interview-prep/retracted-claims.md`、存在すれば）— ハードゲート。撤回済みの主張は、候補者が面接で口にしたものであっても、提案する回答では決して使わない
+<<<<<<< HEAD
 9. **職種別の準備ファイル** — デブリーフのメモを追記する（再実行の場合はこのラウンドのエントリを置き換える。Step 1d を参照）。面接が直接否定した既存の事実は、その場で訂正する（Step 1b を参照）
+=======
+9. **職種別の準備ファイル** — デブリーフのメモを追記する。面接が直接否定した既存の事実は、その場で訂正する（Step 1b を参照）
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
@@ -53,8 +57,11 @@
 
 明示的な情報源マーカーを設定する：**`input_source: recall`**。
 
+<<<<<<< HEAD
 **形式とトーン（両経路共通、短い質問を 1 つ、スキップ可）。** 1 回だけ尋ねる：「ラウンドの雰囲気について手短に。形式は何でしたか（recruiter screen / 1:1 / panel / group / take-home review）、通話には何人いましたか、トーンはどう表現しますか（relaxed-conversational / structured-formal / rapid-fire / adversarial）、どのくらい落ち着いて臨めましたか（1-5、またはご自身の短い言葉で）？」トランスクリプトから形式・人数・トーンがわかる場合は、確認用の候補として提示する。**快適さを推測したり、候補者の代わりに埋めたりしてはならない**。これは候補者自身の主観的な申告なので、本人の言葉でのみ記録し、スキップされたら書かない。質問全体がスキップされたら、4 つの値のどれも書かない。
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 どちらの経路で質問・回答データが得られても、Step 2 以降はまったく同じように扱う。正直な評価、ギャップの解消、質問バンク・ストーリーバンクの更新は、`input_source: transcript` と `input_source: recall` のデブリーフを区別しない。マーカー自体は Step 9 が読めるようにそのまま引き継ぐ。
 
 ---
@@ -80,6 +87,7 @@
 
 ---
 
+<<<<<<< HEAD
 ## Step 1c — Capture Interviewer-Stated Priorities
 
 何を聞かれたかを記録するのと同時に、面接官がこの職種で最も必要だと言ったことも記録する：優先事項、困りごと、「一番大きなプロジェクトは X」「ギャップは文書化されたポリシーではなく日々の行動にある」「Z を一人で回せる人が必要」といった発言である。これらは面接の最後、候補者自身の質問（例：この職種が 6 か月で何を達成すべきか）への答えとして初めて出てくることが多い。本編だけでなく、締めくくりの数分も確認する。
@@ -106,6 +114,8 @@
 
 ---
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Step 2 — Honest Assessment Per Question
 
 各質問について、次を出す：
@@ -151,7 +161,11 @@
 
 > 「回答で [X] に触れましたね — これはきちんとした STAR+R ストーリーになりそうです。新鮮なうちにまとめておきますか？」
 
+<<<<<<< HEAD
 承諾されたら、STAR+R ストーリー（Situation・Task・Action・Result・Reflection）としてまとめ、`interview-prep/story-bank.md` に、`templates/story-bank.template.md` の書式どおりの `### ` ブロックとして追記する（ファイルがなければそのテンプレートから作成する）。ラベルは英語のまま残し、`**A (Action):**` を必ず含め、`**Provenance:**` 行は追加しない。
+=======
+承諾されたら、STAR+R ストーリー（Situation・Task・Action・Result・Reflection）としてまとめ、`interview-prep/story-bank.md` に追記する。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
@@ -166,7 +180,11 @@
 
    予測には必ず `[inferred]` を付ける — 予測した質問を、実際の候補者や内部関係者から得た情報源であるかのように提示してはいけない。
 
+<<<<<<< HEAD
 2. **次ラウンド準備の優先リストを作る** — ギャップの深刻度と出題される可能性で並べる。Step 1c で述べられた優先事項を記録した場合は、それをギャップと同列に並べる：各優先事項について、候補者の既存のストーリー（`interview-prep/story-bank.md`、`cv.md`、`article-digest.md` から）のどれがそれに応えるかを示すか、「まだストーリーなし」と印を付け、候補者が正直にそう言えるようにする。優先事項は、どの既存の経験を前面に出すかを選ぶためのものであり、候補者に関する主張を増やすことは決してない。
+=======
+2. **次ラウンド準備の優先リストを作る** — ギャップの深刻度と出題される可能性で並べる
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 3. **`interview/plan` を次ラウンドの詳細つきで走らせるよう提案する** — 完全な準備プランを組み立てるため
 
@@ -188,7 +206,11 @@
 
 ## Step 8 — Save Debrief
 
+<<<<<<< HEAD
 `interview-prep/{company-slug}-{role-slug}.md` に追記する。**Step 1d で再実行と確認された場合**は、代わりにそのラウンドの既存の `## Round [N] Debrief — [YYYY-MM-DD]` エントリ（見出しから次の `## ` 見出しの直前まで）を置き換え、1 つの面接のエントリを 1 つに保つ。そのラウンドと日付のエントリがファイルにない場合にだけ追記する。
+=======
+`interview-prep/{company-slug}-{role-slug}.md` に追記する：
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```markdown
 ## Round [N] Debrief — [YYYY-MM-DD]
@@ -208,14 +230,18 @@
 **Interviewers:** [判明していれば]
 **Priority prep:** [次ラウンドまでに埋めるべき優先トピック 3 つ]
 
+<<<<<<< HEAD
 ### Stated Priorities (omit if the interviewer named none)
 - "[短い逐語の引用。想起入力の場合は (recalled) と付けた言い換え]" — [speaker], [round]
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### Process Intel (recruiter / HM screens — omit if not applicable)
 **Comp discussed:** [yes / no — yes の場合、何が話され、何に落ち着いたか]
 **Timeline:** [言及された日程や締め切り]
 **Other candidates:** [開示されていれば]
 **Next steps:** [面接官が、次に何がいつ起きると述べたか]
+<<<<<<< HEAD
 
 ### Interview Format and Tone (any round — omit if the candidate skipped it)
 **Interview format and tone:** （候補者が答えた項目だけを列挙する。未回答の行はプレースホルダーも推測値も残さず丸ごと削除する）
@@ -226,16 +252,27 @@
 ```
 
 **このラウンドで報酬の数字を口頭で述べた場合**（候補者が具体的な額を出し、単に「報酬の話が出た」だけではない場合）、`data/salary-observations.tsv` に `stated` 行を 1 行追記する。ファイルがなければ作成する（書式は `docs/SCRIPTS.md` → salary-gap を参照）。記載するのは、tracker#、このラウンドの日付、金額と通貨、source `user`、短いメモ、ラウンドのラベル、面接官の氏名。これがあることで、`interview/plan` が次ラウンドの前に候補者へ想起させられる（同ファイルの Inputs #9 を参照）。 再実行の場合、同じ tracker#、ラウンド、日付、金額、通貨の `stated` 行がすでにファイルにあれば、この行は追記しない。
+=======
+```
+
+**このラウンドで報酬の数字を口頭で述べた場合**（候補者が具体的な額を出し、単に「報酬の話が出た」だけではない場合）、`data/salary-observations.tsv` に `stated` 行を 1 行追記する。ファイルがなければ作成する（書式は `docs/SCRIPTS.md` → salary-gap を参照）。記載するのは、tracker#、このラウンドの日付、金額と通貨、source `user`、短いメモ、ラウンドのラベル、面接官の氏名。これがあることで、`interview/plan` が次ラウンドの前に候補者へ想起させられる（同ファイルの Inputs #9 を参照）。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
 ## Step 9 — Write Session Transcript
 
+<<<<<<< HEAD
 デブリーフのあと、機械可読なセッション記録も書き出す。出力先は `interview-prep/sessions/{company-slug}-{role-slug}-{round}-{YYYY-MM-DD}.md`。Step 1d の答えを使い、決して黙って上書きしない。以前のファイルがなければベース名で書く。別のラウンドなら次の空き番号（`-2`、`-3`、...）を `.md` の前に付けて書く。再実行なら候補者が選んだファイルをその場で更新する。README の「File names」セクションを参照。これは下流の分析モードのための、そのラウンドの構造化された記録である。発話者ラベル付きのやり取りにより、読み手はどちらが話したかを推測し直さずにどちらの側でも読める。契約の全文は `interview-prep/sessions/README.md` にある。
 
 **Step 1 で設定した `input_source` マーカーを確認する。** `input_source: transcript` であれば再構成は飛ばす。Step 1 / Step 2 の出力からトランスクリプトを再生成してはいけない — それは元になった実際の情報源の、より欠落の多いコピーになるだけである。代わりに、元のトランスクリプトを、以下のスキーマ（発話者ラベル、front-matter、Step 2 の評価から得た competency タグ）に合わせて軽く正規化してそのまま保存する。`input_source: recall` であれば、従来どおり Step 1 / Step 2 の出力からトランスクリプトを再構成する。新しい想起ファイルには保存すべき逐語の原文がない。
 
 **再実行ルール（Step 1d で再実行と確認された場合）。** 選ばれたファイルには、以前のトランスクリプトによるデブリーフの逐語のやり取りが入っているかもしれず、ファイルのどこにもそれは示されていない。`input_source: transcript` の場合は、トランスクリプトでファイルのやり取りと `stated_priorities` を置き換える。`input_source: recall` の場合は、ファイルの既存のやり取りと `stated_priorities` をそのまま残し、想起の実行で新たにわかったことだけを加える。ファイルにない質問（面接の順序に沿った新しい `## Q` のやり取りとして）、タグのない回答への competency タグ、そして今回の実行で候補者が答えた形式とトーンのキーである。既存のやり取りを想起から書き換えてはならない。
+=======
+デブリーフのあと、機械可読なセッション記録も書き出す。出力先は `interview-prep/sessions/{company-slug}-{role-slug}-{round}-{YYYY-MM-DD}.md`。これは下流の分析モードのための、そのラウンドの構造化された記録である。発話者ラベル付きのやり取りにより、読み手はどちらが話したかを推測し直さずにどちらの側でも読める。契約の全文は `interview-prep/sessions/README.md` にある。
+
+**Step 1 で設定した `input_source` マーカーを確認する。** `input_source: transcript` であれば再構成は飛ばす。Step 1 / Step 2 の出力からトランスクリプトを再生成してはいけない — それは元になった実際の情報源の、より欠落の多いコピーになるだけである。代わりに、元のトランスクリプトを、以下のスキーマ（発話者ラベル、front-matter、Step 2 の評価から得た competency タグ）に合わせて軽く正規化してそのまま保存する。`input_source: recall` であれば、従来どおり Step 1 / Step 2 の出力からトランスクリプトを再構成する。想起には保存すべき逐語の原文がそもそも存在しない。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 書式：
 
@@ -247,6 +284,7 @@ round: [screen | hiring-manager | technical | system-design | behavioral | onsit
 date: YYYY-MM-DD
 interviewer_role: [役割（判明していれば）]
 source: debrief
+<<<<<<< HEAD
 stated_priorities:        # トランスクリプト入力からのみ書く。何も述べられなかった場合は省略（Step 1c）。想起による再実行では既存のリストを残す
   - speaker: "[氏名または役割、あるいは unknown]"
     quote: "[短い逐語の引用、ダブルクォートで囲む]"
@@ -254,6 +292,8 @@ format: [recruiter screen | 1:1 | panel | group | take-home review]   # 任意�
 people_on_call: [人数]                                              # 任意
 tone: [relaxed-conversational | structured-formal | rapid-fire | adversarial]   # 任意
 candidate_comfort: "[1-5、または候補者自身の言葉による短いフレーズ]"      # 任意
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ---
 
 ## Q1
@@ -271,12 +311,16 @@ candidate_comfort: "[1-5、または候補者自身の言葉による短いフ�
 - **各回答にタグを付ける。** 各 `**Candidate:**` 行のすぐ上の行に `<!-- competency: tag[, tag...] -->` を出力する — lowercase-kebab-case。複数コンピテンシーの回答はカンマ区切りとする（例：`system-design`、`people-leadership`、`incident-response`）。Step 2 で各回答はすでに評価しているので、読み直すのではなくその評価からタグ付けする。タグは自由記述で、その質問が実際に試していたコンピテンシーを選ぶ。
 - **候補者の発話を忠実に再構成する。** Step 1 で候補者がこう言ったと報告した内容を使い、理想化した回答は使わない。Step 2 の「Correct/complete answer」はデブリーフファイルに属し、トランスクリプトには決して入らない — トランスクリプトは起きたことを記録するものである。
 - **`source: debrief`。**
+<<<<<<< HEAD
 - **`stated_priorities` は front matter に入れる**（Step 1c）。`speaker` + `quote` の項目からなる YAML リストとして書き、スクリプトや `interview/plan` が本文を解析せずに読めるようにする。すべての `quote` をダブルクォートで囲み、front matter を有効な YAML に保ち、パース後に発言そのものが復元されるようにする。手動でエスケープする場合は、内側のダブルクォートより先にバックスラッシュをエスケープする。こうして引用内のリテラル `\n` は 2 文字のまま保たれ、改行文字に変わらない。項目のラウンドと日付は、そのファイル自身の `round` と `date` である。`speaker` もすべてダブルクォートで囲み、`quote` と同じようにエスケープする（内側のダブルクォートより先にバックスラッシュ）。`Hiring Manager: Jane` のような値はコロンを含むため、クォートなしでは無効な YAML になる。何も述べられなかった場合はこのフィールドを省略し、`input_source: recall` からは決して書かない。新しい想起ファイルには入れず、想起による再実行では選ばれたファイルの既存のリストを変えずに残す。練習セッションのファイルには優先事項を決して入れない。そこには実在の面接官がいないからである。
 - **`format`、`people_on_call`、`tone`、`candidate_comfort` は任意の front matter キー**で、Step 1 / Step 8 の値を持ち、下流のモードが本文を解析せずに読めるようにする。候補者が答えたキーだけを書き、残りは省略する。候補者が答えていない限り `candidate_comfort` は決して書かない。`candidate_comfort` はダブルクォートで囲む（自由記述の場合があるため）。手動でエスケープする場合は、`quote` と同じく内側のダブルクォートより先にバックスラッシュをエスケープする。練習セッションのファイルにはこれらを入れない。
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - セッションファイルは gitignore されたディレクトリに置かれる（実名や企業名がバージョン管理に入ることはない）。墨消しせずにそのまま書く。
 
 ---
 
+<<<<<<< HEAD
 ## Step 10 — Record the call on the tracker
 
 デブリーフを保存したら、確認された事実を応募に記録する。新しい事実を一つずつ、ユーザーが `modes/_profile.md` または `config/profile.yml` にすでに書いている譲れない条件（dealbreaker）と照らし合わせる。一致したものは一つずつ個別に確認し、その事実とプロファイルの該当文を示す。`debrief-sync.mjs` はセミコロン（`;`）、タブ、改行を含む `--dealbreaker` の値を拒否し、その場合は呼び出し全体が止まる。該当文にこれらの文字が含まれていれば、どの文字かをユーザーに伝え、その文字を含まず意味を保った1行の文を求める。文字を自分で削ったり、文を自分で言い換えたりしない。ユーザーが示した文も3種類すべての文字について確認し、1つも含まなくなるまで改めて求める。そのうえで `Record this dealbreaker on the report and the tracker? [y/N]` と尋ねる。ユーザーが確認した文（またはユーザーが示した1行の文）はすべて残し、断った文はすべて除く。
@@ -300,12 +344,18 @@ node debrief-sync.mjs --app <tracker#> --dealbreaker '<sentence 2>'
 
 ---
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Rules
 
 - **すぐにデブリーフする。** 面接の詳細に関する記憶は急速に劣化する — 数時間のうちに、具体的な質問や反応は忘れられる。このスキルは同じ日に走らせる。
 - **ギャップを和らげない。** 情けで 🟡 にされた 🔴 ギャップは、次のラウンドでまた現れる。
+<<<<<<< HEAD
 - **候補者の口に捏造した主張を入れない。** Correct/complete answer は一般的な領域知識に依拠してよい。しかし、提案する個人的な主張や指標の出所は限られる。候補者が述べたこと、`cv.md`、`article-digest.md`、下記の provenance ルールに従ったストーリーバンクのみである。
 - **ストーリーバンクの数値には provenance が必要。** ストーリーバンクが提供するのは narrative と言い回しであり、その数字は `cv.md` と同等ではない（AGENTS.md、Source-of-Truth Boundary）。ストーリーバンクの数値を修正した回答、ギャップの補強、新しいストーリーに入れる前に、`node story-provenance-check.mjs --summary` を実行し、その数値のバケットに従う：`existing` は使ってよい。`supportedByResume` と `derived-unverified` は決して事実として言い直さない。数字を外すか、誘導的な「これで合っていますか？」ではなく AGENTS.md の 4 つの選択肢（記載どおりと確認する、正しい数字を示す、narrative のみ、「分からない」）で候補者に尋ねる。`user-cannot-confirm` は数値としては決して使わず、narrative としてのみ使う。このモードは `**Provenance:**` マーカーを書き込まない。候補者の回答はこのセッション内でのみ有効である。
+=======
+- **候補者の口に捏造した主張を入れない。** Correct/complete answer は一般的な領域知識に依拠してよい。しかし、提案する個人的な主張や指標の出所は限られる。候補者が述べたこと、`cv.md`、`article-digest.md`、ストーリーバンクのみである。
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **撤回済みの主張はハードゲート。** ある主張が `interview-prep/retracted-claims.md` に載っているとする。実際の面接で候補者が口にしたものであっても、それを使うよう提案してはいけない。こう指摘する：「その主張は撤回リストに入っています — 詰められたとき擁護できません。それに依存しない言い回しはこちらです。」
 - **新たな撤回を記録する。** デブリーフで、実際の面接に使った主張のうち本人も擁護できないと認めるものが明らかになったら、`interview-prep/retracted-claims.md` への追記を提案する。形式：`**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 - **語彙のギャップを明示的に抽出する。** より正確な語があるのに候補者が不正確な語を使ったなら、語彙セクションに追加する（候補者が `interview-prep/interview-prep-guide.md` を維持している場合）。

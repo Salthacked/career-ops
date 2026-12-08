@@ -44,6 +44,9 @@ reusable tool that feeds the scanner.
   `CAREER_OPS_PORTALS` env override for scratch/testing.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### Generating the input list from scan history
 
 You don't have to hand-write `companies.yml`. The scanners already log every
@@ -66,8 +69,11 @@ It writes only the candidate list; `portals.yml` stays touched exclusively by
 board. Useful flags: `--since <days>`, `--min-rows <n>`, `--added-only`,
 `--limit <n>`, `--summary`, `--json`.
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Step 1 — Run the script
 
 Preview (the default — writes nothing, prints the entries it would add):
@@ -92,6 +98,9 @@ node discover-ats.mjs --in companies.yml --summary # human-readable table
 node discover-ats.mjs --in companies.yml --vendors gh,ashby  # restrict probes
 node discover-ats.mjs --in companies.yml --vendors workday   # Workday only
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 node discover-ats.mjs --in companies.yml --small-threshold 10 # what counts as a small board
 ```
 
@@ -102,10 +111,13 @@ resolved, but it is flagged: `smallBoard: true` in the JSON, a
 comment on the entry `--write` appends. It is a prompt to check the board is the
 company's main one, not an error, and exit codes do not change.
 
+<<<<<<< HEAD
 =======
 ```
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 Vendor keywords for `--vendors`: `gh`, `ashby`, `lever`, `workable`,
 `smartrecruiters`, `recruitee`, `bamboohr`, `breezy`, `pinpoint`, `rippling`,
 `join` (all slug-resolvable) and `workday` (fires only for companies carrying a
@@ -156,23 +168,33 @@ careers_url) and the unresolved list with reasons. Call out:
   is on Ashby came back unresolved, its slug is likely mixed-case — re-run with
   an explicit `slug:` in the input file (derived slugs are lowercased).
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **Blacklisted** (`blacklisted`): companies on `data/blacklist.md` — matched
   by name or Workday-hint/`website` host before probing, and by `careers_url`
   host after — are never probed further or written. Report them as skipped; to
   track one anyway, the user removes it from the blacklist first.
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **Genuinely unknown**: for a JS-only portal with no ATS API, paste a specific
   JD into `data/pipeline.md` and run `/career-ops pipeline`.
 
 ## Step 3 — Handoff
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 After writing, tell the user to run `/career-ops scan` to pull matching roles from the newly tracked boards.
 =======
 After writing, tell the user to run `/career-ops scan` (or a regional preset
 like `eu-fintech`) to pull matching roles from the newly tracked boards.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+After writing, tell the user to run `/career-ops scan` to pull matching roles from the newly tracked boards.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Rules
 

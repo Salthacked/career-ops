@@ -32,7 +32,11 @@ import { num } from './lib/api.mjs';
 import * as localBackend from './lib/index.mjs';
 import { readCache, writeCache } from './lib/cache.mjs';
 import { classifyTier } from './lib/tier.mjs';
+<<<<<<< HEAD
 import { cleanForDisplay } from './lib/clean.mjs';
+=======
+import { CONTROL_CHARS, displayClean } from './lib/clean.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Set once main() has chosen a backend. Null while unchosen and after a failed
 // choice, which is what lets the error handler report a source of null instead
@@ -116,11 +120,16 @@ async function writeCacheSafe(name, data, opts) {
   try {
     await writeCache(name, { ...data, schema: CACHE_SCHEMA }, opts);
   } catch (err) {
+<<<<<<< HEAD
     const msg = cleanForDisplay((err && err.message) ? err.message : err);
+=======
+    const msg = displayClean((err && err.message) ? err.message : err);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     process.stderr.write(`h1b-sponsor: cache write failed (${msg}); continuing without cache\n`);
   }
 }
 
+<<<<<<< HEAD
 const CHECK_USAGE = 'Usage: node plugins/h1b-sponsor/check.mjs <company-name> [--json|--summary] [--refresh] [--search] [--cache-dir <path>]\n';
 
 function parseArgs(argv) {
@@ -144,6 +153,24 @@ function parseArgs(argv) {
       const name = a.split('=')[0];
       if (!known.has(name)) args.error = `Error: unrecognized flag: ${name}`;
       else if (a.includes('=')) args.error = `Error: ${name} does not take a value`;
+=======
+function parseArgs(argv) {
+  const args = { name: null, format: 'summary', refresh: false, cacheDir: null, search: false };
+  const rest = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--json') args.format = 'json';
+    else if (a === '--summary') args.format = 'summary';
+    else if (a === '--refresh') args.refresh = true;
+    else if (a === '--search') args.search = true;
+    else if (a === '--cache-dir') {
+      // Consumes the following argument so it is never read as the company name.
+      const next = argv[i + 1];
+      if (typeof next === 'string' && next.trim()) args.cacheDir = next;
+      i++;
+    } else if (a.startsWith('-')) {
+      // unknown flag - ignore silently for forward compatibility
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } else rest.push(a);
   }
   args.name = rest.join(' ').trim();
@@ -152,7 +179,11 @@ function parseArgs(argv) {
 
 
 function formatSummary(result) {
+<<<<<<< HEAD
   const clean = cleanForDisplay;
+=======
+  const clean = displayClean;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!result.found) return `unknown: ${clean(result.displayName) || 'unknown company'}`;
   const t = result.totals || {};
   const range = (t.first_year && t.last_year)
@@ -218,7 +249,11 @@ function emit(format, obj) {
 // may need to pick the exact one. Each listed name is checkable on its own: an
 // exact name resolves straight to that entity.
 function emitSearch(format, query, total, results) {
+<<<<<<< HEAD
   const clean = cleanForDisplay;
+=======
+  const clean = displayClean;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (format === 'json') {
     process.stdout.write(JSON.stringify({ query, total, shown: results.length, results }, null, 2) + '\n');
     return;
@@ -235,6 +270,7 @@ function emitSearch(format, query, total, results) {
 }
 
 async function main() {
+<<<<<<< HEAD
   const { name, format, refresh, cacheDir, search, help, error } = parseArgs(process.argv.slice(2));
   if (error) {
     process.stderr.write(`${error}\n`);
@@ -246,6 +282,11 @@ async function main() {
   }
   if (!name) {
     process.stderr.write(CHECK_USAGE);
+=======
+  const { name, format, refresh, cacheDir, search } = parseArgs(process.argv.slice(2));
+  if (!name) {
+    process.stderr.write('Usage: node plugins/h1b-sponsor/check.mjs <company-name> [--json|--summary] [--refresh] [--search] [--cache-dir <path>]\n');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     process.exit(2);
   }
 
@@ -321,7 +362,11 @@ async function main() {
 main().catch(err => {
   // The message can embed up to 200 chars of API-controlled response body, and
   // the summary contract is one line: collapse all whitespace before printing.
+<<<<<<< HEAD
   const message = cleanForDisplay((err && err.message) ? err.message : err);
+=======
+  const message = displayClean((err && err.message) ? err.message : err);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const argv = process.argv.slice(2);
   const format = argv.includes('--json') ? 'json' : 'summary';
   // Emit the full documented envelope even on error so consumers reading

@@ -82,6 +82,9 @@ try {
     else fail(`rheinmetall.parseVacancies() out-of-range entity wrong: ${JSON.stringify(badRows)}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Slug-fallback branch — when the md:text-xl headline div is absent (a markup
   // shift), the title is rebuilt from the URL slug via decodeURIComponent, which
@@ -107,8 +110,11 @@ try {
       fail(`rheinmetall.parseVacancies() slug-fallback rows wrong: ${JSON.stringify(fbRows)}`);
     }
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`rheinmetall provider tests crashed: ${e.message}`);
 }

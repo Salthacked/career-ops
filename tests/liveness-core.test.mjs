@@ -113,6 +113,9 @@ for (const status of [404, 410]) {
     : fail(`HTTP ${status} classified ${gone.result}/${gone.code}, expected expired/http_gone`);
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nliveness-core — Chinese application controls classify active postings');
 
@@ -316,6 +319,7 @@ hiringRoomHelp.result === 'uncertain' && hiringRoomHelp.code === 'no_apply_contr
   ? pass('the "¿Cómo me postulo?" help link is not an Apply control')
   : fail(`the help link alone classified ${hiringRoomHelp.result}/${hiringRoomHelp.code}, expected uncertain/no_apply_control`);
 
+<<<<<<< HEAD
 console.log('\nliveness-core — the Computrabajo Apply control');
 
 // Computrabajo labels Apply "Postularme". Without a pattern for it every live
@@ -432,6 +436,8 @@ for (const label of ['Мотивационното писмо Как да нап
     : fail(`"${label}" classified ${bulgarianNotApply.result}/${bulgarianNotApply.code}, expected uncertain/no_apply_control`);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 console.log('\nliveness-core — role/position "is closed" and bare "Job Expired" banners classify as expired');
 
 // Reported on agentic-engineering-jobs.com (111 of 111 uncertain postings
@@ -760,6 +766,7 @@ closureVerdict('Salary data is not available at this time. Apply now.', ['Apply 
   ? pass('an availability mention on a live posting stays active')
   : fail('the new pattern over-triggered on a live posting');
 
+<<<<<<< HEAD
 console.log('\nliveness-core — Built In\'s "Sorry, this job was removed" banner beats its APPLY control (#6327)');
 
 // Built In keeps a removed posting's whole JD and its APPLY control, and says
@@ -788,6 +795,8 @@ liveBuiltIn.result === 'active'
   ? pass('a live Built In posting with a sibling "Job removed" badge stays active')
   : fail(`live Built In posting classified ${liveBuiltIn.result}/${liveBuiltIn.code}, expected active`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 console.log('\nliveness-core — CareerViet: Vietnamese Apply label, and the deadline that closes a posting (#4832)');
 
 // A CareerViet page as the browser reads it: the info block carries the
@@ -933,6 +942,7 @@ isUnreadableVerdict({ result: 'expired', code: 'hard_expired' }) === false
   && isUnreadableVerdict(undefined) === false
   ? pass('closed, active, other uncertain and missing verdicts are not unreadable')
   : fail('isUnreadableVerdict over-matched a non-insufficient_content verdict');
+<<<<<<< HEAD
 
 // ── isClosureEvidence: only closure EVIDENCE closes a tracker row ────────────
 //
@@ -1084,3 +1094,5 @@ itjobsLive.result !== 'expired'
   : fail(`ITJobs.pt live ad classified ${itjobsLive.result}/${itjobsLive.code}, expected not expired`);
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

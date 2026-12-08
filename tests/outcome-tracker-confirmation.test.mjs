@@ -3,10 +3,15 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+<<<<<<< HEAD
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { ROOT, pass, fail } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+import { spawnSync } from 'node:child_process';
+import { ROOT, pass, fail } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const root = mkdtempSync(join(tmpdir(), 'career-ops-outcome-commit-'));
 mkdirSync(join(root, 'data'), { recursive: true });
 const tracker = join(root, 'data', 'applications.md');
@@ -14,7 +19,11 @@ const initial = '| # | Date | Company | Role | Score | Status | PDF | Report | N
 writeFileSync(tracker, initial);
 writeFileSync(join(root, 'cv.md'), '# Fictional master CV\n');
 const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, CAREER_OPS_TRACKER_LOCK_TIMEOUT_MS: '100', CAREER_OPS_TRACKER_LOCK_RETRY_MS: '10' };
+<<<<<<< HEAD
 const run = (nodeArgs = [], flags = []) => spawnSync(process.execPath, [...nodeArgs, join(ROOT, 'outcome.mjs'), '1', 'hired', '--json', ...flags], { env, encoding: 'utf8' });
+=======
+const run = args => spawnSync(process.execPath, [join(ROOT, 'outcome.mjs'), '1', 'hired', '--json', ...args], { env, encoding: 'utf8' });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function check(label, fn) { try { fn(); pass(label); } catch (e) { fail(`${label}: ${e.message}`); process.exitCode = 1; } }
 
 const { acquireTrackerLock, canonicalizeTrackerPath, trackerLockDirFor } = await import('../tracker-utils.mjs');
@@ -29,19 +38,28 @@ try {
   let result;
   try { result = run([]); } finally { lock.release(); }
   check('failed real tracker lock leaves the prior outcome journal unchanged', () => {
+<<<<<<< HEAD
     assert.equal(result.status, 1, describeSpawn(result));
+=======
+    assert.equal(result.status, 1, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.equal(readFileSync(tracker, 'utf8'), initial);
     assert.equal(readFileSync(journal, 'utf8'), previous);
   });
   const success = run([]);
   check('confirmed tracker transition appends one committed outcome', () => {
+<<<<<<< HEAD
     assert.equal(success.status, 0, describeSpawn(success));
+=======
+    assert.equal(success.status, 0, success.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(readFileSync(tracker, 'utf8'), /Hired/);
     assert.ok(readFileSync(journal, 'utf8').startsWith(previous));
     assert.equal((readFileSync(journal, 'utf8').match(/\*\*Outcome Type\*\*: hired/g) || []).length, 1);
   });
   const retry = run([]);
   check('retry does not duplicate the same outcome entry', () => {
+<<<<<<< HEAD
     assert.equal(retry.status, 0, describeSpawn(retry));
     assert.equal((readFileSync(journal, 'utf8').match(/\*\*Outcome Type\*\*: hired/g) || []).length, 1);
   });
@@ -85,4 +103,9 @@ syncBuiltinESMExports();
     assert.match(lines.find(line => line.includes('| Engineer |')), /\| Hired \|/);
     assert.ok(lines.includes(other));
   });
+=======
+    assert.equal(retry.status, 0, retry.stderr);
+    assert.equal((readFileSync(journal, 'utf8').match(/\*\*Outcome Type\*\*: hired/g) || []).length, 1);
+  });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } finally { rmSync(root, { recursive: true, force: true, maxRetries: 10 }); }

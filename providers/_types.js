@@ -47,6 +47,7 @@
  *                               `descriptionPlain`; most providers omit it.
  *                               Consumed by scan.mjs's content_filter; an
  *                               empty/absent value always passes the filter.
+<<<<<<< HEAD
  * @property {string} [eligibilityText] The source's own statement of where the
  *                               job can be done or who may apply, when the
  *                               source gives it outside the job description:
@@ -106,11 +107,14 @@
  *                               field: Ashby posting API `team`, Lever
  *                               `categories.team`. Normalized and omitted as
  *                               `department` is.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @property {number} [postedAt] Epoch ms when the posting was published.
  *                               Omitted when the source doesn't expose a
  *                               usable date. scan.mjs ignores it; consumers
  *                               like scan-ats-full.mjs use it for recency
  *                               filtering.
+<<<<<<< HEAD
  * @property {number} [minAgeDays] A lower bound on the posting's age in days,
  *                               set only when postedAt is absent but the
  *                               source states one (Workday "Posted 30+ Days
@@ -137,6 +141,19 @@
  *                               that period: never annualized, no one-sided fill
  *                               (an absent bound stays absent), and omitted when
  *                               `period` is absent or neither bound is given.
+=======
+ * @property {{min?: number, max?: number, currency?: string}} [salary]
+ *                               Annualized compensation, attached ONLY when the
+ *                               source exposes real figures — never inferred
+ *                               (`ashby.mjs` is the reference shape; most
+ *                               providers omit it). At least one of `min` / `max`
+ *                               is present; most providers normalize both bounds
+ *                               (filling a one-sided range from the other), but
+ *                               some — e.g. `agentic-jobs.mjs` — leave the absent
+ *                               bound off rather than coerce it. scan.mjs's
+ *                               salary_filter reads `min ?? max` and tolerates
+ *                               either bound alone.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *                               `currency` is the source's currency string,
  *                               upper-cased by most providers (`''` or absent
  *                               when the source gives none); it is not validated
@@ -152,6 +169,7 @@
  *                               Unique within that ATS, not across employers —
  *                               pair it with the source if you key on it. Not
  *                               read by the scanner, whose per-posting identity
+<<<<<<< HEAD
  *                               is the URL plus, where a provider sets it,
  *                               `listingIdentity` below. Left unset when the
  *                               source exposes no posting id — never filled
@@ -188,6 +206,11 @@
  *                               and writes it to scan-history.tsv's
  *                               `listing_key` column. The URL stays the
  *                               primary dedup key.
+=======
+ *                               is the URL. Left unset when the source exposes no
+ *                               posting id — never filled with a requisition id,
+ *                               which is shared by sibling postings.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @property {string} [requisitionId] The EMPLOYER's requisition id — the
  *                               schema.org/JobPosting `identifier` concept — from
  *                               wherever the ATS exposes it: a dedicated payload
@@ -211,8 +234,12 @@
  *                               Correct use: an ADVISORY grouping signal ("possible
  *                               repost / sibling req"), always paired with employer
  *                               and, where it matters, location. Per-posting
+<<<<<<< HEAD
  *                               identity is the URL (and `listingIdentity`,
  *                               where set). scan.mjs's company+role dedup
+=======
+ *                               identity is the URL. scan.mjs's company+role dedup
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *                               reads it only in the safe direction: two
  *                               same-titled postings with DIFFERENT ids are two
  *                               requisitions. Written to scan-history.tsv. The
@@ -338,6 +365,7 @@
  *                              versions selectively also returns the ranked ones, after
  *                              each posting's default version; scan.mjs then keeps the
  *                              best-ranked version where it keeps one per posting.
+<<<<<<< HEAD
  * @property {(title: string) => boolean} [titleWanted] Present only in scan.mjs runs whose
  *                              entry filters on title: this scan's own title decision
  *                              (title_filter, overrides included). A provider that pays an
@@ -354,6 +382,8 @@
  *                              in scan.mjs and scan-ats-full.mjs runs, absent elsewhere
  *                              (verify-portals, tests), so a provider must work without it.
  *                              Values are stored as JSON.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 
 /**
@@ -363,6 +393,7 @@
  * @typedef {object} Provider
  * @property {string} id                                                       Unique across all loaded providers.
  * @property {((entry: PortalEntry) => (DetectHit | null))} [detect]           Optional auto-detection.
+<<<<<<< HEAD
  * @property {(entry: PortalEntry) => (string | undefined)} [fetchHost]        Optional.
  *   Hostname that fetch() requests, when that host is not detect().url.
  *   scan.mjs uses the string as the per-host concurrency key. Omit it when
@@ -373,6 +404,9 @@
  * @property {(entry: PortalEntry, ctx: Context) => Promise<Job[] & {queryScope?: {config: string, queries: string[]}}>} fetch
  *   Required. Attach queryScope when the returned jobs cover keyword queries
  *   only, even when every query was read to completion.
+=======
+ * @property {(entry: PortalEntry, ctx: Context) => Promise<Job[]>} fetch      Required.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @property {((job: Job) => (string | null))} [dedupKey]                     Optional. A
  *   provider-scoped identifier for a job, precise where URL normalization
  *   isn't — e.g. a Workday requisition ID, so the same posting served under

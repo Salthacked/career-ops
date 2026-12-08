@@ -128,7 +128,11 @@ export default {
     const probeLimit = Number(ctx?.maxPages);
     const entryMaxPages = Number.isSafeInteger(entryLimit) && entryLimit > 0 ? entryLimit : DEFAULT_MAX_PAGES;
     // Honor the ctx.maxPages pagination hint (verify-portals' health probe passes 1).
+<<<<<<< HEAD
     const probeMaxPages = Number.isSafeInteger(probeLimit) && probeLimit > 0 ? probeLimit : Infinity;
+=======
+    const probeMaxPages = Number(ctx?.maxPages) > 0 ? Number(ctx.maxPages) : Infinity;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const maxPages = Math.min(entryMaxPages, probeMaxPages);
 
     /** @type {Map<string, import('./_types.js').Job>} */
@@ -167,6 +171,7 @@ export default {
           if (!seen.has(job.url)) seen.set(job.url, job);
         }
 
+<<<<<<< HEAD
         // Past the end: the reported total says so, or, when the source sent
         // no total, a short page (meituan reads a missing total the same way).
         // A missing total used to end the walk after page 1, unmarked.
@@ -178,6 +183,13 @@ export default {
         if (page === maxPages && rawCount >= PAGE_SIZE && probeMaxPages > entryMaxPages) {
           console.error(`  ⚠ tencent: keyword "${keyword}" truncated at ${page * PAGE_SIZE}${total > 0 ? ` of ${total}` : ''} postings — raise max_pages on this entry for complete coverage`);
           partialReason ??= 'page-cap';
+=======
+        if (page * PAGE_SIZE >= total) break;
+        // The page cap, not the board, ended this keyword. Stay quiet when the
+        // cap is the health probe's, not max_pages.
+        if (page === maxPages && probeMaxPages > entryMaxPages) {
+          console.error(`  ⚠ tencent: keyword "${keyword}" truncated at ${page * PAGE_SIZE} of ${total} postings — raise max_pages on this entry for complete coverage`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         }
       }
     }

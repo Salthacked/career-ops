@@ -1,9 +1,11 @@
-import { decodeEntities } from './_html-entities.mjs';
 // @ts-check
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { fetchTextWithRetry, resolveDefaultTimeoutMs, sleep } from './_http.mjs';
 import { isWorkModelOnly } from './greenhouse.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** @typedef {import('./_types.js').Provider} Provider */
 
 // Teamtailor provider — per-tenant public RSS feed.

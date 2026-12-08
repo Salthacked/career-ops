@@ -41,6 +41,9 @@
 //   display_job_id.
 //
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // PCSX (tenants migrated to Eightfold's newer career-site API):
 //   https://<tenant>.eightfold.ai/api/pcsx/search?domain=<domain>&start=<n>
 //   A migrated tenant answers the v2 endpoint above with
@@ -50,8 +53,11 @@
 //   positions naming fields differently (postedTs, atsJobId, positionUrl);
 //   normalizePcsxPage maps them onto the v2 names above.
 //
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // PAGE SIZE IS SERVER-CAPPED AT 10. Requesting num=25/50/100/200 all return
 // exactly 10 rows (measured against a 616-posting tenant). So a large board
 // costs count/10 requests; the page cap below is what keeps that bounded, and
@@ -94,11 +100,13 @@ const EIGHTFOLD_HOST_RE = /^[a-z0-9-]+\.eightfold\.ai$/i;
 const BRANDED_HOST_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 =======
 // Known limitation: several tenants front the API with a WAF that 403s
-// datacenter/cloud egress IPs. That is an environment/IP issue, not a provider
+// datacenter/cloud egress IPs. When the PCSX probe is refused or absent too,
+// that 403 is what the provider reports. That is an environment/IP issue, not a provider
 // bug — the same request succeeds from a residential IP. A browser-like
 // User-Agent is sent to reduce (not eliminate) the friction.
 
-import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry } from './_http.mjs';
+import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry, sleep } from './_http.mjs';
+import { coerceId } from './_ids.mjs';
 
 const EIGHTFOLD_HOST_RE = /^[a-z0-9-]+\.eightfold\.ai$/i;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -113,6 +121,7 @@ const DEFAULT_MAX_PAGES = 200;
 const MAX_PAGES_CAP = 1000;
 // Same-host pacing between pages inside one tenant's own pagination loop.
 // Eightfold's edge rate-limits bursts, and a 616-job board is 62 requests.
+<<<<<<< HEAD
 <<<<<<< HEAD
 const INTER_PAGE_DELAY_MS = 250;
 
@@ -222,6 +231,17 @@ const INTER_PAGE_DELAY_MS = 150;
 
 const RETRY_POLICY = { retries: 3, baseDelayMs: 500, maxDelayMs: 8_000 };
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const INTER_PAGE_DELAY_MS = 250;
+
+const RETRY_POLICY = { retries: 3, baseDelayMs: 500, maxDelayMs: 8_000 };
+// PCSX tenants are the large ones (Microsoft: 2,395 postings), and Microsoft's
+// edge 429s a sustained walk at the v2 spacing above. Tuned against that edge:
+// 400ms between pages and a 2s-to-32s backoff walk the board where 250ms with a
+// 0.5s-to-8s backoff stalls partway.
+const PCSX_INTER_PAGE_DELAY_MS = 400;
+const PCSX_RETRY_POLICY = { retries: 5, baseDelayMs: 2_000, maxDelayMs: 32_000 };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * SSRF guard — every request URL passes through here before it is fetched.
@@ -256,6 +276,7 @@ function assertEightfoldUrl(url) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 /** @param {number} ms @param {any} ctx */
 function sleep(ms, ctx) {
@@ -264,6 +285,8 @@ function sleep(ms, ctx) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Eightfold reports timestamps as epoch SECONDS (`t_create`, `t_update`), not
  * the ISO strings every other provider gets. Converted here; anything
@@ -353,12 +376,16 @@ export function buildApiUrl(tenant, start = 0, num = PAGE_SIZE) {
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Build the PCSX jobs URL for one page, on the SAME pinned tenant host.
  *
  * Eightfold is migrating tenants from `/api/apply/v2/jobs` to `/api/pcsx/search`.
  * A tenant serves exactly one of the two and says so in a 403 body:
  *   v2 on a migrated tenant   -> {"message": "Not authorized for PCSX"}
  *   pcsx on a classic tenant  -> {"message": "PCSX is not enabled for this user."}
+<<<<<<< HEAD
  * Both paths are explicitly allowed by `*.eightfold.ai` tenant robots.txt
  * (`Allow: /api/apply`, `Allow: /api/pcsx`), and both live on the same host
  * this module already pins (the tenant host or the entry's eightfold_host), so
@@ -374,6 +401,19 @@ export function buildPcsxUrl(tenant, start = 0, search = {}) {
   const params = new URLSearchParams();
   if (tenant.domain) params.set('domain', tenant.domain);
   setSearch(params, search);
+=======
+ * Both paths are explicitly allowed by tenant robots.txt (`Allow: /api/apply`,
+ * `Allow: /api/pcsx`), and both live on the same `*.eightfold.ai` host this
+ * module already pins, so no new trust surface is introduced.
+ *
+ * @param {{host: string, domain?: (string|null)}} tenant
+ * @param {number} [start] - Row offset (0-based).
+ * @returns {string}
+ */
+export function buildPcsxUrl(tenant, start = 0) {
+  const params = new URLSearchParams();
+  if (tenant.domain) params.set('domain', tenant.domain);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   params.set('start', String(start));
   return `https://${tenant.host}/api/pcsx/search?${params.toString()}`;
 }
@@ -407,8 +447,11 @@ export function normalizePcsxPage(json) {
 }
 
 /**
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Fallback posting URL for a position with no `canonicalPositionUrl`.
  *
  * @param {{host: string, domain?: (string|null)}} tenant
@@ -444,11 +487,16 @@ function assembleLocation(p) {
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
  * Pure normalizer for one `/api/apply/v2/jobs` response, or a PCSX page after
  * normalizePcsxPage has mapped it onto the same shape. Exported for unit
 =======
  * Pure normalizer for one `/api/apply/v2/jobs` response. Exported for unit
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * Pure normalizer for one `/api/apply/v2/jobs` response, or a PCSX page after
+ * normalizePcsxPage has mapped it onto the same shape. Exported for unit
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * tests. Returns [] for null / {} / non-array / {positions: null}.
  *
  * Drop rules (a dropped row is silently omitted, never emitted half-formed):
@@ -498,13 +546,19 @@ export function parseEightfoldResponse(json, tenant, companyName) {
     }
     if (!url) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // Same coercion and fallback as externalId below: a template literal
       // turned an object id into "pid=[object Object]", one URL shared by every
       // such posting, which URL dedup then collapsed into a single row.
       const pid = coerceId(p.id) ?? coerceId(p.position_id);
+<<<<<<< HEAD
 =======
       const pid = p.id != null && `${p.id}`.trim() ? `${p.id}`.trim() : '';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (pid) url = buildJobUrl(tenant, pid);
     }
     if (!url) continue;
@@ -524,6 +578,9 @@ export function parseEightfoldResponse(json, tenant, companyName) {
     if (postedAt !== undefined) job.postedAt = postedAt;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // ATS-native identifier capture. Eightfold's own position id, plus
     // the customer's upstream-ATS id when the tenant exposes one. Type-guarded
     // like every other provider here — an unguarded String() coerced a tenant
@@ -541,8 +598,11 @@ export function parseEightfoldResponse(json, tenant, companyName) {
     const req = coerceId(p.ats_job_id);
     if (req) job.requisitionId = req;
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     out.push(job);
   }
   return out;
@@ -960,28 +1020,98 @@ export default {
     if (!tenant) throw new Error(`eightfold: cannot derive API URL for ${entry.name}`);
 
     const maxPages = resolveMaxPages(entry, ctx);
+    // A probe's ctx.maxPages below the entry's own cap is the probe's budget,
+    // not a max_pages cut: such a stop is neither warned about nor tagged.
+    const probeLimited = maxPages < resolveMaxPages(entry);
     const all = [];
     /** @type {number|null} */
     let total = null;
+    // Which API this tenant serves, decided once per fetch and reused for every
+    // page: 'v2' unless its FIRST page answers 403, then 'pcsx' if the PCSX
+    // endpoint answers with a well-formed page. A 403 after v2 has served pages
+    // is not a migration signal, and switching mid-walk would splice two
+    // endpoints' orderings together (duplicated or skipped postings).
+    let api = 'v2';
+    let rateLimited = false;
 
     for (let page = 0; page < maxPages; page++) {
       const start = page * PAGE_SIZE;
-      const apiUrl = buildApiUrl(tenant, start, PAGE_SIZE);
-      assertEightfoldUrl(apiUrl); // SSRF guard before every fetch
-      if (page > 0) await sleep(INTER_PAGE_DELAY_MS, ctx);
+      if (page > 0) await sleep(api === 'pcsx' ? PCSX_INTER_PAGE_DELAY_MS : INTER_PAGE_DELAY_MS, ctx);
 
-      const json = /** @type {any} */ (await fetchJsonWithRetry(
-        /** @type {any} */ (ctx),
-        apiUrl,
-        {
-          // redirect:'error' prevents SSRF via a server-side redirect; with
-          // assertEightfoldUrl above it guarantees the final hostname stays
-          // inside *.eightfold.ai.
-          redirect: 'error',
-          headers: { 'User-Agent': BROWSER_LIKE_USER_AGENT, Accept: 'application/json' },
-        },
-        RETRY_POLICY,
-      ));
+      /** One request on whichever API this tenant is on. */
+      const request = async (/** @type {string} */ which) => {
+        const url = which === 'pcsx' ? buildPcsxUrl(tenant, start) : buildApiUrl(tenant, start, PAGE_SIZE);
+        assertEightfoldUrl(url); // SSRF guard before every fetch
+        return /** @type {any} */ (await fetchJsonWithRetry(
+          /** @type {any} */ (ctx),
+          url,
+          {
+            // redirect:'error' prevents SSRF via a server-side redirect; with
+            // assertEightfoldUrl above it guarantees the final hostname stays
+            // inside *.eightfold.ai.
+            redirect: 'error',
+            headers: { 'User-Agent': BROWSER_LIKE_USER_AGENT, Accept: 'application/json' },
+          },
+          which === 'pcsx' ? PCSX_RETRY_POLICY : RETRY_POLICY,
+        ));
+      };
+
+      let json;
+      try {
+        json = await request(api);
+      } catch (err) {
+        const status = /** @type {any} */ (err)?.status;
+        // A 403 on the classic endpoint is how a migrated tenant announces
+        // itself. It is deterministic, never retried (RFC 9110 §15.5.4, and
+        // _http.mjs's isRetryableError agrees), so it is a safe point to switch
+        // APIS ONCE rather than to give up: before this, every PCSX tenant read
+        // as the WAF case (module header) and the board silently returned zero postings.
+        if (api === 'v2' && page === 0 && status === 403) {
+          let pcsxJson = null;
+          try {
+            pcsxJson = await request('pcsx');
+          } catch (probeErr) {
+            // PCSX refusing too (403), or simply not existing on this host
+            // (404/410), makes the original 403 the real story: a WAF or
+            // datacenter-IP block. Surfacing the probe's 404 instead read as
+            // "board gone" to dead-boards.mjs, which skips a board after three
+            // misses. Any other probe failure (a 429, a 5xx, a network error) is
+            // its own problem, and reporting the v2 403 in its place would read
+            // as a deterministic block when the tenant is only busy or down.
+            if ([403, 404, 410].includes(/** @type {any} */ (probeErr)?.status)) throw err;
+            throw probeErr;
+          }
+          const page0 = normalizePcsxPage(pcsxJson);
+          if (!page0) {
+            // A 200 that is not a PCSX page means the endpoint moved again.
+            // Fail loudly with the 403 attached rather than returning nothing.
+            throw new Error(
+              `eightfold: ${entry.name} answered 403 on /api/apply/v2/jobs and an unrecognized body on /api/pcsx/search — neither API is readable`,
+              { cause: err },
+            );
+          }
+          api = 'pcsx';
+          json = { positions: page0.positions, ...(page0.count === undefined ? {} : { count: page0.count }) };
+        } else if (status === 429 && all.length > 0) {
+          // Large PCSX tenants rate-limit a sustained walk (measured: Microsoft
+          // 429s after ~20 pages at 1 req/s even with backoff). Keep the pages
+          // already collected and say the board is partial — never silently.
+          rateLimited = true;
+          break;
+        } else {
+          throw err;
+        }
+      }
+
+      // `in` throws on null or a primitive, so shape-check first: a PCSX page
+      // that decodes to `null` must reach the descriptive error below.
+      if (api === 'pcsx' && !(json && typeof json === 'object' && 'positions' in json)) {
+        const normalized = normalizePcsxPage(json);
+        if (!normalized) {
+          throw new Error(`eightfold: ${entry.name} returned an unrecognized /api/pcsx/search body at start=${start}`);
+        }
+        json = { positions: normalized.positions, ...(normalized.count === undefined ? {} : { count: normalized.count }) };
+      }
 
       all.push(...parseEightfoldResponse(json, tenant, entry.name));
 
@@ -999,8 +1129,18 @@ export default {
       if (total !== null && start + PAGE_SIZE >= total) break;
     }
 
-    if (total !== null && all.length < total && maxPages * PAGE_SIZE < total) {
+    if (rateLimited) {
+      console.error(`⚠️  eightfold: ${entry.name} stopped early on HTTP 429 (${all.length}${total === null ? '' : ` of ${total}`} jobs) — the board is partial, not empty`);
+      // Tagged on the array, as workday.mjs (workdayTruncated) and
+      // adp-workforcenow.mjs (adpTruncated) do, so a caller can tell this
+      // board from a complete one without reading stderr.
+      /** @type {any} */ (all).eightfoldTruncated = true;
+    } else if (!probeLimited && total !== null && all.length < total && maxPages * PAGE_SIZE < total) {
       console.error(`⚠️  eightfold: ${entry.name} truncated at max_pages=${maxPages} (${all.length} of ${total} jobs) — raise max_pages on this entry for more`);
+      // Same tag as the 429 branch above: the page cap cuts a board short just
+      // as a rate limit does (2,000 of 2,083 on a real tenant), and a caller
+      // that cannot see the stderr line must still be able to tell.
+      /** @type {any} */ (all).eightfoldTruncated = true;
     }
 
     return all;

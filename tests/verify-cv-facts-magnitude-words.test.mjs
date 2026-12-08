@@ -112,7 +112,11 @@ function run({ source, generated }, args = []) {
 
 test('the CLI blocks a count inflated by a spelled-out magnitude', () => {
   const r = run({ source: 'Served 50 users.', generated: 'Served 50 million users.' });
+<<<<<<< HEAD
   assert.equal(r.status, 1, describeSpawn(r, `an inflated count passed the gate:\n${r.all.slice(0, 400)}`));
+=======
+  assert.equal(r.status, 1, `an inflated count passed the gate:\n${r.all.slice(0, 400)}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(r.all, /absent from sources/i);
   assert.match(r.all, /50m users/);
 });
@@ -130,7 +134,11 @@ test('the CLI still passes a count the source states plainly', () => {
 
 test('the CLI reports the magnitude claim in --json', () => {
   const r = run({ source: 'Served 50 users.', generated: 'Served 50 million users.' }, ['--json']);
+<<<<<<< HEAD
   assert.equal(r.status, 1, describeSpawn(r));
+=======
+  assert.equal(r.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const parsed = JSON.parse(r.stdout);
   assert.equal(parsed.verdict, 'block');
   assert.deepEqual(parsed.invented, ['50m users']);

@@ -18,10 +18,17 @@
  * preserved file's uncommitted edit; sections 12 and 13, a cleanup that fails.
  */
 
+<<<<<<< HEAD
 import { readFileSync, writeFileSync, mkdirSync, existsSync, symlinkSync, lstatSync, chmodSync, readlinkSync, renameSync as fsRename } from 'fs';
 import { join } from 'path';
 import { pass, fail, makeUpdaterRepo, captureConsoleErrors, rmSync, ROOT, hermeticGitRunner } from './helpers.mjs';
 import { gitIn, restoreAfterFailedUpdate, restoreBootstrapBackups, backupSystemFiles, checkoutErrorIsBenign, capturePreUpdateIndex, restoreWrittenDirtyState, locallyModifiedSystemFiles, parsePorcelainStatus, gitStatusEntries, refreshPreUpdateSnapshot, preservedCheckoutCollision, preservedSpecCollision } from '../update-system.mjs';
+=======
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
+import { join } from 'path';
+import { pass, fail, makeUpdaterRepo, captureConsoleErrors, rmSync, ROOT } from './helpers.mjs';
+import { restoreAfterFailedUpdate, restoreBootstrapBackups, backupSystemFiles } from '../update-system.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function write(dir, rel, text) {
   mkdirSync(join(dir, rel, '..'), { recursive: true });
@@ -119,7 +126,11 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
     const { result, errors } = await captureConsoleErrors(() =>
       restoreAfterFailedUpdate(['sys/a.md'], new Set(), { what: 'system path(s)', git: failing, root: ctx.root }));
     const text = errors.join('\n');
+<<<<<<< HEAD
     if (result === false && /Could not restore the system path\(s\) \(could not restore from HEAD: sys\/a\.md \(unable to unlink old/.test(text) && /node update-system\.mjs rollback/.test(text)) {
+=======
+    if (result === false && /Could not restore the system path\(s\) \(unable to unlink old/.test(text) && /node update-system\.mjs rollback/.test(text)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       pass('a failed restore returns false and names `rollback`');
     } else {
       fail(`result ${result}, messages ${JSON.stringify(errors)}`);
@@ -129,6 +140,7 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
   }
 }
 
+<<<<<<< HEAD
 
 // ── 3b. a path whose HEAD checkout is blocked still loses the update's additions, and later paths restore ──
 {
@@ -160,6 +172,8 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
   }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── 4. nothing checked out, nothing done ──
 {
   const { errors, result } = await captureConsoleErrors(() =>
@@ -186,6 +200,7 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
     else fail('the self-reexec catch does not restore the files it checked out before rethrowing');
 
     // The child: the non-benign branch of the step-3 checkout loop.
+<<<<<<< HEAD
     // Both restores pass restoreExclusions: the preserved files, which the
     // checkout excluded, plus every pre-update-dirty path, so an edit whose
     // content already matched the target is never reset to HEAD. The first
@@ -194,6 +209,13 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
     // After them it may put saved overlay copies back (#4326).
     const child = /if \(!checkoutErrorIsBenign\(err, \{ absentUpstream, preservedState \}\)\) \{[\s\S]*?const written = mergePathLists\(updated, batchAttempted\)\.filter\(\(p\) => p !== path\);\n\s*restoreAfterFailedUpdate\(written, initialStatusPaths,[^\n]*exclude: restoreExclusions \}\);\n\s*restoreAfterFailedUpdate\(\[path\], initialStatusPaths,[^\n]*exclude: restoreExclusions \}\);\n\s*[\s\S]*?restoreWrittenDirtyState\(mergePathLists\(written, \[path\]\), \{ initialStatusPaths, initialIndexState, backupByFile, preservedSet \}\);\n\s*(?:restoreOverlayCopies\(overlaySaved\);\n\s*)?throw err;\s*\n\s*\}/;
     if (child.test(body)) pass('a non-benign checkout error restores the paths already updated, preserved files excluded and pre-update dirty state restored, then rethrows');
+=======
+    // Both restores pass the preserved files, which the checkout excluded. The
+    // first list is everything already written: the loop's `updated`, plus any
+    // path a failed batched checkout had started before the loop took over.
+    const child = /if \(!checkoutErrorIsBenign\(err, \{ absentUpstream, preservedState \}\)\) \{[\s\S]*?const written = mergePathLists\(updated, batchAttempted\)\.filter\(\(p\) => p !== path\);\n\s*restoreAfterFailedUpdate\(written, initialStatusPaths,[^\n]*exclude: preservedPaths \}\);\n\s*restoreAfterFailedUpdate\(\[path\], initialStatusPaths,[^\n]*exclude: preservedPaths \}\);\n\s*throw err;\s*\n\s*\}/;
+    if (child.test(body)) pass('a non-benign checkout error restores the paths already updated, preserved files excluded, then rethrows');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     else fail('the step-3 checkout loop rethrows without restoring what it had updated, or restores without excluding the preserved files');
 
     // The parent again: each successful bootstrap backup is recorded where it is
@@ -208,6 +230,7 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
   }
 }
 
+<<<<<<< HEAD
 // ── 5b. the per-path fallback refuses a file/directory collision before the
 //    exact-preserve skip, inside the try whose catch restores and rethrows
 //    (#7250 review): earlier paths the loop already wrote — or a partial write
@@ -243,6 +266,8 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
   }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── 6. an updater file this install had edited comes back as edited ──
 //    The self-bootstrap backs the edit up to .bak, checks the target's version
 //    out over it, and the child then fails. Restoring from HEAD alone gives back
@@ -427,6 +452,7 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
     rmSync(dir, { recursive: true, force: true });
   }
 }
+<<<<<<< HEAD
 
 // ── 8. a pre-update edit that already matched the target survives the restore ──
 //    The preserve scan never flags such a file (it does not differ from
@@ -1491,3 +1517,5 @@ if (process.platform !== 'win32') {
   if (ok) pass('both validation handlers call restoreWrittenDirtyState() after, not inside, the revertPaths() try');
   else fail('a validation handler still lets a revertPaths() throw skip restoreWrittenDirtyState()');
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

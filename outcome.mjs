@@ -5,10 +5,14 @@
  *
  * Usage:
 <<<<<<< HEAD
+<<<<<<< HEAD
  *   node outcome.mjs <tracker#|company> <outcome_type> [--stage "..."] [--feedback "..."] [--note "..."] [--role "..."] [--cv "..."] [--cover "..."] [--dry-run] [--json]
 =======
  *   node outcome.mjs <report#|company> <outcome_type> [--stage "..."] [--feedback "..."] [--note "..."] [--role "..."] [--cv "..."] [--cover "..."] [--dry-run] [--json]
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ *   node outcome.mjs <tracker#|company> <outcome_type> [--stage "..."] [--feedback "..."] [--note "..."] [--role "..."] [--cv "..."] [--cover "..."] [--dry-run] [--json]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Outcomes:
  *   interview_progress | offer_received | hired | offer_declined | rejected | no_response | interview_only
@@ -22,6 +26,7 @@
  * Synchronizes tracker status using set-status.mjs under shared tracker lock.
  */
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { constants, statSync, openSync, fstatSync, closeSync, readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, linkSync, copyFileSync, rmSync } from 'fs';
 import { join, dirname, resolve, extname } from 'path';
@@ -63,20 +68,50 @@ const SET_STATUS_SCRIPT = join(CODE_ROOT, 'set-status.mjs');
 const ARCHIVE_POSTING_SCRIPT = join(CODE_ROOT, 'archive-posting.mjs');
 =======
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'fs';
+=======
+import { constants, statSync, openSync, fstatSync, closeSync, readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, linkSync, copyFileSync, rmSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join, dirname, resolve, extname } from 'path';
 import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
+import { createHash } from 'crypto';
 import { parseTrackerRow, resolveColumns, extractTrackerReportNumbers } from './tracker-parse.mjs';
+// The vocabulary this CLI accepts is also READ by calibrate.mjs, which cannot
+// import this file (top-level CLI, exits on load). Shared so the two cannot
+// drift — they already had (#3315 shipped a 7-entry copy of these 14).
+import { OUTCOME_MAP } from './lib/outcome-types.mjs';
 import { roleFuzzyMatch } from './role-matcher.mjs';
-import { resolveTrackerPath, normalizeCompany } from './tracker-utils.mjs';
+import {
+  normalizeCompany,
+  pathIsInsideCanonical,
+  resolvePdfIndexPath,
+  resolveTrackerPath,
+  resolveWorkspaceRoot,
+} from './tracker-utils.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { resolveOutcomeDir } from './lib/outcome-dir.mjs';
+import { acquireDirLock, releaseOrWarn } from './lib/dir-lock.mjs';
 import { parsePdfIndex } from './find.mjs';
 import { findCaptureForReport } from './jd-capture.mjs';
 
-const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+// Two roots. CODE_ROOT locates the sibling scripts this file shells out to and
+// is the cwd it runs them from; DATA_ROOT is where the user's tracker and
+// outcome journals live. One constant named CAREER_OPS did both, so
+// resolveTrackerPath() looked inside the checkout and `outcome.mjs 1 rejected`
+// answered "Tracker not found at <CHECKOUT>/applications.md" — a path the user
+// never configured.
+const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
+const DATA_ROOT = getCareerOpsRoot();
 const NODE = process.execPath;
+<<<<<<< HEAD
 const SET_STATUS_SCRIPT = join(CAREER_OPS, 'set-status.mjs');
 const ARCHIVE_POSTING_SCRIPT = join(CAREER_OPS, 'archive-posting.mjs');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const SET_STATUS_SCRIPT = join(CODE_ROOT, 'set-status.mjs');
+const ARCHIVE_POSTING_SCRIPT = join(CODE_ROOT, 'archive-posting.mjs');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const EXIT_OK = 0;
 const EXIT_USAGE = 1;
@@ -93,6 +128,9 @@ function slugify(text) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // LOCAL calendar day, not the UTC one (#3070). This stamps the outcome journal
 // under data/outcomes/ — the `## Entry:` header and `**Date**:` — which
 // calibrate.mjs and funnel-velocity.mjs then read.
@@ -102,6 +140,7 @@ function slugify(text) {
 // This is the same kind of date, in an append-only file, and it was the UTC
 // one: an outcome recorded on a Sunday evening anywhere in the Americas was
 // journaled as Monday, moving it into the next week and the next funnel bucket.
+<<<<<<< HEAD
 function today() {
   return localToday();
 }
@@ -111,36 +150,27 @@ const USAGE = `Usage: node outcome.mjs <tracker#|company> <outcome_type> [option
 
   <tracker#|company> Tracker selector (# or company name)
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function today() {
-  return new Date().toISOString().split('T')[0];
+  return localToday();
 }
 
-const OUTCOME_MAP = {
-  interview_progress: { state: 'Interview', defaultNote: 'Stage updated' },
-  stage_reached: { state: 'Interview', defaultNote: 'Stage updated' },
-  interview: { state: 'Interview', defaultNote: 'Interview stage' },
-  offer_received: { state: 'Offer', defaultNote: 'Offer received' },
-  offer: { state: 'Offer', defaultNote: 'Offer received' },
-  hired: { state: 'Hired', defaultNote: 'Offer accepted' },
-  accepted: { state: 'Hired', defaultNote: 'Offer accepted' },
-  offer_declined: { state: 'Discarded', defaultNote: 'Offer declined by candidate' },
-  declined: { state: 'Discarded', defaultNote: 'Offer declined by candidate' },
-  rejected: { state: 'Rejected', defaultNote: 'Application rejected' },
-  rejection: { state: 'Rejected', defaultNote: 'Application rejected' },
-  no_response: { state: 'Discarded', defaultNote: 'No response / ghosted' },
-  ghosted: { state: 'Discarded', defaultNote: 'No response / ghosted' },
-  interview_only: { state: 'Interview', defaultNote: 'Interview process completed' },
-};
 
-const USAGE = `Usage: node outcome.mjs <report#|company> <outcome_type> [options]
+const USAGE = `Usage: node outcome.mjs <tracker#|company> <outcome_type> [options]
 
+<<<<<<< HEAD
   <report#|company>  Tracker selector (# or company name)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  <tracker#|company> Tracker selector (# or company name)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   <outcome_type>     interview_progress | offer_received | hired | offer_declined | rejected | no_response | interview_only
   --stage "..."      Stage reached (e.g. "Tech Screen", "Final Round")
   --feedback "..."   Verbatim candidate/recruiter feedback
   --note "..."       Custom note to append to tracker
   --role "..."       Disambiguate company match
+<<<<<<< HEAD
 <<<<<<< HEAD
   --cv "..."         Path to submitted CV (relative to the tracker workspace; defaults to cv.md)
   --cover "..."      Path to submitted cover letter (relative to the tracker workspace)
@@ -151,6 +181,12 @@ const USAGE = `Usage: node outcome.mjs <report#|company> <outcome_type> [options
   --cover "..."      Path to submitted cover letter
   --url "..."        Job posting URL (overrides auto-detection from tracker notes)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  --cv "..."         Path to submitted CV (relative to the tracker workspace; defaults to cv.md)
+  --cover "..."      Path to submitted cover letter
+  --url "..."        Job posting URL (overrides auto-detection from tracker notes)
+  --clean-output     Remove the tailored PDF/HTML from output/ once archived to data/outcomes/
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   --dry-run          Preview outcome logging without writing
   --json             Machine-readable JSON output`;
 
@@ -165,9 +201,13 @@ const flags = {
   cover: null,
   url: null,
 <<<<<<< HEAD
+<<<<<<< HEAD
   cleanOutput: false,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  cleanOutput: false,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   dryRun: false,
   json: rawArgs.includes('--json'),
 };
@@ -192,10 +232,15 @@ for (let i = 0; i < rawArgs.length; i++) {
     flags[key] = val;
     i++;
 <<<<<<< HEAD
+<<<<<<< HEAD
   } else if (a === '--clean-output') {
     flags.cleanOutput = true;
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  } else if (a === '--clean-output') {
+    flags.cleanOutput = true;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else if (a === '--dry-run') {
     flags.dryRun = true;
   } else if (a === '--json') {
@@ -224,10 +269,14 @@ if (!outcomeConfig) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 const appsFile = resolveTrackerPath(DATA_ROOT);
 =======
 const appsFile = resolveTrackerPath(CAREER_OPS);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const appsFile = resolveTrackerPath(DATA_ROOT);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (!existsSync(appsFile)) {
   failExit(`Tracker not found at ${appsFile}`, 'tracker-not-found', EXIT_NOT_FOUND);
 }
@@ -313,6 +362,9 @@ matchedRow = candidates[0];
 const companySlug = slugify(matchedRow.company);
 const roleSlug = slugify(matchedRow.role);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const repoRoot = resolveWorkspaceRoot(appsFile);
 // Reuse this row's existing journal directory when it has one. The name used to
 // be rebuilt from the tracker's CURRENT text every time, so editing the Role
@@ -334,6 +386,7 @@ if (existingOutcomeDirs.length > 1) {
     'Merge the entries into one directory to get a single history.',
   );
 }
+<<<<<<< HEAD
 
 const noteToAppend = flags.note || (flags.stage ? `${outcomeConfig.defaultNote}: ${flags.stage}` : outcomeConfig.defaultNote);
 
@@ -374,42 +427,44 @@ if (flags.cv !== null) {
 const trackerDir = dirname(appsFile);
 const repoRoot = dirname(trackerDir);
 const outcomeDir = join(trackerDir, 'outcomes', `${matchedRow.num}_${companySlug}_${roleSlug}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const noteToAppend = flags.note || (flags.stage ? `${outcomeConfig.defaultNote}: ${flags.stage}` : outcomeConfig.defaultNote);
 
-if (flags.dryRun) {
-  const dryRunResult = {
-    dryRun: true,
-    num: matchedRow.num,
-    company: matchedRow.company,
-    role: matchedRow.role,
-    outcomeType: normalizedOutcomeKey,
-    canonicalState: outcomeConfig.state,
-    stage: flags.stage,
-    feedback: flags.feedback,
-    note: noteToAppend,
-    outcomeDir,
-  };
-  if (flags.json) {
-    console.log(JSON.stringify(dryRunResult, null, 2));
-  } else {
-    console.log(`🔍 Dry-run: would record outcome "${normalizedOutcomeKey}" for #${matchedRow.num} ${matchedRow.company} (${outcomeConfig.state}) in ${outcomeDir}`);
-  }
-  process.exit(EXIT_OK);
-}
-
-mkdirSync(outcomeDir, { recursive: true });
-
-// 1. Snapshot submitted CV
-// Try to locate a tailored generated PDF CV first, to ensure we capture the EXACT submitted CV.
+// Resolve the submitted CV artifact up front (read-only lookups) so both the
+// --dry-run preview and the real run agree on exactly what would be archived
+// and, if --clean-output is set, what would be removed from output/ afterward.
 let cvResolvedPath = null;
 let isPdf = false;
+let explicitCvBytes = null;
 
 // Case A: A custom CV path is explicitly passed via CLI options.
+<<<<<<< HEAD
 if (flags.cv) {
   cvResolvedPath = flags.cv;
   isPdf = flags.cv.toLowerCase().endsWith('.pdf');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (flags.cv !== null) {
+  const selectedCv = resolve(repoRoot, flags.cv);
+  try {
+    if (!statSync(selectedCv).isFile()) throw new Error('not a file');
+    // A regular file may become a FIFO after stat; do not block before fstat.
+    const fd = openSync(selectedCv, process.platform === 'win32' ? 'r' : constants.O_RDONLY | constants.O_NONBLOCK);
+    try {
+      if (!fstatSync(fd).isFile()) throw new Error('not a file');
+      explicitCvBytes = readFileSync(fd);
+      if (explicitCvBytes.length === 0) throw new Error('empty file');
+    } finally {
+      closeSync(fd);
+    }
+  } catch (err) {
+    failExit(`Selected CV is not a readable file: ${flags.cv} (${err.message})`, 'invalid-cv', 1);
+  }
+  cvResolvedPath = selectedCv;
+  isPdf = selectedCv.toLowerCase().endsWith('.pdf');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } else {
   // Case B: Read tracker's PDF column cell and resolve its path.
   if (matchedRow.pdf && matchedRow.pdf !== '—' && matchedRow.pdf !== '-') {
@@ -424,10 +479,14 @@ if (flags.cv) {
   // Case C: Lookup data/pdf-index.tsv to find PDF mapping for the linked report number.
   if (!cvResolvedPath) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     const manifestPath = resolvePdfIndexPath(appsFile);
 =======
     const manifestPath = join(repoRoot, 'data', 'pdf-index.tsv');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const manifestPath = resolvePdfIndexPath(appsFile);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (existsSync(manifestPath)) {
       try {
         const manifestText = readFileSync(manifestPath, 'utf-8');
@@ -452,6 +511,9 @@ if (flags.cv) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Any resolved PDF — auto-detected (Cases B/C) or an explicit --cv (Case A) —
 // is eligible for cleanup as long as it resolves inside output/: that boundary,
 // not which case found it, is what keeps deletion scoped to generated CVs. An
@@ -491,6 +553,7 @@ if (isPdf && resolvedCvAbs && pathIsInsideCanonical(resolvedCvAbs, outputDir)) {
       }
     } catch (err) {
       // Fallback gracefully on parsing issues
+<<<<<<< HEAD
     }
   }
 }
@@ -643,8 +706,122 @@ if (cvResolvedPath && existsSync(cvResolvedPath)) {
       copyFileSync(masterCv, cvDestPath);
     } else {
       writeFileSync(cvDestPath, `# Submitted CV — #${matchedRow.num} ${matchedRow.company}\n\nNo CV source file found at ${masterCv} on ${today()}.\n`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
+}
+
+if (flags.dryRun) {
+  const cleanupCandidates = flags.cleanOutput
+    ? [cvFromOutputDir ? cvResolvedPath : null, htmlResolvedPath].filter(Boolean)
+    : [];
+  const dryRunResult = {
+    dryRun: true,
+    num: matchedRow.num,
+    company: matchedRow.company,
+    role: matchedRow.role,
+    outcomeType: normalizedOutcomeKey,
+    canonicalState: outcomeConfig.state,
+    stage: flags.stage,
+    feedback: flags.feedback,
+    note: noteToAppend,
+    outcomeDir,
+    cleanOutput: flags.cleanOutput,
+    cleanupCandidates,
+  };
+  if (flags.json) {
+    console.log(JSON.stringify(dryRunResult, null, 2));
+  } else {
+    console.log(`🔍 Dry-run: would record outcome "${normalizedOutcomeKey}" for #${matchedRow.num} ${matchedRow.company} (${outcomeConfig.state}) in ${outcomeDir}`);
+    if (flags.cleanOutput) {
+      if (cleanupCandidates.length) {
+        console.log(`🔍 Dry-run: would archive then remove from output/ (after verifying the archive):`);
+        for (const p of cleanupCandidates) console.log(`   - ${p}`);
+      } else {
+        console.log(`🔍 Dry-run: --clean-output requested but no matching output/ PDF/HTML found for this row`);
+      }
+    }
+  }
+  process.exit(EXIT_OK);
+}
+
+mkdirSync(outcomeDir, { recursive: true });
+
+// 1. Snapshot submitted CV
+// Write or copy resolved CV artifact to outcomeDir, preserving existing files instead of overwriting.
+let archivedCvPdfPath = null;
+let archivedCvHtmlPath = null;
+// All CV writers wait before checking existence: an exclusive copy can expose
+// a partial destination, and remove it again on failure, on linkless volumes.
+let cvLock;
+try {
+  cvLock = await acquireDirLock(join(outcomeDir, '.submitted-cv.lock'), {
+    timeoutMs: 60_000, retryMs: 75, staleMs: 10 * 60_000, maxWaitMs: 60_000,
+  });
+} catch (err) {
+  failExit(`CV archive lock unavailable in ${outcomeDir} (${err.message})`, 'cv-archive-locked', 1);
+}
+try {
+  try {
+    if (cvResolvedPath && (flags.cv !== null || existsSync(cvResolvedPath))) {
+      const destName = isPdf ? 'submitted_cv.pdf' : 'submitted_cv.md';
+      const cvDestPath = join(outcomeDir, destName);
+      if (!existsSync(cvDestPath)) {
+        if (flags.cv !== null) {
+          const stagingDir = mkdtempSync(join(outcomeDir, '.submitted-cv-'));
+          try {
+            const stagedCv = join(stagingDir, destName);
+            writeFileSync(stagedCv, explicitCvBytes);
+            // Publish complete bytes without replacing a concurrently archived CV.
+            try {
+              linkSync(stagedCv, cvDestPath);
+            } catch (err) {
+              if (['EPERM', 'ENOTSUP', 'ENOSYS', 'EXDEV'].includes(err.code)) {
+                // Volumes without hard links can still archive without overwriting.
+                try {
+                  copyFileSync(stagedCv, cvDestPath, constants.COPYFILE_EXCL);
+                } catch (copyErr) {
+                  if (copyErr.code !== 'EEXIST') throw copyErr;
+                }
+              } else if (err.code !== 'EEXIST') throw err;
+            }
+          } finally {
+            rmSync(stagingDir, { recursive: true, force: true });
+          }
+        } else {
+          copyFileSync(cvResolvedPath, cvDestPath);
+        }
+      }
+      if (isPdf) archivedCvPdfPath = cvDestPath;
+    } else {
+      // Case D: Fallback to the master root cv.md.
+      const masterCv = resolve(repoRoot, 'cv.md');
+      const cvDestPath = join(outcomeDir, 'submitted_cv.md');
+      if (!existsSync(cvDestPath)) {
+        if (existsSync(masterCv)) {
+          copyFileSync(masterCv, cvDestPath);
+        } else {
+          writeFileSync(cvDestPath, `# Submitted CV — #${matchedRow.num} ${matchedRow.company}\n\nNo CV source file found at ${masterCv} on ${today()}.\n`);
+        }
+      }
+    }
+  } finally {
+    releaseOrWarn(cvLock);
+  }
+} catch (err) {
+  if (flags.cv !== null) failExit(`Selected CV could not be archived: ${flags.cv} (${err.message})`, 'invalid-cv', 1);
+  throw err;
+}
+
+// 1b. Snapshot the companion HTML CV — only archived (and thus only eligible for
+// cleanup) when --clean-output is set, since it isn't needed by any other outcome.
+if (flags.cleanOutput && htmlResolvedPath && existsSync(htmlResolvedPath)) {
+  const htmlDestPath = join(outcomeDir, 'submitted_cv.html');
+  if (!existsSync(htmlDestPath)) {
+    copyFileSync(htmlResolvedPath, htmlDestPath);
+  }
+  archivedCvHtmlPath = htmlDestPath;
 }
 
 // 2. Snapshot submitted cover letter if provided, preserving existing files instead of overwriting.
@@ -723,8 +900,12 @@ if (!resolvedPostingPath && targetUrl) {
       cwd: CODE_ROOT,
 =======
     execFileSync(NODE, [ARCHIVE_POSTING_SCRIPT, targetUrl, `--company=${matchedRow.company}`, `--role=${matchedRow.role}`, `--report=${matchedRow.num}`], {
+<<<<<<< HEAD
       cwd: CAREER_OPS,
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      cwd: CODE_ROOT,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       env: process.env,
       stdio: 'ignore',
       timeout: 45000,
@@ -771,10 +952,14 @@ if (postingArchived && resolvedPostingPath) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // 4. Prepare the journal entry (no write until the tracker confirms it)
 =======
 // 4. Append entry to outcome.md
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// 4. Prepare the journal entry (no write until the tracker confirms it)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const outcomeLogPath = join(outcomeDir, 'outcome.md');
 const entryHeader = `## Entry: ${today()}`;
 const newEntry = `${entryHeader}
@@ -786,6 +971,7 @@ const newEntry = `${entryHeader}
 - **Notes**: ${noteToAppend}
 `;
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 if (existsSync(outcomeLogPath)) {
@@ -801,6 +987,8 @@ ${newEntry}`;
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // 5. Update tracker via set-status.mjs
 const setStatusArgs = [
   SET_STATUS_SCRIPT,
@@ -915,11 +1103,64 @@ if (flags.cleanOutput) {
   }
 =======
 try {
-  const statusOutput = execFileSync(NODE, setStatusArgs, { cwd: CAREER_OPS, env: process.env, encoding: 'utf-8' });
+  const statusOutput = execFileSync(NODE, setStatusArgs, { cwd: CODE_ROOT, env: process.env, encoding: 'utf-8' });
   setStatusResult = JSON.parse(statusOutput);
 } catch (err) {
   failExit(`Tracker update via set-status.mjs failed: ${err.message}`, 'tracker-update-failed', 1);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+}
+
+// Publish the committed journal only after set-status confirms the transition.
+try {
+  if (existsSync(outcomeLogPath)) {
+    const existingLog = readFileSync(outcomeLogPath, 'utf-8');
+    if (!existingLog.includes(newEntry.trim())) {
+      writeFileSync(outcomeLogPath, existingLog.endsWith('\n') ? existingLog + '\n' + newEntry : existingLog + '\n\n' + newEntry);
+    }
+  } else {
+    const initialLog = `# Application Outcome Log — ${matchedRow.company} — ${matchedRow.role} (#${matchedRow.num})
+
+${newEntry}`;
+    writeFileSync(outcomeLogPath, initialLog);
+  }
+} catch (err) {
+  failExit(`Tracker updated, but outcome journal could not be saved: ${err.message}`, 'journal-write-failed', 1);
+}
+
+// 6. Clean up output/ — only ever removes a file whose archived copy in
+// data/outcomes/ has already been verified byte-for-byte (sha256) against the
+// original. Never a bare unlink: archiving comes first, deletion is refused
+// if it can't be confirmed the only copy would survive. Size alone isn't
+// enough here — two renders of the same CV can coincidentally match in size,
+// so this hashes the same way tracker.mjs and seed-fixture.mjs do.
+function sha256(path) {
+  return createHash('sha256').update(readFileSync(path)).digest('hex');
+}
+
+function archivedCopyVerified(srcPath, destPath) {
+  if (!srcPath || !destPath || !existsSync(srcPath) || !existsSync(destPath)) return false;
+  return sha256(srcPath) === sha256(destPath);
+}
+
+const cleanup = { requested: flags.cleanOutput, removed: [], refused: [] };
+if (flags.cleanOutput) {
+  const cleanupTargets = [
+    [cvFromOutputDir ? cvResolvedPath : null, archivedCvPdfPath],
+    [htmlResolvedPath, archivedCvHtmlPath],
+  ];
+  for (const [srcPath, destPath] of cleanupTargets) {
+    if (!srcPath) continue;
+    if (!archivedCopyVerified(srcPath, destPath)) {
+      cleanup.refused.push({ path: srcPath, reason: 'archived copy in data/outcomes/ missing or does not match (sha256)' });
+      continue;
+    }
+    try {
+      rmSync(srcPath);
+      cleanup.removed.push(srcPath);
+    } catch (err) {
+      cleanup.refused.push({ path: srcPath, reason: err.message });
+    }
+  }
 }
 
 const result = {
@@ -936,9 +1177,13 @@ const result = {
   postingArchived,
   setStatusResult,
 <<<<<<< HEAD
+<<<<<<< HEAD
   cleanup,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  cleanup,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 };
 
 if (flags.json) {
@@ -946,6 +1191,9 @@ if (flags.json) {
 } else {
   console.log(`✅ Recorded outcome "${normalizedOutcomeKey}" for #${matchedRow.num} ${matchedRow.company} (${outcomeConfig.state}) in ${outcomeDir}`);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (flags.cleanOutput) {
     for (const p of cleanup.removed) console.log(`🗑️  Removed from output/ (archived copy verified): ${p}`);
     for (const r of cleanup.refused) console.log(`⚠️  Left in output/ (${r.reason}): ${r.path}`);
@@ -953,8 +1201,11 @@ if (flags.json) {
       console.log(`ℹ️  --clean-output requested but no matching output/ PDF/HTML found for this row`);
     }
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 process.exit(EXIT_OK);

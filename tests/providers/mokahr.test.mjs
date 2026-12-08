@@ -84,6 +84,7 @@ try {
   }
 
   if (
+<<<<<<< HEAD
     mokahr.detect({ name: 'X', careers_url: 'https://app.mokahr.com/social-recruitment/lingjuninvest/46355' }) !== null &&
     mokahr.detect({ name: 'X', careers_url: 'https://app.mokahr.com/social-recruitment/shopee/74378' }) !== null &&
     mokahr.detect({ name: 'X', careers_url: 'https://app.mokahr.com/apply/shopee/74378' }) !== null
@@ -91,6 +92,15 @@ try {
     pass('mokahr.detect() accepts tenant paths that only robots.txt excluded');
   } else {
     fail('mokahr.detect() should accept tenant paths that only robots.txt excluded');
+=======
+    mokahr.detect({ name: 'X', careers_url: 'https://app.mokahr.com/social-recruitment/lingjuninvest/46355' }) === null &&
+    mokahr.detect({ name: 'X', careers_url: 'https://app.mokahr.com/social-recruitment/shopee/74378' }) === null &&
+    mokahr.detect({ name: 'X', careers_url: 'https://app.mokahr.com/apply/shopee/74378' }) !== null
+  ) {
+    pass('mokahr.detect() rejects only the exact tenant paths disallowed by app.mokahr.com/robots.txt');
+  } else {
+    fail('mokahr.detect() should apply Moka robots exclusions at exact-path scope');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   if (mokahr.detect({ name: 'X', careers_url: 12345 }) === null) {
@@ -279,11 +289,14 @@ try {
     },
   }));
   const pagedJobs = await mokahr.fetch({ name: 'Example Labs', careers_url: MOKA_URL, keywords: ['AI'] }, paged.ctx);
+<<<<<<< HEAD
   if (JSON.stringify(pagedJobs.queryScope) === JSON.stringify({ config: 'keywords', queries: ['AI'] })) {
     pass('mokahr.fetch() reports a board read through keywords only (1 keyword) as keyword-scoped (#7315)');
   } else {
     fail(`mokahr.fetch() keywords ['AI']: queryScope = ${JSON.stringify(pagedJobs.queryScope)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (pagedJobs.length === 70 && paged.calls.length === 2) {
     pass('mokahr.fetch() paginates via offset until a page returns fewer than 50 jobs (70 posts → 2 requests)');
   } else {
@@ -366,11 +379,14 @@ try {
 
   const overlap = mkCtx(() => ({ success: true, data: { jobStats: { total: 0 }, jobs: [mkJob('dup', '重复岗位')] } }));
   const overlapJobs = await mokahr.fetch({ name: 'Example Labs', careers_url: MOKA_URL, keywords: ['AI', '大模型'] }, overlap.ctx);
+<<<<<<< HEAD
   if (JSON.stringify(overlapJobs.queryScope) === JSON.stringify({ config: 'keywords', queries: ['AI', '大模型'] })) {
     pass('mokahr.fetch() reports a board read through keywords only (2 keywords) as keyword-scoped (#7315)');
   } else {
     fail(`mokahr.fetch() keywords ['AI', '大模型']: queryScope = ${JSON.stringify(overlapJobs.queryScope)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (overlapJobs.length === 1 && overlap.calls.length === 2 && overlap.sleeps.length === 1) {
     pass('mokahr.fetch() dedupes across keywords and paces the keyword switch');
   } else {
@@ -399,6 +415,7 @@ try {
     return { success: true, data: { jobStats: { total: 0 }, jobs: [mkJob('e7', '幸存岗位')] } };
   });
   const blipJobs = await mokahr.fetch({ name: 'Example Labs', careers_url: MOKA_URL, keywords: ['AI', '大模型'] }, blip.ctx);
+<<<<<<< HEAD
   // The scope names the keywords the run reached, not the ones a failure kept it from:
   // the blank (whole-board) query after the failure was never sent.
   const reached = mkCtx(({ keyword }) => {
@@ -412,12 +429,15 @@ try {
   } else {
     fail(`mokahr.fetch() partial scope: truncated = ${JSON.stringify(reachedJobs.truncated)}, queryScope = ${JSON.stringify(reachedJobs.queryScope)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (blipJobs.length === 1 && blipJobs[0].title === '幸存岗位') {
     pass('mokahr.fetch() keeps already-collected jobs when a later request fails');
   } else {
     fail(`mokahr.fetch() partial results on failure: ${JSON.stringify(blipJobs.map(j => j.title))}`);
   }
 
+<<<<<<< HEAD
   // Read only in part, so the result says so: scan.mjs logs the board partial
   // instead of reachable (ADDING_A_PROVIDER.md, lib/board-truncation.mjs).
   if (blipJobs.truncated?.reason === 'fetch-error' && blipJobs.truncated.fetched === 1) {
@@ -434,6 +454,8 @@ try {
     fail(`mokahr.fetch() whole board: ${wholeJobs.length} jobs, truncated = ${JSON.stringify(wholeJobs.truncated)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const softFail = mkCtx(({ keyword }) => (keyword === '大模型'
     ? { success: false, code: 102, msg: '参数错误。{0}' }
     : { success: true, data: { jobStats: { total: 0 }, jobs: [mkJob('e8', '幸存岗位2')] } }));
@@ -444,6 +466,7 @@ try {
     fail(`mokahr.fetch() success:false blip: ${JSON.stringify(softFailJobs.map(j => j.title))}`);
   }
 
+<<<<<<< HEAD
   // Read only in part, so the result says so: scan.mjs logs the board partial
   // instead of reachable (ADDING_A_PROVIDER.md, lib/board-truncation.mjs).
   if (softFailJobs.truncated?.reason === 'fetch-error' && softFailJobs.truncated.fetched === 1) {
@@ -452,6 +475,8 @@ try {
     fail(`mokahr.fetch() a later request answers success:false: truncated = ${JSON.stringify(softFailJobs.truncated)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let firstFailThrew = false;
   const dead = mkCtx(() => { throw new Error('HTTP 500'); });
   try {

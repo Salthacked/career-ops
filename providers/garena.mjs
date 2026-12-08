@@ -116,6 +116,7 @@ export default {
   id: 'garena',
 
   detect(entry) {
+<<<<<<< HEAD
     if (!entry || typeof entry !== 'object') return null;
     const url = entry.api || entry.careers_url || '';
     if (typeof url !== 'string') return null;
@@ -123,6 +124,12 @@ export default {
       const parsed = new URL(url);
       if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return null;
       const host = parsed.hostname.replace(/\.$/, '').toLowerCase();
+=======
+    const url = entry.api || entry.careers_url || '';
+    if (typeof url !== 'string') return null;
+    try {
+      const host = new URL(url).host.toLowerCase();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (host === HOST) return { url };
     } catch {
       /* not an absolute URL */

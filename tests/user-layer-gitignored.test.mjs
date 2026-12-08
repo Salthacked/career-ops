@@ -9,6 +9,7 @@
 // This test compares the two lists directly so they cannot diverge again.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { spawnSync } from 'child_process';
 import { copyFileSync, lstatSync, mkdtempSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
@@ -106,6 +107,98 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { spawnSync } from 'child_process';
+import { lstatSync, readFileSync } from 'fs';
+import { join } from 'path';
+import { pass, fail, warn, ROOT } from './helpers.mjs';
+
+/**
+ * Ask git whether one path is ignored, keeping "git said no" and "git could not
+ * answer" apart.
+ *
+ * check-ignore exits 1 for a path that is simply not ignored, and 128 for a
+ * pathspec it refuses outright. The refusal that matters here is
+ * `fatal: pathspec '...' is beyond a symbolic link`, which is every probe
+ * through a user-layer directory symlinked out of the repo -- the layout people
+ * adopt as the manual workaround for #524. A bare `catch` collapses the two, so
+ * this suite reported data/, output/ and reports/ as unignored PII leaks on a
+ * checkout where they are ignored (#3165): a false negative on the one
+ * assertion in the file whose whole point is to be trustworthy.
+ *
+ * `--no-index` does not avoid it. Git will not evaluate a pathspec that crosses
+ * a symlink at all, with or without an index.
+ *
+ * @param {string} probe - Repo-relative path to test.
+ * @returns {{verdict: 'ignored'|'not-ignored'|'unanswerable', stderr: string}}
+ */
+function checkIgnore(probe) {
+  const r = spawnSync('git', ['check-ignore', '-q', '--no-index', probe], { cwd: ROOT, encoding: 'utf-8' });
+  if (r.status === 0) return { verdict: 'ignored', stderr: '' };
+  if (r.status === 1) return { verdict: 'not-ignored', stderr: '' };
+  const stderr = (r.stderr || r.error?.message || `git exited ${r.status}`).trim();
+  return { verdict: 'unanswerable', stderr };
+}
+
+/**
+ * Whether a repo-relative path is itself a symlink (not merely reached through
+ * one). lstat, so the link is described rather than followed.
+ *
+ * @param {string} rel - Repo-relative path.
+ * @returns {boolean}
+ */
+function isSymlink(rel) {
+  try {
+    return lstatSync(join(ROOT, rel)).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The outermost symlink on the way down to `rel`, if any.
+ *
+ * git stops at the FIRST symlink it meets walking a pathspec, so that entry --
+ * not the leaf -- is the one it can still answer for. Returns the repo-relative
+ * path of that ancestor (or `rel` itself when the leaf is the symlink), else null.
+ *
+ * @param {string} rel - Repo-relative path.
+ * @returns {string|null}
+ */
+function symlinkedAncestor(rel) {
+  const parts = rel.split('/').filter(Boolean);
+  for (let i = 1; i <= parts.length; i += 1) {
+    const prefix = parts.slice(0, i).join('/');
+    if (isSymlink(prefix)) return prefix;
+  }
+  return null;
+}
+
+/**
+ * checkIgnore, but able to answer for probes that cross a user-layer symlink.
+ *
+ * The loop over the AGENTS.md paths below has resolved this since #3165: when
+ * git refuses a pathspec, ask about the symlinked entry instead, because that
+ * entry is what actually governs whether `git add .` can stage anything through
+ * it -- the contents live outside the repository. That fallback was written
+ * inline, so the derived-index probe list added later did not inherit it and
+ * went permanently red on the symlinked layout. Keeping it in one helper is
+ * what lets the next probe list opt in with one call instead of rediscovering
+ * exit 128 the hard way.
+ *
+ * @param {string} probe - Repo-relative path to test.
+ * @returns {{verdict: 'ignored'|'not-ignored'|'unanswerable', stderr: string, via: string|null}}
+ */
+function checkIgnoreThroughSymlinks(probe) {
+  const direct = checkIgnore(probe);
+  if (direct.verdict !== 'unanswerable') return { ...direct, via: null };
+
+  const ancestor = symlinkedAncestor(probe);
+  if (!ancestor) return { ...direct, via: null };
+
+  return { ...checkIgnore(ancestor), via: ancestor };
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\n🔒 user-layer files are git-ignored');
 
@@ -127,6 +220,7 @@ if (!line) {
 
   for (const p of paths) {
     // A directory glob is satisfied by a probe file inside it; a bare filename
+<<<<<<< HEAD
 <<<<<<< HEAD
     // is checked directly.
     const entry = p.endsWith('/') ? p.slice(0, -1) : p;
@@ -168,16 +262,52 @@ if (!line) {
     }
 =======
     // is checked directly. check-ignore exits 1 when the path is NOT ignored.
+=======
+    // is checked directly.
+    const entry = p.endsWith('/') ? p.slice(0, -1) : p;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const probe = p.endsWith('/') ? `${p}__gitignore_probe__.md` : p;
-    let ignored = true;
-    try {
-      execFileSync('git', ['check-ignore', '-q', '--no-index', probe], { cwd: ROOT });
-    } catch {
-      ignored = false;
+    const first = checkIgnore(probe);
+
+    if (first.verdict === 'ignored') {
+      pass(`${p} is git-ignored`);
+      continue;
     }
+    if (first.verdict === 'not-ignored') {
+      fail(`${p} is declared user-layer in AGENTS.md but is NOT git-ignored — personal data could be committed`);
+      continue;
+    }
+
+    // Git refused the pathspec. If the declared path is itself a symlink, the
+    // question it CAN answer is whether the link entry is ignored -- and that is
+    // the question that actually governs what `git add .` stages here, since the
+    // contents live outside the repository entirely.
+    if (!isSymlink(entry)) {
+      fail(`${p}: git check-ignore could not answer — ${first.stderr}`);
+      continue;
+    }
+
+    const link = checkIgnore(entry);
+    if (link.verdict === 'ignored') {
+      pass(`${p} is git-ignored (symlinked out of the repo; checked the link entry itself)`);
+    } else if (link.verdict === 'not-ignored') {
+      // A warning, not a failure. The leak is real but far smaller than the one
+      // the failure message above describes: staging a symlink commits its
+      // target path, not the user's CV or tracker. Failing here would just
+      // recreate the permanently-red suite this check was fixed to end, for the
+      // same people. `data/*` does not match `data`, so stock rules land here.
+      warn(`${p} is symlinked out of the repo and the link entry itself is NOT ignored — `
+        + `\`git add .\` would commit the link (its target path, not your data). `
+        + `Add a rule matching the entry itself, e.g. \`/${entry}\` alongside \`${entry}/*\`.`);
+    } else {
+      fail(`${p}: git check-ignore could not answer for the link entry either — ${link.stderr}`);
+    }
+<<<<<<< HEAD
     if (ignored) pass(`${p} is git-ignored`);
     else fail(`${p} is declared user-layer in AGENTS.md but is NOT git-ignored — personal data could be committed`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 }
 
@@ -193,6 +323,9 @@ const timestampedBackupProbes = [
 
 for (const path of timestampedBackupProbes) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { verdict, stderr } = checkIgnore(path);
   if (verdict === 'ignored') pass(`${path} is git-ignored`);
   else if (verdict === 'not-ignored') fail(`${path} is NOT git-ignored — a timestamped backup could expose PII`);
@@ -286,7 +419,11 @@ for (const path of rootLayoutTrackerProbes) {
 // rule — a later pattern, so it wins. A future fixture must land the same way,
 // which a rule ordered after that negation would silently break.
 const trackedFixtureProbes = [
+<<<<<<< HEAD
   'test-fixtures/upgrade/state-v1.18/data/applications.md',
+=======
+  'test-fixtures/upgrade/state-v1.16/data/applications.md',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   'test-fixtures/upgrade/state-v1.18/data/follow-ups.md',
   'test-fixtures/upgrade/state-v1.20/data/applications.md',   // the next one, not yet written
 ];
@@ -320,6 +457,7 @@ for (const path of derivedIndexProbes) {
     fail(`${path} is NOT git-ignored — the derived index holds the same PII as the tracker`);
   } else {
     fail(`${path}: git check-ignore could not answer — ${stderr}`);
+<<<<<<< HEAD
   }
 }
 
@@ -400,6 +538,9 @@ try {
   if (ignored) pass(`${path} is git-ignored`);
   else fail(`${path} is NOT git-ignored — a timestamped backup could expose PII`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Not user-layer data, but the same mechanism: this one is about what a
@@ -416,10 +557,14 @@ const scratchProbes = [
 
 for (const path of scratchProbes) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { verdict, stderr } = checkIgnore(path);
   if (verdict === 'ignored') pass(`${path} is git-ignored`);
   else if (verdict === 'not-ignored') fail(`${path} is NOT git-ignored — an interrupted test run leaves it stageable`);
   else fail(`${path}: git check-ignore could not answer — ${stderr}`);
+<<<<<<< HEAD
 =======
   let ignored = true;
   try {
@@ -430,4 +575,6 @@ for (const path of scratchProbes) {
   if (ignored) pass(`${path} is git-ignored`);
   else fail(`${path} is NOT git-ignored — an interrupted test run leaves it stageable`);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

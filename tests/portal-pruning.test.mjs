@@ -39,6 +39,7 @@ check('pruning honors thresholds and healthy streak resets', () => {
   assert.equal(recommend(config, scan, health + '\n2026-09-22\tRot\treachable', now).rotted.length, 0);
   assert.equal(recommend(config + 'portal_prune_quiet_days: 100\n', scan, health, now).neverProduced.length, 0);
 });
+<<<<<<< HEAD
 check('a partial read resets the failure streak: the board answered, so it is not rotted', () => {
   const r = recommend(config, scan, health + '\n2026-09-22T11:00:00.000Z\tRot\tpartial', now);
   assert.equal(r.rotted.length, 0);
@@ -55,6 +56,8 @@ check('a board scan.mjs logged rate_limited counts and gets the rate-limit advic
     assert.match(rotted.recommendation, /rate limit does not prove the slug is wrong/);
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 check('pruning orders health evidence chronologically before computing the streak', () => {
   const reversed = [
     '2026-09-22\tRot\treachable',

@@ -11,6 +11,7 @@
  *        [--req JR-1234] [--url https://...] [--json]
  *
  * Candidates are ranked strongest first, reusing the repo's own matchers:
+<<<<<<< HEAD
  *   1. url / req   the same posting URL (normalizeUrl(), or another spelling that
  *                  canonicalJobKey() reads as the same posting: an id it extracts,
  *                  like a Greenhouse id on another host or a LinkedIn slug URL, or
@@ -23,6 +24,12 @@
  *   2. same-title  same normalized company and the same titleIdentityKey().
  *   Same-company tiers ignore one trailing parenthesised location/remote suffix
  *   on either title ("HR Generalist (Brampton, ON)" == "HR Generalist").
+=======
+ *   1. url / req   exact normalizeUrl() match, or the same requisition ID
+ *                  (REQ_NUMBER_RE via extractReqNumber) at the same or a parent
+ *                  company. A bare req ID with an unrelated company never counts.
+ *   2. same-title  same normalized company and the same titleIdentityKey().
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   3. parent-org / similar-title
  *                  same parent organisation (one name is a leading-token prefix
  *                  of the other, or differs only by a parenthesised unit) or the
@@ -42,7 +49,11 @@ import {
   resolveTrackerPath, normalizeCompany, companiesMatchIgnoringCorporateForm,
   loadCanonicalStates, resolveCanonicalStateId,
 } from './tracker-utils.mjs';
+<<<<<<< HEAD
 import { canonicalJobKey, normalizeUrl, PATH_FOLD_HOSTS } from './url-key.mjs';
+=======
+import { normalizeUrl } from './url-key.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { titleIdentityKey } from './detect-reposts.mjs';
 import { roleFuzzyMatch } from './role-matcher.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
@@ -51,6 +62,7 @@ import { isMainModule } from './lib/is-main-module.mjs';
 
 const CANONICAL_STATES = loadCanonicalStates(join(dirname(fileURLToPath(import.meta.url)), 'templates', 'states.yml'));
 
+<<<<<<< HEAD
 /**
  * Requisition ID reduced to its identity, applied to BOTH the --req value and the
  * tracker note so the two sides compare equal however the site wrote the ID:
@@ -120,6 +132,11 @@ export function stripLocationSuffix(title) {
   const m = t.match(/^(.*\S)\s*\(([^()]*)\)$/);
   if (!m || LEVEL_SUFFIX_RE.test(m[2].trim()) || !isLocationLike(m[2])) return t;
   return m[1].trim();
+=======
+/** Requisition ID without a leading REQ label, so "REQ-2026-32061" and "2026-32061" compare equal. */
+function normReq(v) {
+  return String(v ?? '').trim().replace(/^REQ[-s:#_]+/i, '').toUpperCase();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // ADDING A FLAG: add it to BOTH lists below and to USAGE (validateFlags reads these).
@@ -172,6 +189,7 @@ export function companyRelation(a, b) {
   return null;
 }
 
+<<<<<<< HEAD
 function samePosting(a, b) {
   const job = canonicalJobKey(a);
   if (!job || job !== canonicalJobKey(b)) return false;
@@ -181,6 +199,8 @@ function samePosting(a, b) {
   return Boolean(na && nb) && PATH_FOLD_HOSTS.test(new URL(job).hostname) && new URL(na).search === new URL(nb).search;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Rank tracker rows that could be the same opening as the candidate posting.
  * Pure: takes parsed rows, returns candidates.
@@ -188,12 +208,17 @@ function samePosting(a, b) {
 export function findDuplicateCandidates(rows, { company = '', title = '', req = '', url = '' } = {}) {
   const wantUrl = normalizeUrl(url);
   const wantReq = normReq(req);
+<<<<<<< HEAD
   const cleanTitle = stripLocationSuffix(title);
   const wantTitleKey = cleanTitle ? titleIdentityKey(cleanTitle) : '';
+=======
+  const wantTitleKey = title ? titleIdentityKey(title) : '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const out = [];
   for (const row of rows) {
     const rel = companyRelation(company, row.company);
     let reason = null;
+<<<<<<< HEAD
     if (wantUrl && (normalizeUrl(row.url) === wantUrl || samePosting(url, row.url))) {
       reason = 'url';
     } else if (wantReq && rel && normReq(extractReqNumber(row.notes)) === wantReq) {
@@ -203,6 +228,17 @@ export function findDuplicateCandidates(rows, { company = '', title = '', req = 
     } else if (rel === 'parent' && title && roleFuzzyMatch(title, row.role)) {
       reason = 'parent-org';
     } else if (rel === 'same' && cleanTitle && roleFuzzyMatch(cleanTitle, stripLocationSuffix(row.role))) {
+=======
+    if (wantUrl && normalizeUrl(row.url) === wantUrl) {
+      reason = 'url';
+    } else if (wantReq && rel && normReq(extractReqNumber(row.notes)) === wantReq) {
+      reason = 'req';
+    } else if (rel === 'same' && wantTitleKey && titleIdentityKey(row.role) === wantTitleKey) {
+      reason = 'same-title';
+    } else if (rel === 'parent' && title && roleFuzzyMatch(title, row.role)) {
+      reason = 'parent-org';
+    } else if (rel === 'same' && title && roleFuzzyMatch(title, row.role)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       reason = 'similar-title';
     }
     if (!reason) continue;
@@ -233,6 +269,7 @@ function formatLine(c) {
 if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+<<<<<<< HEAD
   const company = flagValue(args, '--company');
   const url = flagValue(args, '--url');
   for (const [flag, value] of [['--company', company], ['--url', url]]) {
@@ -246,6 +283,13 @@ if (isMainModule(import.meta.url)) {
     title: flagValue(args, '--title') || '',
     req: flagValue(args, '--req') || '',
     url: url ?? '',
+=======
+  const input = {
+    company: flagValue(args, '--company') || '',
+    title: flagValue(args, '--title') || '',
+    req: flagValue(args, '--req') || '',
+    url: flagValue(args, '--url') || '',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
   const json = args.includes('--json');
   if (!input.company && !input.url) {

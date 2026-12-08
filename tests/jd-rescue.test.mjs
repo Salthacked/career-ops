@@ -13,7 +13,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+<<<<<<< HEAD
 import { pathToFileURL } from 'node:url';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pass, fail, ROOT, NODE } from './helpers.mjs';
 
 const SCRIPT = join(ROOT, 'batch/jd-rescue.mjs');
@@ -341,6 +344,7 @@ console.log('\njd-rescue.mjs — JD recovery from structured page data');
   if (!r.ok && r.method === 'none') pass('an unrecognised host falls through the ATS lookup without a rescue');
   else fail(`unknown host not handled: ${JSON.stringify(r)}`);
 }
+<<<<<<< HEAD
 
 /* -------------------------------------------------- escaped markup and entities */
 
@@ -547,3 +551,5 @@ console.log('\njd-rescue.mjs — JD recovery from structured page data');
   if (!none.found && none.pageUnusable && api.found?.method === 'ats-api:ashby') pass('an oversized page is unusable but the ATS API can still supply the JD');
   else fail(`oversize handling wrong: ${JSON.stringify({ none, api: api.found?.method })}`);
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

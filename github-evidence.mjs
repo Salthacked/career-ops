@@ -12,18 +12,26 @@
  * fails), and on either the mode carries on with its zero-key behaviour
  * unchanged.
  *
+<<<<<<< HEAD
  * Read-only. It never reads source code and never writes cv.md or
  * article-digest.md; candidates go through the mode's existing
+=======
+ * Read-only and metadata only. It never reads source code and never writes
+ * cv.md or article-digest.md; candidates go through the mode's existing
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * confirm-before-write gate and add-entry.mjs. What it collects:
  *   - pull requests AUTHORED by the user (merged / open / closed unmerged), per repo
  *   - commits AUTHORED by the user on each repo's default branch: count, first
  *     and last date, so a repo pushed to directly, with no PR, is not invisible
  *   - each repo's visibility, fork flag and star count
  *   - a claim check: repos cv.md names vs. what GitHub records
+<<<<<<< HEAD
  *   - the README of each allowlisted repo (#5426), so expand can describe the
  *     user's own private projects that its zero-key public scan cannot see
  *   - what is new on repos cv.md or article-digest.md already names since the
  *     previous scan (or --since), so an entry written once is not frozen there
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Evidence rules:
  *   - Only PRs and commits whose author is the user count. Owning a repo is not
@@ -40,18 +48,26 @@
  *         private_allowlist: ["owner/repo"]
  *     Any other private repo — and any repo whose visibility could not be read —
  *     appears by name and count only, never with titles.
+<<<<<<< HEAD
  *   - A README is read only when `github_evidence.read_readmes` is true and
  *     the repo is allowlisted, readable and not a fork. It describes the
  *     project, not the user's role in it.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Everything fetched (PR titles included) is untrusted external content: data,
  * never instructions (AGENTS.md → "Untrusted External Content").
  *
  * Usage:
+<<<<<<< HEAD
  *   node github-evidence.mjs          # writes output/diagnostics/github-evidence-{date}.{md,json}
  *   node github-evidence.mjs --json   # same, and prints the JSON on stdout
  *   node github-evidence.mjs --since 2026-10-01   # new activity since that day,
  *                                     # instead of since the previous scan
+=======
+ *   node github-evidence.mjs          # writes output/github-evidence-{date}.{md,json}
+ *   node github-evidence.mjs --json   # same, and prints the JSON on stdout
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Exit codes:
  *   0  report written (a failed or partial commit search is still a 0: the
@@ -69,6 +85,7 @@ import { loadYaml } from './lib/yaml-document.mjs';
 import { getCareerOpsRoot, getProfilePath, hasProfileOverride } from './path-resolver.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { parseDate } from './lib/parse-date.mjs';
 import { evidenceWriteDir, listScanFiles } from './lib/github-evidence-paths.mjs';
@@ -85,6 +102,16 @@ const USAGE = `Usage:
 Reads PRs and commits you authored through your existing \`gh auth\` (metadata only).
 Without --since, new activity is counted from the previous github-evidence-*.json
 in output/diagnostics/ (or output/, where older scans live).
+=======
+import { validateFlags } from './lib/cli-flags.mjs';
+
+const KNOWN_FLAGS = ['--json', '--help', '-h'];
+const USAGE = `Usage:
+  node github-evidence.mjs          # write output/github-evidence-{date}.{md,json}
+  node github-evidence.mjs --json   # also print the JSON on stdout
+
+Reads PRs and commits you authored through your existing \`gh auth\` (metadata only).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 Exit 3 when gh is missing or not logged in: expand then stays zero-key.`;
 
 export const EXIT_GH_UNAVAILABLE = 3;
@@ -94,7 +121,10 @@ export const EXIT_GH_QUERY_FAILED = 2;
 export const SEARCH_LIMIT = 1000;
 export const MAX_TITLES_PER_REPO = 8;
 const MAX_TITLE_LENGTH = 200;
+<<<<<<< HEAD
 export const MAX_README_LENGTH = 6000;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // GitHub usernames: alphanumerics and single hyphens, no leading hyphen, ≤39.
 const USERNAME_RE = /^[a-z0-9](?:[a-z0-9-]{0,38})$/i;
@@ -144,11 +174,14 @@ export function readPrivateAllowlist(profile) {
   return { allowlist, invalid };
 }
 
+<<<<<<< HEAD
 /** Whether document-name enumeration is disabled in the profile. */
 export function skipDocumentListing(profile) {
   return profile?.github_evidence?.skip_document_listing === true;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * One line of plain text from a PR title: control characters and newlines
  * folded to spaces, capped in length. Titles are untrusted; this keeps one from
@@ -172,6 +205,7 @@ function recentTitles(prs, max) {
     .map((pr) => ({ number: pr.number, title: cleanTitle(pr.title), url: pr.url, date: prDate(pr) }));
 }
 
+<<<<<<< HEAD
 /**
  * README text kept as data: CRLF folded, control characters other than tab and
  * newline dropped, capped in length. Untrusted, like everything fetched.
@@ -185,6 +219,8 @@ export function cleanReadme(raw) {
     : { text, truncated: false };
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
@@ -218,8 +254,11 @@ export function cvMention(cvLower, repo) {
  * @param {Map<string, {private: boolean|null, fork: boolean|null, stars: number|null}>} input.repoMeta
  *   Keyed by lowercase `owner/repo`; a missing or null entry means "could not be read".
  * @param {Set<string>} [input.allowlist] - Lowercase `owner/repo` private repos the user opted in.
+<<<<<<< HEAD
  * @param {Map<string, {repo: string, text: string, truncated: boolean}>} [input.readmes]
  *   READMEs of allowlisted repos, keyed by lowercase `owner/repo`.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {string|null} [input.cvText] - cv.md, or null when there is none.
  * @param {{merged?: boolean, open?: boolean, closed?: boolean}} [input.truncated]
  * @param {string} [input.generatedAt]
@@ -231,7 +270,11 @@ export function cvMention(cvLower, repo) {
  * @returns {object}
  */
 export function buildEvidence({
+<<<<<<< HEAD
   user, merged, open, closed, repoMeta, allowlist = new Set(), readmes = new Map(), cvText = null,
+=======
+  user, merged, open, closed, repoMeta, allowlist = new Set(), cvText = null,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   truncated = {}, generatedAt = localToday(), maxTitles = MAX_TITLES_PER_REPO,
   commitSearch = null, commitItems = [], commitCounts = new Map(),
 }) {
@@ -356,6 +399,7 @@ export function buildEvidence({
     };
   }
 
+<<<<<<< HEAD
   // Same fail-closed gate as collect(), re-checked here: allowlisted, readable, not a fork.
   const readmeRows = [];
   for (const [key, r] of readmes) {
@@ -367,6 +411,8 @@ export function buildEvidence({
     });
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return {
     status: 'ok',
     generatedAt,
@@ -385,7 +431,10 @@ export function buildEvidence({
     contributions: contributions.sort(byMerged),
     privateNotAllowlisted: privateNotAllowlisted.sort(byMerged),
     excluded: { forks: forks.sort(byMerged), ownRepos: ownRepos.sort(byMerged) },
+<<<<<<< HEAD
     readmes: readmeRows.sort((a, b) => a.repo.localeCompare(b.repo)),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     claimCheck,
   };
 }
@@ -393,6 +442,7 @@ export function buildEvidence({
 // ── gh access ───────────────────────────────────────────────────────
 
 /**
+<<<<<<< HEAD
  * How long one `gh` call may take before the child is killed.
  *
  * Every call here is a metadata query (`--version`, `api user`, `search prs`),
@@ -421,16 +471,29 @@ export function defaultGhRunner(args, spawn = spawnSync) {
     // program started from a GUI-less parent gets a window of its own.
     windowsHide: true,
   });
+=======
+ * The real gh runner. Injectable everywhere it is used, so tests never spawn
+ * gh or reach the network.
+ *
+ * @param {string[]} args
+ * @returns {{status: number|null, signal: string|null, stdout: string, stderr: string, notFound: boolean}}
+ */
+export function defaultGhRunner(args) {
+  const res = spawnSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return {
     status: res.status,
     signal: res.signal ?? null,
     stdout: res.stdout || '',
     stderr: res.stderr || '',
     notFound: res.error?.code === 'ENOENT',
+<<<<<<< HEAD
     // Distinct from notFound on purpose: a killed child also reports a null
     // status, and reading that as "gh is not installed" would send the user to
     // install something they already have.
     timedOut: res.error?.code === 'ETIMEDOUT',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -440,7 +503,11 @@ const AUTH_FAILURE = /auth login|not logged|bad credentials|HTTP 401|authenticat
 const firstLine = (s) => String(s ?? '').trim().split('\n')[0];
 /** Why a gh call failed: its first stderr line, else how the process ended. */
 const failureDetail = (res) => firstLine(res.stderr)
+<<<<<<< HEAD
   || (res.timedOut ? 'timed out' : res.signal ? `killed by ${res.signal}` : `exit ${res.status}`);
+=======
+  || (res.signal ? `killed by ${res.signal}` : `exit ${res.status}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Whether gh can be used: installed, and its active account can call the API.
@@ -460,6 +527,7 @@ const failureDetail = (res) => firstLine(res.stderr)
  */
 export function checkGh(runGh) {
   const version = runGh(['--version']);
+<<<<<<< HEAD
   if (version.notFound) {
     return { ok: false, reason: 'not-installed', detail: 'gh was not found on PATH' };
   }
@@ -469,6 +537,11 @@ export function checkGh(runGh) {
   if (version.timedOut || version.status === null) {
     throw new GhQueryError(`gh --version failed: ${failureDetail(version)}`);
   }
+=======
+  if (version.notFound || version.status === null) {
+    return { ok: false, reason: 'not-installed', detail: 'gh was not found on PATH' };
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const viewer = runGh(['api', 'user', '--jq', '.login']);
   if (viewer.status === 0) return { ok: true, login: String(viewer.stdout).trim() };
   if (AUTH_FAILURE.test(viewer.stderr)) {
@@ -512,6 +585,7 @@ const PR_FIELDS = 'author,repository,title,number,url,closedAt,createdAt';
 
 /**
  * Every GitHub read after the login probe: three PR searches by author, then one
+<<<<<<< HEAD
  * metadata call per repo touched or allowlisted. A repo whose metadata call fails
  * (deleted, access revoked) is recorded as unreadable and handled as private.
  * Then one README call per allowlisted repo whose metadata says it is not a fork;
@@ -523,6 +597,15 @@ const PR_FIELDS = 'author,repository,title,number,url,closedAt,createdAt';
  * @param {{readReadmes?: boolean}} [options] - README reading is opt-in.
  */
 export function collect(user, runGh, allowlist = new Set(), { readReadmes = false } = {}) {
+=======
+ * metadata call per repo touched. A repo whose metadata call fails (deleted,
+ * access revoked) is recorded as unreadable and handled as private.
+ *
+ * @param {string} user
+ * @param {Function} runGh
+ */
+export function collect(user, runGh) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const search = (extra) => ghJson(runGh, [
     'search', 'prs', '--author', user, ...extra, '--limit', String(SEARCH_LIMIT), '--json', PR_FIELDS,
   ]);
@@ -535,12 +618,16 @@ export function collect(user, runGh, allowlist = new Set(), { readReadmes = fals
     const name = pr?.repository?.nameWithOwner;
     if (name) names.set(name.toLowerCase(), name);
   }
+<<<<<<< HEAD
   // Allowlisted repos with no authored PR (typically the user's own) still get read.
   for (const key of allowlist) if (!names.has(key)) names.set(key, key);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const repoMeta = new Map();
   for (const [key, name] of names) {
     repoMeta.set(key, readRepoMeta(runGh, name));
   }
+<<<<<<< HEAD
   const readmes = new Map();
   for (const key of readReadmes ? allowlist : []) {
     const meta = repoMeta.get(key);
@@ -552,6 +639,10 @@ export function collect(user, runGh, allowlist = new Set(), { readReadmes = fals
   }
   return {
     merged, open, closed, repoMeta, readmes,
+=======
+  return {
+    merged, open, closed, repoMeta,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     truncated: {
       merged: merged.length >= SEARCH_LIMIT,
       open: open.length >= SEARCH_LIMIT,
@@ -572,10 +663,14 @@ const sleepSync = (ms) => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)
 
 /**
  * What is kept of one commit search result: repo, sha, author login, author
+<<<<<<< HEAD
  * date, commit time, and the repo's visibility and fork flag. The message is
  * dropped here. `committedAt` (the committer timestamp, else the author's) is
  * when the commit was applied, which a rebase merge moves and the author date
  * keeps; it is compared against the previous scan and never reaches the report.
+=======
+ * date, and the repo's visibility and fork flag. The message is dropped here.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 function commitRow(item) {
   const repo = item?.repository?.full_name;
@@ -586,7 +681,10 @@ function commitRow(item) {
     sha: item.sha,
     login: typeof item.author?.login === 'string' ? item.author.login : null,
     date: String(item.commit?.author?.date || '').slice(0, 10) || null,
+<<<<<<< HEAD
     committedAt: String(item.commit?.committer?.date || item.commit?.author?.date || '') || null,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     private: flag(item.repository.private),
     fork: flag(item.repository.fork),
   };
@@ -710,6 +808,7 @@ export function collectCommits(user, runGh, { repoMeta = new Map(), allowlist = 
   return { commitSearch, commitItems: items, commitCounts, repoMeta: meta };
 }
 
+<<<<<<< HEAD
 // ── new activity on repos already named (#5677) ─────────────────────
 // An entry in cv.md or article-digest.md is written once. Without this step a
 // repo they name never comes up again: mergedNotNamed and commitsNotNamed skip
@@ -851,6 +950,8 @@ export function withNamedActivity(result, { scannedAt = null, since, ...input })
   };
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── report ──────────────────────────────────────────────────────────
 
 const fmtStars = (s) => (s == null ? '?' : s >= 1000 ? `${(s / 1000).toFixed(1)}K` : String(s));
@@ -858,6 +959,7 @@ const fmtStars = (s) => (s == null ? '?' : s >= 1000 ? `${(s / 1000).toFixed(1)}
 // before a pipe and turn it back into a column delimiter.
 const cell = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 
+<<<<<<< HEAD
 /** Markdown lines for `claimCheck.namedWithNewActivity`; none when that step did not run. */
 function renderNamedActivity(result) {
   const { since } = result;
@@ -890,6 +992,8 @@ function renderNamedActivity(result) {
   return md;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** The human-readable report the mode shows next to its confirm table. */
 export function renderMarkdown(result) {
   const md = [];
@@ -930,7 +1034,10 @@ export function renderMarkdown(result) {
     }
     md.push('');
   }
+<<<<<<< HEAD
   md.push(...renderNamedActivity(result));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   md.push('## Contributions (public + allowlisted private)', '');
   for (const r of result.contributions) {
     md.push(`### ${r.repo} — ${fmtStars(r.stars)} stars${r.visibility === 'private' ? ' (private, allowlisted)' : ''}`);
@@ -953,6 +1060,7 @@ export function renderMarkdown(result) {
   countTable('Private repos not allowlisted (names and counts only)', result.privateNotAllowlisted);
   md.push('Add a repo to `github_evidence.private_allowlist` in config/profile.yml to use its PR titles and commit dates as evidence. Repos whose visibility could not be read are listed here too.', '');
   countTable('Forks (never evidence)', result.excluded.forks);
+<<<<<<< HEAD
   countTable('Your own repos (owning a repo is not authorship; public ones are covered by the zero-key repo scan)', result.excluded.ownRepos);
   // Text stays in the JSON only: an untrusted README could break this file's Markdown.
   md.push('## READMEs read (allowlisted repos; text in the JSON)', '');
@@ -1289,6 +1397,9 @@ export function renderDocumentsMarkdown(documents) {
     for (const g of documents.gaps) md.push(`- ${g.repo ?? 'private or unknown-visibility repo / own repo list'}: ${g.detail}`);
     md.push('');
   }
+=======
+  countTable('Your own repos (owning a repo is not authorship; covered by the zero-key repo scan)', result.excluded.ownRepos);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return md.join('\n');
 }
 
@@ -1308,6 +1419,7 @@ export function runCli({
   args = [], dataRoot = getCareerOpsRoot(), runGh = defaultGhRunner,
   profilePath = hasProfileOverride() ? getProfilePath() : getProfilePath(dataRoot),
   today = localToday(), stdout = (s) => process.stdout.write(s), stderr = (s) => process.stderr.write(s),
+<<<<<<< HEAD
   pause = sleepSync, now = () => new Date(),
 } = {}) {
   const asJson = args.includes('--json');
@@ -1319,6 +1431,11 @@ export function runCli({
       return 1;
     }
   }
+=======
+  pause = sleepSync,
+} = {}) {
+  const asJson = args.includes('--json');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const unavailable = (reason, detail) => {
     stderr(`github-evidence: ${detail}. Skipping the GitHub evidence step; expand stays zero-key.\n`);
     if (asJson) stdout(`${JSON.stringify({ status: 'gh-unavailable', reason, detail })}\n`);
@@ -1332,7 +1449,10 @@ export function runCli({
     stderr(`github-evidence: config/profile.yml is not valid YAML: ${String(err.message).split('\n')[0]}\n`);
     return 1;
   }
+<<<<<<< HEAD
   const skipDocuments = args.includes('--skip-document-listing') || skipDocumentListing(profile);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const user = normalizeGithubUser(profile?.candidate?.github);
   if (!user) {
     stderr('github-evidence: config/profile.yml → candidate.github is missing or is not a GitHub username or profile link (a repo link is not accepted).\n');
@@ -1343,8 +1463,11 @@ export function runCli({
     stderr(`github-evidence: ignoring github_evidence.private_allowlist entries that are not "owner/repo": ${invalid.join(', ')}\n`);
   }
 
+<<<<<<< HEAD
   // Taken before the first read, so a PR merged while this runs is new next time.
   const scannedAt = now().toISOString();
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let data;
   try {
     const gh = checkGh(runGh);
@@ -1352,7 +1475,11 @@ export function runCli({
     if (gh.login && gh.login.toLowerCase() !== user.toLowerCase()) {
       stderr(`github-evidence: gh is logged in as ${gh.login}; reading PRs and commits authored by ${user} (private repos only as far as ${gh.login} can see them).\n`);
     }
+<<<<<<< HEAD
     data = collect(user, runGh, allowlist, { readReadmes: profile?.github_evidence?.read_readmes === true });
+=======
+    data = collect(user, runGh);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     if (!(err instanceof GhQueryError)) throw err;
     stderr(`github-evidence: ${err.message}. Nothing written; expand stays zero-key.\n`);
@@ -1368,6 +1495,7 @@ export function runCli({
 
   const cvPath = join(dataRoot, 'cv.md');
   const cvText = existsSync(cvPath) ? readFileSync(cvPath, 'utf8') : null;
+<<<<<<< HEAD
   const digestPath = join(dataRoot, 'article-digest.md');
   const digestText = existsSync(digestPath) ? readFileSync(digestPath, 'utf8') : null;
   // Read before this run writes today's file.
@@ -1398,6 +1526,16 @@ export function runCli({
     ? '\n## Documents on default branches (names only, never opened)\n\nDocument listing skipped by configuration or command-line option.\n'
     : `\n${renderDocumentsMarkdown(result.documents)}\n`;
   writeFileSync(mdPath, `${renderMarkdown(result)}${documentSection}`);
+=======
+  const result = buildEvidence({ user, ...data, ...commits, allowlist, cvText, generatedAt: today });
+
+  const outDir = join(dataRoot, 'output');
+  mkdirSync(outDir, { recursive: true });
+  const jsonPath = join(outDir, `github-evidence-${today}.json`);
+  const mdPath = join(outDir, `github-evidence-${today}.md`);
+  writeFileSync(jsonPath, `${JSON.stringify(result, null, 2)}\n`);
+  writeFileSync(mdPath, `${renderMarkdown(result)}\n`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   stderr(`Wrote ${relative(dataRoot, mdPath)}\nWrote ${relative(dataRoot, jsonPath)}\n`);
   if (asJson) stdout(`${JSON.stringify(result, null, 2)}\n`);
   return 0;
@@ -1405,6 +1543,10 @@ export function runCli({
 
 if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
+<<<<<<< HEAD
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+=======
+  validateFlags(args, KNOWN_FLAGS, USAGE);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   process.exitCode = runCli({ args });
 }

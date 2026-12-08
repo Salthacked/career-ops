@@ -2,6 +2,7 @@ package screens
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -40,6 +41,7 @@ type PipelineOpenPDFMsg struct {
 	Path string
 }
 
+<<<<<<< HEAD
 // PipelineCopyPDFPathMsg asks the host to copy a CV PDF's absolute path to the
 // OS clipboard (`y`). Path is absolute.
 type PipelineCopyPDFPathMsg struct {
@@ -56,6 +58,8 @@ type PipelineClipboardResultMsg struct {
 // noPDFFlash is shown by `d` and `y` when no CV PDF matches the application.
 const noPDFFlash = "No CV PDF found for this application — generate one with /career-ops pdf"
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // PipelineOpenFailedMsg reports that an external open (job URL, manifesto or
 // CV PDF) failed. The dashboard runs under an alt-screen, so the failure has to
 // travel back to the pipeline screen as a flash: anything written to stderr is
@@ -97,14 +101,20 @@ type PipelineUpdateStatusMsg struct {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // StatusUpdateFailedMsg exposes a failed tracker write in the active screen.
 // Stderr is hidden while the dashboard occupies the terminal's alt-screen.
 type StatusUpdateFailedMsg struct {
 	Err string
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // PipelineUpdateStatusAndNotesMsg requests an atomic status + notes update.
 // Used by the discard reason picker (Issue 1380) to commit both changes in a
 // single tracker write.
@@ -147,10 +157,15 @@ type PipelineOpenProgressMsg struct{}
 type PipelineOpenStatsMsg struct{}
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Mirrors the ids in templates/discard-reasons.yml, in order.
 // tests/discard-reasons-vocabulary.test.mjs fails when the two drift.
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Mirrors the ids in templates/discard-reasons.yml, in order.
+// tests/discard-reasons-vocabulary.test.mjs fails when the two drift.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 var canonicalDiscardReasons = []string{
 	"salary_too_low",
 	"hybrid_required",
@@ -189,6 +204,7 @@ const (
 // Filter modes
 const (
 <<<<<<< HEAD
+<<<<<<< HEAD
 	filterAll         = "all"
 	filterEvaluated   = "evaluated"
 	filterSpeculative = "speculative"
@@ -212,6 +228,18 @@ const (
 	filterDiscarded = "discarded"
 	filterTop       = "top"
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	filterAll        = "all"
+	filterEvaluated  = "evaluated"
+	filterApplied    = "applied"
+	filterInterview  = "interview"
+	filterResponded  = "responded"
+	filterAssessment = "assessment"
+	filterSkip       = "skip"
+	filterRejected   = "rejected"
+	filterDiscarded  = "discarded"
+	filterTop        = "top"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 )
 
 type pipelineTab struct {
@@ -232,7 +260,11 @@ func getPipelineTabs() []pipelineTab {
 		{filterAll, i18n.Current.TabAll},
 		{filterEvaluated, i18n.Current.TabEvaluated},
 		{filterInterview, i18n.Current.TabInterview},
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+		{filterAssessment, i18n.Current.TabAssessment},
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		{filterResponded, i18n.Current.TabResponded},
 		{filterApplied, i18n.Current.TabApplied},
 		{filterTop, i18n.Current.TabTop},
@@ -274,10 +306,14 @@ type colDef struct {
 func getOptionalCols() []colDef {
 	return []colDef{
 <<<<<<< HEAD
+<<<<<<< HEAD
 		{ColDate, i18n.Current.ColDate, "", 10, true},
 =======
 		{ColDate, i18n.Current.ColApplied, "", 10, true},
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+		{ColDate, i18n.Current.ColDate, "", 10, true},
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		{ColLocation, i18n.Current.ColLocation, "", 20, true},
 		{ColPay, i18n.Current.ColPay, "", 16, true},
 		{ColHasReport, i18n.Current.ColReport, "✓/—", 4, false},
@@ -305,10 +341,13 @@ func getStatusPairs(currentNormalized string) []StatusPair {
 		{i18n.Current.StatusApplied, "Applied"},
 		{i18n.Current.StatusResponded, "Responded"},
 		{i18n.Current.StatusAssessment, "Assessment"},
+<<<<<<< HEAD
 =======
 		{i18n.Current.StatusApplied, "Applied"},
 		{i18n.Current.StatusResponded, "Responded"},
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		{i18n.Current.StatusInterview, "Interview"},
 		{i18n.Current.StatusOffer, "Offer"},
 		{i18n.Current.StatusHired, "Hired"},
@@ -354,10 +393,14 @@ func (m PipelineModel) currentStatusPairs() []StatusPair {
 }
 
 // statusGroupOrder defines display order for grouped view.
+<<<<<<< HEAD
 // speculative sits just after evaluated: a gambit pitch is pre-application, so
 // it outranks nothing that has actually been sent, but it is live work and
 // belongs above skip/rejected/discarded.
 var statusGroupOrder = []string{"hired", "interview", "offer", "assessment", "responded", "applied", "evaluated", "speculative", "skip", "rejected", "discarded"}
+=======
+var statusGroupOrder = []string{"hired", "interview", "offer", "assessment", "responded", "applied", "evaluated", "skip", "rejected", "discarded"}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // PipelineModel implements the career pipeline dashboard screen.
 type PipelineModel struct {
@@ -696,6 +739,7 @@ func (m PipelineModel) Update(msg tea.Msg) (PipelineModel, tea.Cmd) {
 		}
 		return m, nil
 <<<<<<< HEAD
+<<<<<<< HEAD
 	case PipelineOpenFailedMsg:
 		m.flash = "Could not open " + msg.Target + ": " + msg.Err
 		return m, nil
@@ -706,6 +750,11 @@ func (m PipelineModel) Update(msg tea.Msg) (PipelineModel, tea.Cmd) {
 			m.flash = "Copied CV PDF path to clipboard: " + msg.Path
 		}
 		return m, nil
+=======
+	case PipelineOpenFailedMsg:
+		m.flash = "Could not open " + msg.Target + ": " + msg.Err
+		return m, nil
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	case StatusUpdateFailedMsg:
 		m.flash = "Could not update status: " + msg.Err
 	case PipelineHistoryFailedMsg:
@@ -714,6 +763,7 @@ func (m PipelineModel) Update(msg tea.Msg) (PipelineModel, tea.Cmd) {
 	case PipelineTrackerFailedMsg:
 		m.flash = "Tracker unavailable; showing previous applications: " + msg.Err
 		return m, nil
+<<<<<<< HEAD
 	case PipelinePendingFailedMsg:
 		m.pendingErr = msg.Err
 		m.flash = fmt.Sprintf(i18n.Current.InboxUnavailable, msg.Err)
@@ -724,6 +774,8 @@ func (m PipelineModel) Update(msg tea.Msg) (PipelineModel, tea.Cmd) {
 		return m.onSkipDone(msg), nil
 	case PipelineRankDoneMsg:
 		return m.onRankDone(msg), nil
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	case pipelineStartDiscardPickerMsg:
 		// The status change that starts this flow came from a tracker tab; if
 		// the user has since moved to the Inbox, which has no tracker rows, go
@@ -895,8 +947,15 @@ func (m PipelineModel) handleKey(msg tea.KeyMsg) (PipelineModel, tea.Cmd) {
 
 	case "d":
 		if app, ok := m.CurrentApp(); ok {
+<<<<<<< HEAD
 			if rel, found := m.newestPDF(app); !found {
 				m.flash = noPDFFlash
+=======
+			manifest := data.LoadPDFManifest(m.careerOpsPath)
+			candidates := data.ResolvePDFs(data.PDFWorkspaceRoot(m.careerOpsPath), app, manifest)
+			if len(candidates) == 0 {
+				m.flash = "No CV PDF found for this application — generate one with /career-ops pdf"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			} else {
 				return m, m.openPDFCmd(rel)
 			}
@@ -1437,7 +1496,11 @@ func (m PipelineModel) pdfAbsPath(relPath string) (string, error) {
 
 // openPDFCmd emits a PipelineOpenPDFMsg for a root-relative PDF path.
 func (m PipelineModel) openPDFCmd(relPath string) tea.Cmd {
+<<<<<<< HEAD
 	fullPath, err := m.pdfAbsPath(relPath)
+=======
+	fullPath := filepath.Join(data.PDFWorkspaceRoot(m.careerOpsPath), filepath.FromSlash(relPath))
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	return func() tea.Msg {
 		if err != nil {
 			return PipelineOpenFailedMsg{Target: "CV PDF", Err: err.Error()}
@@ -1739,6 +1802,7 @@ func (m PipelineModel) View() string {
 	metricsBar := m.renderMetrics()
 	sortBar := m.renderSortBar()
 	searchBar := m.renderSearchBar()
+<<<<<<< HEAD
 	help := m.renderHelp()
 
 	// A picker or the key list already fills the bottom of the screen. Leaving
@@ -1762,6 +1826,29 @@ func (m PipelineModel) View() string {
 	}
 	if availHeight < 1 {
 		availHeight = 1
+=======
+	preview := m.renderPreview()
+	help := m.renderHelp()
+
+	// Calculate available height for body
+	previewLines := strings.Count(preview, "\n") + 1
+	availHeight := m.height - m.chromeRowsFixed() - previewLines
+	if availHeight < 3 {
+		availHeight = 3
+	}
+
+	// Render only the rows that will be shown. An offset past the end shows the
+	// body from the top, as slicing the fully rendered body used to.
+	bodyLines := m.renderBodyWindow(m.scrollOffset, availHeight)
+	if len(bodyLines) == 0 {
+		bodyLines = m.renderBodyWindow(0, availHeight)
+	}
+	body := strings.Join(bodyLines, "\n")
+
+	// Column picker overlay
+	if m.colPicker {
+		body = m.overlayColPicker(body)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 
 	var body string
@@ -2140,6 +2227,7 @@ func (m PipelineModel) renderBody() string {
 // without rendering the rows outside the window. View used to render every
 // filtered row on each keypress and then keep a screenful.
 //
+<<<<<<< HEAD
 // A row or group header counts as one line. Cells are truncated to their
 // column, and column widths shrink until the row fits the terminal, so the
 // selected row stays one line too. The split below still counts a real wrap
@@ -2148,6 +2236,14 @@ func (m PipelineModel) renderBodyWindow(start, height int) []string {
 	if m.onPendingTab() {
 		return m.renderPendingBodyWindow(start, height)
 	}
+=======
+// A row or group header that is not rendered counts as one line. That holds for
+// both: every cell is truncated to its column and neither sets a width that
+// could wrap. The selected row is the exception, since it is padded to the
+// screen width and can wrap on a narrow terminal, so it is always rendered and
+// counted by its real line count.
+func (m PipelineModel) renderBodyWindow(start, height int) []string {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	lines := make([]string, 0, min(height, len(m.filtered)+8))
 	line := 0 // index of the next display line
 	emit := func(s string) bool {
@@ -2165,11 +2261,16 @@ func (m PipelineModel) renderBodyWindow(start, height int) []string {
 			Foreground(m.theme.Subtext).
 			Padding(1, 2)
 <<<<<<< HEAD
+<<<<<<< HEAD
 		emit(emptyStyle.Render(i18n.Current.NoOffersMatch))
 		return lines
 =======
 		return emptyStyle.Render(i18n.Current.NoOffersMatch)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+		emit(emptyStyle.Render(i18n.Current.NoOffersMatch))
+		return lines
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 
 	prevStatus := ""
@@ -2188,6 +2289,7 @@ func (m PipelineModel) renderBodyWindow(start, height int) []string {
 				headerStyle := lipgloss.NewStyle().
 					Bold(true).
 					Foreground(m.theme.Subtext)
+<<<<<<< HEAD
 				label := fmt.Sprintf("── %s (%d) ", strings.ToUpper(statusLabel(norm)), count)
 				room := m.width - 4 - lipgloss.Width(label)
 				if room < 0 {
@@ -2195,6 +2297,12 @@ func (m PipelineModel) renderBodyWindow(start, height int) []string {
 				}
 				if !emit(padStyle.MaxWidth(max(1, m.width)).MaxHeight(1).Render(
 					headerStyle.Render(label + strings.Repeat("─", room)),
+=======
+				if !emit(padStyle.Render(
+					headerStyle.Render(fmt.Sprintf("── %s (%d) %s",
+						strings.ToUpper(statusLabel(norm)), count,
+						strings.Repeat("─", max(0, m.width-30-len(statusLabel(norm)))))),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 				)) {
 					break
 				}
@@ -2504,10 +2612,14 @@ func (m PipelineModel) renderColumnHeader() string {
 	}
 	if cw.date != 0 {
 <<<<<<< HEAD
+<<<<<<< HEAD
 		segments = append(segments, cell(i18n.Current.ColDate, cw.date))
 =======
 		segments = append(segments, cell(i18n.Current.ColApplied, cw.date))
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+		segments = append(segments, cell(i18n.Current.ColDate, cw.date))
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 	segments = append(segments, cell(i18n.Current.ColCompany, cw.company))
 	segments = append(segments, cell(i18n.Current.ColRole, cw.role))
@@ -2865,6 +2977,7 @@ func (m PipelineModel) renderHelp() string {
 			Foreground(m.theme.Yellow).
 			Background(m.theme.Surface).
 			Padding(0, 1)
+<<<<<<< HEAD
 		return oneLine(m.width, flashStyle, fitPlain(budget, sanitizeFlash(m.flash)))
 	}
 
@@ -2879,6 +2992,9 @@ func (m PipelineModel) renderHelp() string {
 			piece("↑↓/jk", i18n.Current.HelpScroll, false),
 			piece("q/Esc/?", i18n.Current.HelpClose, true),
 		}, "", ""))
+=======
+		return flashStyle.Render(sanitizeFlash(m.flash))
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 
 	if m.colPicker {
@@ -3225,6 +3341,7 @@ func (m PipelineModel) scoreStyle(score float64) lipgloss.Style {
 func (m PipelineModel) statusColorMap() map[string]lipgloss.Color {
 	return map[string]lipgloss.Color{
 <<<<<<< HEAD
+<<<<<<< HEAD
 		"hired":       m.theme.Green, // terminal success — never uncoloured (default) like an unknown status
 		"interview":   m.theme.Green,
 		"offer":       m.theme.Green,
@@ -3247,6 +3364,18 @@ func (m PipelineModel) statusColorMap() map[string]lipgloss.Color {
 		"rejected":  m.theme.Subtext,
 		"discarded": m.theme.Subtext,
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+		"hired":      m.theme.Green, // terminal success — never uncoloured (default) like an unknown status
+		"interview":  m.theme.Green,
+		"offer":      m.theme.Green,
+		"applied":    m.theme.Sky,
+		"responded":  m.theme.Blue,
+		"assessment": m.theme.Mauve,
+		"evaluated":  m.theme.Text,
+		"skip":       m.theme.Red,
+		"rejected":   m.theme.Subtext,
+		"discarded":  m.theme.Subtext,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 }
 

@@ -20,7 +20,10 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+<<<<<<< HEAD
 import { codeMask } from './helpers.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const PROVIDERS_DIR = join(ROOT, 'providers');
@@ -29,6 +32,7 @@ const PROVIDERS_DIR = join(ROOT, 'providers');
 // them. Nothing under providers/ needs its own.
 const EXEMPT = new Set([]);
 
+<<<<<<< HEAD
 const UA_LITERAL_RE = /Mozilla\/5\.0/g;
 
 /**
@@ -65,14 +69,25 @@ test('the detector sees a literal past a URL and ignores comments and regexes', 
   ].join('\n');
   assert.deepEqual(uaLiteralLines(lines), [1, 2]);
 });
+=======
+const UA_LITERAL_RE = /Mozilla\/5\.0/;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 test('no provider hardcodes a User-Agent literal', () => {
   const offenders = [];
   for (const name of readdirSync(PROVIDERS_DIR)) {
     if (!name.endsWith('.mjs') || EXEMPT.has(name)) continue;
     const src = readFileSync(join(PROVIDERS_DIR, name), 'utf-8');
+<<<<<<< HEAD
     const lines = src.split('\n');
     for (const n of uaLiteralLines(src)) offenders.push(`${name}:${n}: ${lines[n - 1].trim()}`);
+=======
+    src.split('\n').forEach((line, i) => {
+      // A comment explaining the rule is not a violation; a string is.
+      const code = line.replace(/\/\/.*$/, '');
+      if (UA_LITERAL_RE.test(code)) offenders.push(`${name}:${i + 1}: ${line.trim()}`);
+    });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   assert.deepEqual(
     offenders,

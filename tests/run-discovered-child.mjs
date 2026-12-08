@@ -22,7 +22,11 @@
 // node:test suites do not come through here; the parent runs those with
 // `node --test`, as the serial path does.
 import { writeFileSync } from 'fs';
+<<<<<<< HEAD
 import { failureList, importSuiteContained, results, ROOT } from './helpers.mjs';
+=======
+import { importSuiteContained, results, ROOT } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // How long a suite may keep the process alive after its import has resolved.
 // In a serial run a suite that leaves a handle open (a server it never closed,
@@ -40,7 +44,11 @@ if (!suite || !resultFile) {
   let lingered = false;
   process.on('exit', () => {
     try {
+<<<<<<< HEAD
       writeFileSync(resultFile, JSON.stringify({ ...results(), failures: failureList(), lingered }));
+=======
+      writeFileSync(resultFile, JSON.stringify({ ...results(), lingered }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } catch {
       // Nothing to report to: the parent reads a missing file as a dead suite.
     }

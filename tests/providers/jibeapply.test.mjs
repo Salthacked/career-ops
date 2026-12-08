@@ -316,6 +316,7 @@ try {
   } else {
     fail(`jibeapply failed-page board should carry jibeapplyTruncated, got ${fetchedFlaky.jibeapplyTruncated}`);
   }
+<<<<<<< HEAD
 
   // A page failure on a board past the ceiling reports the fetch error, not the ceiling.
   const failCeil = [];
@@ -366,6 +367,8 @@ try {
   try { await probeFetch(2); } catch (e) { probeThrew = true; probeErr = e; } finally { console.error = originalConsoleError; }
   if (probeThrew && probeErr === page2Error && probePages.join(',') === '1,2') pass('jibeapply.fetch() propagates a page failure during a probe');
   else fail(`jibeapply probe should throw the original page-2 error after requesting pages 1,2; got ${probeErr?.message}, pages=${probePages}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // fetch() with explicit entry.api (non-jibeapply.com host)
   let explicitApiUrl = null;

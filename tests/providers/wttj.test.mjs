@@ -180,17 +180,24 @@ try {
         fetchJson: async (url, opts) => {
           const params = new URLSearchParams(JSON.parse(opts.body).params);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           const call = {
             url,
             opts,
             query: params.get('query'),
             hitsPerPage: params.get('hitsPerPage'),
             filters: params.get('filters'),
+<<<<<<< HEAD
             attributes: params.get('attributesToRetrieve'),
           };
 =======
           const call = { url, opts, query: params.get('query'), hitsPerPage: params.get('hitsPerPage') };
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+          };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           jsonCalls.push(call);
           return hitsFor(call);
         },
@@ -272,14 +279,19 @@ try {
   // Assert the message, not just that something threw — an unrelated crash must not pass.
   if (noQueriesErr.includes('wttj: the WTTJ board is global')) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     pass('wttj.fetch() throws with neither wttj.queries nor wttj.filters (never scans the whole board)');
 =======
     pass('wttj.fetch() throws without an explicit wttj.queries config (never scans the whole board)');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    pass('wttj.fetch() throws with neither wttj.queries nor wttj.filters (never scans the whole board)');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else {
     fail(`wttj.fetch() missing-queries error = ${JSON.stringify(noQueriesErr) || 'did not throw'}`);
   }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
   // --- Server-side filters (#wttj-filters) -------------------------------
   // A keyword query keeps only jobs that contain every query word, so it drops
@@ -287,6 +299,13 @@ try {
   // filters only run on what already arrived. `filters` narrows the board
   // server-side on structured fields such as country and contract type instead
   // of on wording. The scan still returns no match past the max_hits cap.
+=======
+  // --- Server-side filters (#wttj-filters) -------------------------------
+  // A keyword query cannot narrow a global board: Algolia's relevance ranking
+  // picks which max_hits results come back, and the scanner's own title/location
+  // filters only run on what already arrived. `filters` shrinks the result set
+  // server-side instead, which is what makes a scan exhaustive.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const FILTER = 'offices.country_code:FR AND contract_type:full_time';
 
   const filtered = mkCtx(ENV_OK, () => ({ hits: [mkHit('job-f', 'Product Manager')] }));
@@ -366,8 +385,11 @@ try {
     fail(`wttj.fetch() long-filters error = ${JSON.stringify(longFilterErr) || 'did not throw'}`);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let badShapeErr = '';
   try {
     await wttj.fetch(

@@ -33,7 +33,10 @@ import { splitStoryBlocks, isValidStory, parseStories, getField, STORY_FIELDS } 
 import { parseStories as matchStarParseStories } from '../match-star.mjs';
 import { parseStoryBlocks, classifyStoryBank, malformedEntries } from '../story-provenance-check.mjs';
 import { analyze } from '../negotiation-roi.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE = readFileSync(join(ROOT, 'templates', 'story-bank.template.md'), 'utf-8');
@@ -350,7 +353,11 @@ test('npm run star names unreadable table rows instead of "no stories"', () => {
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });
+<<<<<<< HEAD
     assert.equal(r.status, 1, describeSpawn(r));
+=======
+    assert.equal(r.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(r.stderr, /2 table row\(s\)/);
     assert.match(r.stderr, /templates\/story-bank\.template\.md/);
   } finally {

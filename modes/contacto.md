@@ -35,12 +35,18 @@ short message; otherwise run the LinkedIn power move below.
      on this new role instead of searching cold?"). With more than one match,
      list each briefly and let the candidate pick, or say "search cold
      instead."
+<<<<<<< HEAD
      - If the candidate says yes → skip step 1 entirely and ask whether
        they had a real prior interaction with this person (an interview, a
        real conversation). If they did, set contact type to **Internal
        Referral** (see step 2). If not, classify the contact in step 2 as
        usual: a company match alone is not a relationship (see step 7).
        Then go to step 4 using that persona.
+=======
+     - If the candidate says yes → skip step 1 entirely, set contact type to
+       **Internal Referral** (see step 2), and go to step 4 using that
+       persona.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
      - If the candidate declines, or wants a different/fresh contact →
        continue to step 1 as normal. Nothing here changes step 1's behavior.
    - **If no match exists** (empty `data/contacts.tsv`, or no row for this
@@ -128,6 +134,7 @@ short message; otherwise run the LinkedIn power move below.
    each (who they are, and the single reason to try them). Omit this section
    entirely when there is only one target -- it is a note on what you already
    found, never a reason to go searching again
+<<<<<<< HEAD
 
 7. **Offer to save the contact** -- once the candidate picks a target, ask whether
    to save that person to `data/contacts.tsv` (one line:
@@ -153,6 +160,8 @@ short message; otherwise run the LinkedIn power move below.
    `node contact-extract.mjs --file <email.txt>` instead. It reuses the reply
    matcher, confirms before writing, and updates an existing name+company row;
    it never sends a message or changes tracker status.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 7. **Offer to save the contact** -- once the candidate picks a target, ask whether
    to save that person to `data/contacts.tsv` (one line:
@@ -161,7 +170,23 @@ short message; otherwise run the LinkedIn power move below.
    the person's existing line in place if they are already there — match by
    name+company, the same key the vCard UID uses. NEVER save without the
    candidate confirming first. Saved contacts export to the phone with
-   `node contacts.mjs --vcf` (vCard).
+   `node contacts.mjs --vcf` (vCard). A target that came from step 0 (an
+   existing row) gets its `type` cell UPDATED to `internal-referral` in
+   place rather than appended as a new line, but **only once the candidate
+   has confirmed a real prior relationship with this specific person** --
+   the step 0 company match alone is not that confirmation. A row already
+   saved as `peer` explicitly assumed NO prior relationship (see step 2);
+   surfacing it as a same-company option and the candidate agreeing to send
+   a referral ask does not, by itself, retroactively make that relationship
+   real. If the candidate can't point to an actual prior interaction (an
+   interview, a real conversation, anything beyond "we're both at this
+   company"), leave the saved row's type as-is and treat this as a fresh
+   `peer`/`recruiter` outreach instead, not an `internal-referral` one.
+
+   When the contact comes from a pasted recruiter/interviewer reply, run
+   `node contact-extract.mjs --file <email.txt>` instead. It reuses the reply
+   matcher, confirms before writing, and updates an existing name+company row;
+   it never sends a message or changes tracker status.
 
 **Contact channel preference:** Read `contact_preferences.preferred_channel` from
 `config/profile.yml`. If it is absent or set to `"either"`, write the CTA

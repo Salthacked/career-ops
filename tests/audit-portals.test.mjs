@@ -17,7 +17,10 @@
 // only DROPS are reported so growth and new entries stay quiet.
 import { pass, fail, ROOT } from './helpers.mjs';
 import { join } from 'path';
+<<<<<<< HEAD
 import { readFileSync } from 'fs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pathToFileURL } from 'url';
 
 console.log('\naudit-portals — board classification');
@@ -162,6 +165,7 @@ try {
   if (observedMaxPages === 1) pass('auditCompanies() passes its page cap to providers');
   else fail(`expected maxPages=1, got ${JSON.stringify(observedMaxPages)}`);
 
+<<<<<<< HEAD
   // An entry's max_response_mb must reach the provider's fetchers, as it does in
   // scan.mjs, and must not leak to the next entry or into a shared ctx.
   const seenCaps = [];
@@ -193,6 +197,8 @@ try {
     else fail('audit-portals.mjs imports scan.mjs, which loads the data root .env as a side effect');
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A provider that throws must degrade to `error`, never take the run down.
   const angry = { id: 'angry', detect: () => ({ url: 'x' }), fetch: async () => { throw new Error('429 Too Many Requests'); } };
   const errRows = await auditCompanies(

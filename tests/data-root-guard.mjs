@@ -28,7 +28,10 @@ import { walkTree } from '../lib/walk-tree.mjs';
  * nothing and costs nothing.
  */
 export const GUARDED_PATHS = [
+<<<<<<< HEAD
   '.env',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   'cv.md',
   'article-digest.md',
   'voice-dna.md',

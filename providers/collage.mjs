@@ -15,21 +15,32 @@ function assertCollageApiUrl(url) {
   let parsed;
   try { parsed = new URL(url); } catch { throw new Error(`collage: invalid URL: ${url}`); }
   if (parsed.protocol !== 'https:') throw new Error(`collage: URL must use HTTPS: ${url}`);
+<<<<<<< HEAD
   if (parsed.username || parsed.password) throw new Error(`collage: URL must not include credentials: ${url}`);
   if (parsed.port && parsed.port !== '443') throw new Error(`collage: unexpected port "${parsed.port}" in ${url}`);
   const hostname = parsed.hostname.replace(/\.$/, '').toLowerCase();
   if (hostname !== COLLAGE_API_HOST) {
+=======
+  if (parsed.hostname !== COLLAGE_API_HOST) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     throw new Error(`collage: untrusted hostname "${parsed.hostname}" — must be ${COLLAGE_API_HOST}`);
   }
   if (!/^\/v1\/positions\/[^/?#]+$/.test(parsed.pathname)) {
     throw new Error(`collage: API URL must be /v1/positions/<job-site-address>: ${url}`);
   }
+<<<<<<< HEAD
   return `${API_ORIGIN}${parsed.pathname}${parsed.search}`;
+=======
+  return url;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** @param {import('./_types.js').PortalEntry} entry */
 function resolveApiUrl(entry) {
+<<<<<<< HEAD
   if (!entry || typeof entry !== 'object') return null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const explicit = typeof entry.api === 'string' ? entry.api.trim() : '';
   if (explicit) return assertCollageApiUrl(explicit);
 
@@ -37,15 +48,23 @@ function resolveApiUrl(entry) {
   if (!raw) return null;
   let parsed;
   try { parsed = new URL(raw); } catch { return null; }
+<<<<<<< HEAD
   const hostname = parsed.hostname.replace(/\.$/, '').toLowerCase();
   if (parsed.protocol !== 'https:' || parsed.username || parsed.password || (parsed.port && parsed.port !== '443') || !COLLAGE_SITE_HOST_RE.test(hostname)) return null;
+=======
+  if (parsed.protocol !== 'https:' || !COLLAGE_SITE_HOST_RE.test(parsed.hostname)) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!/^\/jobs\/[^/]+(?:\/)?$/.test(parsed.pathname)) return null;
   const parts = parsed.pathname.split('/').filter(Boolean);
   const site = parts.at(-1);
   if (!site || site.includes('.')) return null;
   let decoded;
   try { decoded = decodeURIComponent(site); } catch { decoded = site; }
+<<<<<<< HEAD
   if (!decoded || decoded === '.' || decoded === '..' || decoded.includes('/') || decoded.includes('\\')) return null;
+=======
+  if (!decoded || decoded.includes('/')) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return assertCollageApiUrl(`${API_ORIGIN}/v1/positions/${encodeURIComponent(decoded)}`);
 }
 
@@ -77,7 +96,11 @@ function absoluteHttpsUrl(value) {
 export function parseCollageResponse(json, companyName) {
   const rows = Array.isArray(json) ? json : Array.isArray(json?.positions) ? json.positions : null;
   if (!rows) throw new Error('collage: unrecognized response envelope (expected a positions array)');
+<<<<<<< HEAD
   return rows.filter(j => j && typeof j === 'object' && !Array.isArray(j) && text(j.title)).map(j => {
+=======
+  return rows.filter(j => j && text(j.title)).map(j => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const url = absoluteHttpsUrl(j.hostedUrl) || absoluteHttpsUrl(j.url) || absoluteHttpsUrl(j.applyUrl);
     if (!url) return null;
     const location = Array.isArray(j.location) ? j.location.map(text).filter(Boolean).join('; ') : text(j.location);

@@ -16,7 +16,11 @@ try {
     resolveExtractorMode, compactText, normalizeJd, normalizeListing, parseArgs,
     workdayCxsUrl, jdHtmlToText, normalizeWorkdayJob,
     normalizeAshbyJob, normalizeGreenhouseJob, normalizeLeverJob, normalizeSmartRecruitersJob,
+<<<<<<< HEAD
     normalizeZohoJob, fetchJdViaKnownApi, resolveJdApi, JD_FETCHERS,
+=======
+    normalizeZohoJob, fetchJdViaKnownApi, JD_FETCHERS,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } = mod;
 
   // resolveExtractorMode — default mcp, explicit cli, garbage → mcp, missing → mcp
@@ -83,6 +87,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // normalizeJd prefers a schema.org JobPosting from JSON-LD when the page
   // ships one, over the rendered DOM text — but the comparison must be on
   // NORMALIZED length, not raw length. Phenom-style chrome ("Apply now / Save
@@ -111,8 +118,11 @@ try {
     fail(`normalizeJd dom-vs-stub-ld => ${JSON.stringify(domWins.text)}`);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // normalizeJd honors a custom text cap (a long JD is truncated at the cap, not
   // silently at the 12000 default) while leaving the default behavior unchanged.
   const longText = 'y'.repeat(20000);
@@ -126,6 +136,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // workdayCxsUrl — Workday posting URLs map to the per-job CXS endpoint;
   // everything else (including a Workday BOARD url with no /job/ segment) is
   // left to the browser path.
@@ -164,17 +177,21 @@ try {
   } else {
     fail(`jdHtmlToText => ${JSON.stringify(html)}`);
   }
+<<<<<<< HEAD
   const commented = jdHtmlToText('<p>Pay</p><!-- salary < 100000 --><p>Benefits</p>');
   if (commented === 'Pay\nBenefits') {
     pass('jdHtmlToText strips a comment whose body holds an unquoted <');
   } else {
     fail(`jdHtmlToText comment => ${JSON.stringify(commented)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (jdHtmlToText('&lt;p&gt;Escaped &lt;b&gt;markup&lt;/b&gt;&lt;/p&gt;') === 'Escaped markup') {
     pass('jdHtmlToText double-decodes entity-escaped markup');
   } else {
     fail(`jdHtmlToText escaped => ${JSON.stringify(jdHtmlToText('&lt;p&gt;Escaped &lt;b&gt;markup&lt;/b&gt;&lt;/p&gt;'))}`);
   }
+<<<<<<< HEAD
   const comparison = jdHtmlToText('<p>Teams of &lt; 5 people, &gt; 2 years of experience, &lt;10 engineers and &gt;150k users.</p>');
   if (comparison === 'Teams of < 5 people, > 2 years of experience, <10 engineers and >150k users.') {
     pass('jdHtmlToText keeps comparison text between decoded angle brackets');
@@ -187,6 +204,8 @@ try {
   } else {
     fail(`jdHtmlToText quoted attribute => ${JSON.stringify(quotedAttr)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (jdHtmlToText(null) === '' && jdHtmlToText('') === '' && jdHtmlToText(42) === '') {
     pass('jdHtmlToText returns "" for a non-string / empty body');
   } else {
@@ -232,6 +251,7 @@ try {
     fail(`normalizeWorkdayJob canApply => ${JSON.stringify(closed)}`);
   }
 
+<<<<<<< HEAD
 
   // Actual CXS fields must survive normalization, without inventing openness.
   const factsUrl = 'https://fictional.wd1.myworkdayjobs.com/External/job/Remote/Fictional-Manager_R123456';
@@ -263,6 +283,8 @@ try {
     pass('Workday metadata is bounded and absent canonical paths are never synthesized');
   } else fail(`Workday malformed metadata => ${JSON.stringify({ boundedFacts, controlFacts })}`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Anything that isn't a job payload, or carries no description, returns null
   // so the caller falls through to the browser instead of emitting an empty JD.
   const nulls = [
@@ -332,16 +354,25 @@ try {
     fail(`normalizeAshbyJob work model => ${JSON.stringify([ashbyHybrid, ashbyRemoteOnly])}`);
   }
 
+<<<<<<< HEAD
   // isListed:false means "available by direct link", not closed: it must reach
   // the JD text but never set 'closed'.
+=======
+  // isListed:false is Ashby's "served but delisted" signal, the counterpart of
+  // Workday's canApply:false, and must reach the JD text.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const delisted = normalizeAshbyJob(
     { jobs: [{ id: 'x', title: 'X', descriptionPlain: 'Body', isListed: false }] },
     'x',
     'https://jobs.ashbyhq.com/acme/x',
   );
   if (delisted && delisted.text.includes('Not currently listed (isListed: false)')) {
+<<<<<<< HEAD
     if (delisted.closed === undefined) pass('normalizeAshbyJob notes isListed: false without marking the posting closed');
     else fail(`normalizeAshbyJob marked an unlisted posting closed: ${JSON.stringify(delisted)}`);
+=======
+    pass('normalizeAshbyJob surfaces isListed: false');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else {
     fail(`normalizeAshbyJob isListed => ${JSON.stringify(delisted)}`);
   }
@@ -449,6 +480,7 @@ try {
   if (srNulls.every((v) => v === null)) pass('normalizeSmartRecruitersJob returns null without a description body');
   else fail(`normalizeSmartRecruitersJob nulls => ${JSON.stringify(srNulls)}`);
 
+<<<<<<< HEAD
   // A closed posting can still ship its ad. The marker carries `active: false`
   // with the text, the way Workday carries `canApply: false`.
   const srAd = { sections: { jobDescription: { title: 'Job Description', text: '<p>Own the API.</p>' } } };
@@ -465,6 +497,8 @@ try {
     fail(`normalizeSmartRecruitersJob active flag => ${JSON.stringify({ srClosed, srOpen, srUnflagged })}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // normalizeZohoJob — Zoho Recruit has no JSON API; the posting page embeds
   // the record as a JS string literal, and its Job_Description is HTML.
   const zohoFixture = (name) => readFileSync(join(ROOT, 'tests', 'fixtures', name), 'utf8');
@@ -646,9 +680,12 @@ try {
     ['greenhouse-embedded', 'https://www.acme.com/careers/job?gh_jid=12345'],
     ['smartrecruiters', 'https://jobs.smartrecruiters.com/acme/744000151772990-senior-engineer'],
     ['zoho-recruit', 'https://acme.zohorecruit.com/jobs/Careers/100000000001853029/Senior-Engineer'],
+<<<<<<< HEAD
     ['ultipro', 'https://recruiting.ultipro.com/EXA1000EXCO/JobBoard/0c8a6f9e-2b1d-4e57-9a3c-5d7f1e2b4c60/OpportunityDetail?opportunityId=5e0c2b9a-7f41-4d2e-8b6a-1c9d3e7f2a10'],
     ['hirehive', 'https://acme.hirehive.com/backend-engineer-berlin-Ab12Cd'],
     ['hibob', 'https://acme.careers.hibob.com/jobs/0b1c2d3e-0000-4000-8000-000000000001'],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ];
   const routed = ATS_URL_SHAPES.map(([ats, url]) => {
     const resolved = resolveAtsApi(url);
@@ -672,6 +709,7 @@ try {
     fail(`JD_TEXT_API_ATS routing drift => ${JSON.stringify(routed)}`);
   }
 
+<<<<<<< HEAD
   // A fetcher that gives up on a response is done with its body before it
   // returns. fetch-jd.mjs exits once nothing is left to run, and an unread body
   // that is still arriving keeps its socket open, and with it the process.
@@ -718,6 +756,8 @@ try {
     fail(`JD fetchers left a body open => ${JSON.stringify(discards)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // fetchAshbyJd is the one fetcher that needs a field off resolveAtsApi beyond
   // apiUrl: Ashby's API is org-level, so the posting is picked out of the board
   // by parts.jobId. If that field is ever renamed or stops being populated the
@@ -783,6 +823,7 @@ try {
     fail(`normalizeLeverJob headless list => ${JSON.stringify(headless)}`);
   }
 
+<<<<<<< HEAD
   // Actual Ashby status is retained from the same selected parsed job, not
   // inferred from marker-looking wording in the description.
   for (const [state, value] of [['boolean', true], ['boolean', false], ['absent', undefined], ['invalid', null]]) {
@@ -796,6 +837,8 @@ try {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // normalizeListing — resolve relatives, drop nav/short labels, dedup, cap
   const anchors = [
     { href: '/jobs/1', label: 'Staff Engineer' },

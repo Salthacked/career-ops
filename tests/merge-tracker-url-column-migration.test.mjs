@@ -6,7 +6,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isolatedBatchStatePath } from './helpers.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MERGE = join(ROOT, 'merge-tracker.mjs');
@@ -140,7 +143,11 @@ test('--backfill-urls rejects a short legacy row before changing the tracker', t
 
   const result = runResult(env);
 
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result));
+=======
+  assert.equal(result.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /table row 5 has the wrong number of cells/);
   assert.equal(readFileSync(env.tracker, 'utf8'), before);
 });
@@ -154,7 +161,11 @@ test('--backfill-urls rejects a short separator before changing the tracker', t 
 
   const result = runResult(env);
 
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result));
+=======
+  assert.equal(result.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /table separator row 4 has the wrong number of cells/);
   assert.equal(readFileSync(env.tracker, 'utf8'), before);
 });

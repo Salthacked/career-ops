@@ -99,6 +99,9 @@ const EXCLUDES = [
 const RECONCILED_NOT_CHECKED_OUT = ['.gitignore'];
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Repo-only files: tracked here, deliberately never shipped to an install.
 //
 // SIGNATURES.md is the append-only ledger of who signed the manifesto. It is
@@ -110,8 +113,11 @@ const RECONCILED_NOT_CHECKED_OUT = ['.gitignore'];
 // installs stop tracking a ledger they never use.
 const REPO_ONLY = ['SIGNATURES.md'];
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Trees that live in the repo but deliberately OUTSIDE the updater's world:
 // web/ is the experimental web UI — its own release-please component, never
 // shipped by update-system.mjs, never in the npm package. Excluding it here is
@@ -128,9 +134,13 @@ function covered(file) {
   if (EXCLUDES.includes(file)) return true;
   if (RECONCILED_NOT_CHECKED_OUT.includes(file)) return true;
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (REPO_ONLY.includes(file)) return true;
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (REPO_ONLY.includes(file)) return true;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (EXCLUDE_PREFIXES.some((p) => file.startsWith(p))) return true;
 
   return ALL_PATHS.some((path) =>
@@ -194,6 +204,7 @@ if (process.argv.includes('--self-test')) {
   assert(covered('providers-sibling/justjoin.mjs') === false, 'providers-sibling/justjoin.mjs must NOT be covered');
   assert(covered('web/package.json') === true, 'web/ tree must be covered (isolation-contract prefix exclude)');
   assert(covered('web-dashboard/index.html') === false, 'web-dashboard/ must NOT ride the web/ prefix exclude');
+<<<<<<< HEAD
   // The registry ships with each release, with the manifests that carry its
   // attribution; the inbox stays repo-only.
   assert(SYSTEM_PATHS.includes('employers/boards/'), 'employers/boards/ must be in SYSTEM_PATHS: the registry ships with each release');
@@ -201,6 +212,9 @@ if (process.argv.includes('--self-test')) {
   assert(!SYSTEM_PATHS.some((p) => p.startsWith('employers/inbox')), 'employers/inbox/ must NOT enter SYSTEM_PATHS: it is a PR staging area');
   assert(covered('employers/inbox/2026-11-20-octocat.ndjson') === true, 'employers/inbox/ must be covered (repo-only prefix exclude)');
   assert(covered('employers-sibling/a.ndjson') === false, 'employers-sibling/ must NOT ride an employers/ path');
+=======
+  assert(covered('.npmignore') === true, '.npmignore must be covered (excluded)');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Asserted through the MECHANISM as well as covered(): if SIGNATURES.md ever
   // went back into SYSTEM_PATHS, covered() would still answer true while the
   // #4062 false-positive drift came back on every install.

@@ -134,6 +134,7 @@ test('--source still overrides the default', () => {
     rmSync(other, { recursive: true, force: true, maxRetries: 10 });
   }
 });
+<<<<<<< HEAD
 
 test('library calls resolve a relative source path against the data root, the CLI against its cwd', async () => {
   const f = fixture();
@@ -158,3 +159,5 @@ test('library calls resolve a relative source path against the data root, the CL
     cleanup(f);
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -52,14 +52,19 @@
  *      node check-table-freshness.mjs --self-test
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
  * Issue #2036 — github.com/career-ops-hq/career-ops
 =======
  * Issue #2036 — github.com/santifer/career-ops
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * Issue #2036 — github.com/career-ops-hq/career-ops
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 
 import { readFileSync, readdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
@@ -74,10 +79,22 @@ const DATA_ROOT = getCareerOpsRoot();
 =======
 import { fileURLToPath, pathToFileURL } from 'url';
 import * as yaml from 'js-yaml';
+=======
+import { fileURLToPath } from 'url';
+import { loadYaml } from './lib/yaml-document.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { parseDate } from './lib/parse-date.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
 
 const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const DATA_ROOT = getCareerOpsRoot();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const TEMPLATES_DIR = join(CAREER_OPS, 'templates');
 const DEFAULT_MAX_AGE_MONTHS = 12;
 
@@ -129,6 +146,7 @@ export function parsePositiveInt(value) {
 }
 
 // --- Date helpers (UTC-midnight calendar math — no time-of-day drift) ---
+<<<<<<< HEAD
 export function parseDate(dateStr) {
   const iso = String(dateStr ?? '').trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
@@ -138,6 +156,8 @@ export function parseDate(dateStr) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const isoDay = (date) => date.toISOString().slice(0, 10);
 
 // Shift a UTC-midnight date by whole calendar months, clamping the day to the
@@ -316,10 +336,14 @@ function loadTables(dir = TEMPLATES_DIR) {
       // CRLF-safe: normalize line endings before parsing so Windows checkouts
       // and LF checkouts see byte-identical documents.
 <<<<<<< HEAD
+<<<<<<< HEAD
       doc = loadYaml(readFileSync(join(dir, file), 'utf-8').replace(/\r\n/g, '\n'));
 =======
       doc = yaml.load(readFileSync(join(dir, file), 'utf-8').replace(/\r\n/g, '\n'));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      doc = loadYaml(readFileSync(join(dir, file), 'utf-8').replace(/\r\n/g, '\n'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } catch (e) {
       parseWarnings.push({
         type: 'warning', file, jurisdiction: null, field: null,
@@ -339,6 +363,7 @@ function loadTables(dir = TEMPLATES_DIR) {
 // and a warning entry reports the rejected value.
 function loadConfigMaxAge() {
 <<<<<<< HEAD
+<<<<<<< HEAD
   const profilePath = getProfilePath();
   if (!existsSync(profilePath)) return { months: null, warning: null };
   try {
@@ -349,6 +374,12 @@ function loadConfigMaxAge() {
   try {
     const profile = yaml.load(readFileSync(profilePath, 'utf-8'));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const profilePath = getProfilePath();
+  if (!existsSync(profilePath)) return { months: null, warning: null };
+  try {
+    const profile = loadYaml(readFileSync(profilePath, 'utf-8'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!Object.hasOwn(profile?.table_freshness ?? {}, 'max_age_months')) {
       return { months: null, warning: null };
     }
@@ -429,10 +460,14 @@ function runSelfTest() {
 
   // Fictional jurisdictions only (XX-TEST / YY-TEST, Acme-style sources).
 <<<<<<< HEAD
+<<<<<<< HEAD
   const NESTED_TABLE = loadYaml([
 =======
   const NESTED_TABLE = yaml.load([
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const NESTED_TABLE = loadYaml([
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     'covenants:',
     '  # expired: next_effective passed, row not re-verified since',
     '  - jurisdiction: "XX-TEST"',
@@ -476,20 +511,28 @@ function runSelfTest() {
   ].join('\n'));
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   const TOP_LEVEL_ARRAY_TABLE = loadYaml([
 =======
   const TOP_LEVEL_ARRAY_TABLE = yaml.load([
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const TOP_LEVEL_ARRAY_TABLE = loadYaml([
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     '- jurisdiction: "SS-TEST"',
     '  rule: "top-level-array shape"',
     '  as_of: "2026-06-25"',
   ].join('\n'));
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   const NOT_A_TABLE = loadYaml([
 =======
   const NOT_A_TABLE = yaml.load([
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const NOT_A_TABLE = loadYaml([
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     'states:',
     '  - name: "Evaluated"',
     '  - name: "Applied"',
@@ -503,10 +546,14 @@ function runSelfTest() {
   // — kept as generic, self-tested discovery support for any future
   // mapping-keyed jurisdiction table.)
 <<<<<<< HEAD
+<<<<<<< HEAD
   const MAPPING_TABLE = loadYaml([
 =======
   const MAPPING_TABLE = yaml.load([
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const MAPPING_TABLE = loadYaml([
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     'jurisdictions:',
     '  QQ-TEST:',
     '    rule: "test mapping-shaped fresh row"',
@@ -629,10 +676,14 @@ function runSelfTest() {
     if (!existsSync(p)) continue; // template set can evolve; only pin what ships
     let doc = null;
 <<<<<<< HEAD
+<<<<<<< HEAD
     try { doc = loadYaml(readFileSync(p, 'utf-8').replace(/\r\n/g, '\n')); } catch { /* parse error = not a table either */ }
 =======
     try { doc = yaml.load(readFileSync(p, 'utf-8').replace(/\r\n/g, '\n')); } catch { /* parse error = not a table either */ }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    try { doc = loadYaml(readFileSync(p, 'utf-8').replace(/\r\n/g, '\n')); } catch { /* parse error = not a table either */ }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     check(extractRows(doc).length === 0, `existing template ${file} does not qualify as a jurisdiction table`);
   }
 
@@ -641,6 +692,7 @@ function runSelfTest() {
 }
 
 // --- Run (CLI only; guarded so the module is safely importable for tests) ---
+<<<<<<< HEAD
 <<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
@@ -657,6 +709,9 @@ if (isMainModule(import.meta.url)) {
   }
 =======
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (selfTestMode) {
@@ -672,13 +727,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
   } else {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // LOCAL day. `expired` exits 1, so the UTC day failed CI a day early for
     // anyone west of Greenwich and passed a stale table a day late for anyone
     // east of it (#3070). --today still overrides for deterministic runs.
     todayDate = parseDate(localToday());
+<<<<<<< HEAD
 =======
     todayDate = parseDate(new Date().toISOString().slice(0, 10));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // Precedence: --max-age-months flag > config table_freshness.max_age_months > default 12.

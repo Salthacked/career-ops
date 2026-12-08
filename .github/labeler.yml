@@ -22,12 +22,12 @@
           # edits it changes only this path, never the symlinks.
           - .agents/skills/**
           - .claude/skills/**
-          - .cursor/skills/**
           - .opencode/skills/**
           - .qwen/skills/**
           - .antigravitycli/skills/**
           - .grok/skills/**
           - .kimi/skills/**
+<<<<<<< HEAD
           # The thin plugin for the Claude plugin directory carries a copy of the router.
           - claude-directory/skills/**
           # The thin plugin for the OpenAI plugin directory carries one too.
@@ -36,6 +36,8 @@
           - cursor-directory/skills/**
           # And the thin plugin for the Antigravity Marketplace.
           - antigravity-directory/skills/**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 "🔧 scripts":
   - changed-files:

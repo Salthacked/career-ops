@@ -1,5 +1,9 @@
 name: "I Got Hired!"
 description: Share your success story — you landed a job using career-ops
+<<<<<<< HEAD
+=======
+labels: ["hired"]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 title: "I got hired 🎉"
 body:
   - type: markdown

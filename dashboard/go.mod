@@ -1,6 +1,7 @@
 module github.com/santifer/career-ops/dashboard
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 go 1.26.0
 
 require (
@@ -11,14 +12,21 @@ require (
 	golang.org/x/sys v0.50.0
 =======
 go 1.25.0
+=======
+go 1.26.0
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 require (
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/lipgloss v1.1.0
-	github.com/charmbracelet/x/ansi v0.11.8
+	github.com/charmbracelet/x/ansi v0.11.9
 	github.com/muesli/termenv v0.16.0
+<<<<<<< HEAD
 	golang.org/x/sys v0.47.0
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	golang.org/x/sys v0.49.0
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 )
 
 require (
@@ -33,10 +41,14 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/mattn/go-localereader v0.0.1 // indirect
 <<<<<<< HEAD
+<<<<<<< HEAD
 	github.com/mattn/go-runewidth v0.0.27 // indirect
 =======
 	github.com/mattn/go-runewidth v0.0.24 // indirect
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	github.com/mattn/go-runewidth v0.0.27 // indirect
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6 // indirect
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect

@@ -21,12 +21,16 @@
 // RU/CIS corpus, none of the EN one, whose channels mirror boards career-ops
 // already scans or link through
 // shorteners); every rejection is a post the policy could not attribute, not
+<<<<<<< HEAD
 // a parser failure. Re-measured 2026-10-31 over 2,973 posts from 51 public
 // RU/CIS channels, after the positional employer shapes and the Habr Career
 // fix: 284 → 621 pass. Of the 284 the earlier rules emitted, 271 come out
 // identical and 13 are refused: 12 named no employer ("Worldwide 🌏", "NDA",
 // "Custom Software Development") and one linked a mirror whose operator is
 // not declared (see UNDECLARED_HOSTS).
+=======
+// a parser failure.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // A private channel, one with the preview switched off, or a page whose
 // markup no longer parses is reported as an error — never as an empty board.
@@ -55,6 +59,7 @@ const FORM_HOSTS = /(^|\.)(forms\.gle|docs\.google\.com|forms\.yandex\.ru|typefo
 // shortest path the post exposes and is accepted; the board's own company or
 // category pages are not a listing. When the post also carries the
 // employer's own link, that one wins.
+<<<<<<< HEAD
 // Checked before NON_APPLY_HOSTS: career.habr.com is a board, but it is also a
 // subdomain of habr.com, which is a long-read host — tested the other way
 // round, every Habr Career vacancy link (all the Proglib channels link there)
@@ -69,6 +74,9 @@ const BOARD_HOSTS = /(^|\.)(getmatch\.ru|finder\.work|geekjob\.ru|geeklink\.io|l
 // their vacancy pages would pass as the employer's own site. A mirror moves
 // to BOARD_HOSTS once its operator is declared in docs/SOURCE_INDEXING_LOG.md.
 const UNDECLARED_HOSTS = /(^|\.)(remocate\.app|offerclaw\.app|vseti\.app|hellowehire\.com)$/i;
+=======
+const BOARD_HOSTS = /(^|\.)(getmatch\.ru|finder\.work|geekjob\.ru|geeklink\.io|linkedin\.com|hh\.ru|career\.habr\.com|djinni\.co|indeed\.com|glassdoor\.com|weworkremotely\.com|remoteok\.com|arbeitnow\.com|cryptojobslist\.com|relocate\.me|lemon\.io)$/i;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // What makes a link a vacancy page rather than "somewhere on the employer's
 // site": a vacancy/job/career word in the path, a numeric id (`…-4554989/`,
 // `/vacancy/6743104…`), an ATS-shaped key (`/j/EDB9E5C27E/`, a UUID), or an
@@ -88,6 +96,7 @@ const LOCALE_ROOT_RE = /^(\/[a-z]{2}(-[a-z]{2})?)?$/i;
 const EMPLOYER_LABEL_RE = /^[^\p{L}\p{N}]{0,3}\s*(?:компания|компанія|company|работодатель|employer|hiring company)\s*[:：]\s*(.{2,80})$/iu;
 // Employer hidden on purpose. The post is real but rule 1 cannot be met.
 const ANONYMOUS_RE = /(?:название скрыто|компания скрыта|name hidden|undisclosed|confidential|\bour client\b|наш(?:его|им|ему)? клиент|для клиента)/i;
+<<<<<<< HEAD
 // The same, said further down the post: "Подбор ведёт агентство Top
 // Selection, название компании-заказчика не раскрыто" follows a first line
 // "Top Selection ищет …", which names the agency, not the employer. Matched
@@ -99,6 +108,8 @@ const ANONYMOUS_RE = /(?:название скрыто|компания скры
 // left out: it is the salary's phrase, and "название заказчика проекта не
 // указано" (measured) follows an employer that is named.
 const DISCLOSED_HIDDEN_RE = /((?:назван|наименован)\p{L}*\s+(?:компании|работодателя|заказчика|клиента)(?:[-\s]+заказчика)?\s+не\s+(?:раскры|называ)|компани[яию]-заказчик|неназванн\p{L}*\s+(?:\p{L}+\s+){0,2}(?:компани|организаци|фирм|финтех|клиент|заказчик|работодател))/iu;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const LOCATIONISH_RE = /\b(remote|удал[её]нк\w*|hybrid|onsite|office|офис|full[- ]?time|part[- ]?time|москва|спб|berlin|london|germany|europe|usa)\b/i;
 const DATE_LIKE_RE = /\b(19|20)\d{2}\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\b/i;
 const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF]/g;
@@ -116,6 +127,7 @@ const HASHTAG_LINE_RE = /^#\S+(?:\s+#\S+)*$/u;
 // on 2026-09-07 against the saved 809-post corpus: the same 152 company/URL
 // attributions as before the extension.
 const ROLE_WORD_RE = /(?<![\p{L}\p{N}])(senior|middle|junior|lead|principal|staff|head|chief|intern|trainee|engineer|developer|manager|analyst|designer|architect|specialist|consultant|director|recruiter|scientist|product\s+owner|qa|tester|devops|sre|инженер|разработчик|менеджер|специалист|аналитик|директор|архитектор|рекрутер|стажер|стажёр|тестировщик|тимлид|владелец|руководитель|маркетолог|программист)(?![\p{L}\p{N}])/iu;
+<<<<<<< HEAD
 // The positional shapes added on 2026-10-31 (see employerName()) capture a
 // phrase whose position, not a label,
 // says "employer", so they also refuse what that position holds when it is
@@ -186,6 +198,8 @@ const NDA_RE = /^(?:под\s+|under\s+)?nda$/iu;
 const SEEKS_RE = /^(?:(?:компания|студия|стартап)\s+)?[«"]?([^«»"]{2,60}?)[»"]?\s+(?:ищет|нанимает|is hiring|is looking for)(?![\p{L}\p{N}])/iu;
 // "от 200 000 до 230 000 ₽", "$2000–2700 на руки": a salary line.
 const SALARY_LINE_RE = /^(?:от|до|from|up to|~)?\s*[$€]?\s*\d[\d\s.,]*(?:\s*(?:[-–—]|до)\s*[$€]?\s*\d[\d\s.,]*)?\s*(?:₽|руб|\$|€|usd|eur|rub|тыс)/iu;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** First non-empty line of a post, cut at a word boundary under TITLE_CAP. */
 function headline(lines) {
@@ -213,6 +227,7 @@ function plausibleEmployer(name, fromTitle) {
   if (LOCATIONISH_RE.test(n) || ANONYMOUS_RE.test(n)) return '';
   if (fromTitle && (DATE_LIKE_RE.test(n) || /\d/.test(n))) return '';
   if (!/\p{Lu}/u.test(n)) return '';
+<<<<<<< HEAD
   // Where every shape puts the employer, a place, a reach or an NDA is not
   // one: the hashtag template's second line "Worldwide 🌏" and "Компания:
   // NDA" (@remote_jobs_relocate, @backend_frontend_jobs, measured
@@ -270,6 +285,8 @@ function positionalEmployer(raw) {
   if (!n || !/^[\p{Lu}\p{N}]/u.test(n) || /[()[\]«»]/.test(n)) return '';
   if (YEAR_RE.test(n) || ROLE_WORD_RE.test(n) || GENERIC_ORG_RE.test(n) || CONTRACT_RE.test(n) || PERSON_RE.test(n)) return '';
   if (WORK_FORMAT_RE.test(n) || FUNCTION_WORD_RE.test(n) || isDepartment(n) || isFormatPhrase(n)) return '';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return n;
 }
 
@@ -289,6 +306,7 @@ function positionalEmployer(raw) {
  * marker pinning the candidate line to "employer" at all, so it also
  * refuses one that reads as a role (`ROLE_WORD_RE`, e.g. "Senior Engineer") —
  * every other shape is anchored by an explicit `Компания:`/`@`/`|`/`в` token
+<<<<<<< HEAD
  * and does not need that check.
  *
  * Four positional shapes follow, tried only when the five above found nothing
@@ -302,6 +320,11 @@ function positionalEmployer(raw) {
  * year and a phrase. Nothing else is guessed: not the channel name, not the
  * link's host, not free text — a wrong employer on a row is worse than a
  * missing row.
+=======
+ * and does not need that check. Nothing else is guessed: not the channel
+ * name, not the link's host, not free text — a wrong employer on a row is
+ * worse than a missing row.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Exported for tests.
  *
@@ -346,6 +369,7 @@ export function employerName(lines) {
   // bare employer name alone on the next one, with no marker at all.
   if (HASHTAG_LINE_RE.test(first) && second) {
     const hashtagEmployer = plausibleEmployer(second, false);
+<<<<<<< HEAD
     // A line of business is not a name either: "#Develpment\nCustom Software
     // Development" (@remote_jobs_relocate, measured 2026-10-31).
     // Nor is a work format followed by a destination ("Релокация в Сербию",
@@ -392,6 +416,9 @@ export function employerName(lines) {
   if (lines.length >= 3 && SALARY_LINE_RE.test(lines[1])) {
     const name = positionalEmployer(lines[2]);
     if (name && !LOCATIVE_RE.test(name)) return name;
+=======
+    if (hashtagEmployer && !ROLE_WORD_RE.test(hashtagEmployer)) return hashtagEmployer;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return '';
 }
@@ -413,6 +440,7 @@ export function classifyLink(href) {
   try { u = new URL(href); } catch { return null; }
   if (u.protocol !== 'https:') return null;
   const host = u.hostname.replace(/^www\./, '').toLowerCase();
+<<<<<<< HEAD
   const board = BOARD_HOSTS.test(host);
   if (!host || (!board && NON_APPLY_HOSTS.test(host)) || UNDECLARED_HOSTS.test(host) || SHORTENER_HOSTS.test(host) || FORM_HOSTS.test(host)) return null;
   const path = u.pathname.replace(/\/+$/, '');
@@ -420,6 +448,11 @@ export function classifyLink(href) {
   // Only a vacancy page: "/companies/job", "/companies/<slug>/vacancies" and
   // "/vacancies?q=…" carry a vacancy word but are a profile and listings.
   if (host === 'career.habr.com') return /^\/vacancies\/\d+$/.test(path) ? 'board' : null;
+=======
+  if (!host || NON_APPLY_HOSTS.test(host) || SHORTENER_HOSTS.test(host) || FORM_HOSTS.test(host)) return null;
+  const path = u.pathname.replace(/\/+$/, '');
+  if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) return /\/jobs\/view\//.test(path) ? 'board' : null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A homepage or a listing root stays one even with a tracking tail
   // (`/?utm_source=telegram` is what channel footers add); only a parameter
   // that could identify a vacancy (`?gh_jid=123`, `?id=…`) makes it a page.
@@ -427,7 +460,11 @@ export function classifyLink(href) {
   if (LOCALE_ROOT_RE.test(path) && !identifying) return null;
   if (LISTING_ROOT_RE.test(path) && !identifying) return null;
   if (!VACANCY_EVIDENCE_RE.test(path) && !identifying) return null;
+<<<<<<< HEAD
   return board ? 'board' : 'employer';
+=======
+  return BOARD_HOSTS.test(host) ? 'board' : 'employer';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -549,7 +586,10 @@ export function postToJob(post) {
   const company = employerName(post.lines);
   if (!company) return null;
   if (ANONYMOUS_RE.test(post.lines.slice(0, 3).join('\n'))) return null;
+<<<<<<< HEAD
   if (DISCLOSED_HIDDEN_RE.test(post.description)) return null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const link = applicationLink(post.hrefs);
   if (!link) return null;
   // A hashtag-first post needs a later title: skip tags, the matched employer
@@ -562,6 +602,7 @@ export function postToJob(post) {
     const isLinkLine = (l) => post.hrefs.includes(l) || /^https?:\/\//i.test(l);
     const better = post.lines.slice(1).find((l) => l.toLowerCase() !== companyLower
       && employerName(['', l]).toLowerCase() !== companyLower
+<<<<<<< HEAD
       && !HASHTAG_LINE_RE.test(l) && !isLinkLine(l) && !FORMAT_ONLY_RE.test(bareLine(l)));
     if (!better) return null;
     title = headline([better]);
@@ -571,6 +612,12 @@ export function postToJob(post) {
   else if (/https?:\/\/\S+$/u.test(post.lines[0] || '')) {
     title = headline([post.lines[0].replace(/\s*[:—–-]?\s*https?:\/\/\S+$/u, '')]) || title;
   }
+=======
+      && !HASHTAG_LINE_RE.test(l) && !isLinkLine(l));
+    if (!better) return null;
+    title = headline([better]);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const source = `\n\nSource: ${post.url}`;
   return {
     title,
@@ -656,10 +703,15 @@ export default {
     }
     // Cap warning (same pattern as a16z-speedrun-talent/jibeapply/workday):
     // the window was not reached, so the inventory is a prefix. Silent under
+<<<<<<< HEAD
     // ctx.maxPages, which is verify-portals asking for one page on purpose:
     // with max_pages: 1 on the entry, maxPages === entryPages holds under the
     // probe too, so the probe is excluded by name (#7180).
     if (page >= maxPages && !reachedCutoff && maxPages === entryPages && ctx.maxPages == null) {
+=======
+    // ctx.maxPages, which is verify-portals asking for one page on purpose.
+    if (page >= maxPages && !reachedCutoff && maxPages === entryPages) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       console.error(`⚠️  telegram-channel: ${label} truncated at max_pages=${maxPages} (${read} posts read, none older than since_days=${windowDays} yet) — raise max_pages on this entry for the full window`);
     }
     return jobs;

@@ -49,7 +49,10 @@ const DATA_ROOT = getCareerOpsRoot();
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
-import * as yaml from 'js-yaml';
+import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { validateLockedSections, sectionKey } from './generate-pdf.mjs';
+import { readLockedSections } from './theme-style.mjs';
 
 try {
   const { config } = await import('dotenv');
@@ -57,7 +60,11 @@ try {
 } catch { /* dotenv optional */ }
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const DATA_ROOT = getCareerOpsRoot();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ---------------------------------------------------------------------------
 // Paths
@@ -66,6 +73,7 @@ const PATHS = {
   shared:   join(ROOT, 'modes', '_shared.md'),
   writing:  join(ROOT, 'modes', '_writing.md'),
   pdfMode:  join(ROOT, 'modes', 'pdf.md'),
+<<<<<<< HEAD
 <<<<<<< HEAD
   cv:       join(DATA_ROOT, 'cv.md'),
   profile:  getProfilePath(),
@@ -77,6 +85,12 @@ const PATHS = {
   template: join(ROOT, 'templates', 'cv-template.html'),
   output:   join(ROOT, 'output'),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  cv:       join(DATA_ROOT, 'cv.md'),
+  profile:  getProfilePath(),
+  template: join(ROOT, 'templates', 'cv-template.html'),
+  output:   join(DATA_ROOT, 'output'),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 };
 
 // ---------------------------------------------------------------------------
@@ -192,6 +206,7 @@ const jdText = readFileSync(jdPath, 'utf-8').trim();
 const reportText = readFileSync(reportPath, 'utf-8').trim();
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // The report filename identifies the application being tailored.
 const reportFilename = basename(reportPath);
 
@@ -211,6 +226,10 @@ if (roleMatch && roleMatch[1]) {
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// The report filename identifies the application being tailored.
+const reportFilename = basename(reportPath);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ---------------------------------------------------------------------------
 // Endpoint + security guard.
@@ -545,10 +564,14 @@ try {
   let candidateName = 'candidate';
   try {
 <<<<<<< HEAD
+<<<<<<< HEAD
     const profile = loadYaml(profileYmlRaw);
 =======
     const profile = yaml.load(profileContent);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const profile = loadYaml(profileContent);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (profile && profile.name) {
       candidateName = profile.name;
     }
@@ -559,10 +582,14 @@ try {
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Reports identify applications; one employer can have several requisitions
   // with the same title. Re-tailoring one report may replace its own artifact.
   const artifactStem = `cv-${candidateName}-${reportFilename.replace(/\.md$/i, '')}`;
   const filename = `${artifactStem}.html`;
+<<<<<<< HEAD
   const htmlPath = join(PATHS.output, filename);
 
   const lockedKeys = readLockedSections(PATHS.profile, sectionKey);
@@ -574,10 +601,19 @@ try {
   const htmlPath = join(PATHS.output, filename);
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const htmlPath = join(PATHS.output, filename);
+
+  const lockedKeys = readLockedSections(PATHS.profile, sectionKey);
+  const cvMarkdown = readFileSync(PATHS.cv, 'utf-8');
+  validateLockedSections(tailoredHtml, cvMarkdown, lockedKeys);
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   writeFileSync(htmlPath, tailoredHtml, 'utf-8');
   console.log(`\n✅  Tailored HTML saved: ${htmlPath}`);
 
   // Print next steps
+<<<<<<< HEAD
 <<<<<<< HEAD
   const pdfFilename = `${artifactStem}.pdf`;
   const reportNumMatch = reportFilename.match(/^(\d+)-/);
@@ -593,10 +629,16 @@ try {
   await exitWhenDrained(1);
 =======
   const pdfFilename = `cv-${candidateName}-${companySlug}-${roleSlug}-${new Date().toISOString().split('T')[0]}.pdf`;
+=======
+  const pdfFilename = `${artifactStem}.pdf`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const reportNumMatch = reportFilename.match(/^(\d+)-/);
   const reportNum = reportNumMatch ? reportNumMatch[1] : '001';
+  const pdfPaths = [`output/${filename}`, `output/${pdfFilename}`]
+    .map(path => /^[A-Za-z0-9._@+/-]+$/.test(path) ? path : `'${path.replace(/'/g, "'\\''")}'`)
+    .join(' ');
 
-  console.log(`\n📄  Next step (generate PDF):\n    node generate-pdf.mjs output/${filename} output/${pdfFilename} --format=letter --report=${reportNum}\n`);
+  console.log(`\n📄  Next step (generate PDF):\n    node generate-pdf.mjs ${pdfPaths} --format=letter --report=${reportNum}\n`);
 
 } catch (err) {
   console.warn(`⚠️   Could not save HTML: ${err.message}`);

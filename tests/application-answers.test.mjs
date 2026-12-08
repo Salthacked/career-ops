@@ -36,6 +36,7 @@
 // corpus is asserted to actually produce entries before any equality is checked.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { pass, fail, run, lastRunFailure, ROOT } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -46,6 +47,13 @@ import { pass, fail, ROOT } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, run, lastRunFailure, ROOT } from './helpers.mjs';
+import { join } from 'path';
+import { pathToFileURL } from 'url';
+import { mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\napplication-answers.mjs — rendered sections parse back into snapshots');
 
@@ -406,6 +414,9 @@ try {
     fail(`formatter output changed:\n${section}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // ── 9. the CLI read path — the seam modes/apply.md actually calls ────────
   // The prompt layer is CI-blind: an agent mode cannot import the library, it
@@ -493,8 +504,11 @@ try {
   } finally {
     rmSync(cliTmp, { recursive: true, force: true });
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`application answers round-trip tests crashed: ${e.stack || e.message}`);
 }

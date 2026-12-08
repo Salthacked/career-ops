@@ -281,6 +281,7 @@ try {
   } else {
     fail(`ashby.fetch() primary-address location = ${JSON.stringify(primaryAddr[0]?.location)}`);
   }
+<<<<<<< HEAD
   if (JSON.stringify(primaryAddr[0]?.locations) === JSON.stringify(['England', 'United States'])
       && !('locations' in primaryAddr[1])) {
     pass('ashby.fetch() gives locations without "Remote" and without folded country, omitting when empty');
@@ -307,6 +308,8 @@ try {
   } else {
     fail(`ashby.fetch() work models in locations = ${JSON.stringify(wmJobs.map(j => [j.title, j.locations]))}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A primary location that already names its country must not repeat it.
   const namedCountry = await ashby.fetch(
     { name: 'Acme', careers_url: 'https://jobs.ashbyhq.com/acme' },
@@ -370,6 +373,7 @@ try {
     fail(`ashby.fetch() work-model locations = ${JSON.stringify(workModelActual)} (expected ${JSON.stringify(workModelExpected)})`);
   }
 
+<<<<<<< HEAD
   // workplaceType (#6909): dedicated field mapped to 'remote' | 'hybrid' | 'onsite'.
   // Whitespace and case are trimmed/folded, 'on-site' mapped to 'onsite'.
   // Blank, unspecified, or unknown values are omitted. isRemote alone never sets it.
@@ -405,6 +409,8 @@ try {
     fail(`ashby.fetch() workplaceType = ${JSON.stringify(ashbyWtJobs.map(j => [j.title, j.workplaceType]))}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (fetched[1]?.title === '' && fetched[1]?.url === '' && fetched[1]?.location === ''
       && fetched[1]?.salary === null && fetched[1]?.postedAt === undefined)
     pass('ashby.fetch() tolerates a sparse job (empty strings, null salary, undefined postedAt for a bad date)');
@@ -608,6 +614,7 @@ try {
       : fail(`ashby embed remote marker: ${JSON.stringify(byTitle)}`);
   }
 
+<<<<<<< HEAD
   {
     const postings = [
       { ...POSTING, id: 'w1', title: 'Remote', workplaceType: 'Remote' },
@@ -631,6 +638,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A mangled row is dropped on its own: a null entry must not throw, and a row
   // with no usable id must not mint a ".../undefined" link (CodeRabbit, #4298).
   {
@@ -788,6 +797,7 @@ try {
       : fail(`verify-portals embed board: ${JSON.stringify(rows)} apiCalls=${JSON.stringify(apiCalls)}`);
   }
 
+<<<<<<< HEAD
   // Oversized posting-API body → embed listing, never a lost board.
   {
     const { ASHBY_MAX_BYTES } = ashbyModule;
@@ -841,6 +851,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`ashby provider tests crashed: ${e.message}`);
 }

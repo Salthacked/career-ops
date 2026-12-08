@@ -102,6 +102,9 @@ const OK_CHILD = 'console.log("OK");';
   else fail(`a rejected executable must not leave a stale record, got ${JSON.stringify(lastRunFailure())}`);
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // The helper existing is not the same as the call sites using it. Below the
 // per-file node:test path — which runDiscovered() already fixed, and which #4164
@@ -142,5 +145,8 @@ const OK_CHILD = 'console.log("OK");';
     );
   }
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

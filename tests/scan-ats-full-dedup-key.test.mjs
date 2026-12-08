@@ -12,7 +12,11 @@ import { pass, fail, ROOT } from './helpers.mjs';
 console.log('\nscan-ats-full — dedupTokenFor (#3439)');
 
 const mod = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
+<<<<<<< HEAD
 const { dedupTokenFor, SOURCES, providerForSource, unseenCheckpointOffers } = mod;
+=======
+const { dedupTokenFor, SOURCES, providerForSource } = mod;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const workdayModule = await import(pathToFileURL(join(ROOT, 'providers/workday.mjs')).href);
 
 const workdaySiteA = { url: 'https://acme.wd5.myworkdayjobs.com/External/job/Remote/Staff-Engineer_JR00123' };
@@ -56,6 +60,7 @@ const workdayOtherTenant = { url: 'https://other.wd5.myworkdayjobs.com/External/
 // unchanged from before #3439.
 {
   const greenhouseModule = await import(pathToFileURL(join(ROOT, 'providers/greenhouse.mjs')).href);
+<<<<<<< HEAD
   const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
   const job = { url: 'https://boards.greenhouse.io/acme/jobs/12345?gh_src=abc' };
   const token = dedupTokenFor(job, greenhouseModule.default);
@@ -64,6 +69,15 @@ const workdayOtherTenant = { url: 'https://other.wd5.myworkdayjobs.com/External/
     pass('dedupTokenFor() falls back to the same-job key; normalizeUrlForDedup stays a URL');
   } else {
     fail(`dedupTokenFor() fallback mismatch: ${JSON.stringify({ token, urlKey })}`);
+=======
+  const { normalizeUrlForDedup } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const job = { url: 'https://boards.greenhouse.io/acme/jobs/12345?gh_src=abc' };
+  const token = dedupTokenFor(job, greenhouseModule.default);
+  if (token === normalizeUrlForDedup(job.url)) {
+    pass('dedupTokenFor() falls back to normalizeUrlForDedup for a provider with no dedupKey');
+  } else {
+    fail(`dedupTokenFor() fallback mismatch: ${JSON.stringify({ token, expected: normalizeUrlForDedup(job.url) })}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 }
 
@@ -141,6 +155,7 @@ if (SOURCES.workday.provider === workdayModule.default) {
     fail('providerForSource unexpectedly resolved a seed-pass source to a provider');
   }
 }
+<<<<<<< HEAD
 
 // A failed scan-history write leaves the URL in pipeline.md and the offer in
 // the checkpoint, without the Workday requisition token. Filtering only on
@@ -162,3 +177,5 @@ if (SOURCES.workday.provider === workdayModule.default) {
     fail(`checkpoint URL was treated as new: ${JSON.stringify({ fresh: fresh.map((o) => o.url), keptToken: seen.has(tokenB), greenhouse: greenhouseFresh.map((o) => o.url) })}`);
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

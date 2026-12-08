@@ -16,6 +16,7 @@
  *                                                         use the tailored CV to
  *                                                         verify the sent document)
  *      node keyword-match.mjs <report-file> --json        (structured JSON)
+<<<<<<< HEAD
  *      node keyword-match.mjs --url <posting-url> [--cv path] [--json]
  *      node keyword-match.mjs --jd-text <file> [--cv path] [--json]
  *      node keyword-match.mjs --self-test                 (built-in assertions)
@@ -24,11 +25,15 @@
  * Exactly one JD source per run: a report path, --url, or --jd-text. URL fetch
  * uses fetchJdViaKnownApi only (no browser). Thin / unreachable / zero-skill
  * bodies refuse to score (stderr + exit 1, no coverage on stdout).
+=======
+ *      node keyword-match.mjs --self-test                 (built-in assertions)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 
 import { readFileSync, existsSync, statSync  } from 'fs';
 import { join, isAbsolute, basename } from 'path';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { getCareerOpsRoot, resolveUserPath } from './path-resolver.mjs';
 
 export { resolveUserPath };
@@ -45,6 +50,10 @@ function shellExampleArg(value) {
   if (!/[\s'"$`!*?;&|()<>#{}]/.test(text)) return text;
   return `'${text.replace(/'/g, "'\\''")}'`;
 }
+=======
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { extractSkills } from './skill-extract.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Small, deliberately conservative map of interchangeable ATS surface forms.
@@ -71,7 +80,11 @@ export const SYNONYMS = [
  * @returns {string} Normalized text.
  */
 export function normalizeText(s) {
+<<<<<<< HEAD
   return String(s).toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim();
+=======
+  return String(s).toLowerCase().replace(/\s+/g, ' ').trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -115,6 +128,7 @@ export function variantForms(term) {
   return [...forms];
 }
 
+<<<<<<< HEAD
 // Build unambiguous reverse-alias equivalence groups from skill-extract's
 // CANONICAL table so AT-least equivalent surface spellings (e.g. ".NET"<->"dotnet",
 // "C#"<->"C Sharp", "scikit-learn"<->"sklearn", "Hugging Face"<->"HuggingFace")
@@ -144,6 +158,12 @@ for (const [alias, canon] of Object.entries(CANONICAL)) {
  * variants of every member of any synonym group or canonical skill alias group
  * one of those forms belongs to, so `LLMs` reaches `LLM` and `scikit-learn`
  * reaches `sklearn`.
+=======
+/**
+ * All surface forms to search for a keyword: its own plural variants plus the
+ * variants of every member of any synonym group one of those forms belongs to,
+ * so `LLMs` reaches the group that `LLM` is in.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * @param {string} keyword - JD keyword.
  * @returns {string[]} Distinct surface forms.
@@ -159,6 +179,7 @@ export function expandTerms(keyword) {
       for (const v of variantForms(member)) terms.add(v);
     }
   }
+<<<<<<< HEAD
   const canonKey = normalizeText(canonicalize(k));
   if (canonKey === 'go') {
     terms.add('golang');
@@ -171,6 +192,8 @@ export function expandTerms(keyword) {
       }
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return [...terms];
 }
 
@@ -182,6 +205,7 @@ export function expandTerms(keyword) {
  * @returns {number} Occurrence count.
  */
 export function keywordCount(keyword, text) {
+<<<<<<< HEAD
   const hay = normalizeText(text);
   // Collect every match span across all surface forms, then count the spans
   // that do not overlap: "React.js" and its variant forms hit the same text.
@@ -350,11 +374,25 @@ export function cvTermsNotInJd(keywords, cvText, { html = false } = {}) {
 
 /**
  * Core coverage analysis. Pure: no I/O. One occurrence counts as present.
+=======
+  let total = 0;
+  for (const term of expandTerms(keyword)) total += countOccurrences(term, text);
+  return total;
+}
+
+/**
+ * Core coverage analysis. Pure: no I/O. `thin` is a SUBSET of `present`
+ * (keywords mentioned exactly once); coverage counts thin keywords as present.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * @param {string[]} keywords - JD keywords (order preserved, case-insensitively de-duped).
  * @param {string} cvText - Raw CV text to scan.
  * @returns {{total:number, presentCount:number, coveragePct:number,
+<<<<<<< HEAD
  *            present:string[], missing:string[]}}
+=======
+ *            present:string[], thin:string[], missing:string[]}}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 export function analyzeCoverage(keywords, cvText) {
   const seen = new Set();
@@ -369,16 +407,33 @@ export function analyzeCoverage(keywords, cvText) {
   }
 
   const present = [];
+<<<<<<< HEAD
   const missing = [];
   for (const k of cleaned) {
     if (keywordCount(k, cvText || '') > 0) present.push(k);
     else missing.push(k);
+=======
+  const thin = [];
+  const missing = [];
+  for (const k of cleaned) {
+    const count = keywordCount(k, cvText || '');
+    if (count === 0) {
+      missing.push(k);
+    } else {
+      present.push(k);
+      if (count === 1) thin.push(k);
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   const total = cleaned.length;
   const presentCount = present.length;
   const coveragePct = total === 0 ? 0 : Math.round((presentCount / total) * 100);
+<<<<<<< HEAD
   return { total, presentCount, coveragePct, present, missing };
+=======
+  return { total, presentCount, coveragePct, present, thin, missing };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -398,7 +453,10 @@ export const KEYWORDS_HEADINGS = [
   'Keywords extracted',             // en, ar, ja — modes/oferta.md, modes/ar/fursah.md, modes/ja/kyujin.md
   'Extracted Keywords',             // en — batch/batch-prompt.md (batch workers)
   'Udtrukne nøgleord',              // da — modes/da/oferta.md
+<<<<<<< HEAD
   'Uttrukne nøkkelord',             // nb — modes/nb/stilling.md
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   'Extrahierte Keywords',           // de — modes/de/angebot.md
   'Palabras clave extraídas',       // es — modes/es/oferta.md
   'Mots-cles extraits',             // fr — modes/fr/offre.md
@@ -484,8 +542,11 @@ const LIST_SEPARATOR_RE = /[,、，،]|\s·\s/;
 // Sentence-final punctuation a keyword may carry. The ASCII period was already
 // stripped; these are the marks the CJK and Devanagari lists close a phrase with.
 const TRAILING_PUNCT_RE = /[.。．।]+$/;
+<<<<<<< HEAD
 const TRAILING_BACKTICKS_RE = /`+$/;
 const STARTING_BACKTICKS_RE = /^`+/;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // The line a fence opened at `start` closes on, or -1 when it never closes.
 // A closer carries the same character, is AT LEAST as long as the opener, and
@@ -554,6 +615,7 @@ export function extractKeywords(reportText) {
     if (THEMATIC_BREAK_RE.test(line)) return;
     const body = line.replace(BULLET_RE, '').replace(CJK_MARKER_RE, '');
     for (const part of body.split(LIST_SEPARATOR_RE)) {
+<<<<<<< HEAD
       let kw = part.trim();
       let previous;
       do {
@@ -564,6 +626,9 @@ export function extractKeywords(reportText) {
           .replace(TRAILING_PUNCT_RE, '')
           .trim();
       } while (kw !== previous);
+=======
+      const kw = part.trim().replace(TRAILING_PUNCT_RE, '').trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (kw) out.push(kw);
     }
   };
@@ -583,6 +648,7 @@ export function extractKeywords(reportText) {
     // is an indented code block, whose closer is indented as well.
     const marker = FENCE_RE.exec(line);
     if (marker) {
+<<<<<<< HEAD
       if (/^`{3,}.+`{3,}$/.test(line)) {
         collect(line);
         continue;
@@ -591,6 +657,11 @@ export function extractKeywords(reportText) {
       // The closer is looked up rather than tracked forward, so a fence the
       // report never closes cannot swallow every section after it: with no
       // closer the opener is skipped and the section still ends at
+=======
+      // The closer is looked up rather than tracked forward, so a fence the
+      // report never closes cannot swallow every section after it: with no
+      // closer the opener stays an ordinary line and the section still ends at
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // the next heading, as it did before.
       const close = indexOfFenceClose(lines, i, marker[1], !FENCE_RE.test(lines[i]));
       if (close > i) {
@@ -598,7 +669,10 @@ export function extractKeywords(reportText) {
         i = close;
         continue;
       }
+<<<<<<< HEAD
       continue;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
 
     collect(line);
@@ -608,6 +682,7 @@ export function extractKeywords(reportText) {
 
 /**
  * The report's archived job description: the text under
+<<<<<<< HEAD
  * `## Job Description (archived verbatim)` up to the next report section, or
  * the `jds/` file that section points to (modes/oferta.md, JD archival).
  *
@@ -616,11 +691,17 @@ export function extractKeywords(reportText) {
  * verbatim keeps its own `## Requirements` or `## Responsibilities` headings,
  * and cutting there dropped every skill listed under them.
  *
+=======
+ * `## Job Description (archived verbatim)` up to the next level-2 heading, or
+ * the `jds/` file that section points to (modes/oferta.md, JD archival).
+ *
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {string} reportText - Full report markdown.
  * @param {string} root - Directory that holds `jds/`.
  * @returns {string} The JD text, or '' when the report has no archive.
  */
 export function archivedJdText(reportText, root) {
+<<<<<<< HEAD
   const text = String(reportText || '');
   const m = /^## Job Description\b[^\n]*\n/m.exec(text);
   if (!m) return '';
@@ -629,6 +710,12 @@ export function archivedJdText(reportText, root) {
   const body = end === -1 ? rest : rest.slice(0, end);
   const section = body.trim();
   if (!/^See jds\/\S+ for the full archive\b/.test(section)) return body;
+=======
+  const m = /^## Job Description\b[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m.exec(String(reportText || ''));
+  if (!m) return '';
+  const section = m[1].trim();
+  if (!/^See jds\/\S+ for the full archive\b/.test(section)) return m[1];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const pointer = /^See (jds\/[A-Za-z0-9][\w.-]*) for the full archive\b/.exec(section);
   if (!pointer) return '';
   const jdPath = join(root, pointer[1]);
@@ -639,32 +726,62 @@ export function archivedJdText(reportText, root) {
  * Strip HTML to plain text (zero-dependency) so a tailored CV emitted as HTML
  * (e.g. /tmp/cv-{candidate}-{company}.html from pdf mode) can be scanned as the
  * final, sent document. Removes script/style blocks, drops tags, and decodes
+<<<<<<< HEAD
  * character references in the remaining text.
+=======
+ * the handful of entities that appear in CV templates.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * @param {string} html - HTML source.
  * @returns {string} Visible text.
  */
 export function htmlToText(html) {
+<<<<<<< HEAD
   const text = String(html || '')
+=======
+  return String(html || '')
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Strip comments first so a comment can't shelter a tag from the strips below.
     .replace(/<!--[\s\S]*?-->/g, ' ')
     // Match the full opening tag (incl. attributes) before the lazy body, and
     // tolerate whitespace in the closing tag — a stricter filter CodeQL accepts.
     .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ')
+<<<<<<< HEAD
     .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag));
   return decodeEntities(text).replace(/\s+/g, ' ').trim();
+=======
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    // Decode &amp; LAST so a nested entity like &amp;lt; resolves to the literal
+    // "&lt;" rather than being re-decoded into a "<" tag character.
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
  * Render an analyzeCoverage() result as a ready-to-paste report section.
  *
+<<<<<<< HEAD
  * @param {ReturnType<typeof analyzeCoverage> & {cvTermsNotInJd?: string[]}} result - Coverage result.
+=======
+ * @param {ReturnType<typeof analyzeCoverage>} result - Coverage result.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {string} [sourceLabel] - Human label for the scanned document.
  * @returns {string} Markdown block.
  */
 export function formatCoverageMarkdown(result, sourceLabel, keywordNote) {
+<<<<<<< HEAD
   const { coveragePct, presentCount, total, present, missing } = result;
+=======
+  const { coveragePct, presentCount, total, present, thin, missing } = result;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const out = [
     '## Keyword Coverage',
     '',
@@ -674,15 +791,25 @@ export function formatCoverageMarkdown(result, sourceLabel, keywordNote) {
   if (sourceLabel) out.push(`_Scanned: ${sourceLabel}._`, '');
   if (keywordNote) out.push(`_${keywordNote}_`, '');
   out.push(`**Present (${present.length}):** ${present.join(', ') || '—'}`, '');
+<<<<<<< HEAD
   out.push(
     `**Missing (${missing.length}):** ${missing.join(', ') || '—'}`,
     '',
     'Missing means the keyword was not matched by this check. Your CV may describe the skill in other words.',
     '',
+=======
+  if (thin.length) {
+    out.push(`**Thin — mentioned once, consider reinforcing (${thin.length}):** ${thin.join(', ')}`, '');
+  }
+  out.push(
+    `**Missing (${missing.length}):** ${missing.join(', ') || '—'}`,
+    '',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     '> Diagnostic only. Add a missing keyword **only** if it reflects real ' +
       'experience — reformulated from your background, never fabricated.',
     '',
   );
+<<<<<<< HEAD
   if (Array.isArray(result.cvTermsNotInJd)) {
     out.push(
       '### In your CV, not named in this JD (review, keep the differentiators)',
@@ -1022,6 +1149,11 @@ export async function resolveKeywords(input, root) {
   return { keywords, keywordSource, keywordNote, reportArg };
 }
 
+=======
+  return out.join('\n');
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Built-in deterministic assertions (no I/O, no network). Exits 0 on success,
  * 1 on failure. Used by CI via `node keyword-match.mjs --self-test`.
@@ -1038,6 +1170,10 @@ function runSelfTest() {
 
   const failures = [];
   if (!r.present.includes('Python')) failures.push('exact hit (Python)');
+<<<<<<< HEAD
+=======
+  if (r.thin.includes('Python')) failures.push('Python (count 2) must not be thin');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!r.present.includes('Kubernetes')) failures.push('synonym k8s->Kubernetes');
   if (!r.present.includes('Machine Learning')) failures.push('case/space variant');
   if (!r.present.includes('C++')) failures.push('symbol keyword C++');
@@ -1046,13 +1182,18 @@ function runSelfTest() {
   if (r.present.includes('Java')) failures.push('word boundary (Java matched JavaScript)');
   if (!r.missing.includes('Java')) failures.push('Java should be missing');
   if (!r.missing.includes('gRPC')) failures.push('gRPC should be missing');
+<<<<<<< HEAD
   if (!r.present.includes('observability')) failures.push('one mention of observability must count as present');
+=======
+  if (!r.thin.includes('observability')) failures.push('observability should be thin');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (r.coveragePct !== 80) failures.push(`coverage % = ${r.coveragePct} (expected 80)`);
   if (variantForms('aws').includes('aw')) failures.push('variantForms truncated acronym aws->aw');
   if (htmlToText('<style>.x{}</style><p>Python &amp; <b>gRPC</b></p>') !== 'Python & gRPC') {
     failures.push('htmlToText strip/decode');
   }
 
+<<<<<<< HEAD
   const fromJd = keywordsFromJdText('Experience with Python and Docker required.');
   if (!fromJd.includes('Python') || !fromJd.includes('Docker')) {
     failures.push('keywordsFromJdText misses known skills');
@@ -1081,6 +1222,8 @@ function runSelfTest() {
     if (!/exactly one/i.test(err?.message || '')) failures.push('parseMatchArgs mixed-source message');
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (failures.length) {
     console.error(`keyword-match self-test FAILED: ${failures.join('; ')}`);
     process.exit(1);
@@ -1089,6 +1232,7 @@ function runSelfTest() {
   process.exit(0);
 }
 
+<<<<<<< HEAD
 /**
  * @param {CliArgs} args
  * @returns {Promise<void>}
@@ -1162,4 +1306,111 @@ if (isMainModule(import.meta.url)) {
     // process.exitCode, not process.exit(1), for the reason given at KeywordMatchRefusal.
     process.exitCode = 1;
   });
+=======
+// --- CLI (guarded so importing this module never runs it) ---
+if (isMainModule(import.meta.url)) {
+  const args = process.argv.slice(2);
+
+  if (args.includes('--self-test')) {
+    runSelfTest();
+  } else {
+    let jsonMode = false;
+    let cvArg = null;
+    let reportArg = null;
+    for (let i = 0; i < args.length; i++) {
+      const a = args[i];
+
+      if (a === '--json') {
+        jsonMode = true;
+      } 
+      else if (a === '--cv') {
+        const next = args[i + 1];
+
+        if (!next || next.startsWith('--')) {
+          console.error('Missing value for --cv');
+          process.exit(1);
+        }
+
+        cvArg = next;
+        i++;
+      } 
+      else if (a.startsWith('--')) {
+        console.error(`Unknown option: ${a}`);
+        process.exit(1);
+      }
+      else if (reportArg === null) {
+        reportArg = a;
+      }
+      else {
+        console.error(`Unexpected argument: ${a}`);
+        process.exit(1);
+      }
+    }
+
+    if (!reportArg) {
+      console.error('Usage: node keyword-match.mjs <report-file> [--cv <path>] [--json]');
+      process.exit(1);
+    }
+
+    const reportPath = isAbsolute(reportArg) ? reportArg : join(process.cwd(), reportArg);
+
+    if (!existsSync(reportPath) || !statSync(reportPath).isFile()) {
+      console.error(`Report not found: ${reportArg}`);
+      process.exit(1);
+    }
+
+    let reportText;
+    try {
+      reportText = readFileSync(reportPath, 'utf-8');
+    } catch {
+      console.error(`Unable to read report: ${reportArg}`);
+      process.exit(1);
+    }
+
+    let keywords = extractKeywords(reportText);
+    let keywordSource = 'report';
+    let keywordNote = null;
+
+    if (keywords.length === 0) {
+      keywords = [...extractSkills(archivedJdText(reportText, getCareerOpsRoot()))].sort();
+      if (keywords.length === 0) {
+        console.error(
+          'No "## Keywords extracted" block found (or it is empty), and no known skills were found under ' +
+          '"## Job Description (archived verbatim)". Add the 15-20 keyword section to the report and rerun.');
+        process.exit(1);
+      }
+      keywordSource = 'archived-jd';
+      keywordNote =
+        `Keywords: ${keywords.length} taken from the archived job description, because the report has no ` +
+        'keyword section. Only names in the skill vocabulary are found, so add the 15-20 keyword section to the report.';
+      console.error(
+        `⚠️  ${reportArg} has no "## Keywords extracted" section. Scoring ${keywords.length} skills read from the archived ` +
+        'job description instead. Tell the user, and add the keyword section to the report.');
+    }
+
+    const cvPath = cvArg
+      ? (isAbsolute(cvArg) ? cvArg : join(process.cwd(), cvArg))
+      : join(getCareerOpsRoot(), 'cv.md');
+
+    if (!existsSync(cvPath) || !statSync(cvPath).isFile()) {
+      console.error(`CV not found: ${cvPath}. Pass --cv <path> to point at your CV.`);
+      process.exit(1);
+    }
+
+    let rawCv;
+    try {
+      rawCv = readFileSync(cvPath, 'utf-8');
+    } catch {
+      console.error(`Unable to read CV: ${cvPath}`);
+      process.exit(1);
+    }
+    const cvText = /\.html?$/i.test(cvPath) ? htmlToText(rawCv) : rawCv;
+    const sourceLabel = cvArg ? basename(cvPath) : 'cv.md (base CV, before per-role tailoring)';
+
+    const result = analyzeCoverage(keywords, cvText);
+    console.log(jsonMode
+      ? JSON.stringify({ ...result, keywordSource }, null, 2)
+      : formatCoverageMarkdown(result, sourceLabel, keywordNote));
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

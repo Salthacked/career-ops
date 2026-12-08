@@ -103,12 +103,18 @@ try {
     fail(`formatBreakdown zero-token step rendering failed:\n${breakdownZero}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // 8. MiniMax model rates include uncached input, cached input, and output
   const minimaxUsage = { prompt_tokens: 1000000, completion_tokens: 1000000, cached_tokens: 500000 };
   const minimaxCases = [
+<<<<<<< HEAD
     ['MiniMax-M4', 3.525],
     ['MiniMax-M3.1-Flash', 0.6825],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     ['MiniMax-M3', 2.76],
     ['MiniMax-M2.7', 1.38],
   ];
@@ -120,6 +126,7 @@ try {
       fail(`estimateCost for ${model} failed: expected ${expected}, got ${actual}`);
     }
   }
+<<<<<<< HEAD
 
   // 9. An OpenAI-compatible response that omits total_tokens still has a total:
   //    prompt + completion. Reporting 0 there zeroes the run's token total.
@@ -189,6 +196,8 @@ try {
   }
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`token-tracker tests crashed: ${e.message}`);
 }

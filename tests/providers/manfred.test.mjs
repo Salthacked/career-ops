@@ -140,6 +140,9 @@ try {
   else fail('slug-less offer should be dropped');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A lone UTF-16 surrogate in slug would throw URIError out of
   // encodeURIComponent inside the URL-building step; the offer is dropped
   // instead of aborting the loop over the whole catalogue.
@@ -149,8 +152,11 @@ try {
     fail('a lone-surrogate slug should be dropped, not throw or produce a malformed URL');
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // company falls back to the entry name
   const bare = normalizeManfredOffer({ ...activeOffer, company: null }, 'EntryName');
   if (bare?.company === 'EntryName') pass('normalizeManfredOffer falls back to the entry name for company');
@@ -182,6 +188,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A transient (no-status) fetch failure is retried via fetchJsonWithRetry,
   // and the 25s timeout is actually passed through on every attempt.
   let retryCalls = 0;
@@ -206,8 +215,11 @@ try {
     fail(`manfred.fetch() request options wrong: ${JSON.stringify(lastOpts)}`);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // unexpected shape throws
   let threw = false;
   try {

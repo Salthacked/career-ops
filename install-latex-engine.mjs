@@ -29,6 +29,7 @@
  * hangs the agent or fills the disk before the digest check can reject it.
  */
 
+<<<<<<< HEAD
 import { createHash, randomUUID } from 'crypto';
 import { execFileSync } from 'child_process';
 import { constants, existsSync, lstatSync, mkdirSync, mkdtempSync, writeFileSync, copyFileSync, chmodSync, rmSync } from 'fs';
@@ -39,6 +40,17 @@ import { isMainModule } from './lib/is-main-module.mjs';
 import { hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { resolveLatexEngine, localTectonicPath } from './generate-latex.mjs';
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
+=======
+import { createHash } from 'crypto';
+import { execFileSync } from 'child_process';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync, copyFileSync, chmodSync, rmSync, readdirSync, renameSync } from 'fs';
+import { tmpdir } from 'os';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { validateFlags } from './lib/cli-flags.mjs';
+import { resolveLatexEngine, localTectonicPath } from './generate-latex.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -114,26 +126,41 @@ function tarBinary(platform) {
  * Throws an Error whose message says which limit was hit.
  */
 async function boundedDownload(fetchImpl, url, { timeoutMs, maxBytes }) {
+<<<<<<< HEAD
   const safeTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : DOWNLOAD_TIMEOUT_MS;
   const safeMaxBytes = Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : MAX_DOWNLOAD_BYTES;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const controller = new AbortController();
   let timer;
   const timedOut = new Promise((_, reject) => {
     timer = setTimeout(() => {
+<<<<<<< HEAD
       const err = new Error(`timed out after ${Math.round(safeTimeoutMs / 1000)}s`);
       controller.abort(err);
       reject(err);
     }, safeTimeoutMs);
+=======
+      const err = new Error(`timed out after ${Math.round(timeoutMs / 1000)}s`);
+      controller.abort(err);
+      reject(err);
+    }, timeoutMs);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   timedOut.catch(() => {});
   // Raced as well as passed as `signal`, so an implementation that ignores the
   // signal still cannot outlive the timeout.
   const bounded = (p) => Promise.race([p, timedOut]);
+<<<<<<< HEAD
   const tooLarge = () => new Error(`response exceeds the ${Math.round(safeMaxBytes / 1024 / 1024)} MB limit`);
+=======
+  const tooLarge = () => new Error(`response exceeds the ${Math.round(maxBytes / 1024 / 1024)} MB limit`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   let reader;
   try {
     const res = await bounded(fetchImpl(url, { signal: controller.signal }));
+<<<<<<< HEAD
     if (res.url) {
       let finalUrl;
       try { finalUrl = new URL(res.url); } catch { throw new Error(`invalid response URL: ${res.url}`); }
@@ -148,6 +175,11 @@ async function boundedDownload(fetchImpl, url, { timeoutMs, maxBytes }) {
       const declared = Number(contentLengthHeader);
       if (Number.isFinite(declared) && declared > safeMaxBytes) throw tooLarge();
     }
+=======
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    const declared = Number(res.headers?.get?.('content-length'));
+    if (declared > maxBytes) throw tooLarge();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!res.body?.getReader) throw new Error('response has no readable body');
 
     reader = res.body.getReader();
@@ -156,8 +188,13 @@ async function boundedDownload(fetchImpl, url, { timeoutMs, maxBytes }) {
     for (;;) {
       const { done, value } = await bounded(reader.read());
       if (done) break;
+<<<<<<< HEAD
       total += value?.byteLength ?? 0;
       if (total > safeMaxBytes) throw tooLarge();
+=======
+      total += value.byteLength;
+      if (total > maxBytes) throw tooLarge();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       chunks.push(value);
     }
     reader = null;
@@ -173,7 +210,11 @@ async function boundedDownload(fetchImpl, url, { timeoutMs, maxBytes }) {
 
 function binaryWorks(bin) {
   try {
+<<<<<<< HEAD
     return execFileSync(bin, ['--version'], { stdio: 'pipe', encoding: 'utf-8', timeout: 15_000 }).trim();
+=======
+    return execFileSync(bin, ['--version'], { stdio: 'pipe', encoding: 'utf-8' }).trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch {
     return null;
   }
@@ -224,6 +265,7 @@ export async function installTectonic({
       error: `No pinned tectonic build for ${platform}-${arch}. Install tectonic or pdflatex manually: ${MANUAL_INSTALL_URL}`,
     };
   }
+<<<<<<< HEAD
   if (
     typeof asset.file !== 'string' ||
     !asset.file ||
@@ -245,11 +287,17 @@ export async function installTectonic({
   } catch {
     return { status: 'failed', error: `Invalid asset download URL: ${String(asset.url)}` };
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   let buf;
   try {
     onDownload(asset);
+<<<<<<< HEAD
     buf = await boundedDownload(fetchImpl, assetUrl, { timeoutMs, maxBytes });
+=======
+    buf = await boundedDownload(fetchImpl, asset.url, { timeoutMs, maxBytes });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     return { status: 'failed', error: `Download failed: ${err.message}` };
   }
@@ -262,6 +310,7 @@ export async function installTectonic({
   }
 
   const target = localTectonicPath(root, platform);
+<<<<<<< HEAD
   let targetStat;
   try {
     targetStat = lstatSync(target, { throwIfNoEntry: false });
@@ -274,6 +323,8 @@ export async function installTectonic({
   if (targetStat?.isDirectory()) {
     return { status: 'failed', error: `Refusing to install over directory at ${target}` };
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const work = mkdtempSync(join(tmpdir(), 'career-ops-tectonic-'));
   let staged = null;
   let version;
@@ -283,6 +334,7 @@ export async function installTectonic({
     const extractDir = join(work, 'x');
     mkdirSync(extractDir);
     const tarArgs = asset.file.endsWith('.zip') ? ['-xf', archive, '-C', extractDir] : ['-xzf', archive, '-C', extractDir];
+<<<<<<< HEAD
     execFileSync(tarBinary(platform), tarArgs, { stdio: 'pipe', timeout: 60_000 });
 
     const binName = platform === 'win32' ? 'tectonic.exe' : 'tectonic';
@@ -302,12 +354,29 @@ export async function installTectonic({
     const suffix = `.part.${process.pid}.${randomUUID()}`;
     staged = target.replace(/(\.exe)?$/, `${suffix}$1`);
     copyFileSync(extractedBin, staged, constants.COPYFILE_EXCL);
+=======
+    execFileSync(tarBinary(platform), tarArgs, { stdio: 'pipe' });
+
+    const binName = platform === 'win32' ? 'tectonic.exe' : 'tectonic';
+    if (!readdirSync(extractDir).includes(binName)) {
+      return { status: 'failed', error: `${asset.file} did not contain ${binName}` };
+    }
+    // Stage beside the target and probe it there, so a --force reinstall that
+    // is interrupted or produces a binary that won't run never replaces a
+    // working one. Keep .exe last on Windows so the staged file still runs.
+    staged = target.replace(/(\.exe)?$/, '.part$1');
+    copyFileSync(join(extractDir, binName), staged);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (platform !== 'win32') chmodSync(staged, 0o755);
     version = probe(staged);
     if (!version) {
       return { status: 'failed', error: `Downloaded binary did not run; ${target} was left untouched.` };
     }
+<<<<<<< HEAD
     renameSyncWithRetry(staged, target);
+=======
+    renameSync(staged, target);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     staged = null;
   } catch (err) {
     return { status: 'failed', error: `Install failed: ${err.message}` };
@@ -335,6 +404,7 @@ release (~10-22 MB). Nothing about you is sent anywhere.`;
 
 async function main() {
   const args = process.argv.slice(2);
+<<<<<<< HEAD
   const positionals = args.filter(a => typeof a === 'string' && !a.startsWith('-'));
   if (positionals.length > 0) {
     console.error(`Error: unexpected argument(s): ${positionals.join(', ')}. Valid flags: ${KNOWN_FLAGS.join(', ')}`);
@@ -345,13 +415,24 @@ async function main() {
 
   let result;
   if (hasFlag(args, '--check')) {
+=======
+  validateFlags(args, KNOWN_FLAGS, USAGE);
+  const json = args.includes('--json');
+
+  let result;
+  if (args.includes('--check')) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const engine = resolveLatexEngine();
     const local = localTectonicPath();
     result = { status: engine ? 'available' : 'missing', engine, localBinary: existsSync(local) ? local : null };
     if (!engine) result.installHint = 'node install-latex-engine.mjs';
   } else {
     result = await installTectonic({
+<<<<<<< HEAD
       force: hasFlag(args, '--force'),
+=======
+      force: args.includes('--force'),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       onDownload: (asset) => { if (!json) console.error(`Downloading ${asset.file}…`); },
     });
   }
@@ -371,7 +452,11 @@ async function main() {
   }
 
   const ok = ['installed', 'already-available', 'available'].includes(result.status);
+<<<<<<< HEAD
   process.exitCode = ok ? 0 : 1;
+=======
+  process.exit(ok ? 0 : 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 if (isMainModule(import.meta.url)) {

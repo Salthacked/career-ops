@@ -155,9 +155,13 @@ func TestComputeStatsMetrics(t *testing.T) {
 			Archetype: "Technical AI PM",
 			Score:     4.5,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			HasScore:  true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+			HasScore:  true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			WorkMode:  "Remote",
 			Location:  "Berlin",
 			PayMax:    180000,
@@ -168,9 +172,13 @@ func TestComputeStatsMetrics(t *testing.T) {
 			Archetype: "Senior AI Product Manager",
 			Score:     4.0,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			HasScore:  true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+			HasScore:  true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			WorkMode:  "Remote",
 			Location:  "Berlin",
 			PayMax:    200000,
@@ -181,9 +189,13 @@ func TestComputeStatsMetrics(t *testing.T) {
 			Archetype: "Solutions Architect AI",
 			Score:     3.2,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			HasScore:  true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+			HasScore:  true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			WorkMode:  "Hybrid",
 			Location:  "Munich",
 			PayMax:    120000,
@@ -194,9 +206,13 @@ func TestComputeStatsMetrics(t *testing.T) {
 			Archetype: "Research Scientist",
 			Score:     2.1,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			HasScore:  true,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+			HasScore:  true,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 			WorkMode:  "Onsite",
 			Location:  "Munich",
 			PayMax:    90000,

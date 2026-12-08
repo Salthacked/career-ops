@@ -2,7 +2,11 @@
 // authorship, factual sourcing, and human approval. English fallback alone is
 // insufficient: a localized mode can be loaded without reading modes/_shared.md.
 
+<<<<<<< HEAD
 import { existsSync, readdirSync, readFileSync } from 'fs';
+=======
+import { readdirSync, readFileSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
 
@@ -15,6 +19,7 @@ const requiredGuardrails = [
   '<!-- guardrail:human-approval -->',
   '<!-- guardrail:agency-confirmation -->',
 ];
+<<<<<<< HEAD
 // The market sets known when this list was last touched: a floor, not the
 // census. A set on this list that disappears fails below, but the sets graded
 // are every modes/<dir>/ that ships a _shared.md, so a new market is graded the
@@ -35,6 +40,21 @@ const missingFiles = [];
 const missingRules = [];
 
 for (const mode of gradedModes) {
+=======
+const expectedLocalizedModes = [
+  'ar', 'da', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja',
+  'ko', 'nl', 'pl', 'pt', 'ru', 'sg', 'tr', 'ua', 'zh-TW', 'zh',
+];
+
+const localizedModeNames = readdirSync(join(ROOT, 'modes'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && expectedLocalizedModes.includes(entry.name))
+  .map((entry) => entry.name);
+const missingLocalizedModes = expectedLocalizedModes.filter((mode) => !localizedModeNames.includes(mode));
+const missingFiles = [];
+const missingRules = [];
+
+for (const mode of expectedLocalizedModes) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const file = join(ROOT, 'modes', mode, '_shared.md');
   let source;
   try {
@@ -54,6 +74,7 @@ for (const mode of gradedModes) {
   }
 }
 
+<<<<<<< HEAD
 // Guard on the guard: a directory read that found nothing would grade nothing.
 if (shippedLocalizedModes.length >= expectedLocalizedModes.length) {
   pass(`found ${shippedLocalizedModes.length} localized mode sets with a _shared.md`);
@@ -63,11 +84,16 @@ if (shippedLocalizedModes.length >= expectedLocalizedModes.length) {
 
 if (missingLocalizedModes.length === 0 && missingFiles.length === 0) {
   pass(`all ${gradedModes.length} localized _shared.md files exist`);
+=======
+if (missingLocalizedModes.length === 0 && missingFiles.length === 0) {
+  pass(`all ${expectedLocalizedModes.length} localized _shared.md files exist`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } else {
   fail(`localized _shared.md files missing: ${[...missingLocalizedModes, ...missingFiles].join(', ')}`);
 }
 
 if (missingRules.length === 0) {
+<<<<<<< HEAD
   pass(`all ${gradedModes.length} localized _shared.md files keep each guardrail immediately followed by a RULE line`);
 } else {
   fail(`localized guardrail rules missing or displaced: ${missingRules.join(', ')}`);
@@ -123,3 +149,9 @@ if (layersCanon && englishWins && keepsTriageLean && listRespectsModes && worker
 } else {
   fail('router layering contract regressed: canon-first=' + layersCanon + ' english-precedence=' + englishWins + ' no-extra-files=' + keepsTriageLean + ' list-respects-modes=' + listRespectsModes + ' worker-precedence=' + workerPrecedence + ' dedupes-baseline=' + dedupesBaseline + ' worker-list-modes=' + workerListModes + ' worker-skips-baseline-both-segments=' + workerSkipsBaselineTwice + ' eval-first-router=' + evalFirstRouter + ' eval-first-worker=' + evalFirstWorker);
 }
+=======
+  pass(`all ${expectedLocalizedModes.length} localized _shared.md files keep each guardrail immediately followed by a RULE line`);
+} else {
+  fail(`localized guardrail rules missing or displaced: ${missingRules.join(', ')}`);
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

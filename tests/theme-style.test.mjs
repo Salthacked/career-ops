@@ -3,10 +3,14 @@
 // guard that the shipped templates actually read the variables with defaults.
 import { pass, fail, ROOT } from './helpers.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { join, relative, isAbsolute } from 'path';
 =======
 import { join } from 'path';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { join, relative } from 'path';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pathToFileURL } from 'url';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
@@ -15,6 +19,7 @@ console.log('\ntheme-style.mjs (dynamic PDF theming, #1837)');
 
 try {
   const {
+<<<<<<< HEAD
 <<<<<<< HEAD
     styleTokensFrom, readStyleTokens, readLockedSections, buildThemeStyleBlock, injectThemeStyle,
   } = await import(pathToFileURL(join(ROOT, 'theme-style.mjs')).href);
@@ -37,6 +42,19 @@ try {
       && !('--font-weight' in t) && Object.keys(t).length === 4) {
     pass('styleTokensFrom maps the 4 recognized keys and ignores unknown/non-string');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    styleTokensFrom, readStyleTokens, readLockedSections, buildThemeStyleBlock, injectThemeStyle,
+  } = await import(pathToFileURL(join(ROOT, 'theme-style.mjs')).href);
+
+  // styleTokensFrom: recognized keys → css vars; ignore unknown/non-string/missing
+  const t = styleTokensFrom({ accent_color: '#2563eb', secondary_color: '#111827', tag_color: '#0e7490', tag_bg: '#ecfeff', tag_border: '#a5f3fc', font_family: 'Outfit, sans-serif', font_size: '10pt', margin: '0.5in', job_break_inside: 'avoid', project_break_inside: 'avoid', nope: 'x', font_weight: 700 });
+  if (t['--accent-color'] === '#2563eb' && t['--secondary-color'] === '#111827'
+      && t['--tag-color'] === '#0e7490' && t['--tag-bg'] === '#ecfeff' && t['--tag-border'] === '#a5f3fc'
+      && t['--font-family'] === 'Outfit, sans-serif' && t['--font-size'] === '10pt' && t['--page-margin'] === '0.5in'
+      && t['--job-break-inside'] === 'avoid' && t['--project-break-inside'] === 'avoid'
+      && !('--font-weight' in t) && Object.keys(t).length === 10) {
+    pass('styleTokensFrom maps the 10 recognized keys and ignores unknown/non-string');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else {
     fail(`styleTokensFrom => ${JSON.stringify(t)}`);
   }
@@ -47,10 +65,14 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   // readStyleTokens & readLockedSections: from a profile file; missing file handling
 =======
   // readStyleTokens: from a profile file; missing file → {}
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // readStyleTokens & readLockedSections: from a profile file; missing file handling
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-theme-'));
   try {
     const p = join(dir, 'profile.yml');
@@ -65,6 +87,9 @@ try {
     if (Object.keys(readStyleTokens(p2)).length === 0) pass('readStyleTokens returns {} when there is no style block');
     else fail('readStyleTokens should return {} without a style block');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // secondary_color round-trips through readStyleTokens the same way accent_color does
     const p3 = join(dir, 'secondary.yml');
     writeFileSync(p3, 'candidate:\n  full_name: X\nstyle:\n  secondary_color: "#111827"\n');
@@ -115,8 +140,11 @@ try {
     try { readLockedSections(pBadType); } catch (e) { if (e instanceof TypeError) threwArrNonStr = true; }
     if (threwArrNonStr) pass('readLockedSections rejects non-string array items with TypeError');
     else fail('readLockedSections should throw TypeError for non-string item in cv.locked_sections');
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -153,6 +181,9 @@ try {
   else fail(`injectThemeStyle no-head => ${noHead}`);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // secondary_color round-trips through buildThemeStyleBlock/injectThemeStyle
   // the same way accent_color does (the CV template's second, previously
   // un-themed hardcoded color — see issue for the "purple can't be
@@ -170,8 +201,11 @@ try {
     fail(`injectThemeStyle secondary_color => ${secondaryInjected}`);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Template guard: shipped templates read the vars with :root defaults, no circular refs
   for (const tpl of ['templates/cv-template.html', 'templates/cover-letter-template.html']) {
     const src = readFileSync(join(ROOT, tpl), 'utf-8');
@@ -183,6 +217,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Template guard (this fix): cv-template.html's second, previously hardcoded
   // color (hsl(270, 70%, 45%), used for company/institution names and the
   // header gradient's second stop) is now themeable via --secondary-color,
@@ -226,7 +263,11 @@ try {
   // declaration) must not drift between two tokens making the same promise about
   // different entries.
   {
+<<<<<<< HEAD
     const { listTemplates, DEFAULT_TEMPLATES_DIR } = await import(pathToFileURL(join(ROOT, 'cv-templates.mjs')).href);
+=======
+    const { listTemplates } = await import(pathToFileURL(join(ROOT, 'cv-templates.mjs')).href);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     // Innermost `selector { body }` rules of every <style> block, with
     // comments stripped (they hold braces and token names) and {{PLACEHOLDER}}s
@@ -283,6 +324,7 @@ try {
       },
     ];
 
+<<<<<<< HEAD
     const resolveTemplateContract = (tpl, targetTok) => {
       if (tpl in targetTok.expected) return targetTok.expected[tpl];
       try {
@@ -340,6 +382,8 @@ try {
       }
     };
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     for (const tok of TOKENS) {
       for (const v of ['avoid', 'auto']) {
         const block = buildThemeStyleBlock(styleTokensFrom({ [tok.key]: v }));
@@ -347,6 +391,7 @@ try {
         else fail(`${tok.key}: ${v} => ${block}`);
       }
 
+<<<<<<< HEAD
       // A new shipped template must declare its default here, or the opt-in would ship
       // dead in it (template-page-breaks.test.mjs discovers templates the same way).
       // User-authored template variants (DATA_CONTRACT.md) are supported when they
@@ -390,6 +435,37 @@ try {
         }
       } finally {
         rmSync(fixtureDir, { recursive: true, force: true });
+=======
+      // A new template must declare its default here, or the opt-in would ship
+      // dead in it (template-page-breaks.test.mjs discovers templates the same way).
+      const discovered = listTemplates('cv').filter((t) => t.format === 'html')
+        .map((t) => relative(ROOT, t.path).replace(/\\/g, '/'));
+      const unlisted = discovered.filter((t) => !(t in tok.expected));
+      if (discovered.length && !unlisted.length) pass(`all ${discovered.length} discovered HTML CV templates have a declared ${tok.key} default`);
+      else fail(`templates with no declared ${tok.key} default: ${unlisted.join(', ') || '(none discovered)'}`);
+
+      for (const [tpl, [value, declaresRoot]] of Object.entries(tok.expected)) {
+        const rules = cssRules(readFileSync(join(ROOT, tpl), 'utf-8'));
+        const owned = rules.filter((r) => targets(r.selector, tok.cls));
+        const want = `var(${tok.cssVar}, ${value})`;
+        const modern = owned.flatMap((r) => declValues(r.body, 'break-inside'));
+        const legacy = owned.flatMap((r) => declValues(r.body, 'page-break-inside'));
+        const aliases = owned.flatMap((r) => [...declValues(r.body, '-webkit-column-break-inside'), ...declValues(r.body, 'all')]);
+        const legacyFirst = owned.every((r) => {
+          const legacyAt = declIndex(r.body, 'page-break-inside');
+          const modernAt = declIndex(r.body, 'break-inside');
+          return legacyAt === -1 || modernAt === -1 || legacyAt < modernAt;
+        });
+        const tokenDecls = rules.flatMap((r) => declValues(r.body, tok.cssVar).map((v) => `${r.selector} => ${v}`));
+        const readsToken = (vals) => vals.length > 0 && vals.every((v) => v.replace(/\s/g, '') === want.replace(/\s/g, ''));
+        // Exact rather than `every`: a :root block the parse lost must fail, not pass on an empty list.
+        const rootDefaultOk = JSON.stringify(tokenDecls) === JSON.stringify(declaresRoot ? [`:root => ${value}`] : []);
+        if (readsToken(modern) && readsToken(legacy) && !aliases.length && legacyFirst && rootDefaultOk) {
+          pass(`${tpl}: .${tok.cls} page-break-inside then break-inside read ${tok.cssVar} with its own default (${value})${declaresRoot ? ', matching its :root default' : ''}`);
+        } else {
+          fail(`${tpl}: ${tok.label} contract broken (want ${want}, legacy alias first, token on :root only as ${value}) => break-inside=${JSON.stringify(modern)} page-break-inside=${JSON.stringify(legacy)} aliases=${JSON.stringify(aliases)} legacyFirst=${legacyFirst} token=${JSON.stringify(tokenDecls)}`);
+        }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
     }
   }
@@ -460,6 +536,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // Regression (#3154 follow-up): the Arabic block was on a fixed-only stack,
   // so an Arabic CV ignored profile.style.font_family. It cannot lead with
   // var(--font-family) like the CJK blocks: that always resolves, and its Latin
@@ -496,6 +573,8 @@ try {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Regression (post-review, #1837): injectPrintPageCss's @page rule used to
   // hardcode `margin: 0.6in`, which — injected last, right before </head> — won
   // the CSS cascade over the template's own `@page { margin: var(--page-margin) }`
@@ -518,6 +597,9 @@ try {
     }
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The competency-tag palette was three hardcoded literals, so a profile could
   // recolor the accents and then had nowhere to go for the tags — and a template
   // edit is reverted by every `update-system.mjs apply`. Two things must hold: the
@@ -548,8 +630,11 @@ try {
     }
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`theme-style tests crashed: ${e.message}`);
 }

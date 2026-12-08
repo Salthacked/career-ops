@@ -30,7 +30,11 @@ import { pathToFileURL } from 'url';
 import { resolveAndValidate } from './_net.mjs';
 import { normalizeUrl, aggregatorPostingId } from '../url-key.mjs';
 import { getCareerOpsRoot } from '../path-resolver.mjs';
+<<<<<<< HEAD
 import { readLock, readLockForUpdate, writeLockEntry, diffPlugin, describeDrift, hashPluginTree, consentSurface, migrateLegacyLock } from './_lock.mjs';
+=======
+import { readLock, writeLockEntry, diffPlugin, describeDrift, hashPluginTree, consentSurface } from './_lock.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { loadRegistry } from './_registry.mjs';
 
 /** The complete, closed set of hook kinds. Anything else (apply/submit/…) is rejected. */
@@ -170,6 +174,7 @@ export async function loadPluginConfig(root) {
   if (!existsSync(file)) return {};
   try {
 <<<<<<< HEAD
+<<<<<<< HEAD
     const { loadYaml } = await import('../lib/yaml-document.mjs');
     const parsed = loadYaml(readFileSync(file, 'utf8'));
 =======
@@ -181,6 +186,10 @@ export async function loadPluginConfig(root) {
     const { load } = await import('js-yaml');
     const parsed = load(readFileSync(file, 'utf8'));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const { loadYaml } = await import('../lib/yaml-document.mjs');
+    const parsed = loadYaml(readFileSync(file, 'utf8'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return parsed && typeof parsed === 'object' ? parsed : {};
   } catch (err) {
     warnSkip('config/plugins.yml', `unreadable, ignoring — ${err.message}`);
@@ -220,6 +229,7 @@ export function warnConfigLeftInCodeRoot(root, dataRoot) {
       console.warn(`⚠️  ${name} is in the code folder, not the data folder, so plugins do not read it: ${hint(left, target)}`);
     }
   }
+<<<<<<< HEAD
   const legacyLocal = path.join(root, 'plugins.local');
   if (existsSync(legacyLocal)) {
     let hasPlugins = false;
@@ -232,6 +242,8 @@ export function warnConfigLeftInCodeRoot(root, dataRoot) {
       console.warn(`⚠️  plugins.local is in the code folder, not the data folder, so plugins do not read it: move each plugin folder inside ${legacyLocal} into ${targetLocal} (if ${targetLocal} already exists, move the folders themselves, not the whole plugins.local folder, and do not overwrite a plugin of the same name)`);
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -778,7 +790,11 @@ export function lockGate(manifest, root, dataRoot = root, io = {}) {
 
 export async function loadPlugins(kind, { root, dataRoot = root, dryRun = false, pluginId = null }) {
   const cfg = await loadPluginConfig(dataRoot);
+<<<<<<< HEAD
   let manifests = discoverPlugins(pluginRoots(root, dataRoot), resolveSuccessorIds(root, dataRoot)).filter(m => m.hooks.includes(kind));
+=======
+  let manifests = discoverPlugins(pluginRoots(root), resolveSuccessorIds(root)).filter(m => m.hooks.includes(kind));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (pluginId) manifests = manifests.filter(m => m.id === pluginId);
   const out = [];
   for (const manifest of manifests) {
@@ -817,10 +833,17 @@ export async function loadDotenvOnce(root = null) {
  *
  * @param {string} kind
  * @param {*} payload   For provider this is unused; for ingest none; search a query; export a snapshot; notify a payload.
+<<<<<<< HEAD
  * @param {{ root: string, dataRoot?: string, dryRun?: boolean, timeoutMs?: number, pluginId?: string, admitJobs?: (jobs: object[]) => object[] }} opts
  * @returns {Promise<Array<{ id: string, ok: boolean, result?: any, error?: string }>>}
  */
 export async function runHook(kind, payload, { root, dataRoot = root, dryRun = false, timeoutMs = DEFAULT_HOOK_TIMEOUT_MS, pluginId = null, admitJobs = null }) {
+=======
+ * @param {{ root: string, dataRoot?: string, dryRun?: boolean, timeoutMs?: number, pluginId?: string }} opts
+ * @returns {Promise<Array<{ id: string, ok: boolean, result?: any, error?: string }>>}
+ */
+export async function runHook(kind, payload, { root, dataRoot = root, dryRun = false, timeoutMs = DEFAULT_HOOK_TIMEOUT_MS, pluginId = null }) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   await loadDotenvOnce(dataRoot);
   const loaded = await loadPlugins(kind, { root, dataRoot, dryRun, pluginId });
   const results = [];
@@ -897,7 +920,11 @@ export async function mergeProviderPlugins(providersMap, { root, dataRoot = root
   // untouched — fail-open is enforced structurally here, not just emergently.
   try {
     const cfg = await loadPluginConfig(dataRoot);
+<<<<<<< HEAD
     const providerManifests = discoverPlugins(pluginRoots(root, dataRoot), resolveSuccessorIds(root, dataRoot)).filter(m => m.hooks.includes('provider'));
+=======
+    const providerManifests = discoverPlugins(pluginRoots(root), resolveSuccessorIds(root)).filter(m => m.hooks.includes('provider'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (providerManifests.length === 0) return;
 
     // Only the plugins the user actually switched on in plugins.yml matter.

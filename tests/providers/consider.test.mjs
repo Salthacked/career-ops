@@ -58,10 +58,14 @@ try {
   if (considerBlocked === considerEvil.length) pass(`consider host guard rejects ${considerEvil.length} unsafe hosts (SSRF)`);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Shared no-op stub: prevents acquireCsrfHandshake from touching the network
   // in unit tests. Tests that verify CSRF behaviour supply their own stub below.
   const noHandshake = async () => ({ cookie: null, csrfToken: null });
 
+<<<<<<< HEAD
   // fetch() passes redirect:'error' on the happy path.
   let considerOpts = null;
   const considerJobs = await consider.fetch(okEntry, {
@@ -70,9 +74,12 @@ try {
       considerOpts = opts;
       return { jobs: [{ title: 'AI Eng', url: 'https://jobs.acmevc.example/x', companyName: 'Acme', locations: ['Remote'], timeStamp: '2026-01-02' }] };
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // fetch() passes redirect:'error' on the happy path.
   let considerOpts = null;
   const considerJobs = await consider.fetch(okEntry, {
+    _acquireHandshake: noHandshake,
     fetchJson: async (_url, opts) => {
       considerOpts = opts;
       return { jobs: [{ title: 'AI Eng', url: 'https://jobs.founderful.com/x', companyName: 'Acme', locations: ['Remote'], timeStamp: '2026-01-02' }] };
@@ -92,9 +99,13 @@ try {
   // as permanently stale to the freshness filter).
   const considerZeroStamp = await consider.fetch(okEntry, {
 <<<<<<< HEAD
+<<<<<<< HEAD
     _acquireHandshake: noHandshake,
     fetchJson: async () => ({ jobs: [{ title: 'T', url: 'https://jobs.acmevc.example/y', companyName: 'Acme', timeStamp: 0 }] }),
 =======
+=======
+    _acquireHandshake: noHandshake,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     fetchJson: async () => ({ jobs: [{ title: 'T', url: 'https://jobs.founderful.com/y', companyName: 'Acme', timeStamp: 0 }] }),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   });
@@ -154,18 +165,26 @@ try {
 
   // Malformed / empty payloads → empty array, no crash.
 <<<<<<< HEAD
+<<<<<<< HEAD
   const considerEmpty = await consider.fetch(okEntry, { _acquireHandshake: noHandshake, fetchJson: async () => ({}) });
   const considerNoUrl = await consider.fetch(okEntry, { _acquireHandshake: noHandshake, fetchJson: async () => ({ jobs: [{ title: 'No URL' }] }) });
 =======
   const considerEmpty = await consider.fetch(okEntry, { fetchJson: async () => ({}) });
   const considerNoUrl = await consider.fetch(okEntry, { fetchJson: async () => ({ jobs: [{ title: 'No URL' }] }) });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const considerEmpty = await consider.fetch(okEntry, { _acquireHandshake: noHandshake, fetchJson: async () => ({}) });
+  const considerNoUrl = await consider.fetch(okEntry, { _acquireHandshake: noHandshake, fetchJson: async () => ({ jobs: [{ title: 'No URL' }] }) });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (Array.isArray(considerEmpty) && considerEmpty.length === 0 && Array.isArray(considerNoUrl) && considerNoUrl.length === 0) {
     pass('consider.fetch() tolerates malformed/empty payloads');
   } else {
     fail(`consider.fetch() malformed handling: ${JSON.stringify({ considerEmpty, considerNoUrl })}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── CSRF handshake ──────────────────────────────────────────────────────────
 
   // The handshake must be called with the board origin (not the full careers_url).
@@ -174,7 +193,11 @@ try {
     _acquireHandshake: async (origin) => { handshakeOrigin = origin; return { cookie: null, csrfToken: null }; },
     fetchJson: async () => ({ jobs: [] }),
   });
+<<<<<<< HEAD
   if (handshakeOrigin === 'https://jobs.acmevc.example') pass('consider.fetch() passes board origin to the handshake');
+=======
+  if (handshakeOrigin === 'https://jobs.founderful.com') pass('consider.fetch() passes board origin to the handshake');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   else fail(`consider.fetch() handshake origin = ${JSON.stringify(handshakeOrigin)}`);
 
   // When the handshake returns a cookie, it must appear in the POST headers.
@@ -228,6 +251,7 @@ try {
   if (degradedPostCalled) pass('consider.fetch() attempts the POST even when the handshake returns null');
   else fail('consider.fetch() must not skip the POST when handshake fails');
 
+<<<<<<< HEAD
   // ── Board id: consider_board, else the board page ──────────────────────────
   const autoEntry = { name: 'Acme Ventures', careers_url: 'https://jobs.acmevc.example/jobs' };
   const postedBoard = async (entry, handshake) => {
@@ -266,6 +290,8 @@ try {
     else fail(`consider.fetch() override = ${JSON.stringify(board)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── Real acquireCsrfHandshake path (ctx.fetchResponse stub) ────────────────
   // The tests above stub _acquireHandshake and never exercise the actual GET
   // /jobs logic. These leave it unset so the real function runs, and verify
@@ -297,7 +323,11 @@ try {
           handshakeOpts = opts;
           return handshakeResponse(200,
             ['session=s1; Path=/; HttpOnly', 'session.sig=sig1; Path=/'],
+<<<<<<< HEAD
             `<script>\n  window.serverInitialData = {"csrfToken":"handshake-token-ok"};\n</script>`);
+=======
+            `<script>window.__cfg={"csrfToken":"handshake-token-ok"}</script>`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         },
         fetchJson: async (_url, opts) => {
           realHandshakePostHeaders = opts.headers;
@@ -305,7 +335,11 @@ try {
         },
       });
 
+<<<<<<< HEAD
       if (handshakeUrl === 'https://jobs.acmevc.example/jobs') {
+=======
+      if (handshakeUrl === 'https://jobs.founderful.com/jobs') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         pass('acquireCsrfHandshake GETs {origin}/jobs through ctx.fetchResponse');
       } else {
         fail(`acquireCsrfHandshake GET url = ${JSON.stringify(handshakeUrl)}`);
@@ -331,6 +365,7 @@ try {
         fail(`acquireCsrfHandshake x-csrf-token = ${JSON.stringify(realHandshakePostHeaders?.['x-csrf-token'])}`);
       }
 
+<<<<<<< HEAD
       // The board object as a live board page embeds it, next to the token.
       let pageBoardPosted = null;
       await consider.fetch({ name: 'Acme Ventures', careers_url: 'https://jobs.acmevc.example/jobs' }, {
@@ -384,11 +419,16 @@ try {
       if (strayTokenHeaders && !strayTokenHeaders['x-csrf-token']) pass('acquireCsrfHandshake sends no token found outside window.serverInitialData');
       else fail(`acquireCsrfHandshake sent a stray token: ${strayTokenHeaders?.['x-csrf-token']}`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // A redirect on GET /jobs (e.g. redirect to a private IP) must cause the
       // handshake to degrade gracefully — the POST is still attempted.
       let redirectDegradedPostCalled = false;
       await consider.fetch(okEntry, {
+<<<<<<< HEAD
         sleep: async () => {},
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         fetchResponse: async () => { throw new TypeError('fetch failed'); },
         fetchJson: async () => { redirectDegradedPostCalled = true; return { jobs: [] }; },
       });
@@ -417,7 +457,11 @@ try {
           notOkGetUrl = url;
           return handshakeResponse(403,
             ['session=s_leaked; Path=/; HttpOnly', 'session.sig=sig_leaked; Path=/'],
+<<<<<<< HEAD
             `<script>\n  window.serverInitialData = {"csrfToken":"leaked-token-403"};\n</script>`);
+=======
+            `<script>window.__cfg={"csrfToken":"leaked-token-403"}</script>`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         },
         fetchJson: async (_url, opts) => {
           notOkPostCalled = true;
@@ -425,10 +469,17 @@ try {
           return { jobs: [] };
         },
       });
+<<<<<<< HEAD
       if (notOkGetUrl === 'https://jobs.acmevc.example/jobs') {
         pass('acquireCsrfHandshake !res.ok: GET /jobs was attempted before the guard evaluated res.ok');
       } else {
         fail(`acquireCsrfHandshake !res.ok: expected GET https://jobs.acmevc.example/jobs, got ${JSON.stringify(notOkGetUrl)}`);
+=======
+      if (notOkGetUrl === 'https://jobs.founderful.com/jobs') {
+        pass('acquireCsrfHandshake !res.ok: GET /jobs was attempted before the guard evaluated res.ok');
+      } else {
+        fail(`acquireCsrfHandshake !res.ok: expected GET https://jobs.founderful.com/jobs, got ${JSON.stringify(notOkGetUrl)}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
       if (notOkPostCalled) {
         pass('acquireCsrfHandshake !res.ok (403): POST still attempted (graceful degrade, not abort)');
@@ -479,7 +530,11 @@ try {
       const path = new URL(String(url)).pathname;
       guardedHosts[path] = providerFetchContext.getStore()?.targetHost ?? null;
       if (path === '/jobs') {
+<<<<<<< HEAD
         return new Response(`<script>\n  window.serverInitialData = {"csrfToken":"guarded-token-ok"};\n</script>`, {
+=======
+        return new Response(`<script>window.__cfg={"csrfToken":"guarded-token-ok"}</script>`, {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           status: 200,
           headers: { 'content-type': 'text/html', 'set-cookie': 'session=g1; Path=/' },
         });
@@ -491,17 +546,26 @@ try {
     } finally {
       globalThis.fetch = realFetch;
     }
+<<<<<<< HEAD
     if (guardedHosts['/jobs'] === 'jobs.acmevc.example') {
+=======
+    if (guardedHosts['/jobs'] === 'jobs.founderful.com') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       pass('consider handshake GET runs inside providerFetchContext (resolved address is validated)');
     } else {
       fail(`consider handshake GET ran outside the provider DNS guard (context host = ${JSON.stringify(guardedHosts['/jobs'])})`);
     }
+<<<<<<< HEAD
     if (guardedHosts['/api-boards/search-jobs'] === 'jobs.acmevc.example') {
+=======
+    if (guardedHosts['/api-boards/search-jobs'] === 'jobs.founderful.com') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       pass('consider POST runs inside providerFetchContext');
     } else {
       fail(`consider POST context host = ${JSON.stringify(guardedHosts['/api-boards/search-jobs'])}`);
     }
   }
+<<<<<<< HEAD
 
   // ── Retry ──────────────────────────────────────────────────────────────────
   const httpError = (status) => Object.assign(new Error(`HTTP ${status}`), { status });
@@ -734,6 +798,8 @@ try {
   else fail(`consider.fetch() probe later failure: ${JSON.stringify({ thrown: probeLaterFailure.thrown?.message, requests: probeLaterFailure.metas.length })}`);
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`consider provider tests crashed: ${e.message}`);
 }

@@ -8,8 +8,11 @@
 // regex match on `<safe-slug>.recruitee.com` rather than a static
 // allowlist.
 
+<<<<<<< HEAD
 import { employmentTypeField } from './_employment-type.mjs';
 import { departmentTeamFields } from './_department-team.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { htmlToText } from './_html-to-text.mjs';
 
 const RECRUITEE_HOST_RE = /^[a-z0-9][a-z0-9-]*\.recruitee\.com$/;
@@ -62,6 +65,7 @@ function entryLanguage(entry) {
   return LANGUAGE_RE.test(language) ? language : null;
 }
 
+<<<<<<< HEAD
 /**
  * The posting's ATS-native identity: the tenant label of the board's host
  * (`<slug>.recruitee.com`, already checked by RECRUITEE_HOST_RE) and the offer's
@@ -82,6 +86,8 @@ export function recruiteeListingIdentity(slug, id) {
   return { ats_provider: 'recruitee', board_slug: slug, posting_id: String(id) };
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** @type {Provider} */
 export default {
   id: 'recruitee',
@@ -100,7 +106,10 @@ export default {
       allLanguages: ctx?.dedupIncludeLanguage === true,
       preferredLanguageRank: typeof ctx?.preferredLanguageRank === 'function' ? ctx.preferredLanguageRank : null,
       entryLanguage: entryLanguage(entry),
+<<<<<<< HEAD
       boardSlug: new URL(apiUrl).hostname.split('.')[0],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     });
   },
 };
@@ -243,7 +252,14 @@ function isRecruiteeSamplePosting(j) {
  * @param {string} word
  * @returns {boolean}
  */
+<<<<<<< HEAD
 import { hasWholeWord as containsWholeWord } from './_country.mjs';
+=======
+function containsWholeWord(text, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Assemble a location string for one offer.
@@ -270,9 +286,16 @@ import { hasWholeWord as containsWholeWord } from './_country.mjs';
  * multi-place postings (`grep -l "' · '" providers/*.mjs`), so scan.mjs's
  * location_filter sees every place a multi-location role is open to.
  *
+<<<<<<< HEAD
  * Falls back to the single-place logic — explicit `location` (folding top-level
  * `city`, `country` and `remote` when not already named), else assembled from
  * `city`, `country` and `remote` — when `locations` yields 0 or 1 distinct names.
+=======
+ * Falls back to the single-place logic — explicit `location` (with the
+ * top-level `country` appended when the location doesn't already name it),
+ * else assembled from city/country, appending "Remote" when `remote` is true
+ * — when `locations` yields 0 or 1 distinct names.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * The joined multi-place path also honors the top-level `remote` flag: it is
  * a separate signal from the named places (a "remote in Germany" entry names
@@ -302,6 +325,7 @@ function assembleLocation(j) {
     const hasRemote = distinctNames.some(n => n.toLowerCase().includes('remote'));
     return j.remote && !hasRemote ? [...distinctNames, 'Remote'].join(' · ') : distinctNames.join(' · ');
   }
+<<<<<<< HEAD
   const city = typeof j.city === 'string' ? j.city.trim() : '';
   const country = typeof j.country === 'string' ? j.country.trim() : '';
   const parts = typeof j.location === 'string' && j.location.trim()
@@ -311,6 +335,21 @@ function assembleLocation(j) {
   if (country && !parts.some(p => containsWholeWord(p, country))) parts.push(country);
   if (j.remote && !parts.some(p => p.toLowerCase().includes('remote'))) parts.push('Remote');
   return parts.join(', ');
+=======
+  const city = j.city || '';
+  const country = j.country || '';
+  const remote = j.remote ? 'Remote' : '';
+  // The flat `location` gets the same country fold every `locations[]` entry
+  // gets above — without it a primary place spelled as a city or subdivision
+  // ("London, England") hides the country location_filter matches on.
+  if (typeof j.location === 'string' && j.location.trim()) {
+    const loc = j.location.trim();
+    return typeof country === 'string' && country.trim() && !containsWholeWord(loc, country.trim())
+      ? `${loc}, ${country.trim()}`
+      : loc;
+  }
+  return [city, country, remote].filter(Boolean).join(', ');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Recruitee publishes a timestamp as `YYYY-MM-DD HH:MM:SS UTC`, which is not an
@@ -455,11 +494,18 @@ function parseSalary(salary) {
  *
  * @param {any} json
  * @param {string} companyName
+<<<<<<< HEAD
  * @param {{allLanguages?: boolean, preferredLanguageRank?: ((language: string) => number)|null, entryLanguage?: string|null, boardSlug?: string|null}} [options]
  *   `boardSlug` is the tenant label the board was fetched at; without it no row carries a `listingIdentity`.
  * @returns {Array<{title: string, url: string, company: string, location: string, description?: string, postedAt?: number, salary?: {min: number, max: number, currency: string}, language?: string, listingIdentity?: {ats_provider: 'recruitee', board_slug: string, posting_id: string}}>}
  */
 export function parseRecruiteeResponse(json, companyName, { allLanguages = false, preferredLanguageRank = null, entryLanguage = null, boardSlug = null } = {}) {
+=======
+ * @param {{allLanguages?: boolean, preferredLanguageRank?: ((language: string) => number)|null, entryLanguage?: string|null}} [options]
+ * @returns {Array<{title: string, url: string, company: string, location: string, description?: string, postedAt?: number, salary?: {min: number, max: number, currency: string}, language?: string}>}
+ */
+export function parseRecruiteeResponse(json, companyName, { allLanguages = false, preferredLanguageRank = null, entryLanguage = null } = {}) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const offers = json && typeof json === 'object' && Array.isArray(json.offers) ? json.offers : null;
   if (!offers) {
     const got = json && typeof json === 'object' ? Object.keys(json).join(', ') : typeof json;
@@ -500,7 +546,10 @@ export function parseRecruiteeResponse(json, companyName, { allLanguages = false
     const location = assembleLocation(j);
     const postedAt = toEpochMs(j.published_at);
     const salary = parseSalary(j.salary);
+<<<<<<< HEAD
     const listingIdentity = recruiteeListingIdentity(boardSlug, j.id);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     for (const version of languageVersions(j, allLanguages, preferredLanguageRank, entryLanguage)) {
       out.push({
@@ -508,14 +557,20 @@ export function parseRecruiteeResponse(json, companyName, { allLanguages = false
         url: version.language ? withLanguage(url, version.language) : url,
         location,
         company: companyName,
+<<<<<<< HEAD
         ...departmentTeamFields(j.department),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         ...(version.description ? { description: version.description } : {}),
         ...(postedAt !== undefined ? { postedAt } : {}),
         ...(salary ? { salary } : {}),
         ...(version.language ? { language: version.language } : {}),
+<<<<<<< HEAD
         ...(listingIdentity ? { listingIdentity } : {}),
         // employment_type_code: "fulltime_permanent", "parttime_fixed_term", "contract", "internship", "freelance"
         ...employmentTypeField(j.employment_type_code),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       });
     }
   }

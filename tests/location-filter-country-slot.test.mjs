@@ -18,6 +18,7 @@ test('a trailing ISO country code is not read as a US state', () => {
   }
 });
 
+<<<<<<< HEAD
 test('each place in a joined location gets its own country-code check', () => {
   for (const location of [
     'Bengaluru, Karnataka, IN; Remote',
@@ -41,6 +42,8 @@ test('each place in a joined location gets its own country-code check', () => {
   assert.equal(filter('Brooklyn, NY, NY · Toronto, Canada'), true, 'a state code written twice is still a state');
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('US states still rescue City, ST and City, ST, Country forms', () => {
   for (const location of ['Dublin, OH', 'Austin, TX, US', 'Columbus, OH, USA', 'Portland, OR, United States']) {
     assert.equal(filter(location), true, `${location} passes`);

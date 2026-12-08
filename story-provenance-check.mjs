@@ -157,7 +157,11 @@
 
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
+<<<<<<< HEAD
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+=======
+import { flagValue } from './lib/cli-flags.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { splitStoryBlocks, isValidStory, getField, STORY_FIELDS } from './lib/story-bank.mjs';
@@ -175,6 +179,7 @@ const DEFAULT_CV_PATH = join(DATA_ROOT, 'cv.md');
 // number must be OF there: a story's "40-person team" is not verified by a
 // cv.md "40%", however close the two sit to the word "team".
 
+<<<<<<< HEAD
 // A count as prose writes it: plain digits, or digits grouped in threes by
 // commas ("1,200"). The group is read whole, so "1,200 employees" is the claim
 // 1200, never 200. NOT_MID_NUMBER keeps a claim from starting inside a longer
@@ -184,12 +189,19 @@ const NOT_MID_NUMBER = String.raw`(?<![\d.,])`;
 /** The value of a matched count: thousands separators dropped. */
 const countValue = (text) => parseFloat(String(text).replace(/,/g, ''));
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const CLAIM_PATTERNS = [
   // "cut costs 40%" / "improved completion 12.5%"
   {
     kind: 'percent',
+<<<<<<< HEAD
     re: new RegExp(String.raw`${NOT_MID_NUMBER}${COUNT}(?:\.\d+)?%`, 'g'),
     values: (m) => [countValue(m[0])],
+=======
+    re: /\d+(?:\.\d+)?%/g,
+    values: (m) => [parseFloat(m[0])],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     units: () => ['%'],
   },
   // "500+ employees", "50+ courses" — number, literal +, a following word.
@@ -199,30 +211,50 @@ const CLAIM_PATTERNS = [
   // unit cv.md has to count in.
   {
     kind: 'plus-noun',
+<<<<<<< HEAD
     re: new RegExp(String.raw`${NOT_MID_NUMBER}\b(${COUNT})\+\s+([a-zA-Z]+)`, 'g'),
     values: (m) => [countValue(m[1])],
+=======
+    re: /\b(\d+)\+\s+([a-zA-Z]+)/g,
+    values: (m) => [parseFloat(m[1])],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     units: (m) => [normalizeUnit(m[2])],
   },
   // "8 hours to 2 hours", "8 hrs -> 2 hrs" — the classic before/after
   // automation-story shape. Both endpoints must match cv.md for `existing`.
   {
     kind: 'hour-range',
+<<<<<<< HEAD
     re: new RegExp(String.raw`${NOT_MID_NUMBER}\b(${COUNT}(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:→|->|to)\s*(${COUNT}(?:\.\d+)?)\s*(?:hours?|hrs?)\b`, 'gi'),
     values: (m) => [countValue(m[1]), countValue(m[2])],
+=======
+    re: /\b(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:→|->|to)\s*(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\b/gi,
+    values: (m) => [parseFloat(m[1]), parseFloat(m[2])],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     units: () => ['hour', 'hour'],
   },
   // "15-person team", "6-member panel"
   {
     kind: 'scale-hyphen',
+<<<<<<< HEAD
     re: new RegExp(String.raw`${NOT_MID_NUMBER}\b(${COUNT})-(person|member)\b`, 'gi'),
     values: (m) => [countValue(m[1])],
+=======
+    re: /\b(\d+)-(person|member)\b/gi,
+    values: (m) => [parseFloat(m[1])],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     units: (m) => [normalizeUnit(m[2])],
   },
   // "50 students", "200 employees", "12 instructors"
   {
     kind: 'scale-noun',
+<<<<<<< HEAD
     re: new RegExp(String.raw`${NOT_MID_NUMBER}\b(${COUNT})\s+(students?|employees?|people|staff|learners?|instructors?|departments?|cohorts?)\b`, 'gi'),
     values: (m) => [countValue(m[1])],
+=======
+    re: /\b(\d+)\s+(students?|employees?|people|staff|learners?|instructors?|departments?|cohorts?)\b/gi,
+    values: (m) => [parseFloat(m[1])],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     units: (m) => [normalizeUnit(m[2])],
   },
 ];
@@ -269,7 +301,11 @@ function unitAfter(text, end) {
 // purpose: it finds the candidates, and buildCvNumberContexts() records the
 // unit and sentence each one sits in, so a claim counts as `existing` only
 // against an occurrence of the same number counting the same thing.
+<<<<<<< HEAD
 const NUMBER_SCAN_RE = new RegExp(String.raw`${COUNT}(?:\.\d+)?`, 'g');
+=======
+const NUMBER_SCAN_RE = /\d+(?:\.\d+)?/g;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Filtered out of context-word overlap so common connective words don't
 // manufacture a false supportedByResume match.
@@ -399,6 +435,22 @@ function extractClaims(body) {
 }
 
 /**
+<<<<<<< HEAD
+=======
+ * Numeric values present anywhere in a text (cv.md), as a Set for O(1) lookup.
+ * @param {string} text
+ * @returns {Set<number>}
+ */
+function extractNumbers(text) {
+  const out = new Set();
+  let m;
+  const re = new RegExp(NUMBER_SCAN_RE);
+  while ((m = re.exec(text)) !== null) out.add(parseFloat(m[0]));
+  return out;
+}
+
+/**
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Map of numeric value -> one entry per occurrence of that number in cv.md:
  * the unit it counts, the sentence it sits in, and that sentence's context
  * words. This scopes the `existing` bucket's number match to the same metric,
@@ -416,7 +468,11 @@ function buildCvNumberContexts(cvText) {
   const re = new RegExp(NUMBER_SCAN_RE);
   let m;
   while ((m = re.exec(cvText)) !== null) {
+<<<<<<< HEAD
     const value = countValue(m[0]);
+=======
+    const value = parseFloat(m[0]);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const end = m.index + m[0].length;
     const occurrence = {
       unit: unitAfter(cvText, end),
@@ -712,7 +768,11 @@ function diagnose(storyBankExists, cvExists, storyCount, claimCount, storyBankPa
 }
 
 // ── Exports (for test-all.mjs and other consumers) ───────────────────
+<<<<<<< HEAD
 export { parseStoryBlocks, malformedEntries, extractClaims, classifyStoryBank, classifyEntries, diagnose };
+=======
+export { parseStoryBlocks, malformedEntries, extractClaims, extractNumbers, classifyStoryBank, classifyEntries, diagnose };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── CLI ──────────────────────────────────────────────────────────────
 
@@ -967,6 +1027,7 @@ const USAGE = `Usage:
   --help, -h   print this and exit`;
 
 if (isMainModule(import.meta.url)) {
+<<<<<<< HEAD
   // BEFORE any work. Unhandled, `--help` fell through to the analysis and
   // printed a full report. A bare, empty or option-followed `--cv` /
   // `--story-bank` fell back to the default file and reported on a file
@@ -982,6 +1043,15 @@ if (isMainModule(import.meta.url)) {
     valueFlags: PATH_FLAGS,
     requireOperand: true,
   });
+=======
+  // BEFORE any work. Unhandled, `--help` fell through to the analysis: this
+  // script printed a full report for it, which is not what the flag asks for
+  // and hides that it was never recognised.
+  if (process.argv.slice(2).some((a) => a === '--help' || a === '-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (selfTestMode) {
     runSelfTest();
   } else {

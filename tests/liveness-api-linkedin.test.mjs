@@ -199,6 +199,7 @@ const API = `https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${ID}`;
 
   // Reserve-then-wait, so back-to-back callers queue instead of all reading the
   // same "last request" timestamp and firing together.
+<<<<<<< HEAD
   // A fixed clock keeps the waits exact however slow the runner is.
   const realNow = Date.now;
   let clock = 1_000;
@@ -217,6 +218,14 @@ const API = `https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${ID}`;
   } finally {
     Date.now = realNow;
   }
+=======
+  const started = Date.now();
+  const first = await throttleProviderRequest('test-provider-linkedin-rung', 60);
+  const second = await throttleProviderRequest('test-provider-linkedin-rung', 60);
+  const elapsed = Date.now() - started;
+  check('the first request through a throttled provider does not wait', first === 0, String(first));
+  check('the second waits out the interval', second >= 55 && elapsed >= 55, `waited=${second} elapsed=${elapsed}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   check('a provider with no declared interval never waits',
     (await throttleProviderRequest('test-provider-linkedin-rung-unthrottled', 0)) === 0);
 }

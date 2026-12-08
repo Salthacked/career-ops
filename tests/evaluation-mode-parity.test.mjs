@@ -4,7 +4,11 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { ROOT, rmSync } from './helpers.mjs';
+<<<<<<< HEAD
 import { FROZEN_EVALUATION_MODES, KNOWN_EVALUATION_MODES, REQUIRED_GATES, discoverEvaluationModes, gateGaps, keywordCoverageGaps, readModeText, reportSectionTitles, structuralGaps } from './evaluation-mode-parity-helpers.mjs';
+=======
+import { FROZEN_EVALUATION_MODES, KNOWN_EVALUATION_MODES, discoverEvaluationModes, readModeText, structuralGaps } from './evaluation-mode-parity-helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const REPORT = `# 評価: {Company} — {Role}
 
@@ -15,6 +19,11 @@ const REPORT = `# 評価: {Company} — {Role}
 **Legitimacy:** {tier}
 **PDF:** {pdf}
 
+<<<<<<< HEAD
+=======
+## Machine Summary
+{machine fields}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## A) Role Summary
 {role}
 ## B) Match
@@ -33,8 +42,11 @@ const REPORT = `# 評価: {Company} — {Role}
 {risks}
 ## H) Answers
 {answers}
+<<<<<<< HEAD
 ## Machine Summary
 {machine fields}
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 `;
 const mode = (body = REPORT, fence = '```') => `# Mode instructions\n\n${fence}markdown\n${body}${fence}\n`;
 
@@ -68,6 +80,7 @@ test('every evaluation mode, frozen ones included, writes the exact **URL:** lab
   }
 });
 
+<<<<<<< HEAD
 test('interactive and batch generators put confirmed employer URLs in the report header', () => {
   for (const file of ['modes/oferta.md', 'batch/batch-prompt.md']) {
     const text = readModeText(ROOT, file);
@@ -194,6 +207,8 @@ test('batch/batch-prompt.md puts the archived JD where modes/oferta.md does', ()
   assert.equal(listed.indexOf(JD), listed.length - 2);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('a missing H answers section is reported', () => {
   assert.ok(structuralGaps(mode(REPORT.replace('## H) Answers\n{answers}\n', ''))).includes('## H)'));
 });

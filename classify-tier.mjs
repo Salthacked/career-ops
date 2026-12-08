@@ -13,10 +13,14 @@
  * Default tier is 'mid' if no keywords match.
  */
 
+<<<<<<< HEAD
 import { validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { validateFlags } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 /**
  * Classifies a job title into exactly one seniority tier.
@@ -97,6 +101,9 @@ export function classifyTier(title) {
   ];
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Guard (a): "Associate <senior noun>" resolves to senior. The `associate`
   // prefix qualifies the seniority band of a senior role; it does not demote it
   // to entry-level. Checked before the position loop because `associate` always
@@ -115,6 +122,7 @@ export function classifyTier(title) {
   // institution (#3178). The criterion is institution-level head, not
   // office-level deputy — which is why Registrar, Bursar and Librarian stay
   // off, along with Rector (a parish `associate rector` IS the junior one).
+<<<<<<< HEAD
   const associateAt = cleanTitle.search(/\bassociate\b/i);
   if (associateAt >= 0) {
     // A junior marker that LEADS the title still decides it. "Intern, Associate
@@ -153,6 +161,33 @@ export function classifyTier(title) {
     if (/\b(director|vice\s+president|vp|principal|partner|chief|head\s+of)\b/i.test(afterAssociate)) {
       return 'senior';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const associateAt = cleanTitle.search(/\bassociate\b/i);
+  if (associateAt >= 0) {
+    // A junior marker that LEADS the title still decides it. "Intern, Associate
+    // Dean of Student Life" is an internship in a dean's office, not a
+    // deanship — the same doctrine the position loop below applies to
+    // "Summer Intern, Director of Product". Without this the guard returns
+    // early and inverts the very harm #3178 is about, on the same board.
+    const juniorAt = cleanTitle.search(/\b(?:intern(?:ship)?|trainee|co-op|graduate|junior|entry(?:-level)?)\b/i);
+    if (juniorAt < 0 || juniorAt > associateAt) {
+      const afterAssociate = cleanTitle.slice(associateAt + 'associate'.length);
+      // WHITESPACE only, and at most two words of gap. Both bounds carry
+      // weight. Any comma or dash after `associate` means `associate` is the
+      // role and what follows is a separate clause: "Research Associate -
+      // Professor Smith Laboratory" and "Administrative Associate, Office of
+      // the Dean" are junior roles that a to-end-of-string search reads as
+      // senior. The two-word cap then stops "Office of the Dean" and real
+      // employers named for a noun on this list — Dean & Company (whose entry
+      // title is literally "Associate Consultant"), Dean Foods, Dean Witter,
+      // Provost Umphrey. It also keeps the legal pair honest: bare `counsel`
+      // is off the list because a firm's associate IS the junior lawyer, and
+      // without the bound "Associate Counsel, Office of the General Counsel"
+      // would match `general counsel` from the department name.
+      if (/^\s+(?:[a-z]+\s+){0,2}(director|vice\s+president|vp|principal|partner|chief|head\s+of|professor|dean|provost|chancellor|superintendent|general\s+counsel)\b/i.test(afterAssociate)) {
+        return 'senior';
+      }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
 
@@ -213,6 +248,7 @@ export default classifyTier;
 
 // CLI and inline test mode
 const isDirect = isMainModule(import.meta.url);
+<<<<<<< HEAD
 
 // The title is the only positional, so `--help` was classified as a job title
 // and answered `mid` at exit 0 (#2852). Validated up front via
@@ -226,6 +262,8 @@ const USAGE = `Usage:
   node classify-tier.mjs --help          # show this message
 
 Tiers: intern, entry, mid, senior. Defaults to mid when no keyword matches.`;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // The title is the only positional, so `--help` was classified as a job title
 // and answered `mid` at exit 0 (#2852). Validated up front via

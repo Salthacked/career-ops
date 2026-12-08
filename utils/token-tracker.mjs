@@ -4,6 +4,7 @@
 
 export const RATES = {
 <<<<<<< HEAD
+<<<<<<< HEAD
   // MiniMax models (legacy entries remain available for explicit model requests)
   // USD per token, from https://platform.minimax.io/docs/pricing/overview
   'MiniMax-M4': { input: 0.80 / 1000000, output: 3.10 / 1000000, cachedInput: 0.05 / 1000000 },
@@ -13,6 +14,12 @@ export const RATES = {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // MiniMax models
+  'MiniMax-M3': { input: 0.60 / 1000000, output: 2.40 / 1000000, cachedInput: 0.12 / 1000000 },
+  'MiniMax-M2.7': { input: 0.30 / 1000000, output: 1.20 / 1000000, cachedInput: 0.06 / 1000000 },
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // OpenAI models
   'gpt-4o-mini': { input: 0.150 / 1000000, output: 0.600 / 1000000 },
   'gpt-4o': { input: 2.50 / 1000000, output: 10.00 / 1000000 },

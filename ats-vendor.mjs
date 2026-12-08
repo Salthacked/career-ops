@@ -21,15 +21,21 @@ export const ATS_HOST_PATTERNS = [
   { id: 'ultipro', test: (h) => hostIs(h, 'ultipro.com') || hostIs(h, 'ultipro.ca') },
   { id: 'taleo', test: (h) => hostIs(h, 'taleo.net') },
   { id: 'bamboohr', test: (h) => hostIs(h, 'bamboohr.com') },
+<<<<<<< HEAD
   { id: 'hibob', test: (h) => hostIs(h, 'careers.hibob.com') },
   { id: 'smartrecruiters', test: (h) => hostIs(h, 'smartrecruiters.com') },
   { id: 'csod', test: (h) => hostIs(h, 'csod.com') },
   { id: 'hirehive', test: (h) => hostIs(h, 'hirehive.com') },
   { id: 'talentlink', test: (h) => hostIs(h, 'recruitmentplatform.com') },
+=======
+  { id: 'smartrecruiters', test: (h) => hostIs(h, 'smartrecruiters.com') },
+  { id: 'csod', test: (h) => hostIs(h, 'csod.com') },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   {
     id: 'oraclecloud',
     test: (h) => /(^|\.)oraclecloud(?:[1-9]|[1-9]\d)?\.com$/.test(h),
   },
+<<<<<<< HEAD
   // Each rule below copies the host check in providers/<id>.mjs. A provider
   // that reads tenants from subdomains gets a suffix match; one that pins
   // fixed hosts gets those hosts exactly, because the rest of that domain is
@@ -87,6 +93,8 @@ export const ATS_HOST_PATTERNS = [
     id: 'zoho-recruit',
     test: (h) => /(^|\.)zohorecruit\.(?:com|ca|eu|in|com\.au|jp|sa|com\.cn)$/.test(h),
   },
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 
 export const KNOWN_ATS_VENDORS = Object.freeze(ATS_HOST_PATTERNS.map(({ id }) => id));
@@ -105,8 +113,12 @@ export function atsVendorOf(rawUrl) {
     return null;
   }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+<<<<<<< HEAD
   // A trailing root-label dot leaves a fully-qualified hostname unchanged.
   const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+=======
+  const host = parsed.hostname.toLowerCase();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!host) return null;
   return ATS_HOST_PATTERNS.find(({ test }) => test(host))?.id ?? host;
 }

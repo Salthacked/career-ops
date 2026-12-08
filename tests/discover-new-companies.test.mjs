@@ -25,7 +25,11 @@
  * Issue #4181 — github.com/career-ops-hq/career-ops
  */
 
+<<<<<<< HEAD
 import { writeFileSync, readFileSync, mkdtempSync, mkdirSync, rmSync } from 'fs';
+=======
+import { writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
@@ -119,6 +123,7 @@ for (const args of [
   ok(`${args.join(' ')} rejects a duplicate value option`, duplicateExit !== 0);
 }
 
+<<<<<<< HEAD
 // ── 1b. --flag=value form ───────────────────────────────────────────────────
 console.log('\n--- 1b. --flag=value form ---');
 
@@ -177,6 +182,8 @@ console.log('\n--- 1b. --flag=value form ---');
   ok('--since=abc exits 1', exit === 1);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 {
   const dataRoot = mkdtempSync(join(tmpdir(), 'discover-new-root-'));
   const decoyCwd = mkdtempSync(join(tmpdir(), 'discover-new-cwd-'));
@@ -232,7 +239,11 @@ console.log('\n--- 1b. --flag=value form ---');
     rmSync(dataRoot, { recursive: true, force: true });
     rmSync(decoyCwd, { recursive: true, force: true });
   }
+<<<<<<< HEAD
   ok('missing data directory fails cleanly instead of reading cwd', missingDataExit === 1);
+=======
+  ok('missing data directory fails cleanly instead of reading cwd', missingDataExit !== 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // ── 2. Subtract already-tracked ───────────────────────────────────────────────

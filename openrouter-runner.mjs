@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import readline from 'node:readline';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { loadYaml } from './lib/yaml-document.mjs';
 import { redactKey as redactKeyWith } from './lib/redact-key.mjs';
 import { untrustedInput } from './lib/untrusted-input.mjs';
@@ -33,6 +34,12 @@ import { normalizedTrackerScore } from './lib/tracker-addition.mjs';
 import * as yaml from 'js-yaml';
 import { outputLanguageInstruction, parseOutputLanguage } from './profile-language.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { loadYaml } from './lib/yaml-document.mjs';
+import { outputLanguageInstruction, parseOutputLanguage } from './profile-language.mjs';
+import { TSV_ADDITION_HEADER } from './tracker-parse.mjs';
+import { normalizedTrackerScore } from './lib/tracker-addition.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import {
   formatReportNumber, releaseReportNumbers, reserveReportNumbers,
 } from './reserve-report-num.mjs';
@@ -42,9 +49,13 @@ import { anonymizeContext } from './utils/privacy-filter.mjs';
 import { assembleEvalModeText, describeEvalModeFiles, resolveEvalModeFiles } from './lib/eval-mode-files.mjs';
 import { DEFAULT_USER_AGENT } from './user-agent.mjs';
 import { buildTitleFilter } from './title-keywords.mjs';
+<<<<<<< HEAD
 import {
   appendToPipeline, appendToScanHistory, atomicWriteFile, BROWSER_PROCESS_ENV,
 } from './scan.mjs';
+=======
+import { appendToPipeline, appendToScanHistory, atomicWriteFile } from './scan.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { withPipelineLock } from './pipeline-lock.mjs';
 import { createAdmissionGate, formatSkipCounts } from './lib/admission-gate.mjs';
 import { localToday } from './lib/local-today.mjs';
@@ -52,6 +63,7 @@ import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { withJdArchiveSection } from './lib/jd-archive-section.mjs';
 import { locateApplyReport } from './apply-scope.mjs';
+<<<<<<< HEAD
 import { classifyLiveness, isUnreadableVerdict, JOB_ID_PATTERN } from './liveness-core.mjs';
 import { fetchJdViaKnownApi } from './browser-extract.mjs';
 import { HYDRATING_CODES, extractApplyControls, postingIdentity } from './liveness-browser.mjs';
@@ -69,6 +81,8 @@ installPiiInterceptor();
 =======
 import { DEFAULT_USER_AGENT } from './user-agent.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const tracker = new TokenAccumulator();
@@ -283,7 +297,11 @@ let modelIndex = 0;      // current position in rotation
 // Persistent blacklist file — survives process restarts. data/ is User Layer
 // (gitignored runtime state), so it follows the data root like every other
 // data/ path this runner touches.
+<<<<<<< HEAD
 const BLACKLIST_DIR = path.join(getCareerOpsRoot(), 'data');
+=======
+const BLACKLIST_DIR  = path.join(getCareerOpsRoot(), 'data');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const BLACKLIST_FILE = path.join(BLACKLIST_DIR, 'model-blacklist.json');
 function loadPersistedBlacklist() {
   try {
@@ -414,6 +432,7 @@ function fileExists(relPath) {
   // Same root as readFile() above: a fileExists that disagrees with the reader
   // is a split-brain waiting to happen under CAREER_OPS_DATA_DIR.
   return fs.existsSync(path.join(DATA_ROOT, relPath));
+<<<<<<< HEAD
 }
 
 // ---------------------------------------------------------------------------
@@ -452,6 +471,8 @@ function assertReplyFinished(data, maxTokens = getMaxTokens()) {
     ? ` (cut off at max_tokens ${maxTokens}; raise CAREER_OPS_MAX_TOKENS for a reasoning model)`
     : '';
   throw new Error(`Incomplete reply: finish_reason "${String(reason).slice(0, 40)}"${hint}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // ---------------------------------------------------------------------------
@@ -510,9 +531,15 @@ async function callOpenRouter(systemPrompt, userMessage) {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${key}`,
+<<<<<<< HEAD
           'Content-Type': 'application/json',
           'HTTP-Referer': 'https://github.com/career-ops-hq/career-ops',
           'X-Title': 'career-ops',
+=======
+          'Content-Type':  'application/json',
+          'HTTP-Referer':  'https://github.com/career-ops-hq/career-ops',
+          'X-Title':       'career-ops',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         },
         body,
         signal: ctrl.signal,
@@ -579,9 +606,15 @@ async function callOpenRouter(systemPrompt, userMessage) {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${key}`,
+<<<<<<< HEAD
             'Content-Type': 'application/json',
             'HTTP-Referer': 'https://github.com/career-ops-hq/career-ops',
             'X-Title': 'career-ops',
+=======
+            'Content-Type':  'application/json',
+            'HTTP-Referer':  'https://github.com/career-ops-hq/career-ops',
+            'X-Title':       'career-ops',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           },
           body,
           signal: controller.signal,
@@ -654,6 +687,7 @@ async function callOpenRouter(systemPrompt, userMessage) {
   throw new Error(`All ${active.length} active models failed. Last error: ${lastError?.message}`);
 }
 
+<<<<<<< HEAD
 // Exported so tests/openrouter-runner-429-reset.test.mjs and
 // tests/openrouter-runner-validation.test.mjs can script fetch()
 // against the real rotation and blacklist logic without a network or a CLI run.
@@ -667,14 +701,29 @@ export {
   cmdEvaluate,
   cmdPipeline,
 };
+=======
+// Exported so tests/openrouter-runner-429-reset.test.mjs can script fetch()
+// against the real rotation and blacklist logic without a network or a CLI run.
+export { callOpenRouter, rateLimitCounts, blacklistedModels };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ---------------------------------------------------------------------------
 // Context loading
 // ---------------------------------------------------------------------------
+<<<<<<< HEAD
 function readRequiredSystemFile(relPath) {
   const text = readSystemFile(relPath);
   if (text === null) throw new Error(`${relPath} is missing from the career-ops checkout`);
   return text;
+=======
+function loadContext() {
+  return {
+    cv:          readFile('cv.md')               ?? 'CV not found.',
+    profile:     readProfile()                   ?? '',
+    shared:      readSystemFile('modes/_shared.md') ?? '',
+    profileMode: readFile('modes/_profile.md')   ?? '',
+  };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 <<<<<<< HEAD
@@ -1089,6 +1138,53 @@ export async function markPipelineDone(url, { pipelinePath = path.join(DATA_ROOT
     lines[i] = lines[i].replace('- [ ]', '- [x]');
     atomicWriteFile(pipelinePath, lines.join('\n'));
   });
+<<<<<<< HEAD
+=======
+}
+
+// Both writes go through the shared writers in scan.mjs rather than this
+// module's own read-modify-write. Those writers hold pipeline-lock.mjs on the
+// file they touch, so this stops being a fourth, unlocked writer racing the
+// three appendToPipeline already names. The previous version read each file
+// whole, appended in memory, and wrote the whole thing back with a truncating
+// writeFileSync — so any row another scanner appended in between was erased,
+// silently, because every reader skips a malformed or missing row quietly.
+//
+// Delegating fixes three things at once that were all symptoms of hand-rolling
+// the write: the lock, the row format (formatScanHistoryRow emits every trailing
+// column; this module wrote seven and created a seven-column header), and the
+// date (the shared path stamps the local day, this one stamped the UTC day —
+// the defect #3240/#3241 fixed in the other scanners, which this module escaped
+// because that census finds scanners by looking for appendToScanHistory calls).
+//
+// It also picks up CAREER_OPS_DATA_DIR support for free: the shared paths are
+// DATA_ROOT-anchored, while the __dirname-relative paths here ignored it.
+//
+// Admission goes through the shared gate (#5478): the seen set compares
+// normalized URLs across scan-history, the pipeline and the tracker, and the
+// blacklist and location filter apply as they do in scan.mjs. The raw-URL sets
+// this built before re-queued a posting whose URL differed by a tracking
+// parameter, and nothing here read data/blacklist.md.
+export async function addToPipeline(entries, config = {}, gate = createAdmissionGate({ config })) {
+  // The shared writers take {url, company, title, location}; this module calls
+  // the title `role`.
+  const offers = entries.map(e => ({
+    url: e.url,
+    company: e.company,
+    title: e.role,
+    location: typeof e.location === 'string' ? e.location : '',
+    source: 'openrouter scan',
+  }));
+
+  const { admitted } = gate.partition(offers);
+  const skipped = formatSkipCounts(gate.counts);
+  if (skipped) console.log(`Skipped: ${skipped}`);
+  if (admitted.length === 0) return 0;
+
+  await appendToPipeline(admitted);
+  await appendToScanHistory(admitted, localToday());
+  return admitted.length;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 <<<<<<< HEAD
@@ -1207,10 +1303,14 @@ async function cmdEvaluate(input, ctx) {
   tracker.recordZeroToken('scan');
   tracker.recordZeroToken('pdf payload');
 <<<<<<< HEAD
+<<<<<<< HEAD
   const modeContent = ctx.evaluation;
 =======
   const modeContent = readFile('modes/oferta.md') ?? readFile('modes/auto-pipeline.md') ?? '';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const modeContent = readSystemFile('modes/oferta.md') ?? readSystemFile('modes/auto-pipeline.md') ?? '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   let jdText = input;
   // The posting text alone, for the report's verbatim archive: jdText gains a
@@ -1344,8 +1444,8 @@ async function cmdEvaluate(input, ctx) {
   let reservedNumbers;
   try {
     reservedNumbers = await reserveReportNumbers(1, {
-      rootDir: __dirname,
-      reportsDir: path.join(__dirname, 'reports'),
+      rootDir: DATA_ROOT,
+      reportsDir: path.join(DATA_ROOT, 'reports'),
     });
   } catch (e) {
     console.error(`Could not reserve a report number: ${e.message}`);
@@ -1354,7 +1454,7 @@ async function cmdEvaluate(input, ctx) {
 
   try {
     // Save report
-    const today   = new Date().toISOString().split('T')[0];
+    const today   = localToday();
     const num     = reservedNumbers[0];
     const slug    = extractCompanySlug(jdText, typeof input === 'string' ? input : null);
     const numStr  = formatReportNumber(num);
@@ -1363,15 +1463,35 @@ async function cmdEvaluate(input, ctx) {
     // Extract Legitimacy from LLM output or fall back to placeholder
     const legitMatch = result.match(/\*\*Legitimacy:\*\*\s*([^\n]+)/);
     const legitLine  = legitMatch ? `**Legitimacy:** ${legitMatch[1].trim()}` : '**Legitimacy:** unconfirmed';
-    writeFile(relPath, `**URL:** ${input || '(pasted)'}\n${legitLine}\n\n${result}`);
+    writeFile(relPath, `**URL:** ${input || '(pasted)'}\n${legitLine}\n\n${withJdArchiveSection(result, archiveText)}`);
 
-    const scoreMatch  = result.match(/(?:score|puntuaci[oó]n)[^\d]*(\d+\.?\d*)/i);
-    const scoreValue  = scoreMatch ? parseFloat(scoreMatch[1]) : NaN;
-    const scoreStr    = isFinite(scoreValue) ? `${scoreValue.toFixed(1)}/5` : '';
+    // Capture the DENOMINATOR when the model writes one. The old pattern took
+    // only the numeric prefix, so `Score: 8/10` yielded `8` and the cell became
+    // `8.0/5` -- a ten-point score reinterpreted as a five-point one. That
+    // satisfies SCORE_CELL_RE, so it merged as a genuine score and fed
+    // stats.mjs's averages. normalizedTrackerScore refuses a denominator that
+    // is not 5, but only if it is handed one (#3796).
+    //
+    // The capture runs to END OF LINE rather than stopping at a denominator
+    // adjacent to the number. Requiring adjacency read `Score: 4.2 (strong
+    // fit)/10` -- a ten-point score with an annotation -- as a bare 4.2 and
+    // wrote `4.2/5`, the same wrong number the numeric prefix used to produce.
+    // The cost is that an unrelated fraction later in the line (`Score: 4.2 --
+    // matched 3/4 axes`) is refused as N/A rather than guessed at. That is the
+    // trade the shared helper already documents and the gemini path already
+    // pins: N/A is recoverable, a wrong score is not.
+    const scoreMatch  = result.match(/(?:score|puntuaci[oó]n)[^\d]*(\d+(?:\.\d+)?[^\r\n]*)/i);
+    // An unparseable score used to become the EMPTY string, and merge-tracker
+    // refuses a blank required cell ("use the documented sentinel rather than a
+    // blank cell") -- so the evaluation was skipped whole, the same loss #3796
+    // documents for the drifted copies. The shared helper returns the `N/A`
+    // sentinel (#1799), which merges as an unscored row instead of as nothing.
+    const scoreStr    = normalizedTrackerScore(scoreMatch ? scoreMatch[1] : '');
     const companyName = slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     const reportLink  = `[${numStr}](reports/${numStr}-${slug}-${today}.md)`;
     const tsvLine     = `${num}\t${today}\t${companyName}\t(see report)\tEvaluated\t${scoreStr}\t❌\t${reportLink}\t\n`;
     const tsvFile     = `batch/tracker-additions/or-${numStr}-${slug}.tsv`;
+<<<<<<< HEAD
     // AGENTS.md: a tracker-addition TSV is a SINGLE data line of 9 tab-separated
     // columns. merge-tracker.mjs reads the whole file as ONE record (no line
     // splitting), so a leading header row makes parts[4]/parts[5] the literal
@@ -1379,6 +1499,14 @@ async function cmdEvaluate(input, ctx) {
     // status"). Write only the data line.
     writeFile(tsvFile, tsvLine);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // Header row, then the single data row. merge-tracker.mjs resolves the
+    // fields by NAME when the header is present (#3517), so this row cannot be
+    // read into the wrong columns. (Headerless files still work; they are the
+    // legacy form, and they are the ones that can hit the undecidable
+    // score-vs-status case.)
+    writeFile(tsvFile, `${TSV_ADDITION_HEADER}\n${tsvLine}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     console.log(`\n✅ Report saved: ${relPath}`);
     console.log('\n─── EVALUATION ──────────────────────────────────────\n');
@@ -1394,8 +1522,12 @@ async function cmdEvaluate(input, ctx) {
     return relPath;
   } finally {
     try {
+<<<<<<< HEAD
       await releaseReportNumbers(reservedNumbers, { reportsDir: path.join(__dirname, 'reports') });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      await releaseReportNumbers(reservedNumbers, { reportsDir: path.join(DATA_ROOT, 'reports') });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } catch (e) {
       console.warn(`Could not release report reservation: ${e.message}`);
     }
@@ -1419,6 +1551,7 @@ async function cmdPipeline(ctx, options = {}) {
     const item = toProcess[i];
     console.log(`\n[${i + 1}/${toProcess.length}] ${item.company} — ${item.role}`);
     try {
+<<<<<<< HEAD
       const res = await cmdEvaluate(item.url, ctx);
       if (res && res.success === true) {
         await markPipelineDone(item.url);
@@ -1426,6 +1559,10 @@ async function cmdPipeline(ctx, options = {}) {
       } else {
         console.warn(`  Evaluation incomplete or failed. Listing preserved as pending in pipeline.md for retry.`);
       }
+=======
+      const report = await cmdEvaluate(item.url, ctx);
+      if (report) await markPipelineDone(item.url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } catch (e) {
       if (e.name === 'QuotaExhaustedError' || e instanceof QuotaExhaustedError) {
         console.error(`\n🛑 OpenRouter daily quota exhausted: ${e.message}`);
@@ -1451,10 +1588,14 @@ async function cmdApply(ref, ctx) {
   tracker.recordZeroToken('evaluation');
   tracker.recordZeroToken('pdf payload');
 <<<<<<< HEAD
+<<<<<<< HEAD
   const modeContent = readSystemFile('modes/apply.md') ?? '';
 =======
   const modeContent = readFile('modes/apply.md') ?? '';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const modeContent = readSystemFile('modes/apply.md') ?? '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   let reportContent;
   let reportPath;
@@ -1470,7 +1611,11 @@ async function cmdApply(ref, ctx) {
     reportPath = located.path;
   } catch (e) {
     console.error(e instanceof Error ? e.message : String(e));
+<<<<<<< HEAD
     return false;
+=======
+    return;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   try {
     reportContent = fs.readFileSync(reportPath, 'utf8');
@@ -1542,7 +1687,11 @@ async function cmdApply(ref, ctx) {
 // Only run the CLI when invoked directly (`node openrouter-runner.mjs ...`), so the
 // module can be imported (e.g. by test-all.mjs) without executing a command.
 const invokedDirectly = isMainModule(import.meta.url);
+<<<<<<< HEAD
 const [, , command, ...args] = invokedDirectly ? process.argv : [];
+=======
+const [,, command, ...args] = invokedDirectly ? process.argv : [];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (invokedDirectly) loadEnvFile();
 const ctx = invokedDirectly ? loadContext() : null;
 

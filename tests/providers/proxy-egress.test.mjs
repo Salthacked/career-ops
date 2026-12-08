@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+<<<<<<< HEAD
 import { listenOnSafePort } from '../helpers/listen-safe-port.mjs';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -7,6 +8,15 @@ import { describeSpawn } from '../helpers/describe-spawn.mjs';
 
 async function listening(server) {
   await listenOnSafePort(server);
+=======
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { fetchText, fetchResponse } from '../../providers/_http.mjs';
+
+async function listening(server) {
+  server.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return `http://127.0.0.1:${server.address().port}`;
 }
 
@@ -134,11 +144,16 @@ test('direct requests work without undici; opting in explains how to install it'
     await assert.rejects(fetchText('http://public.example/'), /run npm install/);
   `;
   const result = spawnSync(process.execPath, ['--experimental-loader', loader, '--input-type=module', '-e', script], { encoding: 'utf8' });
+<<<<<<< HEAD
   assert.equal(result.status, 0, describeSpawn(result));
+=======
+  assert.equal(result.status, 0, result.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 test('credential-bearing HTTP proxies are rejected without exposing their credentials', async () => {
   for (const proxyVariable of ['HTTP_PROXY', 'HTTPS_PROXY']) {
+<<<<<<< HEAD
     for (const invalidProxy of ['http://user:secret@proxy.example:3128', 'http://user:secret@127.proxy.example:3128']) {
       await withProxyEnv({ CAREER_OPS_TRUST_PROXY_EGRESS: '1', [proxyVariable]: invalidProxy }, async () => {
         await assert.rejects(fetchText('https://public.example/'), (error) => {
@@ -149,6 +164,16 @@ test('credential-bearing HTTP proxies are rejected without exposing their creden
         });
       });
     }
+=======
+    await withProxyEnv({ CAREER_OPS_TRUST_PROXY_EGRESS: '1', [proxyVariable]: 'http://user:secret@proxy.example:3128' }, async () => {
+      await assert.rejects(fetchText('https://public.example/'), (error) => {
+        assert.match(error.message, /credentials must use HTTPS/);
+        assert.ok(!error.message.includes('secret'));
+        assert.ok(!error.message.includes('user:'));
+        return true;
+      });
+    });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 });
 
@@ -193,6 +218,7 @@ test('proxy path does not use globalThis.fetch', async () => {
     });
   } finally { globalThis.fetch = realFetch; proxy.close(); }
 });
+<<<<<<< HEAD
 
 test('credential-bearing HTTP proxies on loopback are allowed under CAREER_OPS_TRUST_PROXY_EGRESS=1', async () => {
   const destinations = [];
@@ -227,3 +253,5 @@ test('credential-bearing HTTP proxies on loopback are allowed under CAREER_OPS_T
   } finally { proxy.close(); }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

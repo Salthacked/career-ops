@@ -10,6 +10,7 @@
 // sits right on that floor, so requests race the timeout and abort. We give
 // Ashby a longer timeout plus a backoff+jitter retry (the backoff spaces
 // requests out to dodge rate-limiting).
+<<<<<<< HEAD
 // Diagnosis: https://github.com/career-ops-hq/career-ops/pull/755
 import { fetchJsonWithRetry, fetchTextWithRetry } from './_http.mjs';
 import { coerceId } from './_ids.mjs';
@@ -36,6 +37,16 @@ const ASHBY_BACKOFF_BASE_MS = 1_000;
 // from the embed page instead (fetchFromEmbed: the same postings without
 // bodies, ~0.4 MB for OpenAI), so a big board degrades, never disappears.
 export const ASHBY_MAX_BYTES = 64 * 1024 * 1024;
+=======
+// See .planning/codebase/ashby-scan-abort-diagnosis.md.
+import { fetchJsonWithRetry, fetchTextWithRetry } from './_http.mjs';
+import { coerceId } from './_ids.mjs';
+import { safeEncodeURIComponent } from './_safe-url.mjs';
+
+const ASHBY_TIMEOUT_MS = 30_000;
+const ASHBY_RETRIES = 2;
+const ASHBY_BACKOFF_BASE_MS = 1_000;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Annualization multipliers for different compensation intervals
 const INTERVAL_MULTIPLIERS = {
@@ -93,6 +104,77 @@ export function parseCompensation(job) {
     const n = Number(v);
     return Number.isFinite(n) && n >= 0 ? n : null;
   };
+<<<<<<< HEAD
+=======
+
+  // A real payload nests the numbers under tiers[].components[]; the flat shape
+  // puts them on `comp` directly.
+  let source = comp;
+  let nested = false;
+  /** @type {any[]} */
+  const components = (Array.isArray(comp.compensationTiers) ? comp.compensationTiers : [])
+    .flatMap((tier) => (Array.isArray(tier?.components) ? tier.components : []));
+  if (components.length) {
+    // Only a Salary component carries the role's range. An EquityPercentage or
+    // bonus component may still hold a number, and reading it as salary would
+    // report a percentage or a one-off as an annual figure.
+    const salaryComponents = components.filter(
+      (c) => String(c?.compensationType ?? '').toLowerCase() === 'salary',
+    );
+    if (!salaryComponents.length) return null;
+    const withRange = salaryComponents.filter(
+      (c) => normalizeNum(c?.minValue) != null || normalizeNum(c?.maxValue) != null,
+    );
+    if (!withRange.length) return null;
+    // A board can post several salary components; the widest range is the role's
+    // band, and the others are usually a narrower sub-tier of the same posting.
+    //
+    // Choose among the components that can actually be read, not among all of
+    // them. Picking the widest first and validating its interval afterwards made
+    // a wider component with an unusable interval fatal: the function returned
+    // null instead of falling through to a narrower component that parses, in
+    // either array order.
+    //
+    // A missing interval is unusable here, not merely unvalidated. The nested
+    // branch refuses a component with no interval of its own rather than
+    // annualizing it, so admitting one as a candidate only lets it win the width
+    // contest and then fail that check, which returns null with a readable
+    // narrower component sitting right there. That is the same masking failure
+    // this filter exists to prevent, one field over.
+    const readable = (c) => {
+      const raw = c?.interval;
+      return typeof raw === 'string'
+        && raw.trim() !== ''
+        && Object.hasOwn(INTERVAL_MULTIPLIERS, raw);
+    };
+    const candidates = withRange.filter(readable);
+    if (!candidates.length) return null;
+    source = candidates.reduce((best, c) => {
+      const span = (normalizeNum(c?.maxValue) ?? normalizeNum(c?.minValue) ?? 0)
+        - (normalizeNum(c?.minValue) ?? normalizeNum(c?.maxValue) ?? 0);
+      const bestSpan = (normalizeNum(best?.maxValue) ?? normalizeNum(best?.minValue) ?? 0)
+        - (normalizeNum(best?.minValue) ?? normalizeNum(best?.maxValue) ?? 0);
+      return span > bestSpan ? c : best;
+    }, candidates[0]);
+    nested = true;
+  }
+
+  // A component states its own interval, so a nested component with none is not
+  // the same as a flat object with none. The `1 YEAR` default is a convenience
+  // for the legacy flat shape; applying it here would annualize a monthly figure
+  // and present it as a salary with nothing signalling the substitution.
+  const rawInterval = nested ? source.interval : (source.interval || comp.interval || '1 YEAR');
+  if (typeof rawInterval !== 'string' || !rawInterval.trim()) return null;
+  const interval = /** @type {keyof typeof INTERVAL_MULTIPLIERS} */ (rawInterval);
+  const multiplier = INTERVAL_MULTIPLIERS[interval];
+  if (!multiplier) return null;
+
+  // Coerce and validate numeric fields — malformed API payloads must not propagate
+  const minValue = normalizeNum(source.minValue ?? comp.minValue);
+  const maxValue = normalizeNum(source.maxValue ?? comp.maxValue);
+  const rawCurrency = source.currencyCode ?? source.currency ?? comp.currency;
+  const currency = typeof rawCurrency === 'string' ? rawCurrency.trim() : '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // A real payload nests the numbers under tiers[].components[]; the flat shape
   // puts them on `comp` directly.
@@ -210,9 +292,13 @@ function assertAshbyUrl(url, hosts = ALLOWED_ASHBY_HOSTS) {
   } catch {
     throw new Error(`ashby: invalid URL: ${url}`);
   }
+<<<<<<< HEAD
   if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port) {
     throw new Error(`ashby: URL must use HTTPS on default port without credentials: ${url}`);
   }
+=======
+  if (parsed.protocol !== 'https:') throw new Error(`ashby: URL must use HTTPS: ${url}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!hosts.has(parsed.hostname))
     throw new Error(`ashby: untrusted hostname "${parsed.hostname}" — must be one of: ${[...hosts].join(', ')}`);
   return url;
@@ -233,6 +319,7 @@ function resolveApiUrl(entry) {
   return `https://api.ashbyhq.com/posting-api/job-board/${slug}?includeCompensation=true`;
 }
 
+<<<<<<< HEAD
 /**
  * The board slug a careers_url names on Ashby's own host, read from the PARSED
  * url. A regex over the raw string also matched `jobs.ashbyhq.com/<slug>`
@@ -254,6 +341,8 @@ function boardSlugFromCareersUrl(url) {
   }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const EMBED_HOST = 'jobs.ashbyhq.com';
 
 /**
@@ -264,7 +353,12 @@ const EMBED_HOST = 'jobs.ashbyhq.com';
 function resolveBoardSlug(entry) {
   const explicit = /** @type {any} */ (entry).ashby?.board;
   if (typeof explicit === 'string' && explicit.trim()) return explicit.trim();
+<<<<<<< HEAD
   return boardSlugFromCareersUrl(entry.careers_url || '');
+=======
+  const match = (entry.careers_url || '').match(/jobs\.ashbyhq\.com\/([^/?#]+)/);
+  return match ? match[1] : null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -393,6 +487,7 @@ function toEpochMs(value) {
  * @param {string} text
  * @param {string} word
  */
+<<<<<<< HEAD
 import { hasWholeWord as containsWholeWord } from './_country.mjs';
 
 /**
@@ -414,6 +509,11 @@ export function resolvePlaces(j) {
     }
   }
   return places;
+=======
+function containsWholeWord(text, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** @param {any} j */
@@ -455,7 +555,11 @@ function formatLocation(j) {
   }
   const wt = typeof j.workplaceType === 'string' ? j.workplaceType.trim().toLowerCase() : '';
   const isRemote = wt ? wt === 'remote' : j.isRemote === true;
+<<<<<<< HEAD
   if (isRemote && !parts.some((p) => containsWholeWord(p, 'remote'))) parts.push('Remote');
+=======
+  if (isRemote && !parts.some((p) => /remote/i.test(p))) parts.push('Remote');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return [...new Set(parts)].join(' · ');
 }
 
@@ -507,16 +611,24 @@ async function fetchFromEmbed(entry, ctx) {
     // whose locationName is a city would otherwise fail `allow: ["Remote"]`
     // (CodeRabbit, #4298). The embed payload names places `locationName`
     // where the API says `location`; nothing else differs.
+<<<<<<< HEAD
     const locInput = {
+=======
+    const location = formatLocation({
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       location: p.locationName,
       secondaryLocations: Array.isArray(p.secondaryLocations)
         ? p.secondaryLocations.map((/** @type {any} */ l) => ({ location: l?.locationName }))
         : [],
       workplaceType: p.workplaceType,
       isRemote: p.isRemote,
+<<<<<<< HEAD
     };
     const location = formatLocation(locInput);
     const places = resolvePlaces(locInput);
+=======
+    });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // The id comes from the embed payload, so it is host-controlled: a lone
     // surrogate in it would make encodeURIComponent throw and take the whole
     // board down mid-map. Drop that one posting instead (_safe-url.mjs).
@@ -526,15 +638,23 @@ async function fetchFromEmbed(entry, ctx) {
       url: encodedId === null ? '' : `https://${EMBED_HOST}/${encodedSlug}/${encodedId}`,
       company: entry.name,
       location,
+<<<<<<< HEAD
       ...(places.length > 0 ? { locations: places } : {}),
       ...workplaceField(p.workplaceType),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // The embed payload carries neither descriptionPlain nor publishedAt —
       // the posting API's two extras — and compensation only as a display string
       // (compensationTierSummary), which is not parsed: a bare "$" names no
       // currency. An absent date means "unknown", never
+<<<<<<< HEAD
       // "stale", so nothing is invented here.
       // employmentType carries the same values as on the API path.
       ...employmentTypeField(p.employmentType),
+=======
+      // "stale", so nothing is invented here. workplaceType is folded into
+      // location above, exactly as on the API path, and not emitted on its own.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     };
   }).filter((/** @type {any} */ j) => j && j.title && j.url);
 }
@@ -593,6 +713,7 @@ export default {
     // unchanged — only which errors are worth spending it on. The longer
     // per-request timeout above still applies: it is the Ashby latency floor
     // this provider was given a bespoke timeout for, and it travels as `opts`.
+<<<<<<< HEAD
     /** @type {any} */
     let json;
     try {
@@ -657,5 +778,39 @@ export default {
         ...departmentTeamFields(j.department, j.team),
       };
     });
+=======
+    const json = /** @type {any} */ (await fetchJsonWithRetry(
+      ctx,
+      apiUrl,
+      { timeoutMs: ASHBY_TIMEOUT_MS, redirect: 'error' },
+      // baseDelayMs is ashby's own 1000ms, not the shared 500ms default. The
+      // longer backoff is deliberate here — see the header: Ashby rate-limits
+      // repeated unauthenticated hits, and spacing requests out is why this
+      // provider had a bespoke loop at all. Only WHICH errors are retried
+      // changes; the timing is preserved.
+      { retries: ASHBY_RETRIES, baseDelayMs: ASHBY_BACKOFF_BASE_MS },
+    ));
+    const jobs = Array.isArray(json?.jobs) ? json.jobs : [];
+    const boardSlug = new URL(apiUrl).pathname.match(/^\/posting-api\/job-board\/([^/]+)\/?$/)?.[1] || '';
+    return jobs.map(/** @param {any} j */ (j) => ({
+      title: j.title || '',
+      url: j.jobUrl || '',
+      company: entry.name,
+      listingIdentity: boardSlug && typeof j.id === 'string' && j.id.trim()
+        ? { ats_provider: 'ashby', board_slug: boardSlug, posting_id: j.id }
+        : undefined,
+      // Ashby's posting uuid — the only stable id this board API exposes
+      // (no separate employer requisition field), so requisitionId is left unset
+      // rather than guessed at.
+      externalId: coerceId(j.id),
+      location: formatLocation(j),
+      // Ashby's posting-api list ships `descriptionPlain` for free (same
+      // payload, no per-job request) — mirrors lever. Enables scan.mjs's
+      // content_filter / visa_filter.
+      description: typeof j.descriptionPlain === 'string' ? j.descriptionPlain : '',
+      salary: parseCompensation(j),
+      postedAt: toEpochMs(j.publishedAt),
+    }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 };

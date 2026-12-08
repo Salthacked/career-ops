@@ -144,7 +144,11 @@ export function parseComeetResponse(json, companyName) {
         if (typeof rawUrl !== 'string' || !rawUrl) continue;
         try {
           const parsed = new URL(rawUrl);
+<<<<<<< HEAD
           if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) {
+=======
+          if (parsed.protocol === 'https:') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
             url = parsed.href;
             break;
           }

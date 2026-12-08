@@ -1,6 +1,8 @@
-import { decodeEntities } from './_html-entities.mjs';
 // @ts-check
+<<<<<<< HEAD
 import { employmentTypeField } from './_employment-type.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { decodeEntities } from './_html-entities.mjs';
 import { fetchTextWithRetry, sleep } from './_http.mjs';
 /** @typedef {import('./_types.js').Provider} Provider */
@@ -92,7 +94,10 @@ function assertPersonioUrl(url) {
 const PERSONIO_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,62}$/i;
 
 function resolveHost(entry) {
+<<<<<<< HEAD
   if (!entry || typeof entry !== 'object') return null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // An explicit `personio: <slug>` pins the tenant directly. Needed because many
   // companies embed the Personio tenant as an iframe on a branded careers page,
   // so careers_url points at the company domain while the feed lives at
@@ -100,10 +105,17 @@ function resolveHost(entry) {
   // resulting URL still goes through assertPersonioUrl(), so the host allowlist
   // and HTTPS check below remain the only way a request URL is accepted.
   if (typeof entry.personio === 'string') {
+<<<<<<< HEAD
     const slug = entry.personio.trim().toLowerCase();
     if (PERSONIO_SLUG_RE.test(slug)) return `${slug}.jobs.personio.de`;
   }
   const raw = typeof entry.careers_url === 'string' ? entry.careers_url.trim() : '';
+=======
+    const slug = entry.personio.trim();
+    if (PERSONIO_SLUG_RE.test(slug)) return `${slug}.jobs.personio.de`;
+  }
+  const raw = typeof entry.careers_url === 'string' ? entry.careers_url : '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!raw) return null;
   let parsed;
   try {
@@ -118,6 +130,7 @@ function resolveHost(entry) {
 }
 
 /**
+<<<<<<< HEAD
  * A posting's identity on its board: the tenant (the first label of its host, on either Personio domain) and the
  * posting's numeric `id`, the same id its URL is built from. Every language version of one posting carries the same
  * identity: they are one posting. No identity for an id that is not all digits.
@@ -132,14 +145,23 @@ export function personioListingIdentity(host, id) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * The language a Personio careers_url asks for (`?language=xx`), or null.
  * @param {import('./_types.js').PortalEntry} entry
  */
 function preferredLanguage(entry) {
+<<<<<<< HEAD
   if (typeof entry?.careers_url !== 'string') return null;
   let parsed;
   try {
     parsed = new URL(entry.careers_url.trim());
+=======
+  if (typeof entry.careers_url !== 'string') return null;
+  let parsed;
+  try {
+    parsed = new URL(entry.careers_url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch {
     return null;
   }
@@ -179,7 +201,11 @@ export default {
 
   async fetch(entry, ctx) {
     const host = resolveHost(entry);
+<<<<<<< HEAD
     if (!host) throw new Error(`personio: cannot derive feed URL for ${entry?.name}`);
+=======
+    if (!host) throw new Error(`personio: cannot derive feed URL for ${entry.name}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const probing = Number(ctx.maxPages) > 0;
     const allLanguages = ctx.dedupIncludeLanguage === true && !probing;
     const preferred = preferredLanguage(entry);
@@ -192,6 +218,7 @@ export default {
     const language = allLanguages || preferredVersions ? null : preferred;
 
     // redirect:'error' prevents SSRF via server-side redirects; combined with
+<<<<<<< HEAD
 <<<<<<< HEAD
     // assertPersonioUrl it guarantees the final hostname stays in-domain.
     let page = null;
@@ -227,11 +254,38 @@ export default {
       const html = page ?? await fetchTextWithRetry(ctx, careersPageUrl(host, language), { redirect: 'error' });
 =======
     // assertPersonioUrl above it guarantees the final hostname stays in-domain.
+=======
+    // assertPersonioUrl it guarantees the final hostname stays in-domain.
+    let page = null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     try {
-      const text = await ctx.fetchText(feedUrl, { redirect: 'error' });
+      page = await fetchTextWithRetry(ctx, careersPageUrl(host, language), { redirect: 'error' });
+    } catch {
+      // Falls through to the XML feed, which answers for the tenant itself.
+    }
+    const postings = page === null ? [] : parsePersonioListing(page);
+    if (postings.length > 0) {
+      const versions = postings.map(posting => [posting]);
+      if (allLanguages) await addLanguageVersions(entry.name, host, postings, versions, ctx, preferred, rank);
+      else if (preferredVersions) {
+        await addLanguageVersions(entry.name, host, postings, versions, ctx, null, rank, language => rank(language) >= 0);
+      }
+      return versions.flat()
+        .map(posting => listingPostingToJob(posting, entry.name, host))
+        .filter(job => job !== null);
+    }
+    if (page !== null && parsePersonioHtml(page, entry.name, host).length > 0) {
+      console.warn(`personio: ${entry.name}: careers page links jobs but its payload yielded none — page build may have changed; falling back to /xml`);
+    }
+
+    const feedUrl = assertPersonioUrl(`https://${host}/xml${languageQuery(language)}`);
+    try {
+      const text = await fetchTextWithRetry(ctx, feedUrl, { redirect: 'error' });
       return parsePersonioXml(text, entry.name, host);
     } catch (err) {
+      // A 404 is never retried, so it arrives here on the first attempt.
       if (err?.status !== 404) throw err;
+<<<<<<< HEAD
       // Some tenants disable the public XML feed. The careers page itself is
       // still server-rendered with the full job list in the initial HTML, so
       // fall back to scraping it directly instead of giving up.
@@ -242,12 +296,20 @@ export default {
       assertPersonioUrl(pageUrl);
       const html = await ctx.fetchText(pageUrl, { redirect: 'error' });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      // Some tenants disable the public XML feed; the careers page still links
+      // every job in its initial HTML.
+      const html = page ?? await fetchTextWithRetry(ctx, careersPageUrl(host, language), { redirect: 'error' });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       return parsePersonioHtml(html, entry.name, host);
     }
   },
 };
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Fetch the careers page once per language some posting has beyond the one it
  * was first rendered in, and append each posting's version in that language to
@@ -311,12 +373,18 @@ function listingPostingToJob(posting, companyName, host) {
   return {
     title: posting.name,
     url: `https://${host}/job/${posting.id}${languageQuery(language)}`,
+<<<<<<< HEAD
     listingIdentity: personioListingIdentity(host, posting.id),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     location: offices.join(', '),
     company: companyName,
     postedAt: toEpochMs(posting.createdAt),
     ...(language ? { language } : {}),
+<<<<<<< HEAD
     ...employmentTypeField(personioEmploymentType(posting.employmentTypeSlug, posting.scheduleSlug)),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -329,8 +397,11 @@ function listingPostingToJob(posting, companyName, host) {
  * @property {string} createdAt
  * @property {string[]} availableLanguages
  * @property {string} currentLocale - The language this page rendered it in; '' when unreadable.
+<<<<<<< HEAD
  * @property {string} employmentTypeSlug - `employment_type_slug` ("permanent", "intern", ...); '' when absent.
  * @property {string} scheduleSlug - `schedule_slug` ("full-time", "part-time", ...); '' when absent.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 
 /**
@@ -399,11 +470,14 @@ function toListingPosting(raw) {
     createdAt: text(raw.created_at),
     availableLanguages: raw.available_languages.map(languageOf).filter(Boolean),
     currentLocale: languageOf(raw.current_locale),
+<<<<<<< HEAD
     // The slugs are the XML feed's <employmentType> and <schedule> values in
     // every tenant language; the labels beside them ("Festanstellung",
     // "Vollzeit") are translated, so only the slugs are read.
     employmentTypeSlug: text(raw.employment_type_slug),
     scheduleSlug: text(raw.schedule_slug),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -429,8 +503,11 @@ function jsonObjectEnd(text, start) {
   return -1;
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Resolve a tag's inner text: unwrap a CDATA section, else decode entities.
 function extractText(inner) {
   const cdata = inner.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/);
@@ -606,8 +683,9 @@ export function parsePersonioHtml(html, companyName, host) {
 }
 
 /**
- * Fallback for tenants whose /xml feed is disabled (404 there, 200 on the
- * page). The careers page is server-rendered by the same Personio frontend
+ * Last resort, for a tenant whose /xml feed is disabled (404 there, 200 on the
+ * page) when {@link parsePersonioListing} reads nothing from the same page.
+ * The careers page is server-rendered by the same Personio frontend
  * build across tenants, so the job list is already present in the initial
  * HTML — no headless browser needed. Each job is an `<a href="/job/{id}">`
  * carrying the shared (non-hashed) marker class `job-box`, wrapping an
@@ -616,8 +694,8 @@ export function parsePersonioHtml(html, companyName, host) {
  * specific, not tenant-specific, so matching only on the stable `job-box` /
  * `jobMetaText` substrings keeps the regex independent of that hash.
  *
- * No creation date is exposed on the listing page, so postedAt is always
- * omitted (unlike parsePersonioXml's createdAt).
+ * The job links carry no creation date, so postedAt is always omitted (unlike
+ * parsePersonioXml's createdAt), and no language, so neither is `language`.
  *
  * @param {string} html — careers page HTML body
  * @param {string} companyName — value written into job.company
@@ -629,7 +707,7 @@ export function parsePersonioHtml(html, companyName, host) {
   const jobs = [];
   const seen = new Set();
   // href may carry a trailing query string, e.g. "/job/2560093?language=en"
-  // when the page itself was fetched with ?language=en — the numeric id is
+  // when the page itself was fetched with ?language= — the numeric id is
   // still what we need, so the query part (if any) is matched and discarded.
   // class and href aren't guaranteed to appear in a fixed order on the
   // anchor, so the opening tag's attributes are captured as one blob and

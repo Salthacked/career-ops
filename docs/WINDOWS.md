@@ -65,10 +65,14 @@ batch/batch-runner.sh: line 2: syntax error near unexpected token `$'{\r''
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 Renormalize once. `git reset --hard` replaces every tracked file with its committed version, so an edit you made to a tracked file and have not committed is lost, for example a mode or template you changed in place. Commit it or copy it somewhere else first. Your own data (`cv.md`, `config/profile.yml`, `modes/_profile.md`, `portals.yml`, and the files you add under `data/` and `reports/`) is gitignored and untracked, so the reset leaves it alone. Ignoring a path does not protect a file Git already tracks, so anything listed by `git ls-files` is restored from `HEAD` like the rest.
 =======
 Renormalize once:
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+Renormalize once. `git reset --hard` replaces every tracked file with its committed version, so an edit you made to a tracked file and have not committed is lost, for example a mode or template you changed in place. Commit it or copy it somewhere else first. Your own data (`cv.md`, `config/profile.yml`, `modes/_profile.md`, `portals.yml`, and the files you add under `data/` and `reports/`) is gitignored and untracked, so the reset leaves it alone. Ignoring a path does not protect a file Git already tracks, so anything listed by `git ls-files` is restored from `HEAD` like the rest.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```powershell
 git rm --cached -r .
@@ -90,6 +94,7 @@ node test-all.mjs
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 To run one suite on its own — useful when you are adding tests, and the fastest way to see a specific failure — pass part of its path under `tests/`:
 
 ```powershell
@@ -100,12 +105,20 @@ node test-all.mjs --only providers/themuse
 
 =======
 To run one suite on its own — useful when you are adding tests, and the fastest way to see a specific failure:
+=======
+To run one suite on its own — useful when you are adding tests, and the fastest way to see a specific failure — pass part of its path under `tests/`:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```powershell
-node --test tests/cli-flags.test.mjs
+node test-all.mjs --only providers/themuse
 ```
 
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+`--only` runs every suite whose path contains that text, and exits 1 if one of them fails. Don't use `node --test` or `node tests/<file>.test.mjs` for this: most suites report through `pass()`/`fail()` from `tests/helpers.mjs`, which print a ❌ but leave the exit code at 0, so a failing suite still ends green. `--only` also skips the checks `test-all.mjs` runs inline, so run the full `node test-all.mjs` before pushing.
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 Windows-specific failures in the suite are almost always one of the three problems above rather than a logic bug. If a group of tests fails while their own captured output shows the correct behaviour, suspect the shell before the code.
 
 ## 5. PDF generation needs a browser

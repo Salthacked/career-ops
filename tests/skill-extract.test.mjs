@@ -199,6 +199,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── Marketing / GTM vocabulary ────────────────────────────────────────────
   // Same structural blindness the certification block was added for, one
   // discipline over. Every token above the marketing block is an engineering
@@ -493,6 +496,7 @@ try {
   if (ftLeaks.length === 0) pass('extractSkills does not read fine-tuning of funnels, bids, queries, Spark jobs, dbt and attribution models, or a label over prose as the ML skill');
   else fail(`Fine-tuning prose leak => ${ftLeaks.join(' | ')}`);
 
+<<<<<<< HEAD
   // Work tools, Oracle and Machine Learning (2026-12-03). Same two halves as the
   // tables above: recognized in any case, and canonicalized to the display form,
   // so a posting's "JIRA" and a CV's "jira" meet.
@@ -569,6 +573,8 @@ try {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // empty / falsy input
   if (extractSkills('').size === 0 && extractSkills(null).size === 0) pass('extractSkills returns an empty set for empty/null input');
   else fail('extractSkills should return {} for empty/null');

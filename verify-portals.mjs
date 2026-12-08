@@ -42,10 +42,14 @@
 
 import { existsSync, readFileSync } from 'fs';
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { isIP } from 'net';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
+<<<<<<< HEAD
 import { applyEntryResponseCap } from './lib/entry-response-cap.mjs';
 import { applyEntryTimeout } from './lib/entry-timeout.mjs';
 
@@ -100,6 +104,51 @@ import * as yaml from 'js-yaml';
 
 import { fetchJson as defaultFetchJson, makeHttpCtx } from './providers/_http.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+
+import { fetchJson as defaultFetchJson, fetchTextHead as defaultFetchText, makeHttpCtx } from './providers/_http.mjs';
+import { isBlockedAddress } from './providers/_ip-guard.mjs';
+
+// The portal probes are the one place that keeps following redirects: they hit
+// the ATS vendors' own hosts, and a moved board answers with a 3xx. `_http.mjs`
+// refuses redirects by default (#4079), so the probes follow them here, one hop
+// at a time under redirect:'manual', and each hop is checked like the first
+// request. A hostname is checked where it resolves (providers/_ip-guard.mjs),
+// but a literal address is dialled without a lookup, so it is checked here.
+const MAX_PROBE_REDIRECTS = 5;
+
+/** Where a refused 3xx points, or null when the probe must not go there. */
+function probeRedirectTarget(err, from) {
+  const status = err?.status;
+  if (typeof status !== 'number' || status < 300 || status >= 400 || !err.location) return null;
+  let next;
+  try {
+    next = new URL(err.location, from);
+  } catch {
+    return null;
+  }
+  if (next.protocol !== 'https:' && next.protocol !== 'http:') return null;
+  const host = next.hostname.replace(/^\[|\]$/g, '');
+  if (isIP(host) && isBlockedAddress(host)) return null;
+  return next.href;
+}
+
+const followRedirects = (fetchFn) => async (url, opts = {}) => {
+  let current = url;
+  for (let hop = 0; ; hop++) {
+    try {
+      return await fetchFn(current, { ...opts, redirect: 'manual' });
+    } catch (err) {
+      const next = hop < MAX_PROBE_REDIRECTS ? probeRedirectTarget(err, current) : null;
+      if (next === null) throw err;
+      current = next;
+    }
+  }
+};
+const probeFetchJson = followRedirects(defaultFetchJson);
+const probeFetchText = followRedirects(defaultFetchText);
+import { decodeEntities } from './providers/_html-entities.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { asciiFold } from './lib/ascii-fold.mjs';
 import { loadProviders, resolveProvider } from './providers/_registry.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
@@ -109,7 +158,11 @@ import { getCareerOpsRoot } from './path-resolver.mjs';
 // getCareerOpsRoot() (not a bare 'portals.yml'): scan.mjs, scan-ats-full.mjs
 // and audit-portals.mjs all resolve their default portals.yml against the
 // Data Root (CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR / .career-ops-data —
+<<<<<<< HEAD
 // DATA_CONTRACT.md's Resolution Precedence), so this script was the
+=======
+// AGENTS.md's Path Resolution Override & Precedence), so this script was the
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // one place still assuming the Data Root equals the current working
 // directory — the same split-checkout mismatch class as #3867, just for
 // this script's default path (CodeRabbit, #4254 review).
@@ -261,10 +314,14 @@ export function parseAtsSlug(url) {
 const SLUG_SUFFIXES = ['ai', 'tech', 'io', 'hq', 'labs'];
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 export function deriveSlugCandidates(name, { firstWordSuffixes = true } = {}) {
 =======
 export function deriveSlugCandidates(name) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+export function deriveSlugCandidates(name, { firstWordSuffixes = true } = {}) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!String(name ?? '').trim()) return [];
   // ASCII-fold BEFORE splitting. The previous `[^a-z0-9\s]` pass turned an
   // accented letter into a SEPARATOR, so "Telefónica" became the two words
@@ -310,6 +367,7 @@ export function deriveSlugCandidates(name) {
 // one, hence the wording in the output.
 
 /** Hosts that aggregate many employers. `site:jobs.ashbyhq.com` is a
+<<<<<<< HEAD
  *  cross-company search — its host names no company worth promoting.
  *
  *  One host per line, in alphabetical order: PRs that add different hosts then
@@ -340,6 +398,14 @@ const AGGREGATOR_HOSTS = [
   'workable.com',
   'workday.com',
   'ycombinator.com',
+=======
+ *  cross-company search — its host names no company worth promoting. */
+const AGGREGATOR_HOSTS = [
+  'greenhouse.io', 'ashbyhq.com', 'lever.co', 'myworkdayjobs.com', 'workday.com',
+  'smartrecruiters.com', 'jobvite.com', 'icims.com', 'bamboohr.com', 'gem.com',
+  'recruitee.com', 'teamtailor.com', 'personio.com', 'workable.com', 'breezy.hr',
+  'linkedin.com', 'indeed.com', 'glassdoor.com', 'ycombinator.com', 'wellfound.com',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 
 /** Subdomain labels that describe a careers site rather than the company. */
@@ -550,7 +616,11 @@ export function classifyFetchError(err) {
 export async function probeSlug(
   ats,
   slug,
+<<<<<<< HEAD
   { fetchJson = probeFetchJson, fetchEmbed = defaultFetchFullText, eu = false } = {},
+=======
+  { fetchJson = probeFetchJson, eu = false } = {},
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ) {
   const spec = ATS[ats];
   if (!spec)
@@ -934,6 +1004,7 @@ export async function verifyCompanies(
 }
 
 /**
+<<<<<<< HEAD
  * Apply an entry's `timeout_ms` and `max_response_mb` to a ctx, as scan.mjs
  * and audit-portals.mjs do, so the check reads a board with the same limits
  * the scan does. The ctx's fetchers are replaced in place; pass a copy when
@@ -948,6 +1019,8 @@ function withEntryLimits(ctx, entry) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * One health row for one enabled entry; the body of verifyCompanies' pool.
  *
  * @param {object} company
@@ -956,6 +1029,7 @@ function withEntryLimits(ctx, entry) {
  */
 async function verifyOne(company, { fetchJson, fetchText, providers, httpCtx }) {
   const name = typeof company.name === 'string' ? company.name : '(unnamed)';
+<<<<<<< HEAD
   // scan.mjs rejects an unknown provider before it looks at the URL. Probing
   // a Greenhouse URL first used to return live, and --strict never saw the typo.
   let resolved = null;
@@ -971,6 +1045,8 @@ async function verifyOne(company, { fetchJson, fetchText, providers, httpCtx }) 
       };
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const match =
     parseAtsSlug(company.api) || parseAtsSlug(company.careers_url);
   // An Ashby entry that opts into the embed source (`ashby: { embed: true }`)
@@ -979,11 +1055,15 @@ async function verifyOne(company, { fetchJson, fetchText, providers, httpCtx }) 
   // reads the embed page instead.
   const embedOnly = match?.ats === 'ashby' && /** @type {any} */ (company).ashby?.embed === true;
   if (match && !embedOnly) {
+<<<<<<< HEAD
     // The entry's own board is read with its timeout_ms and max_response_mb,
     // as scan.mjs reads it. Alternates below are other boards and keep the
     // defaults.
     const entryFetchJson = withEntryLimits({ fetchJson }, company).fetchJson;
     const probe = await probeSlug(match.ats, match.slug, { fetchJson: entryFetchJson, eu: match.eu });
+=======
+    const probe = await probeSlug(match.ats, match.slug, { fetchJson, eu: match.eu });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (probe.status === 'live' || probe.status === 'empty') return { name, ...probe };
     // Wrong slug or ATS migration — cross-probe only for slug/unknown failures.
     if (probe.errorKind === 'slug_gone' || probe.errorKind === 'unknown') {
@@ -994,6 +1074,7 @@ async function verifyOne(company, { fetchJson, fetchText, providers, httpCtx }) 
   }
 
   // Tier 2: hand the entry to the scanner's provider layer. Skip the
+<<<<<<< HEAD
   // local-parser provider. A health check must stay network-only and never
   // execute a configured local command. The unknown-provider error was
   // already returned above, before a recognizable URL could hide it.
@@ -1011,12 +1092,26 @@ async function verifyOne(company, { fetchJson, fetchText, providers, httpCtx }) 
         reason: 'local parser; verify-portals does not run it. Use scan.mjs to read this board.',
       };
     }
+=======
+  // local-parser provider — a health check must stay network-only and never
+  // execute a configured local command.
+  if (providers && providers.size > 0) {
+    const resolved = resolveProvider(company, providers, { skipIds: ['local-parser'] });
+    if (resolved && resolved.provider) {
+      const probe = await probeProvider(company, resolved.provider, httpCtx || makeHttpCtx());
+      return { name, ...probe };
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   return {
     name,
     status: 'skipped',
+<<<<<<< HEAD
     reason: 'no provider matched. Name a provider this scanner loads, set a careers_url a provider detects, or set scan_method: websearch for the scan.mjs agent handoff. verify-portals does not verify that board.',
+=======
+    reason: 'no provider matched careers_url or api',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -1288,8 +1383,12 @@ async function main() {
   if (hasFlag(args, '--unmined')) {
     const n = await runUnmined(filePath, { fetchJson });
     // --strict makes this a CI gate: an unmined board is a silent coverage hole.
+<<<<<<< HEAD
     // process.exitCode, not process.exit(1), for the reason given at the end of main().
     if (strict && n > 0) process.exitCode = 1;
+=======
+    if (strict && n > 0) process.exit(1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return;
   }
 

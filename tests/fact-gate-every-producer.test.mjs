@@ -24,13 +24,20 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listTree } from '../lib/walk-tree.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 // A step that builds or writes a CV. `--preview` and `--test` produce nothing
 // to send.
+<<<<<<< HEAD
 const PRODUCER_RE = /node (?:build-cv-html|build-cv-latex|patch-latex-content)\.mjs (?!--preview|--test)|Write to `output\/(?:cv-|\{cv-stem\})/;
+=======
+const PRODUCER_RE = /node (?:build-cv-html|build-cv-latex|patch-latex-content)\.mjs (?!--preview|--test)|Write to `output\/cv-/;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The gate itself, or a renderer that runs it before writing its output.
 const GATE_RE = /node (?:verify-cv-facts|generate-pdf|generate-latex)\.mjs/;
 // Renderers that run the gate in code. Asserted below, so this list cannot
@@ -117,9 +124,14 @@ function runLatex(root, ...args) {
     cwd: root,
     encoding: 'utf-8',
     timeout: 30_000,
+<<<<<<< HEAD
     // No engine on PATH: the gate must decide before compilation is attempted.
     // A repo-local tectonic (node install-latex-engine.mjs) is still found,
     // since resolveLatexEngine() tries it before PATH.
+=======
+    // No engine on PATH: the gate must decide before compilation is attempted,
+    // and a passing document then stops at "No LaTeX engine found".
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     env: { ...envWithoutPath(), CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', PATH: dirname(process.execPath) },
   });
   let report = null;
@@ -132,13 +144,20 @@ test('generate-latex blocks an unsupported claim and does not compile', (t) => {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   writeFileSync(join(root, 'output', 'cv.tex'), tex('Google', String.raw`Reduced latency by 95\%.`));
   const result = runLatex(root, 'output/cv.tex', 'output/cv.pdf');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result));
+=======
+  assert.equal(result.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(result.report?.factCheck?.verdict, 'block', result.stdout + result.stderr);
   assert.match(result.report.factCheck.reason, /95%/);
   assert.match(result.report.factCheck.reason, /organization=google/);
   assert.equal(result.report.compiled, false);
   assert.equal(result.report.compileError, undefined, 'compilation was attempted after the gate blocked');
+<<<<<<< HEAD
   assert.equal(result.report.engine, undefined, 'compilation was attempted after the gate blocked');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /Fact check failed for cv\.tex/);
 });
 
@@ -148,11 +167,15 @@ test('generate-latex lets a supported document through to compilation', (t) => {
   writeFileSync(join(root, 'output', 'cv.tex'), tex('Acme Corp', String.raw`Reduced latency by 15\%.`));
   const result = runLatex(root, 'output/cv.tex', 'output/cv.pdf', '--compile-only');
   assert.equal(result.report?.factCheck?.verdict, 'pass', result.stdout + result.stderr);
+<<<<<<< HEAD
   // Reaching compilation is what this proves, not how it ends: with no engine
   // it stops at "No LaTeX engine found", and with a repo-local tectonic it
   // compiles the fixture for real, which fails on the fixture's undefined macros.
   const reached = result.report.engine !== undefined || /No LaTeX engine found/.test(result.report.compileError ?? '');
   assert.ok(reached, `the gate passed but compilation was never reached: ${result.stdout}`);
+=======
+  assert.match(result.report.compileError ?? '', /No LaTeX engine found/, 'the gate passed but compilation was never reached');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 test('generate-latex --source counts the user\'s own .tex as evidence', (t) => {
@@ -172,11 +195,18 @@ test('generate-latex names a --source file that does not exist', (t) => {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   writeFileSync(join(root, 'output', 'cv.tex'), tex('Acme Corp', 'Led a team of 4 engineers.'));
   const result = runLatex(root, 'output/cv.tex', '--compile-only', '--source', 'no-such.tex');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result));
   assert.equal(result.report?.factCheck?.verdict, 'block', result.stdout + result.stderr);
   assert.match(result.report.factCheck.reason, /--source file not found: .*no-such\.tex/);
   assert.equal(result.report.compileError, undefined, 'compilation was attempted after a missing --source');
   assert.equal(result.report.engine, undefined, 'compilation was attempted after a missing --source');
+=======
+  assert.equal(result.status, 1);
+  assert.equal(result.report?.factCheck?.verdict, 'block', result.stdout + result.stderr);
+  assert.match(result.report.factCheck.reason, /--source file not found: .*no-such\.tex/);
+  assert.equal(result.report.compileError, undefined, 'compilation was attempted after a missing --source');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 test('generate-latex --skip-fact-check and a missing cv.md skip the gate', (t) => {

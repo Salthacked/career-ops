@@ -12,8 +12,13 @@ const section = (text, start, end) => {
   return text.slice(from, to);
 };
 const guardName = 'LinkedIn JD loading guard (#4121)';
+<<<<<<< HEAD
 const verificationRules = read('modes/_offer-verification.md');
 const guard = section(verificationRules, `### ${guardName}`, '### Aggregator Listings');
+=======
+const agents = read('AGENTS.md');
+const guard = section(agents, `### ${guardName}`, '### Aggregator Listings');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const auto = read('modes/auto-pipeline.md');
 const oferta = read('modes/oferta.md');
 const pipeline = read('modes/pipeline.md');
@@ -45,7 +50,11 @@ test('the retry budget includes authenticated skeletons and survives tools and m
 });
 
 test('unreadable content cannot become closure, hidden-employer evidence, or an unsafe fetch fallback', () => {
+<<<<<<< HEAD
   const verification = section(verificationRules, '## Offer Verification', '### Aggregator Listings');
+=======
+  const verification = section(agents, '## Offer Verification', '### Aggregator Listings');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.doesNotMatch(verification, /Only footer\/navbar without JD = closed/);
   assert.match(guard, /unconfirmed[^\n]*never evidence that the job is closed or the employer is hidden/);
   assert.match(guard, /Explicit closure evidence still takes precedence/);
@@ -87,6 +96,7 @@ test('default entrypoints load the guard before their generic navigation or fall
   assert.doesNotMatch(auto, /\*\*If any step fails\*\*, continue/);
 });
 
+<<<<<<< HEAD
 test('interview-prep URL entry loads the guard before its fetch ladder, in every translation', () => {
   for (const [path, prohibition] of [
     ['modes/interview-prep.md', /never for LinkedIn/],
@@ -102,6 +112,8 @@ test('interview-prep URL entry loads the guard before its fetch ladder, in every
   }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('localized gates and repeat-retry hints defer to the same guard', () => {
   for (const path of ['modes/es/oferta.md', 'modes/ja/kyujin.md', 'modes/ru/oferta.md']) {
     const text = read(path);
@@ -115,6 +127,7 @@ test('localized gates and repeat-retry hints defer to the same guard', () => {
     assert.doesNotMatch(rule, /多次失[败敗]/);
   }
 });
+<<<<<<< HEAD
 
 test('parallel WebFetch steps in translated pipelines keep LinkedIn with the guard', () => {
   for (const [path, exclusion, noFetch, oneAttempt] of [
@@ -130,3 +143,5 @@ test('parallel WebFetch steps in translated pipelines keep LinkedIn with the gua
     assert.match(step[0], /`\[!\]`/, path);
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

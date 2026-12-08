@@ -17,7 +17,10 @@ import { fileURLToPath } from 'url';
 import { getCareerOpsRoot, getProfilePath, hasProfileOverride } from './path-resolver.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { loadYaml } from './lib/yaml-document.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
@@ -58,6 +61,7 @@ export function hardcodedMetrics(content) {
   });
   return found;
 }
+<<<<<<< HEAD
 
 function readSetupFile(path, label, missingMessage, errors) {
   try {
@@ -160,6 +164,57 @@ const filesToCheck = [
     }
   }
 
+=======
+
+function main() {
+  validateFlags(process.argv.slice(2), KNOWN_FLAGS, USAGE);
+
+  const warnings = [];
+  const errors = [];
+
+  // 1. Check cv.md exists
+  const cvPath = join(DATA_ROOT, 'cv.md');
+  if (!existsSync(cvPath)) {
+    errors.push('cv.md not found in project root. Create it with your CV in markdown format.');
+  } else {
+    const cvContent = readFileSync(cvPath, 'utf-8');
+    if (cvContent.trim().length < 100) {
+      warnings.push('cv.md seems too short. Make sure it contains your full CV.');
+    }
+  }
+
+  // 2. Check profile.yml exists
+  const profilePath = getProfilePath();
+  if (!existsSync(profilePath)) {
+    errors.push(hasProfileOverride()
+      ? `config/profile.yml not found: CAREER_OPS_PROFILE names ${profilePath}. Create that file, or unset the variable.`
+      : 'config/profile.yml not found. Copy from config/profile.example.yml and fill in your details.');
+  } else {
+    const profileContent = readFileSync(profilePath, 'utf-8');
+    const requiredFields = ['full_name', 'email', 'location'];
+    for (const field of requiredFields) {
+      if (!profileContent.includes(field) || profileContent.includes(`"Jane Smith"`)) {
+        warnings.push(`config/profile.yml may still have example data. Check field: ${field}`);
+        break;
+      }
+    }
+  }
+
+  // 3. Check for hardcoded metrics in prompt files
+  const filesToCheck = [
+    { path: join(CODE_ROOT, 'modes', '_shared.md'), name: '_shared.md' },
+    { path: join(CODE_ROOT, 'modes', '_writing.md'), name: '_writing.md' },
+    { path: join(CODE_ROOT, 'batch', 'batch-prompt.md'), name: 'batch-prompt.md' },
+  ];
+
+  for (const { path, name } of filesToCheck) {
+    if (!existsSync(path)) continue;
+    for (const { line, match } of hardcodedMetrics(readFileSync(path, 'utf-8'))) {
+      warnings.push(`${name}:${line} — Possible hardcoded metric: "${match}". Should this be read from cv.md/article-digest.md?`);
+    }
+  }
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // 4. Check article-digest.md freshness
   const digestPath = join(DATA_ROOT, 'article-digest.md');
   if (existsSync(digestPath)) {

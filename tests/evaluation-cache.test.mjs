@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+<<<<<<< HEAD
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+=======
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -9,9 +13,20 @@ import { dump as yamlDump, load as yamlLoad } from 'js-yaml';
 import { rmSync } from './helpers.mjs';
 import { extractJobFacts, invalidateJobFacts, lookupJobFacts } from '../evaluation-cache.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+<<<<<<< HEAD
 import * as identity from '../listing-fingerprint.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+=======
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const identityUrl = new URL('../listing-fingerprint.mjs', import.meta.url);
+// The dependency PR owns the identity contract. Never substitute a copied
+// implementation here: extraction tests run now; integration runs once that
+// module is available, including when testing both changes together locally.
+const identity = existsSync(identityUrl) ? await import(identityUrl.href) : null;
+const integration = { skip: identity ? false : 'Requires the #1030 listing-fingerprint.mjs dependency' };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const NOW = Date.parse('2026-09-30T10:00:00.000Z');
 const HOUR = 60 * 60 * 1000;
 const POSTING_URL = 'https://boards.greenhouse.io/example/jobs/12345';
@@ -99,7 +114,11 @@ test('missing, malformed, duplicate, or fenced-in Machine Summary cannot seed fa
   assert.equal(extractJobFacts(`${summary(FACTS)}\n${summary({ ...FACTS, company: 'Other' })}`), null);
 });
 
+<<<<<<< HEAD
 test('a fresh strong identity returns only public payload and preserves the original capture time', async (t) => {
+=======
+test('a fresh strong identity returns only public payload and preserves the original capture time', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   f.write('001-example.md', {}, { ...FACTS, score: 4.9, cv: PRIVATE });
   const result = await lookupJobFacts(f.args);
@@ -117,7 +136,11 @@ test('a fresh strong identity returns only public payload and preserves the orig
   assert.ok(!JSON.stringify(result).includes(PRIVATE));
 });
 
+<<<<<<< HEAD
 test('authoritatively resolved aliases reuse the same key with liveness bound to the current URL', async (t) => {
+=======
+test('authoritatively resolved aliases reuse the same key with liveness bound to the current URL', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   f.write('001-example.md');
   const aliasUrl = 'https://careers.example.com/openings/engineer';
@@ -129,7 +152,11 @@ test('authoritatively resolved aliases reuse the same key with liveness bound to
   assert.deepEqual(result.payload.job_facts, FACTS);
 });
 
+<<<<<<< HEAD
 test('partial identity, mismatched listing keys, and unsupported cache metadata cannot hit', async (t) => {
+=======
+test('partial identity, mismatched listing keys, and unsupported cache metadata cannot hit', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   const path = f.write('001-example.md');
   const partial = identity.computeListingFingerprint({ url: POSTING_URL });
@@ -145,7 +172,11 @@ test('partial identity, mismatched listing keys, and unsupported cache metadata 
   assertMiss(await lookupJobFacts({ ...f.args, reportsDir: join(f.root, 'missing') }));
 });
 
+<<<<<<< HEAD
 test('capture freshness rejects the TTL boundary, future and invalid timestamps', async (t) => {
+=======
+test('capture freshness rejects the TTL boundary, future and invalid timestamps', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   f.write('001-example.md', { captured_at: iso(NOW - 24 * HOUR + 1) });
   assert.equal((await lookupJobFacts(f.args)).status, 'hit');
@@ -155,7 +186,11 @@ test('capture freshness rejects the TTL boundary, future and invalid timestamps'
   }
 });
 
+<<<<<<< HEAD
 test('reuse requires recent active liveness for the requested URL context', async (t) => {
+=======
+test('reuse requires recent active liveness for the requested URL context', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   f.write('001-example.md');
   for (const liveness of [
@@ -173,7 +208,11 @@ test('reuse requires recent active liveness for the requested URL context', asyn
   assert.equal((await lookupJobFacts({ ...f.args, liveness: { ...f.liveness, url: `${POSTING_URL}?source=public#apply` } })).status, 'hit');
 });
 
+<<<<<<< HEAD
 test('query-identified postings require liveness for the same authoritative strong identity', async (t) => {
+=======
+test('query-identified postings require liveness for the same authoritative strong identity', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   const url = 'https://boards.greenhouse.io/embed/job_app?for=example&token=12345';
   const fingerprint = identity.computeListingFingerprint({ url, strong: f.fingerprint.strong });
@@ -189,7 +228,11 @@ test('query-identified postings require liveness for the same authoritative stro
   assert.equal((await lookupJobFacts({ ...f.args, fingerprint, liveness: { ...f.liveness, url, listing_fingerprint: fingerprint } })).status, 'hit');
 });
 
+<<<<<<< HEAD
 test('newest capture wins independently of filenames; invalidation blocks older fallback', async (t) => {
+=======
+test('newest capture wins independently of filenames; invalidation blocks older fallback', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   f.write('999-old.md', { captured_at: iso(NOW - 2 * HOUR) }, { ...FACTS, role: 'Old title' });
   f.write('001-new.md', { captured_at: iso(NOW - HOUR) });
@@ -202,7 +245,11 @@ test('newest capture wins independently of filenames; invalidation blocks older 
   assert.equal((await lookupJobFacts(f.args)).status, 'hit');
 });
 
+<<<<<<< HEAD
 test('malformed or future invalidation markers do not expose older matching facts', async (t) => {
+=======
+test('malformed or future invalidation markers do not expose older matching facts', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   f.write('001-old.md', { captured_at: iso(NOW - 2 * HOUR) });
   for (const invalidated_at of ['not-a-date', '2026-09-30T09:00:00', iso(NOW + 1)]) {
@@ -211,7 +258,11 @@ test('malformed or future invalidation markers do not expose older matching fact
   }
 });
 
+<<<<<<< HEAD
 test('recapture after a tombstone also requires an active check after that tombstone', async (t) => {
+=======
+test('recapture after a tombstone also requires an active check after that tombstone', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   const invalidated = NOW - 2 * 60_000;
   f.write('001-invalidated.md', { invalidated_at: iso(invalidated) });
@@ -222,7 +273,11 @@ test('recapture after a tombstone also requires an active check after that tombs
   assert.equal((await lookupJobFacts(f.args)).status, 'hit');
 });
 
+<<<<<<< HEAD
 test('explicit expired invalidation stamps all matching reports and preserves unrelated bytes and permissions', async (t) => {
+=======
+test('explicit expired invalidation stamps all matching reports and preserves unrelated bytes and permissions', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   const oldPath = f.write('999-old.md', { captured_at: iso(NOW - 2 * HOUR) });
   const newPath = f.write('001-new.md');
@@ -258,7 +313,11 @@ test('explicit expired invalidation stamps all matching reports and preserves un
   assertMiss(await lookupJobFacts(f.args));
 });
 
+<<<<<<< HEAD
 test('deleting the newest invalidated report cannot revive an older duplicate', async (t) => {
+=======
+test('deleting the newest invalidated report cannot revive an older duplicate', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   f.write('999-old.md', { captured_at: iso(NOW - 2 * HOUR) });
   const newest = f.write('001-new.md');
@@ -272,7 +331,11 @@ test('deleting the newest invalidated report cannot revive an older duplicate', 
   assert.equal(result.payload.captured_at, iso(NOW + 1000));
 });
 
+<<<<<<< HEAD
 test('repeated invalidation preserves the newest tombstone across matching reports', async (t) => {
+=======
+test('repeated invalidation preserves the newest tombstone across matching reports', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   const newestTombstone = NOW + 1000;
   const oldPath = f.write('999-old.md', { invalidated_at: iso(newestTombstone) });
@@ -285,7 +348,11 @@ test('repeated invalidation preserves the newest tombstone across matching repor
   assertMiss(await lookupJobFacts(f.args));
 });
 
+<<<<<<< HEAD
 test('uncertain or stale liveness never writes durable invalidation', async (t) => {
+=======
+test('uncertain or stale liveness never writes durable invalidation', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   const path = f.write('001-example.md');
   const before = readFileSync(path, 'utf8');
@@ -307,7 +374,11 @@ test('uncertain or stale liveness never writes durable invalidation', async (t) 
   }
 });
 
+<<<<<<< HEAD
 test('invalidation preserves valid opaque identifiers containing replacement metacharacters', async (t) => {
+=======
+test('invalidation preserves valid opaque identifiers containing replacement metacharacters', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   const url = 'https://careers.example.com/jobs/$&';
   const fingerprint = identity.computeListingFingerprint({
@@ -321,7 +392,11 @@ test('invalidation preserves valid opaque identifiers containing replacement met
   assert.equal(parsed.job_facts_cache.invalidated_at, iso(NOW));
 });
 
+<<<<<<< HEAD
 test('report symlinks cannot read or mutate files outside the reports directory', async (t) => {
+=======
+test('report symlinks cannot read or mutate files outside the reports directory', integration, async (t) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const f = fixture(t);
   const actual = f.write('actual.md');
   const outside = join(f.root, 'outside.md');
@@ -348,14 +423,22 @@ function runCli(...args) {
   return { ...result, all: `${result.stdout}${result.stderr}` };
 }
 
+<<<<<<< HEAD
 test('cache CLI help works and rejects unknown flags', () => {
+=======
+test('cache CLI help works without identity dependency and rejects unknown flags', () => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   for (const flag of ['--help', '-h']) {
     const result = runCli(flag);
     assert.equal(result.status, 0, describeSpawn(result));
     assert.match(result.all, /usage:/i);
   }
   const bad = runCli('--help', '--bogus');
+<<<<<<< HEAD
   assert.equal(bad.status, 1, describeSpawn(bad));
+=======
+  assert.equal(bad.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(bad.all, /unrecognized|unknown/i);
 });
 
@@ -370,7 +453,27 @@ test('cache CLI rejects incomplete flags and malformed JSON without leaking inpu
   const path = join(root, 'broken.json');
   writeFileSync(path, `{ ${PRIVATE}`);
   const result = runCli('--identity', path, '--liveness', path, '--reports', root);
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result));
   assert.ok(!result.all.includes(PRIVATE));
   assert.doesNotMatch(result.all, /\n\s+at /);
 });
+=======
+  assert.equal(result.status, 1);
+  assert.ok(!result.all.includes(PRIVATE));
+  assert.doesNotMatch(result.all, /\n\s+at /);
+});
+
+test('missing identity dependency returns an explicit miss without deriving a substitute key', {
+  skip: identity ? 'Identity dependency is installed; integration tests exercise the real module' : false,
+}, async (t) => {
+  assert.deepEqual(await lookupJobFacts({ now: NOW }), { status: 'miss', reason: 'listing-identity-unavailable' });
+  const root = mkdtempSync(join(tmpdir(), 'career-ops-cache-cli-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = join(root, 'input.json');
+  writeFileSync(path, '{}');
+  const result = runCli('--identity', path, '--liveness', path, '--reports', root);
+  assert.equal(result.status, 0, describeSpawn(result));
+  assert.deepEqual(JSON.parse(result.stdout), { status: 'miss', reason: 'listing-identity-unavailable' });
+});
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -83,7 +83,14 @@ export default {
  * @param {string} text
  * @param {string} word
  */
+<<<<<<< HEAD
 import { hasWholeWord as containsWholeWord } from './_country.mjs';
+=======
+function containsWholeWord(text, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Append `country` to a ready-made location name that doesn't already name it.
@@ -114,11 +121,15 @@ function withCountry(name, country) {
  *   `https:` URL is required; rows without one are dropped.
  * - location: prefer the ready-made `location.name` (with `country.name`
  *   appended when the name doesn't already contain it); else assemble from
+<<<<<<< HEAD
  *   city / state / country.name. The work model is appended unless the place
  *   already says it: "Hybrid" when `location.remote_details.value` is "hybrid",
  *   else "Remote" when `is_remote` is truthy. Live boards set `is_remote` on a
  *   hybrid position too, and give the work model in `remote_details.value`
  *   ("remote", "remote-location" or "hybrid"; checked 2026-11-26).
+=======
+ *   city / state / country.name. "Remote" is appended when `is_remote` is truthy.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * - postedAt: parsed from the ISO `published_date` when present and valid — Breezy
  *   gives it for free in the list payload, so recency consumers can use it.
  *
@@ -157,8 +168,13 @@ export function parseBreezyResponse(json, companyName) {
     const base = (typeof loc.name === 'string' && loc.name.trim())
       ? withCountry(loc.name.trim(), loc.country?.name)
       : assembled;
+<<<<<<< HEAD
     const location = workModel && !base.toLowerCase().includes(workModel.toLowerCase())
       ? [base, workModel].filter(Boolean).join(', ')
+=======
+    const location = remote && !/remote/i.test(base)
+      ? [base, remote].filter(Boolean).join(', ')
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       : base;
 
     const job = {

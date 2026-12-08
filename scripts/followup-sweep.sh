@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 #!/usr/bin/env bash
+=======
+#!/bin/zsh
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 # Unattended follow-up sweep, run via launchd (see docs/AUTOMATION.md).
 # Never sends anything -- writes drafts to output/ for the user to review.
 
@@ -50,6 +54,7 @@ esac
 
 PROMPT="Run the career-ops 'followup' mode (modes/followup.md) against $ROOT/data/applications.md and $ROOT/data/follow-ups.md. Run node followup-cadence.mjs, and for every overdue/urgent entry generate the follow-up email/LinkedIn draft per the mode's framework (voice-dna.md guardrails apply). Write the full dashboard plus every generated draft to $DRAFT_FILE as markdown. Do NOT send, submit, or record anything as sent -- draft-only, for the user to review later. If there is nothing overdue/urgent, write a one-line note to that file saying so instead."
 
+<<<<<<< HEAD
 # Headless claude -p denies any tool call that would need approval, so grant
 # exactly what the sweep needs: the read-only scripts modes/followup.md runs,
 # and a write to today's draft file. --add-dir lets it read the tracker when
@@ -78,6 +83,11 @@ PROMPT="Run the career-ops 'followup' mode (modes/followup.md) against $ROOT/dat
       "Bash(node set-status.mjs *)" \
       "Bash(node followup-seed.mjs *)" \
       "Edit(/$ROOT/data/**)"
+=======
+{
+  echo "=== $(date '+%Y-%m-%d %H:%M:%S') follow-up sweep starting ==="
+  claude -p "$PROMPT"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   echo "=== $(date '+%Y-%m-%d %H:%M:%S') follow-up sweep done -> $DRAFT_FILE ==="
 } >> "$LOG_FILE" 2>&1
 

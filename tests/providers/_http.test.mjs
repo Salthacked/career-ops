@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 // tests/providers/_http.test.mjs — direct coverage for the shared HTTP layer
 // (providers/_http.mjs).
 =======
@@ -11,6 +12,10 @@
 // same shape as a transient network error, but it's deterministic and must
 // NOT be retried.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// tests/providers/_http.test.mjs — direct coverage for the shared HTTP layer
+// (providers/_http.mjs).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pass, fail, ROOT } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -18,10 +23,14 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — _http retry helpers');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 const { isRetryableError, isRefusedRedirectError, fetchJsonWithRetry, fetchResponse, fetchResponseWithRetry, makeHttpCtx, sleep } =
 =======
 const { isRetryableError, fetchJsonWithRetry, fetchResponse } =
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const { isRetryableError, isRefusedRedirectError, fetchJsonWithRetry, fetchResponse, fetchResponseWithRetry, makeHttpCtx, sleep } =
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
 
 // isRetryableError() — status-based classification.
@@ -47,6 +56,9 @@ if (isRetryableError(new Error('network down')) === true) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // A redirect refused by the mandatory SSRF guard — redirect:'error' meeting a
 // 3xx (#1440) — arrives as a bare TypeError with no .status, indistinguishable
 // by shape from a timeout or a DNS failure; only err.cause.message tells them
@@ -58,6 +70,7 @@ if (isRetryableError(new Error('network down')) === true) {
 // a typo/drift in the production constant instead of comparing it to itself, so
 // a Node/undici bump that changes the wording fails loudly here instead of
 // silently reverting to over-retrying.
+<<<<<<< HEAD
 =======
 // The refused-redirect shape: a bare TypeError with err.cause.message set to
 // undici's REDIRECT_REFUSAL_CAUSE_MESSAGE (see providers/_http.mjs). Hardcoded
@@ -65,6 +78,8 @@ if (isRetryableError(new Error('network down')) === true) {
 // typo/drift in the production constant, not compare it to itself. Must be
 // classified as non-retryable, unlike a plain network error above.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const UNEXPECTED_REDIRECT_CAUSE_MESSAGE = 'unexpected redirect';
 const redirectRefusal = Object.assign(new TypeError('fetch failed'), {
   cause: { message: UNEXPECTED_REDIRECT_CAUSE_MESSAGE },
@@ -97,6 +112,9 @@ if (isRetryableError(nonTypeErrorLookalike) === true) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // isRefusedRedirectError() — the same verdict, now reachable by name so a
 // second consumer (discover-ats.mjs, which reports it to a human) cannot drift
 // from the retry layer's answer. Asserted directly rather than only through
@@ -141,8 +159,11 @@ if (isRefusedRedirectError(transportFailure) === false) {
   fail('isRefusedRedirectError(DNS-shaped TypeError) should be false');
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // End-to-end: fetchJsonWithRetry must call ctx.fetchJson exactly once on a
 // redirect-refusal error, not retries+1 times.
 {
@@ -195,6 +216,9 @@ if (isRefusedRedirectError(transportFailure) === false) {
     if (empty.status === 204) pass('fetchResponse() handles null-body statuses (204) without throwing');
     else fail(`fetchResponse() 204 wrong: status=${empty.status}`);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     // Stateful providers must be able to inspect a manual redirect and
     // validate Location themselves. This exercises the production makeHttpCtx
@@ -206,8 +230,11 @@ if (isRefusedRedirectError(transportFailure) === false) {
     } else {
       fail(`makeHttpCtx().fetchResponse manual redirect wrong: status=${redirected.status} location=${redirected.headers.get('location')}`);
     }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (e) {
     fail(`fetchResponse() threw: ${e.message}`);
   } finally {
@@ -215,6 +242,9 @@ if (isRefusedRedirectError(transportFailure) === false) {
   }
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // redirect:'manual' — a 3xx is a non-ok response, not a followed hop and not a
 // thrown TypeError, so the error carries the status AND the Location. jobvite
@@ -249,6 +279,7 @@ if (isRefusedRedirectError(transportFailure) === false) {
   }
 }
 
+<<<<<<< HEAD
 // A Cloudflare managed challenge served as 429 (#7182, seen live on every
 // Workday tenant from one egress): the error names the challenge, keeps the
 // header, and is not retried. A plain 429 with no cf-mitigated header is still
@@ -301,6 +332,8 @@ if (isRefusedRedirectError(transportFailure) === false) {
   else fail('isRetryableError(challenged 503) should be false: a retry gets the same challenge');
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The default redirect policy is the SSRF guard's second half (#4079): the
 // ip guard checks the host that was asked for, and only redirect:'error'
 // stops a 3xx from pointing the follow-up request somewhere else. It has to
@@ -414,6 +447,7 @@ if (isRefusedRedirectError(transportFailure) === false) {
     }
   }
 }
+<<<<<<< HEAD
 
 // A request that already spent its whole timeout fails the same way on a
 // retry, and the retry spends that budget again. One hung board was measured
@@ -589,3 +623,5 @@ if (isRefusedRedirectError(transportFailure) === false) {
 }
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

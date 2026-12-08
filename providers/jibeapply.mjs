@@ -91,8 +91,13 @@ export function parseJibeapplyResponse(json, entry) {
       return {
         title,
         url: `${origin}/jobs/${encodedSlug}`,
+<<<<<<< HEAD
         company: str(d.hiring_organization) || str(entry.name),
         location: str(d.full_location) || [str(d.city), str(d.country)].filter(Boolean).join(', '),
+=======
+        company: String(d.hiring_organization || entry.name || '').trim(),
+        location: d.full_location || [d.city, d.country].filter(Boolean).join(', '),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       };
     })
     .filter(Boolean);
@@ -135,7 +140,10 @@ export default {
     // Set when the board is cut short (page cap or a failed page), so a caller can tell a
     // partial board from a complete one without reading stderr (the workdayTruncated convention).
     let truncated = false;
+<<<<<<< HEAD
     let pageFailed = false;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     if (total > pageSize && pageSize > 0) {
       // A health probe (verify-portals passes ctx.maxPages) caps the walk too.
@@ -168,6 +176,7 @@ export default {
       // but a tenant that actually exceeds it needs to be surfaced —
       // otherwise the user has no way to notice postings are missing from
       // their scan.
+<<<<<<< HEAD
       // Not when a page failed: the scan stopped on the fetch error, already reported above.
       if (!pageFailed && probeMax === Infinity && Math.ceil(total / pageSize) > maxPages) {
         truncated = true;
@@ -188,6 +197,15 @@ export default {
             `set max_pages on this portal entry to raise the cap (current: ${maxPages})`,
           );
         }
+=======
+      if (Math.ceil(total / pageSize) > maxPages) {
+        truncated = true;
+        console.error(
+          `⚠️  jibeapply: ${entry.name} has more postings than max_pages allows ` +
+          `(fetched ${allJobs.length} of ${total}) — ` +
+          `set max_pages on this portal entry to raise the cap (current: ${maxPages})`,
+        );
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
     }
 

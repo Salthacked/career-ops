@@ -1,9 +1,13 @@
 import { pass, fail } from './helpers.mjs';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { assertFacts, delegatedAuthorshipClaims, factClaims, verifyFacts } from '../verify-cv-facts.mjs';
 =======
 import { factClaims, verifyFacts } from '../verify-cv-facts.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { assertFacts, delegatedAuthorshipClaims, factClaims, verifyFacts } from '../verify-cv-facts.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -97,6 +101,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // #4394, documented limit. The connector split above is correct for a tool
   // list, but the same `using X in Y` shape carries a place name just as
   // often, and a capitalized proper noun clears isLikelyTool either way. No
@@ -227,8 +234,11 @@ try {
     }
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const proseTools = factClaims('I worked with the team in London.');
   const contextualTool = factClaims('I built using React in production.');
   if (contextualTool.some(claim => claim.value === 'react')
@@ -246,6 +256,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // #3907 — "role:" or "title:" immediately followed by a bare capitalised
   // pronoun ("I") satisfied the old `[A-Z][\w/-]*` first-token class (the
   // `*` allows zero extra characters), so ordinary prose like a cover-letter
@@ -291,8 +304,11 @@ try {
     fail(`#3907 fix regressed real title detection: ${JSON.stringify(unsupportedRealTitle)}`);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const boundary = verifyFacts('I am using Go and Google Cloud.', {
     sourcePaths: [source], configPath: config,
   });
@@ -302,6 +318,9 @@ try {
     fail(`fact matching accepted an embedded substring: ${JSON.stringify(boundary)}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // #3639 — concrete false positives hit in one real session: ordinary
   // gerund/abstract-noun prose after a "using"/"with"/"in" trigger word was
@@ -590,6 +609,7 @@ try {
     fail(`explicit direct-work evidence was ignored: ${JSON.stringify(directlySupported)}`);
   }
 
+<<<<<<< HEAD
   const integrationLayer = 'Built the kiosk integration layer.';
   for (const direct of [
     'I built the kiosk login layer.',
@@ -711,6 +731,8 @@ Cut latency by 33\%.
     pass('each coordinated claim keeps its object and inherited subject');
   } else fail('coordinated authorship claims were attributed to the wrong party');
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Scope-verb inflation and unsourced adoption claims (#3685), end to end
   // through verifyFacts and its real source files. Both cases below were passed
   // by the gate in a real run and had to be caught by hand.
@@ -847,6 +869,7 @@ Cut latency by 33\%.
     }
   }
 
+<<<<<<< HEAD
   // Simplified Chinese has its own profile (#5290), so a Chinese CV checked
   // against a Chinese cv.md is read. Any other pairing keeps the warning: a
   // Chinese CV with an English cv.md, and Traditional Chinese or Japanese,
@@ -894,6 +917,8 @@ Cut latency by 33\%.
     }
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A line that opens with the adjective "Driven" asserts no ownership.
   const drivenSource = join(tmp, 'driven-cv.md');
   writeFileSync(drivenSource, 'Contributed to billing systems.');
@@ -983,6 +1008,7 @@ Cut latency by 33\%.
   } else {
     fail(`allow_facts did not reach the scope check: ${JSON.stringify(allowed)}`);
   }
+<<<<<<< HEAD
 
   // generate-pdf.mjs normalizes the document before the gate reads it, and cv.md
   // keeps its glyphs: a title copied verbatim must still pass (#6352).
@@ -1041,6 +1067,8 @@ Cut latency by 33\%.
   }
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

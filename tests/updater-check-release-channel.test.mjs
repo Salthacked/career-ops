@@ -23,10 +23,17 @@
  * and dismiss() writes the version it was given, or the latest release's.
  */
 
+<<<<<<< HEAD
 import { existsSync, mkdtempSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+=======
+import { mkdtempSync, readFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { pass, fail, rmSync } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { checkStatus, dismiss, parseDismissMarker, dismissalCovers } from '../update-system.mjs';
 
 console.log('\n🧪 Testing update check on the release channel (version-only prompt, per-release dismiss)...');
@@ -51,6 +58,7 @@ const run = (argv, { release, local = '1.33.0', marker = null }) => {
   const { res, urls } = await run(['check'], { release: RELEASE('career-ops-v1.33.0') });
   if (res.status === 'up-to-date' && res.remote === '1.33.0') pass('same release installed → up-to-date');
   else fail(`same release installed → ${JSON.stringify(res)}`);
+<<<<<<< HEAD
   // Besides the release, the only read is web/package.json at that release tag
   // (#3269; none when the checkout has no web/). Nothing from main.
   const webAtTag = (u) => u.endsWith('/refs/tags/career-ops-v1.33.0/web/package.json');
@@ -60,6 +68,10 @@ const run = (argv, { release, local = '1.33.0', marker = null }) => {
   } else {
     fail(`the default channel asked: ${JSON.stringify(urls)}`);
   }
+=======
+  if (urls.length === 1 && urls[0].includes('/releases/latest')) pass("the default channel never reads main's VERSION or main's tip");
+  else fail(`the default channel asked: ${JSON.stringify(urls)}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // ── 2. Newer release → update-available, version-changed, with its notes ──
@@ -147,6 +159,7 @@ const run = (argv, { release, local = '1.33.0', marker = null }) => {
   }
 }
 
+<<<<<<< HEAD
 // ── 8b. --channel main reads only a career-ops release tag as a release (#7329) ──
 // A sibling component's release (`web-v*`) or a malformed `career-ops-v…` tag
 // must not become the remote version, whatever main's VERSION says.
@@ -173,6 +186,8 @@ const run = (argv, { release, local = '1.33.0', marker = null }) => {
   else fail(`--channel main with career-ops-v1.34.0 → ${JSON.stringify(res)}`);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── 9. The marker parser and the coverage rule, directly ──
 {
   const m = parseDismissMarker('{"version":"1.34.0","at":"2026-09-30T13:00:00Z"}\n');

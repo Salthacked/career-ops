@@ -97,6 +97,7 @@ try {
   const j4 = multiJobs[1];
   if (j4 && j4.location === 'US, VA, Arlington · Herndon, Virginia, USA') pass('amazon.fetch dedupes a raw-spelled primary against its normalized entry');
   else fail(`amazon.fetch raw-primary dedupe wrong: ${JSON.stringify(j4 && j4.location)}`);
+<<<<<<< HEAD
 
   // A reported `hits` past the 20-page default is read in full (CA+NY board,
   // 3,171 postings, 2026-11-07), and the walk stops at the total.
@@ -199,6 +200,8 @@ try {
   const laterRefused = await fetchWith([fullPage, refused]);
   if (laterRefused.error?.includes('Result limit cannot be greater than 100')) pass('amazon.fetch throws when a later page is refused in-band, as it does on a later failed request');
   else fail(`amazon later in-band error: ${JSON.stringify(laterRefused).slice(0, 200)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`amazon provider tests crashed: ${e.message}`);
 }

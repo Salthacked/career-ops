@@ -59,10 +59,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
+<<<<<<< HEAD
 import { resolveTrackerPath, writeFileAtomic, normalizeCompany, companiesMatchIgnoringCorporateForm } from './tracker-utils.mjs';
 import { withPipelineLock } from './pipeline-lock.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { localToday } from './lib/local-today.mjs';
+=======
+import { resolveTrackerPath, writeFileAtomic } from './tracker-utils.mjs';
+import { withPipelineLock } from './pipeline-lock.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { validateFlags, hasFlag, flagValue } from './lib/cli-flags.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { parseFileInput, collectInteractive } from './paste-reply.mjs';
@@ -168,7 +174,11 @@ export async function appendContact(contact, contactsPath = CONTACTS_PATH) {
     const key = (name, company) => `${identityPart(name)}\0${identityPart(company)}`;
     const storedKey = (name, company) => `${identityPart(name, true)}\0${identityPart(company, true)}`;
     const incomingKey = key(contact.name, contact.company);
+<<<<<<< HEAD
     const existingIndex = lines.findLastIndex((line) => {
+=======
+    const existingIndex = lines.findIndex((line) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith('#')) return false;
       const cells = line.split('\t');
@@ -300,8 +310,12 @@ async function main() {
       process.exitCode = 1;
       return;
     }
+<<<<<<< HEAD
     if (companyOverride && normalizeCompany(companyOverride) !== normalizeCompany(trackerRow.company)
       && !companiesMatchIgnoringCorporateForm(companyOverride, trackerRow.company)) {
+=======
+    if (companyOverride && companyOverride.trim().toLowerCase() !== trackerRow.company.trim().toLowerCase()) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       console.error(`Error: --company "${companyOverride}" does not match tracker #${trackerNumber}'s company "${trackerRow.company}"`);
       process.exitCode = 1;
       return;
@@ -309,11 +323,16 @@ async function main() {
     trackerNum = String(trackerNumber);
     company = trackerRow.company;
   } else if (companyOverride) {
+<<<<<<< HEAD
     // Exact key first, then the corporate-form variant, the order set-status
     // and outcome resolve a company in: "Acme" finds the row stored as "Acme Inc.".
     const key = normalizeCompany(companyOverride);
     let companyApps = key ? apps.filter((app) => normalizeCompany(app.company) === key) : [];
     if (!companyApps.length) companyApps = apps.filter((app) => companiesMatchIgnoringCorporateForm(companyOverride, app.company));
+=======
+    const normalizedCompany = companyOverride.trim().toLowerCase();
+    const companyApps = apps.filter((app) => app.company.trim().toLowerCase() === normalizedCompany);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!companyApps.length) {
       console.error(`Error: --company must name a company in the tracker; got "${companyOverride}"`);
       process.exitCode = 1;
@@ -354,9 +373,13 @@ async function main() {
   const contactType = typeOverride || inferContactType(`${candidate.subject} ${candidate.body_snippet}`);
 
   const replyType = classifyReply(candidate).type;
+<<<<<<< HEAD
   // The local day: this lands in the user's contacts.tsv, and the UTC day is
   // tomorrow all evening west of Greenwich (#3070).
   const today = localToday();
+=======
+  const today = new Date().toISOString().slice(0, 10);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const contact = {
     name,
     company,

@@ -30,7 +30,10 @@ import { flagValue, validateFlags } from './lib/cli-flags.mjs';
 import { withPipelineLock, LockTimeoutError } from './pipeline-lock.mjs';
 import { writeFileAtomic } from './tracker-utils.mjs';
 import { sectionKind, processedHeadingFor } from './lib/pipeline-sections.mjs';
+<<<<<<< HEAD
 import { normalizeUrl } from './url-key.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CAREER_OPS = getCareerOpsRoot();
 const CODEBASE_ROOT = dirname(fileURLToPath(import.meta.url));
@@ -116,7 +119,11 @@ for (const line of readFileSync(STATE_FILE, 'utf-8').split(/\r?\n/)) {
   if (status !== 'completed' && status !== 'skipped') continue;
   if (!url || !url.trim()) continue;
   const dealbreaker = status === 'skipped' && (error || '').startsWith('dealbreaker:');
+<<<<<<< HEAD
   DONE.set(urlKey(url.trim()), { reportNum: (reportNum || '').trim(), score: (score || '').trim(), dealbreaker });
+=======
+  DONE.set(url.trim(), { reportNum: (reportNum || '').trim(), score: (score || '').trim(), dealbreaker });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 if (DONE.size === 0) {
@@ -201,9 +208,13 @@ function lineUrl(body) {
 // appended in between — and the .pre-reconcile.bak, copied before they
 // landed, did not have them either.
 function reconcile() {
+<<<<<<< HEAD
   const source = readFileSync(PIPELINE_FILE, 'utf-8');
   const eol = source.includes('\r\n') ? '\r\n' : '\n';
   const lines = source.split(/\r?\n/);
+=======
+  const lines = readFileSync(PIPELINE_FILE, 'utf-8').split(/\r?\n/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   let pendStart = -1, procStart = -1;
   for (let i = 0; i < lines.length; i++) {
@@ -234,7 +245,11 @@ function reconcile() {
       if (!m) continue;
       // "[num](path) | url | company | role | score | PDF x" — url is field 2
       const parts = m[1].split('|').map(s => s.trim());
+<<<<<<< HEAD
       if (parts[1]) procUrls.add(urlKey(parts[1]));
+=======
+      if (parts[1]) procUrls.add(parts[1]);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
 
@@ -248,11 +263,18 @@ function reconcile() {
     if (!PENDING_ITEM_RE.test(lines[i])) continue; // blank lines, "- [!]" errors → keep
     const body = lines[i].replace(PENDING_ITEM_RE, '');
     const url = lineUrl(body);
+<<<<<<< HEAD
     const key = urlKey(url);
     const done = DONE.get(key);
     if (!done) continue; // not processed → keep in Pendientes
 
     if (procUrls.has(key)) {
+=======
+    const done = DONE.get(url);
+    if (!done) continue; // not processed → keep in Pendientes
+
+    if (procUrls.has(url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // Already recorded in Procesadas — just drop the stale Pendientes copy.
       removeIdx.add(i);
       moved.push({ url, role: '(already in Procesadas)', dup: true });
@@ -263,7 +285,11 @@ function reconcile() {
       const [, company = '', role = ''] = body.split('|').map(s => s.trim());
       movedProcLines.push(`- [x] SKIP | ${url} | ${company} | ${role} | N/A | PDF ❌`);
       moved.push({ url, company, role, num: '-', score: 'SKIP, dealbreaker' });
+<<<<<<< HEAD
       procUrls.add(key);
+=======
+      procUrls.add(url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       removeIdx.add(i);
       continue;
     }
@@ -285,7 +311,11 @@ function reconcile() {
     const reportLink = normalizeReportLink(`[${num}](reports/${reportFile})`, dirname(PIPELINE_FILE), CAREER_OPS);
     movedProcLines.push(`- [x] ${reportLink} | ${url} | ${company} | ${role} | ${score} | PDF ${pdf}`);
     moved.push({ url, company, role, num, score });
+<<<<<<< HEAD
     procUrls.add(key);
+=======
+    procUrls.add(url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     removeIdx.add(i);
   }
 
@@ -322,7 +352,11 @@ function reconcile() {
     out.push(processedHeadingFor(lines[pendStart]), '', ...movedProcLines);
   }
 
+<<<<<<< HEAD
   const newContent = out.join(eol);
+=======
+  const newContent = out.join('\n');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const newCount = (() => {
     let n = 0, inPend = false;

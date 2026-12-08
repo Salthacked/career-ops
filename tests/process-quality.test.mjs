@@ -286,6 +286,7 @@ ok('default has metadata', 'metadata' in defaultJson);
 ok('default has signals array', 'signals' in defaultJson && Array.isArray(defaultJson.signals));
 eq('default minThreshold = 1', defaultJson.metadata.minThreshold, 1);
 
+<<<<<<< HEAD
 // An explicit --file that does not exist is an error: a typo must fail
 // loudly instead of reporting "no friction" on data that was never read.
 const missingFileTmpDir = mkdtempSync(join(tmpdir(), 'process-quality-missing-'));
@@ -315,6 +316,24 @@ try {
   const emptyRootJson = JSON.parse(emptyRootOut);
   eq('missing default path: totalRows = 0', emptyRootJson.metadata.totalRows, 0);
   eq('missing default path: signals = []', emptyRootJson.signals, []);
+=======
+// Missing-file CLI behavior, isolated via --file pointing at a path that
+// deliberately does not exist inside a fresh temp dir. This must NOT depend
+// on whether the caller's real data/active-interviews.md happens to exist —
+// a contributor running this suite with real interview data in their own
+// workspace must get the same result as CI.
+const missingFileTmpDir = mkdtempSync(join(tmpdir(), 'process-quality-missing-'));
+const missingFilePath = join(missingFileTmpDir, 'does-not-exist.md');
+try {
+  const missingOut = execFileSync('node', [scriptPath, '--file', missingFilePath], {
+    encoding: 'utf-8', timeout: 10000,
+    cwd: dirname(scriptPath),
+  });
+  ok('missing --file path: CLI does not throw', !!missingOut);
+  const missingJson = JSON.parse(missingOut);
+  eq('missing --file path: totalRows = 0', missingJson.metadata.totalRows, 0);
+  eq('missing --file path: signals = []', missingJson.signals, []);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } finally {
   rmSync(missingFileTmpDir, { recursive: true, force: true });
 }
@@ -389,6 +408,7 @@ ok('--summary produces human-readable output', summaryOut.includes('Process Qual
 // docs/SCRIPTS.md, confirming they parse cleanly through extractFriction.
 // This is not new parsing logic — just a guard against the doc examples
 // silently drifting out of sync with FRICTION_TAG's actual behavior.
+<<<<<<< HEAD
 <<<<<<< HEAD:tests/process-quality.test.mjs
 =======
 // ============================================================================
@@ -409,6 +429,8 @@ for (const { reason } of documentedExamples) {
 // ============================================================================
 // RESULTS
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0):process-quality.test.mjs
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ============================================================================
 console.log('\n--- 11. documented example friction patterns (#2651) ---');
 

@@ -14,6 +14,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname, relative, sep } from 'path';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { loadCanonicalStates, foldStatusInput, stripStatusDecoration } from './tracker-utils.mjs';
@@ -29,6 +30,17 @@ import * as yaml from 'js-yaml';
 import { loadCanonicalStates, foldStatusInput } from './tracker-utils.mjs';
 import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { fileURLToPath } from 'url';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { loadCanonicalStates, foldStatusInput } from './tracker-utils.mjs';
+import { resolveColumns, parseTrackerRow, firstLinkTarget } from './tracker-parse.mjs';
+import { getCareerOpsRoot, getProfilePath, resolveTrackerPath } from './path-resolver.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { parseStatusLog, foldObservations } from './funnel-velocity.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // templates/states.yml is System Layer — resolved from the codebase, not from
 // the user's data root (#3500).
@@ -154,22 +166,26 @@ function statusAliasMap() {
   if (aliasMapCache) return aliasMapCache;
   const map = new Map();
   try {
-    for (const st of loadCanonicalStates(join(CAREER_OPS, 'templates', 'states.yml'))) {
+    for (const st of loadCanonicalStates(join(CODEBASE_ROOT, 'templates', 'states.yml'))) {
       const id = st.id.toLowerCase();
       map.set(foldStatusInput(id), id);
       if (st.label) map.set(foldStatusInput(st.label), id);
       for (const a of st.aliases) map.set(foldStatusInput(a), id);
     }
-  } catch {
+  } catch (err) {
     // A missing/malformed states.yml is a broken install. Degrade to
     // identity-normalization rather than resurrecting a hardcoded table: a
     // fallback copy is the same copy in disguise and drifts the same way.
+    // Report it, though — degrading silently is what hid #3500, and here it
+    // costs every localized status its place in the funnel.
+    console.error(`[followup-cadence] cannot read canonical states from templates/states.yml: ${err.message}`);
     return (aliasMapCache = new Map());
   }
   return (aliasMapCache = map);
 }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
+<<<<<<< HEAD
 /** alias/id/label (lowercased) → canonical lowercase id, from states.yml. */
 function statusAliasMap() {
   if (aliasMapCache) return aliasMapCache;
@@ -193,6 +209,8 @@ function statusAliasMap() {
   return (aliasMapCache = map);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const ACTIONABLE_STATUSES = ['applied', 'responded', 'assessment', 'interview'];
 
 export function normalizeStatus(raw) {
@@ -245,6 +263,9 @@ export function parseDate(dateStr) {
 // lookup exists to prevent. The leading \b still refuses "reapplied".
 //
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // A bounded gap between "applied" and the date covers the channel phrasing
 // career-ops' own apply modes write -- "Applied via Ashby 2026-08-31",
 // "Applied on 2026-08-25 via Ashby" -- which the original adjacent-only match
@@ -252,8 +273,14 @@ export function parseDate(dateStr) {
 // exact notes this project generates (#4084). Bounded to 40 chars total and
 // unable to cross a sentence boundary (`.`/`;`/`?`/`!`) or a line break so it
 // cannot reach into a neighbouring sentence or a different requisition's
+<<<<<<< HEAD
 // date; the clause model below reuses the same source, so what counts as a
 // date there cannot drift from what this one actually matches.
+=======
+// date; isCrossReferencedMention below reuses the same source so its "does
+// the citation already have a date" check stays in sync with what this one
+// actually matches.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // The {0,39} quantifier, not {0,40}: the mandatory separator right after it
 // is part of the gap too, so the true maximum distance between "applied" and
@@ -266,11 +293,18 @@ export function parseDate(dateStr) {
 //     matched even with the gap itself excluding line terminators -- the
 //     separator character is the one place a line break could still sneak
 //     through.
+<<<<<<< HEAD
 const APPLIED_DATE_SOURCE = String.raw`\bapplied\b[^.;?!|\r\n\u2028\u2029]{0,39}?[^\S\r\n\u2028\u2029]~?(\d{4}-\d{2}-\d{2})(?![\w-])`;
 const APPLIED_DATE_RE = new RegExp(APPLIED_DATE_SOURCE, 'gi');
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const APPLIED_DATE_SOURCE = String.raw`\bapplied\b[^.;?!\r\n\u2028\u2029]{0,39}?[^\S\r\n\u2028\u2029]~?(\d{4}-\d{2}-\d{2})(?![\w-])`;
+const APPLIED_DATE_RE = new RegExp(APPLIED_DATE_SOURCE, 'gi');
+const APPLIED_DATE_HAS_DATE_RE = new RegExp(APPLIED_DATE_SOURCE, 'i');
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The trailing (?![\w-]) is the mirror of that leading \b: without it a
 // malformed value ("2026-06-091", "2026-06-09-2026-06-10") is truncated to a
 // plausible-looking date and then reported as a *measured* apply date. That is
@@ -318,7 +352,7 @@ export function parseAppliedDate(notes, options = {}) {
     matches.push({ date: m[1], index: m.index, end: m.index + m[0].length, approximate: m[0].endsWith(`~${m[1]}`) });
 =======
   const matches = [];
-  for (const m of text.matchAll(/\bapplied\s+~?(\d{4}-\d{2}-\d{2})(?![\w-])/gi)) {
+  for (const m of text.matchAll(APPLIED_DATE_RE)) {
     if (!validateCalendar || isRealCalendarDate(m[1])) matches.push({ date: m[1], index: m.index });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   }
@@ -431,6 +465,7 @@ const CROSS_REF_LOOKBACK = 120;
 // identifier for THIS row, not a pointer at another tracker row. Anchored at the
 // end so it only matches a label sitting directly before the `#`, and the
 // separator excludes `.!?` so a sentence boundary cannot be swallowed into it.
+<<<<<<< HEAD
 <<<<<<< HEAD
 // Same vocabulary as tracker-parse.mjs's REQ_NUMBER_RE (used by merge-tracker.mjs), which reads the same
 // Notes column.
@@ -684,8 +719,11 @@ function citedDateOffsets(text, matches, requireUnambiguousDate = false) {
   return cited;
 =======
 // Same vocabulary as merge-tracker.mjs's REQ_NUMBER_RE, which reads the same
+=======
+// Same vocabulary as tracker-parse.mjs's REQ_NUMBER_RE (used by merge-tracker.mjs), which reads the same
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Notes column.
-const REQ_LABELLED_HASH_RE = /\b(?:job\s*id|posting\s*id|requisition|req|jr|job|posting|ref(?:erence)?)[\s:_-]*$/i;
+const REQ_LABELLED_HASH_RE = /\b(?:job\s*id|posting\s*id|requisition|req|jr|job|posting|ref(?:erence)?|r_)[\s:_-]*$/i;
 
 /**
  * Whether the apply-date at `index` is being cited ABOUT ANOTHER ROW.
@@ -728,14 +766,22 @@ const REQ_LABELLED_HASH_RE = /\b(?:job\s*id|posting\s*id|requisition|req|jr|job|
  * @returns {boolean}
  */
 function isCrossReferencedMention(text, index) {
-  const window = text.slice(Math.max(0, index - CROSS_REF_LOOKBACK), index);
+  const windowStart = Math.max(0, index - CROSS_REF_LOOKBACK);
+  const window = text.slice(windowStart, index);
   let refEnd = -1;
-  for (const m of window.matchAll(/#\d+\b/g)) {
+  // A `#NNN` glued to a preceding word character or hyphen is an external tag
+  // ("job-search#7", "gh#12"), not a pointer at a tracker row. Reading it as a
+  // row reference discarded the row's own date: "job-search#7; Applied
+  // 2026-09-21" attributed the date to row #7.
+  for (const m of window.matchAll(/(?<![\w-])#\d+\b/g)) {
+    // The lookbehind cannot see past the slice, so a tag whose `#` lands exactly
+    // on the window's first character is checked against the original text.
+    if (m.index === 0 && /[\w-]/.test(text[windowStart - 1] ?? '')) continue;
     // A `#NNN` tagged as a req/job/posting/reference id is not a row reference:
     // "Req #1311 - applied 2026-08-06" is this row's own posting id followed by
     // this row's own date, and reading it as a cross-reference would discard a
     // genuine date. The label vocabulary is the one merge-tracker.mjs already
-    // recognises in this same Notes column (REQ_NUMBER_RE), kept in sync by
+    // recognises in this same Notes column (tracker-parse.mjs REQ_NUMBER_RE), kept in sync by
     // being written the same way rather than imported — merge-tracker's regex
     // also captures the id itself, which is not wanted here.
     if (REQ_LABELLED_HASH_RE.test(window.slice(0, m.index))) continue;
@@ -776,7 +822,7 @@ function isCrossReferencedMention(text, index) {
   const lastSeparator = [...sinceRef.matchAll(/[;|]/g)].pop();
   if (lastSeparator) {
     const beforeSeparator = sinceRef.slice(0, lastSeparator.index);
-    if (/\bapplied\s+~?\d{4}-\d{2}-\d{2}/i.test(beforeSeparator)) return false;
+    if (APPLIED_DATE_HAS_DATE_RE.test(beforeSeparator)) return false;
   }
   return true;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -799,6 +845,9 @@ export function isRealCalendarDate(iso) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The day each row moved to Applied, read with funnel-velocity.mjs's ledger
 // rules so corrections and retractions resolve the same way in both reports.
 export function statusLogAppliedDates(statusLogContent) {
@@ -818,25 +867,35 @@ export function statusLogAppliedDates(statusLogContent) {
   return dates;
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Which date the cadence is measured from, and where it came from. A caller
 // cannot otherwise tell a real application date from the evaluation-date proxy,
 // so an inferred age reads exactly like a measured one — and acting on that
 // silently-wrong number is what pushes a live application into "cold".
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // Notes rank above the ledger, as in followup-seed.mjs: a transition logged
 // without --on carries the day it was logged, not the day it was sent.
 export function resolveAppliedDate(app, statusLogDate = null) {
+<<<<<<< HEAD
 =======
 export function resolveAppliedDate(app) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // requireValidCalendarDate: an impossible date in the notes must degrade to
   // the labelled fallback rather than be reported as a measured date. One bad
   // row must not fail the whole report, so this skips rather than throws —
   // unlike followup-seed.mjs, which refuses to pin a follow-up off a bad date.
   const fromNotes = parseAppliedDate(app?.notes, { requireValidCalendarDate: true });
+<<<<<<< HEAD
 <<<<<<< HEAD
   if (fromNotes) return { appliedDate: fromNotes, appDateSource: 'notes' };
   if (statusLogDate) return { appliedDate: statusLogDate, appDateSource: 'status-log' };
@@ -846,6 +905,11 @@ export function resolveAppliedDate(app) {
     ? { appliedDate: fromNotes, appDateSource: 'notes' }
     : { appliedDate: app?.date ?? null, appDateSource: 'evaluation-date-fallback' };
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (fromNotes) return { appliedDate: fromNotes, appDateSource: 'notes' };
+  if (statusLogDate) return { appliedDate: statusLogDate, appDateSource: 'status-log' };
+  return { appliedDate: app?.date ?? null, appDateSource: 'evaluation-date-fallback' };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 export function daysBetween(d1, d2) {
@@ -869,11 +933,16 @@ export function addDays(date, days) {
 function parseTrackerContent(content) {
   const lines = String(content ?? '').split('\n');
 <<<<<<< HEAD
+<<<<<<< HEAD
   const parseOptions = { allowTabs: true, allowIndentation: true };
   const colmap = resolveColumns(lines, parseOptions);
 =======
   const colmap = resolveColumns(lines);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const parseOptions = { allowTabs: true, allowIndentation: true };
+  const colmap = resolveColumns(lines, parseOptions);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const entries = [];
   for (const line of lines) {
     const row = parseTrackerRow(line, colmap, parseOptions);
@@ -1069,6 +1138,9 @@ export function resolveRedirect(num, redirects, live) {
 // remains non-null for email contacts) so existing consumers keep working;
 // `channel` is additive.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // `+` must be in the local part. \w is [A-Za-z0-9_], so the previous class silently TRUNCATED a
 // plus-addressed address at the plus — `mayank+6a88…@reply.cutshort.io` was captured as
 // `6a88…@reply.cutshort.io`, a different mailbox that would bounce. Recruiting platforms route
@@ -1076,9 +1148,12 @@ export function resolveRedirect(num, redirects, live) {
 // `name+token@reply.domain`), so the addresses most worth capturing were the ones being corrupted
 // — and corrupted into something that still looks like a valid address, so nothing notices.
 const EMAIL_RE = /[\w.+%-]+@[\w.-]+\.\w+/g;
+<<<<<<< HEAD
 =======
 const EMAIL_RE = /[\w.-]+@[\w.-]+\.\w+/g;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Name-shaped contacts are gated on an explicit outreach verb or role word, so
 // a capitalized company name ("Acme Corp") can never be mistaken for a person.
@@ -1100,6 +1175,9 @@ function splitStatements(notes) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * The candidate's own addresses, so a note that mentions them is not reported as somebody to chase.
  *
@@ -1137,6 +1215,7 @@ export function loadSelfIdentities(profilePath = PROFILE_FILE) {
 const SELF_IDENTITIES = loadSelfIdentities();
 
 export function extractContacts(notes, selfIdentities = SELF_IDENTITIES) {
+<<<<<<< HEAD
   if (!notes) return [];
   const byEmail = new Map();  // normalized email -> contact
   const byName = new Map();   // normalized name  -> contact
@@ -1229,6 +1308,8 @@ export function contactLabel(contact) {
   return contact.email || contact.name || '-';
 =======
 export function extractContacts(notes) {
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!notes) return [];
   const byEmail = new Map();  // normalized email -> contact
   const byName = new Map();   // normalized name  -> contact
@@ -1299,8 +1380,13 @@ export function extractContacts(notes) {
     for (const name of names) add({ name, email: null, channel });
   }
 
+<<<<<<< HEAD
   return contacts;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // A note citing your own mailbox is not a person to follow up with.
+  return contacts.filter((c) => !(c.email && selfIdentities.has(c.email.toLowerCase())));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // The channel a single statement names, when it names one. Null rather than a
@@ -1325,6 +1411,7 @@ export function contactLabel(contact) {
 export function resolveReportPath(reportField, appsFile = APPS_FILE, repoRoot = CAREER_OPS) {
   const target = firstLinkTarget(reportField);
   if (target == null) return null;
+<<<<<<< HEAD
   // Two shapes name the same file. Writers emit a repo-root link,
   // `(reports/file.md)`, and merge-tracker rewrites it relative to the tracker
   // directory, `(../reports/file.md)` (PR #760). Try the tracker-relative path
@@ -1364,9 +1451,24 @@ export function computeUrgency(status, daysSinceApp, daysSinceLastFollowup, foll
   const due = hasRepliableContact ? 'urgent' : 'overdue';
 =======
 // For responded/interview, logged follow-ups CLEAR the overdue state and the
+=======
+  // Report links in the tracker are normalized relative to the tracker file's
+  // own directory (see PR #760 — `merge-tracker.mjs --migrate`). Resolve against
+  // dirname(APPS_FILE), not the project root, otherwise relative paths like
+  // `../reports/...` (the data/applications.md layout) escape above the project.
+  const fullPath = join(dirname(appsFile), target);
+  const repoRelative = relative(repoRoot, fullPath).split(sep).join('/');
+  if (repoRelative.startsWith('../') || repoRelative === '..' || !repoRelative.startsWith('reports/')) return null;
+  return existsSync(fullPath) ? repoRelative : null;
+}
+
+// --- Compute urgency ---
+// For responded/assessment/interview, logged follow-ups CLEAR the overdue state and the
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // clock restarts from the last touch (re-overdue every responded_subsequent
 // days) — matching the cadence table in modes/followup.md ("Responded: every
-// 3 days · Interview: thank-you, then every 3 days, no limit").
+// 3 days · Assessment uses the responded cadence · Interview: thank-you, then
+// every 3 days, no limit").
 export function computeUrgency(status, daysSinceApp, daysSinceLastFollowup, followupCount) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   if (status === 'applied') {
@@ -1376,11 +1478,15 @@ export function computeUrgency(status, daysSinceApp, daysSinceLastFollowup, foll
     return 'waiting';
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (status === 'responded' || status === 'assessment') {
     if (daysSinceLastFollowup !== null) {
       return daysSinceLastFollowup >= CADENCE.responded_subsequent ? due : 'waiting';
 =======
   if (status === 'responded') {
+=======
+  if (status === 'responded' || status === 'assessment') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (daysSinceLastFollowup !== null) {
       return daysSinceLastFollowup >= CADENCE.responded_subsequent ? 'overdue' : 'waiting';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -1441,6 +1547,9 @@ export function computeNextFollowupDate(status, appDate, lastFollowupDate, follo
 // no error, no guessing, matching the same "absent optional file = pass
 // through" convention used elsewhere in this project.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export function analyzeFromContent(trackerContent, followupsContent = '', { enabled = true, statusLogContent = '' } = {}) {
   if (!enabled) {
     return {
@@ -1451,9 +1560,12 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
       cadenceDefaults: DEFAULT_CADENCE,
     };
   }
+<<<<<<< HEAD
 =======
 export function analyzeFromContent(trackerContent, followupsContent = '') {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const apps = parseTrackerContent(trackerContent);
   if (apps.length === 0) {
     // cadenceDefaults rides along on the error. It is a constant, so it is just
@@ -1503,7 +1615,11 @@ export function analyzeFromContent(trackerContent, followupsContent = '') {
 =======
   const overrides = parseNextOverrides(String(followupsContent ?? ''));
   const cleared = parseClearedDirectives(followupsContent);
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const appliedOn = statusLogAppliedDates(statusLogContent);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Group follow-ups by app number
   const followupsByApp = new Map();
@@ -1524,6 +1640,7 @@ export function analyzeFromContent(trackerContent, followupsContent = '') {
     if (normalized === 'interview' && CADENCE.interview_followups === false) continue;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     // appDateSource travels with the entry so a consumer can tell a measured
     // age from one inferred off the evaluation date.
     const { appliedDate, appDateSource } = resolveAppliedDate(app, appliedOn.get(app.num));
@@ -1533,6 +1650,11 @@ export function analyzeFromContent(trackerContent, followupsContent = '') {
     // age from one inferred off the evaluation date.
     const { appliedDate, appDateSource } = resolveAppliedDate(app);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // appDateSource travels with the entry so a consumer can tell a measured
+    // age from one inferred off the evaluation date.
+    const { appliedDate, appDateSource } = resolveAppliedDate(app, appliedOn.get(app.num));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const appDate = parseDate(appliedDate);
     if (!appDate) continue;
 
@@ -1658,6 +1780,7 @@ export function analyzeFromContent(trackerContent, followupsContent = '') {
 // --- Main analysis (disk-backed CLI entry point) ---
 function analyze() {
 <<<<<<< HEAD
+<<<<<<< HEAD
   if (!loadFollowupsEnabled()) return analyzeFromContent('', '', { enabled: false });
   const trackerContent = existsSync(APPS_FILE) ? readFileSync(APPS_FILE, 'utf-8') : '';
   const followupsContent = existsSync(FOLLOWUPS_FILE) ? readFileSync(FOLLOWUPS_FILE, 'utf-8') : '';
@@ -1668,6 +1791,13 @@ function analyze() {
   const followupsContent = existsSync(FOLLOWUPS_FILE) ? readFileSync(FOLLOWUPS_FILE, 'utf-8') : '';
   return analyzeFromContent(trackerContent, followupsContent);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (!loadFollowupsEnabled()) return analyzeFromContent('', '', { enabled: false });
+  const trackerContent = existsSync(APPS_FILE) ? readFileSync(APPS_FILE, 'utf-8') : '';
+  const followupsContent = existsSync(FOLLOWUPS_FILE) ? readFileSync(FOLLOWUPS_FILE, 'utf-8') : '';
+  const statusLogContent = existsSync(STATUS_LOG_FILE) ? readFileSync(STATUS_LOG_FILE, 'utf-8') : '';
+  return analyzeFromContent(trackerContent, followupsContent, { enabled: loadFollowupsEnabled(), statusLogContent });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // --- Summary mode ---
@@ -1724,6 +1854,9 @@ function printSummary(result) {
 // ── CLI flags + help ────────────────────────────────────────────────
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --json is the DEFAULT output form, not a mode switch: it names what the
 // script already does with no flag at all. It is listed here because callers
 // pass it explicitly — web/src/app/api/followups/route.ts and
@@ -1733,6 +1866,7 @@ function printSummary(result) {
 // validation without the flag the web already passed).
 const KNOWN_FLAGS = ['--summary', '--json', '--overdue-only', '--applied-days', '--help', '-h'];
 const VALUE_FLAGS = ['--applied-days'];
+<<<<<<< HEAD
 
 const USAGE = `Usage:
   node followup-cadence.mjs                    # full JSON analysis to stdout
@@ -1745,18 +1879,29 @@ const USAGE = `Usage:
   node followup-cadence.mjs                    # full JSON analysis to stdout
   node followup-cadence.mjs --summary          # human-readable dashboard
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+
+const USAGE = `Usage:
+  node followup-cadence.mjs                    # full JSON analysis to stdout
+  node followup-cadence.mjs --json             # same as above, JSON is the default
+  node followup-cadence.mjs --summary          # human-readable dashboard (wins over --json)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   node followup-cadence.mjs --overdue-only     # only show overdue/urgent entries
   node followup-cadence.mjs --applied-days 10  # override applied_first cadence (days)
   node followup-cadence.mjs --help|-h          # print this usage block and exit`;
 
 // --- Run (CLI only; guarded so the module is safely importable for tests) ---
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (isMainModule(import.meta.url)) {
   // Must run inside this guard, not at module top level: CADENCE (above) is a
   // module-level singleton built at import time, and test-all.mjs section 12
   // dynamic-imports this module in-process to read it — validating the host
   // process's own argv there would false-positive on the test runner's flags.
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+<<<<<<< HEAD
 
   // positiveInteger() (used to build CADENCE above) treats a NaN/negative value
   // as "absent" and silently keeps the default — exactly the wrong-answer-at-
@@ -1797,4 +1942,31 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (result.error) process.exit(1);
   }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+
+  // positiveInteger() (used to build CADENCE above) treats a NaN/negative value
+  // as "absent" and silently keeps the default — exactly the wrong-answer-at-
+  // exit-0 shape this fix exists to close. A value that was actually SUPPLIED
+  // must fail loudly instead of being swallowed the same way a bad flag NAME
+  // used to be.
+  if (appliedDaysRaw !== undefined && !(Number.isFinite(appliedDaysOverride) && appliedDaysOverride >= 0)) {
+    console.error(`Error: --applied-days requires a non-negative integer, got "${appliedDaysRaw}"`);
+    process.exit(1);
+  }
+
+  const result = analyze();
+
+  // --summary wins when both are given: it is the flag that asks for something
+  // other than the default, so it is the one carrying an intention.
+  if (summaryMode) {
+    printSummary(result);
+  } else {
+    console.log(JSON.stringify(result, null, 2));
+  }
+
+  // An empty tracker is a new user, not a failure. analyze-patterns.mjs and the
+  // other tracker readers exit 0 here too; exiting 1 made the web dashboard read
+  // a first run as "cadence unavailable".
+  if (result.error && !result.noData) process.exit(1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

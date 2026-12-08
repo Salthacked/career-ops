@@ -122,8 +122,11 @@ Nothing can exit early, in either direction. A miss cannot, because the file is 
 export H1B_INDEX_PATH=/opt/h1b/index.ndjson.gz
 ```
 
+<<<<<<< HEAD
 The default is `data/h1b/index.ndjson.gz` under the data root, so a split install keeps the index with the user layer instead of inside the plugin code a plugin update replaces. An index already installed inside the checkout is still read until a data-root copy exists; `install-h1b-index.mjs` writes that one.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Agent usage
 
 The companion skill is loaded on demand:

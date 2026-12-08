@@ -122,6 +122,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // -- multi-country fan-out ----------------------------------------------
   // Real shape, captured live 2026-08-21 from
   //   apply.workable.com/api/v1/widget/accounts/digitalgenius?details=true
@@ -203,7 +206,11 @@ try {
   }
 
   const implRole = fanOutJobs.find(j => j.title === 'Implementation Engineer');
+<<<<<<< HEAD
   if (implRole?.location === 'London, United Kingdom · Romania · Poland · Croatia · Remote') {
+=======
+  if (implRole?.location === 'London, United Kingdom · Romania · Poland · Croatia') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     pass('parseWorkableWidget joins every fanned-out location in payload order');
   } else {
     fail(`fanned-out location was ${JSON.stringify(implRole?.location)}, expected all four countries joined`);
@@ -211,10 +218,17 @@ try {
 
   // The interleaved second posting must not absorb the first one's locations.
   const solutionsRole = fanOutJobs.find(j => j.title === 'Solutions Engineer');
+<<<<<<< HEAD
   if (solutionsRole?.location === 'Romania · Portugal · Remote') {
     pass('parseWorkableWidget keeps interleaved fan-outs separate (keyed on URL, not adjacency)');
   } else {
     fail(`interleaved fan-out location was ${JSON.stringify(solutionsRole?.location)}, expected "Romania · Portugal · Remote"`);
+=======
+  if (solutionsRole?.location === 'Romania · Portugal') {
+    pass('parseWorkableWidget keeps interleaved fan-outs separate (keyed on URL, not adjacency)');
+  } else {
+    fail(`interleaved fan-out location was ${JSON.stringify(solutionsRole?.location)}, expected "Romania · Portugal"`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
 
   // Everything except location still comes from the first entry.
@@ -241,6 +255,7 @@ try {
     fail(`noisy fan-out produced ${JSON.stringify(noisyFanOut.map(j => j.location))}, expected ["Spain · Italy"]`);
   }
 
+<<<<<<< HEAD
   // telecommuting is a per-job flag. A city-filled role used to keep only
   // "Bend, United States", and a state with no city collapsed to the country.
   // Hybrid is not this flag: telecommuting false stays city-only. A sibling
@@ -273,6 +288,8 @@ try {
     fail(`telecommuting locations = ${JSON.stringify(byTitle)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The point of the fix: ask the real consumer, not a reimplementation of it.
   // This is the config shape that parked the posting — UK blocked, EU allowed.
   const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
@@ -288,8 +305,11 @@ try {
     fail(`location_filter verdicts unexpected: pre-fix ${euFilter(beforeFix)}, merged ${euFilter(implRole?.location)}`);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // fetch() prefers the widget API and never touches the markdown feed when it works.
   let apiCallHeaders = null;
   const apiJobs = await workable.fetch(

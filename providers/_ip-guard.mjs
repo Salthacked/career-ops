@@ -47,6 +47,7 @@ export function inProviderFetch() {
   return providerFetchContext.getStore() !== undefined;
 }
 
+<<<<<<< HEAD
 const normalizeHost = (host) => String(host ?? '').trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
 
 /** Only the explicitly trusted proxy's own socket may resolve privately. */
@@ -57,6 +58,12 @@ export function isTrustedProxyLookup(hostname) {
   const proxyHost = normalizeHost(context.proxyHost);
   const targetHost = normalizeHost(context.targetHost);
   return Boolean(host && proxyHost && host === proxyHost && host !== targetHost);
+=======
+/** Only the explicitly trusted proxy's own socket may resolve privately. */
+export function isTrustedProxyLookup(hostname) {
+  const context = providerFetchContext.getStore();
+  return Boolean(context?.proxyHost && hostname === context.proxyHost && hostname !== context.targetHost);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -103,6 +110,7 @@ function v4ToInt(address) {
 }
 
 /**
+<<<<<<< HEAD
  * An IPv6 literal as its eight 16-bit groups, or null when it is not one.
  *
  * Written for the transition prefixes below: judging those by regex alone is how
@@ -152,18 +160,23 @@ function normalizeDottedTail(address) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Does this address belong to a range a provider must never connect to?
  *
  * Accepts both families. An IPv4-mapped or IPv4-compatible IPv6 address is
  * unwrapped and judged as IPv4 — `::ffff:127.0.0.1` is loopback however it is
  * spelled, and treating the two spellings differently is the bypass.
  *
+<<<<<<< HEAD
  * The transition prefixes below are the same bypass one layer out: 6to4 and
  * NAT64 addresses carry an IPv4 address inside them, so `2002:7f00:1::` and
  * `64:ff9b::a9fe:a9fe` reach loopback and the cloud metadata endpoint on a host
  * that has a translator. They are judged by the IPv4 they carry, or blocked
  * outright where the prefix is translation-only space.
  *
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {string} address - Resolved IP literal, as dns.lookup returns it.
  * @returns {boolean} True when the address is private/loopback/reserved.
  */
@@ -184,6 +197,7 @@ export function isBlockedAddress(address) {
 
   if (!addr.includes(':')) return true; // neither v4 nor v6 — refuse to guess
 
+<<<<<<< HEAD
   // A trailing dotted IPv4 (`::1.2.3.4`, `2002:7f00:1::1.2.3.4`) is how an
   // address that carries an IPv4 is often written. Rewrite it as two hex groups
   // first so ONE path judges it: reading the tail on its own returned early and
@@ -310,6 +324,30 @@ export function isSinkholeAddress(address) {
   return isSinkholeAddress(v4);
 }
 
+=======
+  // IPv4-mapped (::ffff:a.b.c.d) and IPv4-compatible (::a.b.c.d).
+  const tail = addr.slice(addr.lastIndexOf(':') + 1);
+  if (tail.includes('.')) {
+    const embedded = v4ToInt(tail);
+    return embedded === null ? true : isBlockedAddress(tail);
+  }
+  // The same two forms written in hex, which is how the URL parser prints them:
+  // `new URL('http://[::ffff:127.0.0.1]/').hostname` is `[::ffff:7f00:1]`.
+  const hexEmbedded = /^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(addr);
+  if (hexEmbedded) {
+    const high = Number.parseInt(hexEmbedded[1], 16);
+    const low = Number.parseInt(hexEmbedded[2], 16);
+    return isBlockedAddress(`${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`);
+  }
+
+  if (addr === '::' || addr === '::1') return true;      // unspecified, loopback
+  if (/^f[cd]/.test(addr)) return true;                   // fc00::/7 unique local
+  if (/^fe[89ab]/.test(addr)) return true;                // fe80::/10 link-local
+  if (/^ff/.test(addr)) return true;                      // ff00::/8 multicast
+  return false;
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * The error a blocked lookup fails with.
  *
@@ -319,6 +357,7 @@ export function isSinkholeAddress(address) {
  * negative-cached as resolver health nor counted toward a resolver-outage
  * signal.
  *
+<<<<<<< HEAD
  * When the name resolved only to sinkhole addresses, the message says so: a
  * sandbox or DNS filter blocking every board host otherwise reads like this
  * guard misfiring or a broken portals.yml entry.
@@ -341,6 +380,15 @@ export function blockedAddressError(hostname, address, addresses = [address]) {
     : '';
   const err = new Error(
     `Refusing to connect to ${hostname}: resolves to non-public address ${address}${hint}`,
+=======
+ * @param {string} hostname - The name that resolved.
+ * @param {string} address - The address it resolved to.
+ * @returns {Error}
+ */
+export function blockedAddressError(hostname, address) {
+  const err = new Error(
+    `Refusing to connect to ${hostname}: resolves to non-public address ${address}`,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   );
   /** @type {any} */ (err).code = 'ECAREEROPS_BLOCKED_ADDRESS';
   /** @type {any} */ (err).hostname = hostname;

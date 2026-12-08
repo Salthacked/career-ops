@@ -28,11 +28,18 @@
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { runInThisContext } from 'vm';
 import { pass, fail, makeUpdaterRepo, hermeticGitRunner } from './helpers.mjs';
 import {
   pinRefToCommit, pinInheritedTarget, versionAtRef, downgradeRefusal,
   isComparableVersion, targetIdentityRefusal, refusalMessage, expectedShaRefusal,
+=======
+import { pass, fail, makeUpdaterRepo, hermeticGitRunner } from './helpers.mjs';
+import {
+  pinRefToCommit, pinInheritedTarget, versionAtRef, downgradeRefusal,
+  isComparableVersion, targetIdentityRefusal, refusalMessage,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   authoritativeShaFromRefBody, refspecForTarget, locallyModifiedSystemFiles, pathFullyPreserved,
 } from '../update-system.mjs';
 
@@ -269,6 +276,7 @@ console.log('\n🧪 Testing that apply() verifies its update target (#3052)...')
   }
 }
 
+<<<<<<< HEAD
 // ── 2b'. expectedShaRefusal: apply installs what the preview showed ──
 {
   const a = 'a'.repeat(40);
@@ -283,6 +291,8 @@ console.log('\n🧪 Testing that apply() verifies its update target (#3052)...')
   else fail('a missing or short --expect-sha was accepted');
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── 2c. targetIdentityRefusal: the target must BE upstream main ──
 // #3052's expected-behaviour item 1, and the axis the version guard cannot
 // cover: an older auto-followed tag, or any side branch, can ship a VERSION at
@@ -637,9 +647,13 @@ console.log('\n🧪 Testing that apply() verifies its update target (#3052)...')
   if (start < 0 || end < 0) {
     fail('could not locate the preserved VERSION completion banner');
   } else {
+<<<<<<< HEAD
     const render = runInThisContext(
       `(function (preservedSet, local, remote, localVersion, console) {\n${source.slice(start, end)}\n})`,
     );
+=======
+    const render = new Function('preservedSet', 'local', 'remote', 'localVersion', 'console', source.slice(start, end));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     for (const scenario of ['normal', 'force', 'preserved']) {
       const { dir, g, ctx } = makeRepo('co-3052-banner-');
       try {

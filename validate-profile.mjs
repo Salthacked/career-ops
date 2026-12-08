@@ -16,6 +16,7 @@
  * the default tier. The user's only signal is noticing the wrong language in
  * finished work.
  *
+<<<<<<< HEAD
  * Unknown keys WARN, never FAIL. career-ops is meant to work out of the box
  * and an unknown key is not a broken install. It is almost always a typo,
  * and the right response is to name it, not to refuse to run. A known key
@@ -24,6 +25,13 @@
  * `portals.yml` gets validate-portals.mjs and the plugin registry gets
  * validate-plugin-registry.mjs; this is the same family for the one file
  * that had none.
+=======
+ * WARN, never FAIL. career-ops is meant to work out of the box and an unknown
+ * key is not a broken install — it is almost always a typo, and the right
+ * response is to name it, not to refuse to run. `portals.yml` gets
+ * validate-portals.mjs and the plugin registry gets validate-plugin-registry.mjs;
+ * this is the same family for the one file that had none.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * The known-key set is DERIVED from config/profile.example.yml rather than
  * hardcoded, so a key added to the example is understood here on the same
@@ -35,6 +43,7 @@
  *   node validate-profile.mjs [--profile <path>] [--json] [--self-test]
  *
  * Exit codes:
+<<<<<<< HEAD
  *   0  clean, or warnings only (unknown keys)
  *   1  usage error
  *   2  the profile does not parse, or a known key is set to a value readers ignore
@@ -47,6 +56,19 @@ import { hasYamlContent, loadYaml } from './lib/yaml-document.mjs';
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+=======
+ *   0  clean, or findings (they are warnings)
+ *   1  usage error
+ *   2  the profile exists and does not parse
+ */
+
+import { readFileSync, existsSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { hasYamlContent, loadYaml } from './lib/yaml-document.mjs';
+import { getProfilePath } from './path-resolver.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -120,6 +142,7 @@ function editDistance(a, b) {
  * @param {string} exampleText - Raw config/profile.example.yml.
  * @returns {{findings: object[], parsed: object|null}}
  */
+<<<<<<< HEAD
 const SPEND_TIERS = new Set(['economy', 'standard', 'premium']);
 // The auto-pipeline routes on an exact "latex" or "text" and sends anything
 // else down the HTML/PDF path, so only html can differ in case or spacing.
@@ -210,6 +233,9 @@ function checkKnownValues(parsed, findings, file) {
 const DEFAULT_PROFILE_LABEL = relative(getCareerOpsRoot(), DEFAULT_PROFILE_PATH).split(sep).join('/') || DEFAULT_PROFILE_PATH;
 
 export function validateProfile(profileText, exampleText, profileLabel = DEFAULT_PROFILE_LABEL) {
+=======
+export function validateProfile(profileText, exampleText) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const findings = [];
   if (!hasYamlContent(profileText)) return { parsed: null, findings };
 
@@ -266,8 +292,11 @@ export function validateProfile(profileText, exampleText, profileLabel = DEFAULT
     }
   }
 
+<<<<<<< HEAD
   checkKnownValues(parsed, findings, profileLabel);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return { parsed, findings };
 }
 
@@ -312,6 +341,7 @@ function runSelfTest() {
 
 if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
+<<<<<<< HEAD
   // requireOperand refuses `--profile=` and a swallowed flag, but not an empty
   // string after the flag (a shell variable that expanded to nothing). Read as
   // absent, `--profile ""` validated the default profile instead of the one
@@ -355,11 +385,25 @@ Examples:
       console.error(`validate-profile: no profile at ${profilePath}`);
       process.exit(1);
     }
+=======
+  if (args.includes('--self-test')) runSelfTest();
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log('Usage: node validate-profile.mjs [--profile <path>] [--json] [--self-test]');
+    process.exit(0);
+  }
+  const pi = args.indexOf('--profile');
+  const profilePath = pi !== -1 && args[pi + 1] ? args[pi + 1] : DEFAULT_PROFILE_PATH;
+  if (!existsSync(profilePath)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.log(`No profile at ${profilePath} — nothing to validate.`);
     process.exit(0);
   }
   const example = existsSync(EXAMPLE_PATH) ? readFileSync(EXAMPLE_PATH, 'utf-8') : '';
+<<<<<<< HEAD
   const { findings } = validateProfile(readFileSync(profilePath, 'utf-8'), example, profilePath);
+=======
+  const { findings } = validateProfile(readFileSync(profilePath, 'utf-8'), example);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (args.includes('--json')) {
     console.log(JSON.stringify({ profile: profilePath, findings }, null, 2));
   } else if (findings.length === 0) {
@@ -367,5 +411,9 @@ Examples:
   } else {
     for (const f of findings) console.log(`  ${f.level === 'error' ? '✗' : '⚠'} ${f.message}`);
   }
+<<<<<<< HEAD
   process.exit(findings.some((f) => f.level === 'error') ? 2 : 0);
+=======
+  process.exit(findings.some(f => f.code === 'unparseable' || f.code === 'not-a-mapping') ? 2 : 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

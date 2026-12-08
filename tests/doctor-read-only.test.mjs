@@ -20,6 +20,7 @@ function fixture(t) {
 function doctor(dir, args = ['--json']) {
   const result = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--target', dir, ...args], {
     cwd: dir, encoding: 'utf8', timeout: 30_000,
+<<<<<<< HEAD
     // CAREER_OPS_PIPELINE names a specific pipeline file, so an inherited value
     // would have the run read or write outside this fixture.
     env: {
@@ -30,6 +31,9 @@ function doctor(dir, args = ['--json']) {
       CAREER_OPS_PORTALS: join(dir, 'portals.yml'),
       CAREER_OPS_CLI: 'claude',
     },
+=======
+    env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_CLI: 'claude' },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   assert.ifError(result.error);
   return result;
@@ -86,6 +90,7 @@ test('--json leaves an empty data root empty with shipped templates available', 
   assert.deepEqual(readdirSync(dir), []);
 });
 
+<<<<<<< HEAD
 test('--json requests onboarding when either YAML prerequisite has no settings', (t) => {
   const dir = fixture(t);
   mkdirSync(join(dir, 'config'));
@@ -123,6 +128,8 @@ test('a plain run still creates the data skeleton', (t) => {
     `a plain run should still create data/ (saw: ${created.join(', ')})`);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('explicit initialization uses local templates and preserves existing user files', (t) => {
   const dir = fixture(t);
   mkdirSync(join(dir, 'modes'));

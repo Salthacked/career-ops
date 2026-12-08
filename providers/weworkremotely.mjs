@@ -1,9 +1,11 @@
-import { decodeEntities } from './_html-entities.mjs';
 // @ts-check
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { htmlToText } from './_html-to-text.mjs';
 import { normalizeEmploymentType } from './_employment-type.mjs';
 import { isAssignedCountryCode } from './_country.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** @typedef {import('./_types.js').Provider} Provider */
 
 // We Work Remotely provider - board-wide RSS feed

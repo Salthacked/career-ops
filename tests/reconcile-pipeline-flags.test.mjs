@@ -43,33 +43,53 @@ test('-h prints usage and exits 0', () => {
 
 test('a typo of --dry-run exits 1 instead of silently running live', () => {
   const result = runReconcile('--dryrun');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected exit 1, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected exit 1, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /unrecognized flag\(s\): --dryrun/);
   assert.match(result.stderr, /Valid flags:/);
 });
 
 test('an unknown flag exits 1 and names the flag', () => {
   const result = runReconcile('--bogus', '--dry-run');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected exit 1, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected exit 1, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /unrecognized flag\(s\): --bogus/);
 });
 
 test('--help plus an unknown flag still fails', () => {
   const result = runReconcile('--help', '--bogus');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected exit 1, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected exit 1, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /unrecognized flag\(s\): --bogus/);
   assert.doesNotMatch(result.stdout, /Usage:/);
 });
 
 test('--pipeline without a value is rejected instead of silently using the default', () => {
   const result = runReconcile('--pipeline', '--dry-run');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected exit 1, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected exit 1, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /--pipeline requires a value/);
 });
 
 test('--state without a value is rejected instead of silently using the default', () => {
   const result = runReconcile('--state', '--dry-run');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected exit 1, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected exit 1, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /--state requires a value/);
 });
 
@@ -84,6 +104,10 @@ test('--pipeline=<path> (equals form) is recognized, not silently discarded', ()
 
 test('a path escaping the repo is rejected, not silently accepted', () => {
   const result = runReconcile('--pipeline', '../outside.md', '--dry-run');
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `expected exit 1, got ${result.status}`));
+=======
+  assert.equal(result.status, 1, `expected exit 1, got ${result.status}: ${result.all}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /path must stay inside the repository/);
 });

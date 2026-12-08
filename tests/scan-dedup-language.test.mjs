@@ -175,7 +175,11 @@ const historyRow = (url, { requisition = '', language = '', location = 'Hamburg,
     [pairs, ['R3'], ['en'], false, 'an unseen requisition → kept'],
     [pairs, ['R1'], [], true, 'switch off, R1 seen → duplicate'],
     [seed([[1, '', 'de'], [2, 'R2', 'en']]), ['R1'], ['en'], false, 'a German posting of unknown requisition does not make the English R1 a duplicate'],
+<<<<<<< HEAD
     [seed([[1, '', ''], [2, 'R2', 'en']]), ['R1'], ['en'], false, 'a blank requisition does not hide a later labelled id'],
+=======
+    [seed([[1, '', ''], [2, 'R2', 'en']]), ['R1'], ['en'], true, 'a posting of unknown requisition and language keeps the duplicate'],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ];
   for (const [state, requisition, language, want, label] of cases) {
     check(matchesSeenCompanyRole(state, requisition, language) === want, `matchesSeenCompanyRole: ${label}`, `expected ${want}`);
@@ -268,6 +272,7 @@ const historyRow = (url, { requisition = '', language = '', location = 'Hamburg,
       && written.requisition_id === 'JREQ 12757' && written.language === 'en-GB',
     'formatScanHistoryRow: writes every declared column, requisition_id and language included',
     `got ${JSON.stringify(written)}`);
+<<<<<<< HEAD
   const closeLine = formatScanHistoryRow({
     url: EN_URL, source: 'platsbanken', title: 'Senior QA Manager', company: 'Acme',
     closesAt: '2026-11-11T23:59:59', endDate: '2026-01-01',
@@ -298,6 +303,10 @@ const historyRow = (url, { requisition = '', language = '', location = 'Hamburg,
     `got ${JSON.stringify(invalidShared.closes_at)}`);
   const bare = parseScanHistoryLine(formatScanHistoryRow({ url: EN_URL, source: 's', title: 't', company: 'c' }, '2026-09-28'));
   check(bare.requisition_id === '' && bare.language === '' && bare.closes_at === '',
+=======
+  const bare = parseScanHistoryLine(formatScanHistoryRow({ url: EN_URL, source: 's', title: 't', company: 'c' }, '2026-09-28'));
+  check(bare.requisition_id === '' && bare.language === '',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     'formatScanHistoryRow: a provider without the fields writes empty cells');
   // Append-only: every column that has ever shipped keeps its position, so a
   // later column can only extend this prefix, never shift it.

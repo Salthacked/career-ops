@@ -2,15 +2,25 @@ package data
 
 import (
 <<<<<<< HEAD
+<<<<<<< HEAD
 	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
 =======
+=======
+	"bytes"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	"crypto/sha256"
+	"encoding/json"
+	"errors"
 	"fmt"
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	"io/fs"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	"os"
 	"path/filepath"
 	"reflect"
@@ -51,8 +61,12 @@ func TestTrackerLockDirMatchesNodeProtocol(t *testing.T) {
 func TestUpdateApplicationStatusWaitsForSharedLock(t *testing.T) {
 	t.Setenv("CAREER_OPS_TRACKER_LOCK", "")
 	tempDir, trackerPath := writeTracker(t, insertedColumnTracker)
+<<<<<<< HEAD
 	apps := ParseApplications(tempDir)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	apps := mustParseApplications(t, tempDir)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	if len(apps) != 1 {
 		t.Fatalf("expected 1 application, got %d", len(apps))
 	}
@@ -93,6 +107,7 @@ func TestUpdateApplicationStatusWaitsForSharedLock(t *testing.T) {
 		t.Fatalf("simulate concurrent tracker update: %v", err)
 	}
 <<<<<<< HEAD
+<<<<<<< HEAD
 	// CHECKED, not discarded: a release that failed leaves the lock in place,
 	// and the waiter below would then time out with a message that blames the
 	// resume instead of the release.
@@ -102,6 +117,18 @@ func TestUpdateApplicationStatusWaitsForSharedLock(t *testing.T) {
 =======
 	lock.release()
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	// CHECKED, not discarded. release() can return an error without removing
+	// the directory and without marking itself released — os.RemoveAll on a
+	// lock dir whose owner.json still has an open handle fails on Windows where
+	// it succeeds on POSIX. Ignoring it left the lock in place, so the waiter
+	// below blocked for its whole timeout and the test reported "did not resume
+	// after lock release": the message blamed the resume, and the actual cause
+	// had been thrown away.
+	if err := lock.release(); err != nil {
+		t.Fatalf("release first lock: %v", err)
+	}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 	select {
 	case err := <-done:
@@ -109,16 +136,22 @@ func TestUpdateApplicationStatusWaitsForSharedLock(t *testing.T) {
 			t.Fatalf("update after lock release: %v", err)
 		}
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	case <-time.After(10 * time.Second):
 		// 10s against a 75ms production retry interval is a 133x margin, so
 		// exhausting it means the waiter never re-acquired — i.e. the lock is
 		// still there. Say whether it is, because that is the difference between
 		// "slow" and "stuck" and the log could not tell them apart.
 		t.Fatalf("dashboard update did not resume after lock release; %s", describeTrackerLock(lock.dir))
+<<<<<<< HEAD
 =======
 	case <-time.After(2 * time.Second):
 		t.Fatal("dashboard update did not resume after lock release")
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 
 	content, err := os.ReadFile(trackerPath)
@@ -278,6 +311,7 @@ func TestParseApplicationsResolvesTrackerRelativeReportLinks(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 func TestNormalizeStatusSpeculative(t *testing.T) {
 	cases := map[string]string{
 		"Speculative": "speculative",
@@ -292,6 +326,8 @@ func TestNormalizeStatusSpeculative(t *testing.T) {
 	}
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // A report named with parentheses must resolve whole: a `[^)]+` link regex
 // cut `001-acme-(berlin)-….md` at the first `)` (career-ops-hq/career-ops#5482).
 func TestParseApplicationsKeepsParenthesesInReportLink(t *testing.T) {
@@ -329,6 +365,7 @@ func TestParseApplicationsKeepsParenthesesInReportLink(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 // A report link is a tracker cell, not a trusted path: `..` must not let it
 // resolve to a file outside the data root. Every consumer joins ReportPath
 // against careerOpsPath and reads it, and the same package already rejects
@@ -364,6 +401,8 @@ func TestParseApplicationsRejectsReportPathEscape(t *testing.T) {
 	}
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // writeTracker writes applications.md under data/ and returns the temp root and
 // the tracker path.
 func writeTracker(t *testing.T, body string) (string, string) {
@@ -482,6 +521,7 @@ func TestParseApplicationsUsesTrackerURLBeforeLegacyEnrichment(t *testing.T) {
 	}
 }
 
+<<<<<<< HEAD
 // The width a row must have comes from the header, as parseTrackerRow in
 // tracker-parse.mjs derives it, not from a fixed 8. Fixed, it dropped every row
 // of a narrower tracker without an error, and read a row that is missing an
@@ -570,6 +610,8 @@ func TestParseApplicationsTreatsPlaceholderURLCellsAsAbsent(t *testing.T) {
 	}
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // End-to-end status update on the inserted-column layout: parse, update, and
 // re-parse. Only the Status cell may change; every other cell stays intact.
 func TestUpdateApplicationStatusInsertedColumn(t *testing.T) {
@@ -734,6 +776,9 @@ func TestNormalizeStatus(t *testing.T) {
 		{"Applied", "applied"},
 		{"Responded", "responded"},
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		{"Assessment", "assessment"},
 		{"online screening", "assessment"},
 		{"screening", "assessment"},
@@ -742,8 +787,11 @@ func TestNormalizeStatus(t *testing.T) {
 		{"phone screening", "phone screening"},
 		{"Interview - phone screening", "interview"},
 		{"Assessment prep", "assessment prep"},
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		{"Interview", "interview"},
 		{"Offer", "offer"},
 		{"Rejected", "rejected"},
@@ -802,10 +850,14 @@ func TestUpdateApplicationStatusWithStaleInMemoryStatus(t *testing.T) {
 	}
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 	apps := mustParseApplications(t, tempDir)
 =======
 	apps := ParseApplications(tempDir)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	apps := mustParseApplications(t, tempDir)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	if len(apps) != 1 {
 		t.Fatalf("expected 1 app, got %d", len(apps))
 	}
@@ -876,10 +928,14 @@ func TestUpdateApplicationStatusRefusesUnrecognizableCell(t *testing.T) {
 	}
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 	apps := mustParseApplications(t, tempDir)
 =======
 	apps := ParseApplications(tempDir)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+	apps := mustParseApplications(t, tempDir)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	if len(apps) != 1 {
 		t.Fatalf("expected 1 app, got %d", len(apps))
 	}
@@ -900,6 +956,9 @@ func TestUpdateApplicationStatusRefusesUnrecognizableCell(t *testing.T) {
 	}
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // The URL cell is written as a markdown link with a short label (#3516), while
 // trackers written before that — and any row no merge has rewritten since —
@@ -1087,12 +1146,20 @@ func describeTrackerLock(dir string) string {
 	if err != nil {
 		return fmt.Sprintf("lock dir %s could not be examined: %v", dir, err)
 	}
+<<<<<<< HEAD
 	pid, token, startedAt, ownerErr := readNodeTrackerLockOwner(dir)
+=======
+	owner, ownerErr := readTrackerLockOwner(dir)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	if ownerErr != nil {
 		return fmt.Sprintf("lock dir %s STILL EXISTS (mode %v); owner unreadable: %v", dir, info.Mode(), ownerErr)
 	}
 	return fmt.Sprintf("lock dir %s STILL EXISTS, held by pid %d token %s since %s — the release did not remove it",
+<<<<<<< HEAD
 		dir, pid, token, startedAt)
+=======
+		dir, owner.PID, owner.Token, owner.StartedAt)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 func TestReadFileHeadReturnsAtMostNBytes(t *testing.T) {
@@ -1153,5 +1220,8 @@ func TestParseApplicationsReadsOnlyTheReportHeaderForURLs(t *testing.T) {
 		t.Errorf("a URL past the header must not be used, got %q", got)
 	}
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

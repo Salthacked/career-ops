@@ -64,6 +64,7 @@ const floor = NODE_MIN.split('.').slice(0, 2).join('.');
     ok(got === NODE_ENGINES, `${rel} engines.node is "${NODE_ENGINES}" (found ${JSON.stringify(got)})`);
   }
 
+<<<<<<< HEAD
   // web/ kept its own ">=22.6.0" for weeks after #4801 raised the floor, because
   // nothing here checked it. It states the full NODE_ENGINES range, 23.0–23.3
   // gap included; tests/web-test-layout.test.mjs (#2360) parses that union to
@@ -77,6 +78,8 @@ const floor = NODE_MIN.split('.').slice(0, 2).join('.');
   const lockGot = lock.packages?.['']?.engines?.node;
   ok(lockGot === NODE_ENGINES, `web/package-lock.json root engines.node is "${NODE_ENGINES}" (found ${JSON.stringify(lockGot)})`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // The CI floor job. Exact match: a bare major ('22') resolves to the newest
   // 22.x, so it would run without testing the floor.
   const wf = readFileSync(join(ROOT, '.github', 'workflows', 'test.yml'), 'utf8');

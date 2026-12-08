@@ -24,10 +24,15 @@
  *   node reserve-report-num.mjs --release 042-049
  *   node reserve-report-num.mjs --gc
 <<<<<<< HEAD
+<<<<<<< HEAD
  *
  * Unrecognized arguments are rejected (exit 1, nothing reserved).
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ *
+ * Unrecognized arguments are rejected (exit 1, nothing reserved).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 
 import {
@@ -38,15 +43,20 @@ import { randomUUID } from 'crypto';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { getCareerOpsRoot, resolveBatchStatePaths } from './path-resolver.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { getCareerOpsRoot } from './path-resolver.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import {
   extractTrackerReportNumbers, parseTrackerRow, resolveColumns,
 } from './tracker-parse.mjs';
 import {
   acquireTrackerLock, canonicalizeTrackerPath, resolveTrackerPath, trackerLockDirFor,
 } from './tracker-utils.mjs';
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { isMainModule } from './lib/is-main-module.mjs';
 
@@ -55,11 +65,19 @@ const ROOT = getCareerOpsRoot();
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { isMainModule } from './lib/is-main-module.mjs';
+
+const ROOT = getCareerOpsRoot();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const MAX_SENTINEL_AGE_MS = 4 * 60 * 60 * 1000;
 const MAX_RETRIES = 50;
 const MAX_COUNT = 50;
 const RESERVATION_TOKEN = Symbol('career-ops-report-reservation-token');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const USAGE_LINES = [
   'Usage: node reserve-report-num.mjs [--count <1-N>] [--release <NNN>[-<MMM>]] [--gc]',
   '',
@@ -69,8 +87,11 @@ const USAGE_LINES = [
   '  --gc                      Garbage-collect stale reservation sentinels',
   '',
 ];
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** Format a report ID with a minimum width of three digits. */
 export function formatReportNumber(num) {
@@ -93,6 +114,7 @@ function trackerPathFor(options = {}) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Read where batch-runner.sh writes it, in the checkout, and the data root's
 // copy too, as merge-tracker.mjs reads them. With the data root elsewhere, a
 // reservation made by hand read a file that never exists and handed out
@@ -100,12 +122,19 @@ function trackerPathFor(options = {}) {
 function batchStateFilesFor(options = {}) {
   const explicit = options.batchStateFile || process.env.CAREER_OPS_BATCH_STATE;
   return explicit ? [resolve(explicit)] : resolveBatchStatePaths(options.rootDir || ROOT);
+=======
+function batchStateFileFor(options = {}) {
+  return resolve(options.batchStateFile
+    || process.env.CAREER_OPS_BATCH_STATE
+    || join(options.rootDir || ROOT, 'batch/batch-state.tsv'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Mirrors merge-tracker.mjs's loadFailedReportNumbers: a report number the
 // batch runner itself recorded as "failed" must not be handed out again, or
 // the two scripts disagree by construction — this script re-issues the
 // number, then merge-tracker.mjs refuses to merge a tracker line for it.
+<<<<<<< HEAD
 function occupiedFromFailedBatchState(batchStateFiles) {
   const failed = new Set();
   for (const batchStateFile of batchStateFiles) {
@@ -123,6 +152,23 @@ function occupiedFromFailedBatchState(batchStateFiles) {
         const n = /^\d+$/.test(reportNum) ? Number(reportNum) : NaN;
         if (Number.isSafeInteger(n) && n > 0) failed.add(n);
       }
+=======
+function occupiedFromFailedBatchState(batchStateFile) {
+  const failed = new Set();
+  if (!existsSync(batchStateFile)) return failed;
+  for (const line of readFileSync(batchStateFile, 'utf-8').split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('id\t')) continue;
+    const cols = line.split('\t');
+    if (cols.length < 6) continue;
+    const status = cols[2];
+    const reportNum = cols[5];
+    if (status === 'failed' && reportNum && reportNum !== '-') {
+      // Digits only, positive, safe: parseInt would accept "12abc" and
+      // 9007199254740992, and an unsafe number in the occupied set makes
+      // reserveReportNumbers throw "No safe report-number range remains".
+      const n = /^\d+$/.test(reportNum) ? Number(reportNum) : NaN;
+      if (Number.isSafeInteger(n) && n > 0) failed.add(n);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
   return failed;
@@ -192,6 +238,7 @@ function occupiedFromTracker(trackerPath) {
   return occupied;
 }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 // Tracker numbers the ledgers still key on. `tracker.mjs delete` and
 // dedup-tracker.mjs remove a row but leave its status-log lines, follow-ups,
@@ -282,6 +329,12 @@ function collectOccupied(reportsDir, trackerPath) {
   const occupied = occupiedFromReports(reportsDir);
   for (const num of occupiedFromTracker(trackerPath)) occupied.add(num);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+function collectOccupied(reportsDir, trackerPath, batchStateFile) {
+  const occupied = occupiedFromReports(reportsDir);
+  for (const num of occupiedFromTracker(trackerPath)) occupied.add(num);
+  for (const num of occupiedFromFailedBatchState(batchStateFile)) occupied.add(num);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return occupied;
 }
 
@@ -355,9 +408,13 @@ export async function reserveReportNumbers(count = 1, options = {}) {
   const reportsDir = reportsDirFor(options);
   const trackerPath = trackerPathFor(options);
 <<<<<<< HEAD
+<<<<<<< HEAD
   const batchStateFiles = batchStateFilesFor(options);
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const batchStateFile = batchStateFileFor(options);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   mkdirSync(reportsDir, { recursive: true });
 
   const lock = await acquireTrackerLock(trackerLockDirFor(trackerPath), {
@@ -370,10 +427,14 @@ export async function reserveReportNumbers(count = 1, options = {}) {
 
   try {
 <<<<<<< HEAD
+<<<<<<< HEAD
     let occupied = collectOccupied(reportsDir, trackerPath, batchStateFiles, options);
 =======
     let occupied = collectOccupied(reportsDir, trackerPath);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    let occupied = collectOccupied(reportsDir, trackerPath, batchStateFile);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     let base = highestNumber(occupied) + 1;
     const token = randomUUID();
 
@@ -399,10 +460,14 @@ export async function reserveReportNumbers(count = 1, options = {}) {
 
       for (const num of claimed) releaseSlot(reportsDir, num, { token });
 <<<<<<< HEAD
+<<<<<<< HEAD
       occupied = collectOccupied(reportsDir, trackerPath, batchStateFiles, options);
 =======
       occupied = collectOccupied(reportsDir, trackerPath);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      occupied = collectOccupied(reportsDir, trackerPath, batchStateFile);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       base = Math.max(failedAt + 1, highestNumber(occupied) + 1);
     }
   } finally {
@@ -491,6 +556,7 @@ export async function gcStaleReportReservations(options = {}) {
 
 async function runCli() {
 <<<<<<< HEAD
+<<<<<<< HEAD
   const args = process.argv.slice(2);
   const [cmd, arg] = args;
   const options = {};
@@ -539,7 +605,27 @@ async function runCli() {
 
 =======
   const [,, cmd, arg] = process.argv;
+=======
+  const args = process.argv.slice(2);
+  const [cmd, arg] = args;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const options = {};
+
+  if (cmd === '--help' || cmd === '-h') {
+    process.stdout.write(USAGE_LINES.join('\n'));
+    return 0;
+  }
+
+  // Each command takes a fixed number of arguments. Anything else (an unknown
+  // word, `--count=3`, a stray extra argument) would fall through to the
+  // reserve-1 path and claim a number the caller did not ask for.
+  const argCounts = new Map([['--count', 2], ['--release', 2], ['--gc', 1]]);
+  const allowed = cmd === undefined ? 0 : argCounts.get(cmd);
+  const offending = allowed === undefined ? cmd : args[allowed];
+  if (offending !== undefined) {
+    process.stderr.write(`reserve-report-num: unrecognized argument: ${offending}\n${USAGE_LINES.join('\n')}`);
+    return 1;
+  }
 
   if (cmd === '--release') {
     const match = (arg || '').match(/^(\d+)(?:-(\d+))?$/);
@@ -594,6 +680,7 @@ async function runCli() {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
   process.exitCode = await runCli();
 }
@@ -608,6 +695,9 @@ function isDirectInvocation() {
 }
 
 if (isDirectInvocation()) {
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   process.exitCode = await runCli();
 }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)

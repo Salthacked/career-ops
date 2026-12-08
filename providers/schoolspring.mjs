@@ -3,7 +3,10 @@
 
 import { decodeEntities } from './_html-entities.mjs';
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
+<<<<<<< HEAD
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // SchoolSpring provider — K-12 districts hosted at `<district>.schoolspring.com`.
 // tracked_companies: (one entry = one district). Auto-detects from careers_url.
@@ -17,9 +20,14 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 // target loudly rather than returning a silently partial board.
 
 const SCHOOLSPRING_HOST_RE = /^[a-z0-9][a-z0-9-]*\.schoolspring\.com$/;
+<<<<<<< HEAD
 const API_HOST = 'api.schoolspring.com';
 // `www` and `api` are the platform's own hosts, not districts.
 const NON_DISTRICT = new Set(['www.schoolspring.com', API_HOST]);
+=======
+// `www` and `api` are the platform's own hosts, not districts.
+const NON_DISTRICT = new Set(['www.schoolspring.com', 'api.schoolspring.com']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const PAGE_SIZE = 100;
 const DEFAULT_MAX_PAGES = 20; // 2,000 postings; a district never comes close
@@ -73,17 +81,24 @@ function pageUrl(host, page) {
     size: String(PAGE_SIZE),
     sortDateAscending: 'false',
   });
+<<<<<<< HEAD
   return `https://${API_HOST}/api/Jobs/GetPagedJobsWithSearch?${q}`;
+=======
+  return `https://api.schoolspring.com/api/Jobs/GetPagedJobsWithSearch?${q}`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** @type {Provider} */
 export default {
   id: 'schoolspring',
 
+<<<<<<< HEAD
   fetchHost() {
     return API_HOST;
   },
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   detect(entry) {
     const host = resolveHost(entry);
     return host ? { url: `https://${host}/` } : null;
@@ -128,6 +143,7 @@ export default {
         break;
       }
     }
+<<<<<<< HEAD
     // Warn only when OUR ceiling cut a board that had more, never during a
     // ctx.maxPages probe and never when the API just repeated itself. A probe on
     // a max_pages: 1 entry ends on the entry's own last page too, so any probe
@@ -137,6 +153,12 @@ export default {
       // The same cut marks the result, so scan.mjs logs the board partial
       // instead of reachable (lib/board-truncation.mjs).
       markTruncated(jobs, 'page-cap', { fetched: jobs.length });
+=======
+    // Warn only when OUR ceiling cut a board that had more, never for a
+    // ctx.maxPages probe cap and never when the API just repeated itself.
+    if (lastPageFull && !stoppedOnRepeat && pagesFetched >= ceiling && !(ctxMax > 0 && ctxMax < ceiling)) {
+      console.warn(`schoolspring: ${entry.name}: stopped at ${ceiling} pages (${ceiling * PAGE_SIZE} postings); raise max_pages on this entry`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
     return jobs;
   },

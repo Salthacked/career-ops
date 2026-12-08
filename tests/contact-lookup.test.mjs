@@ -4,10 +4,16 @@
 // before running a cold WebSearch, so a prior interviewer or a contact from
 // an earlier, different-role application surfaces as an internal-referral
 // lead instead of being searched for again. This covers:
+<<<<<<< HEAD
 //   - findContactsByCompany(): exact, normalized (case/punctuation-folded)
 //     and corporate-form ("Acme" vs "Acme Inc.") matching, order
 //     (most-recently-listed first), no-match and empty/placeholder-query
 //     guards
+=======
+//   - findContactsByCompany(): exact + normalized (case/punctuation-folded)
+//     matching, order (most-recently-listed first), no-match and
+//     empty/placeholder-query guards
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //   - the CLI: --company (JSON/--summary), missing operand, --self-test,
 //     --help, unknown flag
 //   - contacts.mjs's VALID_TYPES now accepting `internal-referral`
@@ -81,6 +87,7 @@ test('findContactsByCompany: "?" placeholder query never matches every row', () 
   assert.deepEqual(findContactsByCompany(contacts, '?'), []);
 });
 
+<<<<<<< HEAD
 test('findContactsByCompany: a query with a legal suffix finds contacts saved without one', () => {
   const { contacts } = parseContacts(FIXTURE);
   // normalizeCompany() keys these as northwindroboticsgmbh vs northwindrobotics;
@@ -107,6 +114,8 @@ test('findContactsByCompany: an extra token that is not a corporate form is a di
   assert.deepEqual(findContactsByCompany(contacts, 'Northwind Robotics Labs'), []);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- 2. internal-referral type (contacts.mjs VALID_TYPES) -------------------
 
 test('parseContacts: internal-referral is a recognized type, not flagged off-enum', () => {
@@ -159,6 +168,7 @@ test('CLI --company: JSON output lists matches at the queried company', () => {
   }
 });
 
+<<<<<<< HEAD
 test('CLI --company: a corporate-form variant of the saved company still matches', () => {
   const dataRoot = seedDataRoot();
   try {
@@ -171,6 +181,8 @@ test('CLI --company: a corporate-form variant of the saved company still matches
   }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('CLI --company --summary: human-readable output names the contact and tracker#', () => {
   const dataRoot = seedDataRoot();
   try {
@@ -201,7 +213,11 @@ test('CLI: missing --company value is a usage error, not a silent default', () =
   const dataRoot = seedDataRoot();
   try {
     const result = runLookup(dataRoot, ['--company']);
+<<<<<<< HEAD
     assert.equal(result.status, 1, describeSpawn(result));
+=======
+    assert.equal(result.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(result.stderr, /--company requires a value/);
   } finally {
     rmSync(dataRoot, { recursive: true, force: true });
@@ -212,7 +228,11 @@ test('CLI: --company omitted entirely is a usage error', () => {
   const dataRoot = seedDataRoot();
   try {
     const result = runLookup(dataRoot, []);
+<<<<<<< HEAD
     assert.equal(result.status, 1, describeSpawn(result));
+=======
+    assert.equal(result.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(result.stderr, /--company is required/);
   } finally {
     rmSync(dataRoot, { recursive: true, force: true });
@@ -233,7 +253,11 @@ test('CLI: --help exits 0 and prints Usage', () => {
 
 test('CLI: unknown flag exits 1 and names the bad flag', () => {
   const result = spawnSync(process.execPath, [SCRIPT, '--bogus'], { cwd: CODE_ROOT, encoding: 'utf-8', timeout: 30_000 });
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result));
+=======
+  assert.equal(result.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.stderr, /--bogus/);
 });
 

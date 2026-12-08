@@ -116,7 +116,11 @@ try {
   fail(`decodeQuotedPrintable tests crashed: ${err && err.message}`);
 }
 
+<<<<<<< HEAD
 console.log('\ngmail — getMessageBody() decodes only what declares quoted-printable and still shows it');
+=======
+console.log('\ngmail — getMessageBody() decodes only what declares quoted-printable');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 try {
   if (getMessageBody(qpPayload('a=3Db=\nc')) === 'a=bc') pass('a part declaring quoted-printable is decoded');
   else fail(`declared quoted-printable not decoded: ${JSON.stringify(getMessageBody(qpPayload('a=3Db=\nc')))}`);
@@ -136,6 +140,7 @@ try {
   if (getMessageBody(nested) === 'plain 台北') pass('each nested part is decoded by its own declaration');
   else fail(`nested → ${JSON.stringify(getMessageBody(nested))}`);
 
+<<<<<<< HEAD
   // What Gmail's format=full usually returns: the part already decoded, its
   // header still declaring quoted-printable. Decoding it again read `=2e` in
   // `jk=2e3c…` as a byte and the `jk` parameter vanished from every Indeed link.
@@ -148,6 +153,8 @@ try {
   if (getMessageBody(qpPayload('soft=\nbreak only')) === 'softbreak only') pass('a declared part showing only a soft line break is still decoded');
   else fail(`soft-break-only part → ${JSON.stringify(getMessageBody(qpPayload('soft=\nbreak only')))}`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Gmail returns base64url, not base64: `-` and `_` stand in for `+` and `/`.
   const tricky = 'Ünïcode ✓ / plus + slash';
   if (getMessageBody(plainPayload(tricky)) === tricky) pass('still decodes base64url payloads');

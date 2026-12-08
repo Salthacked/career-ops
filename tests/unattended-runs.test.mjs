@@ -13,7 +13,11 @@ import { ROOT } from './helpers.mjs';
 
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 const LINE = /^needs_confirmation: [a-z_]+ \S.* - [^?]+$/;
+<<<<<<< HEAD
 const MODES = ['oferta', 'auto-pipeline', 'cover', 'apply', 'add', 'expand', 'intake', 'interview', 'proposal'];
+=======
+const MODES = ['oferta', 'auto-pipeline', 'cover', 'apply', 'add', 'expand', 'intake', 'interview'];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 function unattendedParagraph(text) {
   const start = text.indexOf('**Unattended runs**');

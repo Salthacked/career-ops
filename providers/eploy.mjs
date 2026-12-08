@@ -26,7 +26,10 @@ import { intInRange } from './_config-utils.mjs';
 import { decodeEntities } from './_html-entities.mjs';
 import { htmlToText } from './_html-to-text.mjs';
 import { fetchTextWithRetry, sleep } from './_http.mjs';
+<<<<<<< HEAD
 import { flattenJsonLd, isJobPosting } from './_json-ld.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const FEED_PATH = '/live-jobs.xml';
 const JOB_PATH_RE = /^\/vacancies\/(\d+)\/([^/?#]+)\.html\/?$/i;
@@ -160,6 +163,22 @@ function locationFromAddress(address) {
   ].filter(Boolean))].join(', ');
 }
 
+<<<<<<< HEAD
+=======
+/** @param {any} value */
+function isJobPosting(value) {
+  const type = value?.['@type'];
+  return type === 'JobPosting' || (Array.isArray(type) && type.includes('JobPosting'));
+}
+
+/** @param {any} value @returns {any[]} */
+function flattenJsonLd(value) {
+  if (Array.isArray(value)) return value.flatMap(flattenJsonLd);
+  if (!value || typeof value !== 'object') return [];
+  return [value, ...flattenJsonLd(value['@graph'])];
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Details use two observed Eploy shapes: newer themes emit schema.org
  * JobPosting JSON-LD, while legacy themes expose Web Forms location fields and
@@ -177,7 +196,11 @@ export function parseEployDetail(html) {
     const location = jobLocations.map((item) => locationFromAddress(item?.address)).filter(Boolean).join('; ');
     const date = Date.parse(text(posting.datePosted));
     return {
+<<<<<<< HEAD
       title: decodeEntities(text(posting.title)),
+=======
+      title: text(posting.title),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       location,
       description: htmlToText(posting.description),
       ...(Number.isFinite(date) ? { postedAt: date } : {}),
@@ -185,7 +208,11 @@ export function parseEployDetail(html) {
   }
 
   const locationBlock = html.match(/id=["'][^"']*VacV_(?:All)?Location(?:ID)?[^"']*["'][\s\S]{0,1200}?class=["']content["'][^>]*>([\s\S]*?)<\/div\s*>/i)?.[1] || '';
+<<<<<<< HEAD
   const metaDescription = html.match(/<meta\b(?=[^>]*\bname=(["'])description\1)(?=[^>]*\bcontent=(["'])([\s\S]*?)\2)[^>]*>/i)?.[3] || '';
+=======
+  const metaDescription = html.match(/<meta\b(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']([\s\S]*?)["'])[^>]*>/i)?.[1] || '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return {
     location: htmlToText(locationBlock),
     description: htmlToText(metaDescription),

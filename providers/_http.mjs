@@ -3,7 +3,10 @@
 
 import './_dns-cache.mjs'; // memoize dns.lookup process-wide (see that file)
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { AsyncResource } from 'node:async_hooks';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { isIP } from 'node:net';
 import {
   DEFAULT_USER_AGENT,
@@ -12,6 +15,7 @@ import {
 } from '../user-agent.mjs';
 import { providerFetchContext, isBlockedAddress, blockedAddressError } from './_ip-guard.mjs';
 import { currentConnectionScope, currentAbortSignal } from './_connection-scope.mjs';
+<<<<<<< HEAD
 import { directConnect } from './_tls-connect.mjs';
 import { cachedText } from './_http-cache.mjs';
 import { paceHost } from './_host-pacing.mjs';
@@ -202,13 +206,148 @@ async function fetchWithTimeout(url, opts = {}, consume, allowManualRedirectResp
 async function fetchInContext(url, { timeoutMs = resolveDefaultTimeoutMs(process.env.CAREER_OPS_HTTP_TIMEOUT_MS), headers = {}, method = 'GET', body = null, redirect = 'error', onResponse, acceptNotModified = false } = {}, consume, dispatcher, allowManualRedirectResponse = false, fetchImpl = fetch) {
 =======
 import { DEFAULT_USER_AGENT, BROWSER_LIKE_USER_AGENT } from '../user-agent.mjs';
+=======
+import { normalizeUrl, aggregatorPostingId } from '../url-key.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-export { BROWSER_LIKE_USER_AGENT };
+/** @typedef {import('./_types.js').Context} Context */
+/** @typedef {import('./_types.js').FetchOptions} FetchOptions */
+/**
+ * An `Error` carrying the HTTP response metadata this module attaches on a
+ * non-2xx: `status`, the raw `body`, the `Retry-After` value, and (only under
+ * `redirect: 'manual'`) the `Location` it would have followed. `attempts` is
+ * added by the retry loop — the real request count, not the `retries + 1`
+ * ceiling.
+ *
+ * @typedef {Error & { status?: number, body?: string, retryAfter?: (string | null), location?: (string | null), attempts?: number }} HttpError
+ */
 
-const DEFAULT_TIMEOUT_MS = 10_000;
+export { BROWSER_LIKE_USER_AGENT, MACOS_BROWSER_LIKE_USER_AGENT };
 
+<<<<<<< HEAD
 async function fetchWithTimeout(url, { timeoutMs = DEFAULT_TIMEOUT_MS, headers = {}, method = 'GET', body = null, redirect = 'follow' } = {}, consume) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const MAX_TIMER_MS = 2_147_483_647; // setTimeout rewrites anything above this to 1ms
+
+/**
+ * Resolve the default per-request timeout from the environment.
+ *
+ * 10s suits almost every board, but a provider that returns its whole catalogue
+ * in one response can legitimately need longer, and when it does the abort
+ * surfaces as an unreachable portal rather than as a timeout — so the board
+ * reads as broken instead of slow. Raising the budget is a deployment concern
+ * rather than a code change, so it is read from the environment.
+ *
+ * Unusable values fall back to the default rather than failing a scan at
+ * request time: a typo in an env var should not take the scanner down.
+ *
+ * "Unusable" includes anything outside setTimeout's honored range, not just
+ * values that fail to parse. A delay below 1ms or above 2_147_483_647ms is
+ * silently rewritten to 1ms, so accepting one would abort every request almost
+ * immediately — the failure this variable exists to prevent, arrived at by a
+ * typo instead of a slow board. Falling back is the quieter outcome: a scan at
+ * the 10s default beats a scan where every portal reads as unreachable.
+ *
+ * @param {unknown} raw - Raw env value (CAREER_OPS_HTTP_TIMEOUT_MS).
+ * @param {number} [fallback=10_000] - Value used when `raw` is unusable.
+ * @returns {number} Milliseconds.
+ */
+export function resolveDefaultTimeoutMs(raw, fallback = 10_000) {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return fallback;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 1 || parsed > MAX_TIMER_MS) return fallback;
+  return parsed;
+}
+
+const DEFAULT_TIMEOUT_MS = resolveDefaultTimeoutMs(process.env.CAREER_OPS_HTTP_TIMEOUT_MS);
+let proxyAgent;
+let proxySignature;
+
+async function proxyFor(url) {
+  if (process.env.CAREER_OPS_TRUST_PROXY_EGRESS !== '1') return { dispatcher: undefined, proxyHost: undefined };
+  const target = new URL(url);
+  const httpProxy = process.env.http_proxy || process.env.HTTP_PROXY || '';
+  const httpsProxy = process.env.https_proxy || process.env.HTTPS_PROXY || httpProxy;
+  const noProxy = process.env.no_proxy || process.env.NO_PROXY || '';
+  const proxyUrl = target.protocol === 'https:' ? httpsProxy : httpProxy;
+  if (!proxyUrl) return { dispatcher: undefined, proxyHost: undefined };
+  for (const configuredProxy of [httpProxy, httpsProxy]) {
+    if (!configuredProxy) continue;
+    const parsed = new URL(configuredProxy);
+    if ((parsed.username || parsed.password) && parsed.protocol !== 'https:') {
+      throw new Error('Proxy URLs containing credentials must use HTTPS to protect proxy authentication.');
+    }
+  }
+  const proxyHost = new URL(proxyUrl).hostname.replace(/^\[|\]$/g, '');
+  // The agent honours NO_PROXY and is scoped to this one provider request.
+  // Unrelated fetches keep their normal dispatcher. A direct NO_PROXY request
+  // still resolves its destination under the provider DNS guard.
+  const signature = [process.env.http_proxy, process.env.HTTP_PROXY, process.env.https_proxy,
+    process.env.HTTPS_PROXY, process.env.no_proxy, process.env.NO_PROXY].join('\0');
+  // Existing installations can keep direct transport without installing undici.
+  // Resolve the optional transport only after both the trust flag and proxy URL.
+  const { EnvHttpProxyAgent, fetch: undiciFetch } = await import('undici').catch((cause) => {
+    throw new Error('Trusted proxy egress requires undici; run npm install in the career-ops directory, then retry.', { cause });
+  });
+  if (signature !== proxySignature) {
+    proxyAgent = new EnvHttpProxyAgent({ httpProxy, httpsProxy, noProxy });
+    proxySignature = signature;
+  }
+  return { dispatcher: proxyAgent, proxyHost, fetchImpl: undiciFetch };
+}
+
+/**
+ * Run a fetch under an `AbortController` timeout, inside the provider-fetch
+ * async context so the patched DNS lookup validates the addresses it resolves.
+ * `consume` reads the body while the timer is still armed.
+ *
+ * @param {string} url
+ * @param {FetchOptions} [opts]
+ * @param {(res: Response) => Promise<any>} consume
+ * @param {boolean} [allowManualRedirectResponse]
+ * @returns {Promise<any>}
+ */
+async function fetchWithTimeout(url, opts = {}, consume, allowManualRedirectResponse = false) {
+  const targetHost = new URL(url).hostname.replace(/^\[|\]$/g, '');
+  const { dispatcher, proxyHost, fetchImpl } = await proxyFor(url);
+  // A literal IP host never reaches dns.lookup, so the lookup-time guard in
+  // _ip-guard.mjs never sees it: http://127.0.0.1/, http://[::ffff:127.0.0.1]/
+  // and http://2130706433/ were all dialled on the direct path while
+  // http://localhost/ was refused. Check the literal here, on every path, not
+  // only behind a proxy. `new URL()` has already normalised the integer, octal
+  // and hex spellings of IPv4 to a dotted quad, and isBlockedAddress unwraps
+  // the IPv4-mapped IPv6 form.
+  if (isIP(targetHost) && isBlockedAddress(targetHost)) throw blockedAddressError(targetHost, targetHost);
+  // Mark this request as provider traffic for the whole of its async life, so
+  // the patched dns.lookup validates the addresses it resolves (#3096). The
+  // guard is scoped rather than global because _dns-cache.mjs patches
+  // node:dns process-wide, and loopback has to keep working for everything
+  // that is not a provider fetch — see providers/_ip-guard.mjs.
+  //
+  // AsyncLocalStorage.run wraps the ENTIRE fetch, not just the call that
+  // starts it: the DNS lookup happens inside connect, well after the
+  // synchronous part of fetch() has returned, and the context has to still be
+  // entered when it does.
+  return providerFetchContext.run({ url: String(url), targetHost, proxyHost },
+    () => fetchInContext(url, opts, consume, dispatcher, allowManualRedirectResponse, fetchImpl));
+}
+
+// redirect defaults to 'error': a provider fetch must never follow a 3xx, or a
+// server-side redirect could point the request at a private address after the
+// ip guard already passed the original host (#4079). Callers that really need
+// to follow redirects opt in explicitly.
+/**
+ * @param {string} url
+ * @param {FetchOptions} [opts]
+ * @param {(res: Response) => Promise<any>} consume
+ * @param {import('undici').Dispatcher} [dispatcher]
+ * @param {boolean} [allowManualRedirectResponse]
+ * @param {typeof fetch} [fetchImpl] undici's fetch when a proxy dispatcher is used; global fetch otherwise.
+ * @returns {Promise<any>}
+ */
+async function fetchInContext(url, { timeoutMs = DEFAULT_TIMEOUT_MS, headers = {}, method = 'GET', body = null, redirect = 'error', onResponse } = {}, consume, dispatcher, allowManualRedirectResponse = false, fetchImpl = fetch) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -231,6 +370,7 @@ async function fetchWithTimeout(url, { timeoutMs = DEFAULT_TIMEOUT_MS, headers =
     // A trusted-proxy dispatcher, when configured, still takes precedence,
     // together with the fetchImpl proxyFor() paired it with.
     const scope = dispatcher ? undefined : currentConnectionScope();
+<<<<<<< HEAD
     let requestDispatcher = dispatcher ?? scope?.agent;
     let requestFetch = scope?.fetch ?? fetchImpl;
     if (!requestDispatcher && requestFetch === globalThis.fetch && isNativeFetch(globalThis.fetch)) {
@@ -240,6 +380,8 @@ async function fetchWithTimeout(url, { timeoutMs = DEFAULT_TIMEOUT_MS, headers =
         requestFetch = direct.fetch;
       }
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // A sweep's per-company watchdog aborts the board's signal when it times
     // out; fold it into this request's own timeout so an abandoned board stops
     // mid-flight instead of running on in the background (#5570). Read straight
@@ -251,13 +393,21 @@ async function fetchWithTimeout(url, { timeoutMs = DEFAULT_TIMEOUT_MS, headers =
       : controller.signal;
     let res;
     try {
+<<<<<<< HEAD
       res = await requestFetch(url, {
+=======
+      res = await (scope?.fetch ?? fetchImpl)(url, {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         method,
         headers: requestHeaders,
         body,
         redirect,
         signal: requestSignal,
+<<<<<<< HEAD
         dispatcher: requestDispatcher,
+=======
+        dispatcher: dispatcher ?? scope?.agent,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       });
     } catch (err) {
       if (!dispatcher && ['ENOTFOUND', 'EAI_AGAIN'].includes(err?.cause?.code)
@@ -266,6 +416,7 @@ async function fetchWithTimeout(url, { timeoutMs = DEFAULT_TIMEOUT_MS, headers =
       }
       throw err;
     }
+<<<<<<< HEAD
     // 304 is the answer to If-None-Match, not a failed board. Count it as a
     // success and let the caller reuse the body it saved.
     if (acceptNotModified && res.status === 304) {
@@ -273,18 +424,24 @@ async function fetchWithTimeout(url, { timeoutMs = DEFAULT_TIMEOUT_MS, headers =
       onResponse?.({ status: 200, headers: res.headers });
       return await consume(res);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     onResponse?.(res);
     const isInspectableManualRedirect = allowManualRedirectResponse
       && redirect === 'manual'
       && res.status >= 300
       && res.status < 400;
     if (!res.ok && !isInspectableManualRedirect) {
+<<<<<<< HEAD
       // The error body is diagnostic text, so it is read UNDER A CAP instead of
       // being buffered whole: a broken or hostile endpoint can serve a huge
       // (or endless) error page, and the abort timer limits the DURATION of
       // that read, not the number of bytes it buffers. Truncated at the cap,
       // never thrown over: the HTTP error is the one the caller must see.
       const responseText = await readBodyCapped(res, MAX_ERROR_BODY_BYTES, { truncate: true }).catch(() => '');
+=======
+      const responseText = await res.text().catch(() => '');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // WAF/CDN challenge pages (seen live: Workday 429s) carry no actionable
       // text — HTML markup or a generic interstitial message, not worth
       // parsing or displaying. The status code and its standard reason
@@ -342,6 +499,7 @@ async function fetchWithTimeout(url, { timeoutMs = DEFAULT_TIMEOUT_MS, headers =
 }
 
 /**
+<<<<<<< HEAD
  * Default ceiling for a full response body, applied by fetchJson/fetchText.
  *
  * Real board JSON is legitimately megabyte-sized (a 500-job Greenhouse board
@@ -544,6 +702,20 @@ export async function fetchJson(url, opts = {}) {
 }
 
 /**
+=======
+ * Fetch and parse a JSON response, with the shared timeout and non-2xx guard.
+ *
+ * @param {string} url
+ * @param {FetchOptions} [opts]
+ * @returns {Promise<any>} Parsed JSON.
+ * @throws {HttpError} On a non-2xx response.
+ */
+export async function fetchJson(url, opts = {}) {
+  return fetchWithTimeout(url, opts, (res) => res.json());
+}
+
+/**
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Fetch only the head of a text response.
  *
  * Board landing pages carry the owner's name in <title>, but the page itself can
@@ -558,6 +730,7 @@ export async function fetchJson(url, opts = {}) {
  * @throws {HttpError} On a non-2xx response.
  */
 export async function fetchTextHead(url, opts = {}) {
+<<<<<<< HEAD
   const maxBytes = resolveMaxBytes(opts.maxBytes ?? 8192);
   return fetchWithTimeout(url, opts, async (res) => {
     const reader = res.body?.getReader?.();
@@ -565,18 +738,29 @@ export async function fetchTextHead(url, opts = {}) {
       const bytes = Buffer.from(String(await res.text()), 'utf8');
       return new TextDecoder('utf-8').decode(bytes.subarray(0, maxBytes), { stream: true });
     }
+=======
+  const maxBytes = opts.maxBytes ?? 8192;
+  return fetchWithTimeout(url, opts, async (res) => {
+    const reader = res.body?.getReader?.();
+    if (!reader) return String(await res.text()).slice(0, maxBytes);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const chunks = [];
     let total = 0;
     try {
       while (total < maxBytes) {
         const { done, value } = await reader.read();
         if (done) break;
+<<<<<<< HEAD
         const view = value instanceof Uint8Array ? value : Buffer.from(value);
         const slice = view.subarray(0, maxBytes - total);
         if (slice.length > 0) {
           chunks.push(Buffer.from(slice));
           total += slice.length;
         }
+=======
+        chunks.push(Buffer.from(value));
+        total += value.length;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
     } finally {
       try {
@@ -585,23 +769,33 @@ export async function fetchTextHead(url, opts = {}) {
         /* body already closed */
       }
     }
+<<<<<<< HEAD
     return new TextDecoder('utf-8').decode(Buffer.concat(chunks), { stream: true });
+=======
+    return Buffer.concat(chunks).toString('utf8');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
 }
 
 /**
  * Fetch a response body as text, with the shared timeout and non-2xx guard.
  *
+<<<<<<< HEAD
  * The body is read through the capped reader (see DEFAULT_MAX_BODY_BYTES) and
  * decoded as UTF-8, or with `opts.charset` when the page is served in another
  * encoding (net-empregos.com is ISO-8859-1).
  *
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {string} url
  * @param {FetchOptions} [opts]
  * @returns {Promise<string>}
  * @throws {HttpError} On a non-2xx response.
+<<<<<<< HEAD
  * @throws {Error} `code: 'response_too_large'` when the body exceeds `opts.maxBytes` (default DEFAULT_MAX_BODY_BYTES).
  * @throws {RangeError} When `opts.charset` is not an encoding label, before any request.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 export async function fetchText(url, opts = {}) {
 <<<<<<< HEAD
@@ -613,11 +807,14 @@ export async function fetchText(url, opts = {}) {
 // Returns a Response (after the timeout + non-2xx guard) so providers that need
 // response headers — csod.mjs reads Set-Cookie to prime the session its search
 // API requires — can route through ctx instead of re-implementing fetch. Pass
-// redirect:'error' like every other provider call so a 3xx can't be followed to
-// a private IP.
+// redirect:'error' is the default here like everywhere else, so a 3xx can't be
+// followed to a private IP.
 //
 // The body is read here, inside the timer window, and handed back as an
-// equivalent Response. Two reasons: returning the live Response would let a
+// equivalent Response. Under redirect:'manual', a 3xx is also returned so a
+// stateful provider can inspect and validate Location before following it;
+// fetchText/fetchJson retain their existing structured-error contract. Two
+// reasons the response is reconstructed: returning the live Response would let a
 // server that stalls its body hang the caller forever with the abort timer
 // already cleared (the failure fetchWithTimeout documents above), and this
 // function previously omitted the `consume` argument entirely, so it threw
@@ -625,11 +822,22 @@ export async function fetchText(url, opts = {}) {
 // preserve bug-compatibility with. Header identity, including repeated
 // Set-Cookie (getSetCookie()), survives the reconstruction.
 const NULL_BODY_STATUSES = new Set([204, 205, 304]);
+/**
+ * Like {@link fetchJson} / {@link fetchText}, but resolves to a reconstructed
+ * `Response` (body already read inside the timeout window) so a provider can
+ * read response headers — csod.mjs reads Set-Cookie to prime its session. Pass
+ * `redirect: 'error'` like every other provider call.
+ *
+ * @param {string} url
+ * @param {FetchOptions} [opts]
+ * @returns {Promise<Response>}
+ * @throws {HttpError} On a non-2xx response.
+ */
 export async function fetchResponse(url, opts = {}) {
   return await fetchWithTimeout(url, opts, async (res) => {
     const body = NULL_BODY_STATUSES.has(res.status) ? null : await res.text();
     return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
-  });
+  }, true);
 }
 
 /** Jitter added to a backoff so concurrent retries don't re-collide in lockstep. */
@@ -657,15 +865,53 @@ const RETRY_DEFAULTS = { retries: 2, baseDelayMs: 500, maxDelayMs: 8_000 };
  */
 const REDIRECT_REFUSAL_CAUSE_MESSAGE = 'unexpected redirect';
 
-/** Awaitable sleep that honours a ctx-supplied clock, so tests never wall-clock wait. */
+/**
+ * Awaitable sleep that honours a ctx-supplied clock, so tests never wall-clock
+ * wait. `ctx` is the SECOND argument — a swapped `sleep(ctx, ms)` hands an
+ * object to `setTimeout` and resolves on the next tick instead of pacing.
+ *
+ * @param {number} ms - Delay in milliseconds.
+ * @param {{ sleep?: (ms: number) => Promise<void> }} [ctx] - Transport context; a
+ *   `sleep` clock on it (tests supply one) is awaited instead of `setTimeout`.
+ * @returns {Promise<void>}
+ */
 export function sleep(ms, ctx) {
   if (typeof ctx?.sleep === 'function') return ctx.sleep(ms);
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
+ * sleep(), but resolves at once if `signal` aborts partway — a retry backoff
+ * must not keep a board the watchdog has already given up on pending for its
+ * full delay (#5570).
+ *
+ * @param {number} ms
+ * @param {{ sleep?: (ms: number) => Promise<void> }} [ctx]
+ * @param {AbortSignal | null} [signal]
+ * @returns {Promise<void>}
+ */
+export function abortableSleep(ms, ctx, signal) {
+  if (!signal) return sleep(ms, ctx);
+  if (signal.aborted) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const onAbort = () => { cleanup(); resolve(); };
+    const cleanup = () => signal.removeEventListener('abort', onAbort);
+    signal.addEventListener('abort', onAbort, { once: true });
+    // Settle with the sleep's own result so a rejecting clock propagates
+    // instead of hanging the promise and surfacing as an unhandled rejection.
+    Promise.resolve(sleep(ms, ctx)).then(
+      (value) => { cleanup(); resolve(value); },
+      (err) => { cleanup(); reject(err); },
+    );
+  });
+}
+
+/**
  * Milliseconds from a Retry-After header, in either permitted form (delta
  * seconds or an HTTP-date). Null when absent or unparseable.
+ *
+ * @param {(string | null | undefined)} value - Raw `Retry-After` header value.
+ * @returns {(number | null)}
  */
 export function parseRetryAfterMs(value) {
   if (!value) return null;
@@ -676,6 +922,28 @@ export function parseRetryAfterMs(value) {
 }
 
 /**
+ * Whether a failure is a redirect refused by the mandatory SSRF guard —
+ * `redirect:'error'` meeting a 3xx (#1440). It arrives as a bare TypeError
+ * with no `.status`, indistinguishable by shape from a timeout or a DNS
+ * failure, and only `err.cause.message` tells them apart.
+ *
+ * Exported because the verdict has two consumers, not one. isRetryableError()
+ * below needs it to stop retrying; discover-ats.mjs needs it to stop telling a
+ * human to re-run. Before it was shared, those two disagreed about the same
+ * error object: the retry layer called it deterministic while the CLI reported
+ * "board status unknown — re-run", and 48 of one user's 62 companies were
+ * BambooHR answering "no such tenant" with a 302 (#3788).
+ *
+ * @param {any} err
+ * @returns {boolean}
+ */
+export function isRefusedRedirectError(err) {
+  return err?.status === undefined
+    && err instanceof TypeError
+    && err?.cause?.message === REDIRECT_REFUSAL_CAUSE_MESSAGE;
+}
+
+/**
  * Whether a failed request is worth retrying: 429, any 5xx, or a transport
  * error (no status — timeout/abort/DNS). A 4xx other than 429 is the server
  * telling us the request itself is wrong, and retrying it just burns time.
@@ -683,13 +951,16 @@ export function parseRetryAfterMs(value) {
  * A refused redirect (redirect:'error' meeting a 3xx) surfaces as a bare
  * TypeError with no .status — the same shape as a transient network error —
  * but it's deterministic and will never succeed on retry. See
- * REDIRECT_REFUSAL_CAUSE_MESSAGE above for how it's distinguished.
+ * isRefusedRedirectError() above for how it's distinguished.
+ *
+ * @param {any} err - A thrown value: an Error with an optional `.status`, or anything else.
+ * @returns {boolean}
  */
 export function isRetryableError(err) {
   const status = err?.status;
   if (status === 429) return true;
   if (typeof status === 'number' && status >= 500) return true;
-  if (status === undefined && err instanceof TypeError && err?.cause?.message === REDIRECT_REFUSAL_CAUSE_MESSAGE) return false;
+  if (isRefusedRedirectError(err)) return false;
   return status === undefined; // network error / timeout / abort — no status set
 }
 
@@ -718,8 +989,9 @@ export function isRetryableError(err) {
  * #1639).
  *
  * @param {() => Promise<any>} request - Performs one attempt.
- * @param {{sleep?: Function}} ctx - Transport context (may supply a test clock).
- * @param {{retries?: number, baseDelayMs?: number, maxDelayMs?: number}} [policy]
+ * @param {{ sleep?: (ms: number) => Promise<void> }} ctx - Transport context (may supply a test clock).
+ * @param {{ retries?: number, baseDelayMs?: number, maxDelayMs?: number }} [policy]
+ * @returns {Promise<any>} Whatever `request` resolves to on its first success.
  */
 async function withRetry(request, ctx, policy = {}) {
   const { retries, baseDelayMs, maxDelayMs } = { ...RETRY_DEFAULTS, ...policy };
@@ -734,7 +1006,10 @@ async function withRetry(request, ctx, policy = {}) {
       // which would replace the real rejection with an unrelated TypeError
       // right here in the catch, before any caller sees it.
       if (err !== null && (typeof err === 'object' || typeof err === 'function')) err.attempts = attempt + 1;
-      if (attempt === retries || !isRetryableError(err)) throw err;
+      // A board whose watchdog has already fired must not keep retrying: that is
+      // the 4-attempts-per-slice storm a timed-out Workday board left running in
+      // the background (#5570). The abort is terminal, not a transient failure.
+      if (attempt === retries || !isRetryableError(err) || currentAbortSignal()?.aborted) throw err;
       // Cap the backoff at maxDelayMs MINUS the jitter, so the jittered total
       // still honours the policy limit. Clamping the sum instead would erase
       // the jitter exactly at the cap — where every retry has converged on the
@@ -750,7 +1025,11 @@ async function withRetry(request, ctx, policy = {}) {
       const delayMs = retryAfterMs !== null
         ? Math.min(retryAfterMs, maxDelayMs * 4)
         : backoff + Math.random() * jitterMs;
-      await sleep(delayMs, ctx);
+      // Interruptible: if the board's watchdog fires during the backoff, stop
+      // waiting and give up rather than sleeping out the delay and then issuing
+      // a doomed attempt (#5570).
+      await abortableSleep(delayMs, ctx, currentAbortSignal());
+      if (currentAbortSignal()?.aborted) throw lastErr;
     }
   }
   throw lastErr;
@@ -759,10 +1038,10 @@ async function withRetry(request, ctx, policy = {}) {
 /**
  * Fetch JSON with bounded retry on transient failures.
  *
- * @param {{fetchJson: Function, sleep?: Function}} ctx - Transport context.
+ * @param {{ fetchJson: (url: string, opts?: FetchOptions) => Promise<any>, sleep?: (ms: number) => Promise<void> }} ctx - Transport context.
  * @param {string} url - Absolute URL.
- * @param {object} [opts] - Passed through to ctx.fetchJson.
- * @param {{retries?: number, baseDelayMs?: number, maxDelayMs?: number}} [policy]
+ * @param {FetchOptions} [opts] - Passed through to ctx.fetchJson.
+ * @param {{ retries?: number, baseDelayMs?: number, maxDelayMs?: number }} [policy]
  * @returns {Promise<any>} Parsed JSON.
  */
 export async function fetchJsonWithRetry(ctx, url, opts = {}, policy = {}) {
@@ -782,10 +1061,10 @@ export async function fetchJsonWithRetry(ctx, url, opts = {}, policy = {}) {
  * DNS/TLS/connection blip on it failed the whole provider before a single
  * page was ever fetched.
  *
- * @param {{fetchText: Function, sleep?: Function}} ctx - Transport context.
+ * @param {{ fetchText: (url: string, opts?: FetchOptions) => Promise<string>, sleep?: (ms: number) => Promise<void> }} ctx - Transport context.
  * @param {string} url - Absolute URL.
- * @param {object} [opts] - Passed through to ctx.fetchText.
- * @param {{retries?: number, baseDelayMs?: number, maxDelayMs?: number}} [policy]
+ * @param {FetchOptions} [opts] - Passed through to ctx.fetchText.
+ * @param {{ retries?: number, baseDelayMs?: number, maxDelayMs?: number }} [policy]
  * @returns {Promise<string>} Response body.
  */
 export async function fetchTextWithRetry(ctx, url, opts = {}, policy = {}) {
@@ -794,6 +1073,7 @@ export async function fetchTextWithRetry(ctx, url, opts = {}, policy = {}) {
 }
 
 /**
+<<<<<<< HEAD
  * Hand a response body to `onText` piece by piece instead of buffering it.
  *
  * For a source that publishes one document far over DEFAULT_MAX_BODY_BYTES
@@ -1296,6 +1576,8 @@ export async function fetchTextWithRetry(ctx, url, opts = {}, policy = {}) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Fetch a raw Response (headers included — e.g. Set-Cookie) with bounded
  * retry on transient failures. Same policy as fetchJsonWithRetry /
  * fetchTextWithRetry; exists for providers that need response headers on a
@@ -1305,7 +1587,11 @@ export async function fetchTextWithRetry(ctx, url, opts = {}, policy = {}) {
  * @param {{fetchResponse: Function, sleep?: Function}} ctx - Transport context.
  * @param {string} url - Absolute URL.
  * @param {object} [opts] - Passed through to ctx.fetchResponse.
+<<<<<<< HEAD
  * @param {{retries?: number, baseDelayMs?: number, maxDelayMs?: number, isRetryable?: (err: any) => boolean}} [policy]
+=======
+ * @param {{retries?: number, baseDelayMs?: number, maxDelayMs?: number}} [policy]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @returns {Promise<Response>}
  */
 export async function fetchResponseWithRetry(ctx, url, opts = {}, policy = {}) {
@@ -1326,6 +1612,9 @@ export function makeHttpCtx(observer) {
     fetchText,
     fetchResponse,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // The canonical posting-URL key, so a provider can deduplicate its own
     // results the way the tracker and scanner do. Handing it over through ctx
     // is what keeps the behaviour identical: `url-key.mjs` is dependency-free,
@@ -1336,8 +1625,11 @@ export function makeHttpCtx(observer) {
     // provider that reads LinkedIn or Indeed links gets the extractor the
     // tracker's merge uses, not a regex of its own that drifts from it.
     aggregatorPostingId,
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
   if (!observer) return ctx;
   for (const method of ['fetchJson', 'fetchText', 'fetchResponse']) {

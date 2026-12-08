@@ -18,6 +18,7 @@
 // threshold that matches NO job, so the script always exits before spawning a
 // worker.
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { pass, fail, rmSync, ROOT } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, writeFileSync, readFileSync } from 'fs';
@@ -26,6 +27,11 @@ import { pass, fail, ROOT } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'fs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import { execFileSync } from 'child_process';
+import { mkdtempSync, writeFileSync, readFileSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join } from 'path';
 import { tmpdir } from 'os';
 

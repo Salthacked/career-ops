@@ -6,10 +6,14 @@
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'fs';
 =======
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { tmpdir } from 'os';
 import { join } from 'path';
 
@@ -25,6 +29,9 @@ const DOCTOR = join(ROOT, 'doctor.mjs');
 // Scenarios that exercise the plugin path pass their own CLAUDE_CONFIG_DIR.
 const EMPTY_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'co-mcp-emptycfg-'));
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // OpenCode resolves its global config from homedir() (USERPROFILE/HOME), so
 // default scenarios also need an isolated home: without it, a developer who
 // keeps Playwright in their REAL ~/.config/opencode would decide scenario
@@ -32,6 +39,7 @@ const EMPTY_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'co-mcp-emptycfg-'));
 // reasoning as the CLAUDE_CONFIG_DIR pin above. Scenarios that WANT a home
 // (the user-level-config fixtures) pass their own HOME/USERPROFILE.
 const EMPTY_HOME_DIR = mkdtempSync(join(tmpdir(), 'co-mcp-emptyhome-'));
+<<<<<<< HEAD
 
 // Ambient runtime markers AND ambient OpenCode config-location overrides from
 // the host session (OPENCODE=1 when the suite runs inside OpenCode, plus
@@ -68,15 +76,43 @@ function runDoctor(cwd, args, env, { executionCwd = cwd } = {}) {
       // still wins.
       env: { ...hostEnv(), CLAUDE_CONFIG_DIR: EMPTY_CONFIG_DIR, HOME: EMPTY_HOME_DIR, USERPROFILE: EMPTY_HOME_DIR, ...env },
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-function runDoctor(cwd, args, env) {
+// Ambient runtime markers AND ambient OpenCode config-location overrides from
+// the host session (OPENCODE=1 when the suite runs inside OpenCode, plus
+// OPENCODE_CONFIG / OPENCODE_CONFIG_DIR / XDG_CONFIG_HOME) are stripped so
+// the default scenarios stay deterministic — the same isolation reasoning as
+// the CLAUDE_CONFIG_DIR pinning and as the CAREER_OPS_CLI delete in
+// doctor-cli-resolution.test.mjs. Scenarios that WANT any of these values
+// pass them explicitly via env.
+function hostEnv() {
+  const {
+    OPENCODE: _openCodeMarker,
+    OPENCODE_CONFIG: _openCodeConfig,
+    OPENCODE_CONFIG_DIR: _openCodeConfigDir,
+    XDG_CONFIG_HOME: _xdgConfigHome,
+    ...rest
+  } = process.env;
+  return rest;
+}
+
+function runDoctor(cwd, args, env, { executionCwd = cwd } = {}) {
   try {
     const out = execFileSync(NODE, [DOCTOR, '--json', '--target', cwd, ...args], {
+<<<<<<< HEAD
       cwd,
       // Order matters: the empty dir must override an ambient CLAUDE_CONFIG_DIR
       // from the developer's own shell, while a scenario's explicit env still wins.
       env: { ...process.env, CLAUDE_CONFIG_DIR: EMPTY_CONFIG_DIR, ...env },
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      cwd: executionCwd,
+      // Order matters: the empty dirs must override an ambient CLAUDE_CONFIG_DIR
+      // / HOME from the developer's own shell, while a scenario's explicit env
+      // still wins.
+      env: { ...hostEnv(), CLAUDE_CONFIG_DIR: EMPTY_CONFIG_DIR, HOME: EMPTY_HOME_DIR, USERPROFILE: EMPTY_HOME_DIR, ...env },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
@@ -87,6 +123,9 @@ function runDoctor(cwd, args, env) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function runDoctorHuman(cwd, env, { executionCwd = cwd } = {}) {
   try {
     return execFileSync(NODE, [DOCTOR, '--target', cwd], {
@@ -100,8 +139,11 @@ function runDoctorHuman(cwd, env, { executionCwd = cwd } = {}) {
   }
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Build a fake Claude Code config dir: settings.json (enabledPlugins) plus
 // plugins/installed_plugins.json (installPath per plugin) plus each plugin's
 // own .mcp.json - the exact three-file shape doctor resolves.
@@ -127,6 +169,9 @@ const PLAYWRIGHT_RE = /playwright mcp/i;
 
 try {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Split checkout: MCP config lives beside doctor.mjs, while --target points
   // at the user-data root. The CLI never reads a decoy config in that data root.
   {
@@ -160,8 +205,11 @@ try {
     }
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // 1. Default CLI (no flag/env/.env), no MCP config anywhere → warning fires.
   {
     const dir = mkdtempSync(join(tmpdir(), 'co-mcp-1-'));
@@ -204,6 +252,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // 2b. The nixpkgs build of the server (pkgs.playwright-mcp) is configured by
   // its binary name and never mentions the npm package → still detected.
   {
@@ -224,8 +275,11 @@ try {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // 3. --cli opencode + opencode.json with Playwright → no warning; source=flag.
   {
     const dir = mkdtempSync(join(tmpdir(), 'co-mcp-3-'));
@@ -746,6 +800,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // 26. A literal `null` inside a plugin's entry array. This is valid JSON and
   //     a half-written install can leave it behind, so doctor has to survive
   //     it. Destructuring the entry threw a TypeError - `= {}` defaults only
@@ -1255,6 +1312,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // 48-52. Antigravity (agy). Its servers live in one user-level file,
   //        ~/.gemini/config/mcp_config.json, as `{ mcpServers: { name: { command,
   //        args, disabled } } }` (the shape `agy mcp add` writes). Doctor used to
@@ -1333,13 +1391,19 @@ try {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`opencode-mcp-detection tests crashed: ${e.message}`);
 } finally {
   rmSync(EMPTY_CONFIG_DIR, { recursive: true, force: true });
 <<<<<<< HEAD
+<<<<<<< HEAD
   rmSync(EMPTY_HOME_DIR, { recursive: true, force: true });
   rmSync(EMPTY_PATH_DIR, { recursive: true, force: true });
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  rmSync(EMPTY_HOME_DIR, { recursive: true, force: true });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

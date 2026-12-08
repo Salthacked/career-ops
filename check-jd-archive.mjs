@@ -77,13 +77,21 @@ import { readFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, writeFil
 import { join, dirname, basename, relative, isAbsolute } from 'path';
 import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
+<<<<<<< HEAD
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+=======
+import { flagValue } from './lib/cli-flags.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { findCaptureForReport } from './jd-capture.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { resolveColumns, parseTrackerRow, extractTrackerReportNumbers } from './tracker-parse.mjs';
 import { loadCanonicalStates, resolveCanonicalState, resolveTrackerPath } from './tracker-utils.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { JD_ARCHIVE_HEADING, JD_HEADING_RE, NEXT_REPORT_SECTION_RE } from './lib/jd-archive-section.mjs';
+=======
+import { JD_HEADING_RE, NEXT_REPORT_SECTION_RE } from './lib/jd-archive-section.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
@@ -105,7 +113,11 @@ const RETROACTIVE_TERMINAL_LABELS = new Set(['Rejected', 'Discarded', 'SKIP', 'H
 // is treated as an unfilled placeholder, not an archive — a bare heading
 // with nothing under it (or a one-line "(see URL above)" stub) should not
 // pass as verbatim JD text.
+<<<<<<< HEAD
 export const MIN_ARCHIVE_CHARS = 40;
+=======
+const MIN_ARCHIVE_CHARS = 40;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const USAGE = `Usage:
   node check-jd-archive.mjs                      # full JSON findings to stdout
@@ -117,8 +129,19 @@ const USAGE = `Usage:
   node check-jd-archive.mjs --self-test           # run the in-memory test suite
   node check-jd-archive.mjs --help                # print this usage block and exit`;
 
+<<<<<<< HEAD
 const PATH_FLAGS = ['--reports-dir', '--jds-dir', '--tracker'];
 const KNOWN_FLAGS = [...PATH_FLAGS, '--summary', '--no-tracker', '--self-test', '--help', '-h'];
+=======
+// --- CLI args ---
+const args = process.argv.slice(2);
+const summaryMode = args.includes('--summary');
+const selfTestMode = args.includes('--self-test');
+const reportsDirArg = flagValue(args, '--reports-dir') ?? null;
+const jdsDirArg = flagValue(args, '--jds-dir') ?? null;
+const trackerArg = flagValue(args, '--tracker') ?? null;
+const noTrackerMode = args.includes('--no-tracker');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // --- Report filename parsing ---
 // reports/{###}-{company-slug}-{YYYY-MM-DD}.md (AGENTS.md "Save report .md").
@@ -151,6 +174,7 @@ export function parseReportFilename(filename) {
 const UNFILLED_TEMPLATE_PLACEHOLDER =
   "(the posting's full text, pasted verbatim — see requirement below)";
 
+<<<<<<< HEAD
 // Every localized evaluation mode (modes/<lang>/*.md) carries its own
 // translation of that placeholder under the same heading, and each one clears
 // MIN_ARCHIVE_CHARS too. The set is read from the templates themselves rather
@@ -225,6 +249,8 @@ function isUnfilledTemplatePlaceholder(strippedSection) {
     || BATCH_TEMPLATE_PLACEHOLDER_RE.test(withoutPostedLine.replace(/^-{3,}\s*$/gm, '').trim().replace(/\s+/g, ' '));
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // modes/oferta.md documents a second legitimate shape for this section: a
 // pointer to a jds/ capture in place of the verbatim text, for a JD too long
 // to paste inline. A pointer sentence like "See jds/042-acme-2026-01-15.md
@@ -276,11 +302,14 @@ function isPathOnlyPointer(strippedSection) {
 // real archived-but-closed posting would be its own bug (#3829 analysis).
 const NON_CONTENT_MARKERS = [
   {
+<<<<<<< HEAD
     category: 'service-unavailable',
     reason: 'looks like a service interruption, not a posting',
     re: /(?:Workday is currently unavailable|We are experiencing a service interruption|your service will be restored as quickly as possible)/i,
   },
   {
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     category: 'login-wall',
     reason: 'looks like a sign-in/login wall, not a posting',
     re: /(sign in to view this job|join linkedin to see who you know at|please log in to continue|sign in to continue)/i,
@@ -385,7 +414,11 @@ export function detectJdSectionMarker(content) {
 export function hasEmbeddedJdArchive(content) {
   const stripped = extractStrippedJdSection(content);
   if (stripped === null) return false;
+<<<<<<< HEAD
   if (isUnfilledTemplatePlaceholder(stripped)) return false;
+=======
+  if (stripped === UNFILLED_TEMPLATE_PLACEHOLDER) return false;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (isPathOnlyPointer(stripped)) return false;
   if (detectJdSectionMarker(content)) return false;
   return stripped.length >= MIN_ARCHIVE_CHARS;
@@ -627,9 +660,13 @@ export const hasMissingArchive = (findings) => findings.some((f) => f.type === '
 // a real counterparty and a real history, so having no record of what the role
 // asked for is a hole in the candidate's own archive — distinct from `SKIP` /
 // `Evaluated`, which were never applied to and are out of scope here.
+<<<<<<< HEAD
 // Assessment (#4317) sits between Responded and Interview: the application is
 // out, and the employer has answered with a test.
 const SUBMITTED_LABELS = new Set(['Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Hired', 'Rejected']);
+=======
+const SUBMITTED_LABELS = new Set(['Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Applications that were SENT but have no archive of any kind.
@@ -786,6 +823,7 @@ function runSelfTest() {
     "## Job Description (archived verbatim)\n(the posting's full text, pasted verbatim — see requirement below)\n\n## Machine Summary"),
     'hasEmbeddedJdArchive rejects the unfilled modes/oferta.md template placeholder even though it exceeds MIN_ARCHIVE_CHARS by length alone (CodeRabbit, PR #2791)');
   check(!hasEmbeddedJdArchive(
+<<<<<<< HEAD
     "## Job Description (archived verbatim)\n(the posting's full text,\n   pasted verbatim — see requirement below)\n\n## Machine Summary"),
     'hasEmbeddedJdArchive rejects the English placeholder when it was re-wrapped on paste');
   check(!hasEmbeddedJdArchive(
@@ -831,6 +869,8 @@ function runSelfTest() {
     }
   }
   check(!hasEmbeddedJdArchive(
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     '## Job Description (archived verbatim)\n\nSee jds/042-acme-corp-2026-01-15.md for the full archive (archive-posting.mjs --report=042).\n\n## Machine Summary'),
     'hasEmbeddedJdArchive does not credit a path-only pointer sentence as embedded text, even though it clears MIN_ARCHIVE_CHARS by length alone — the pointer must resolve via findCaptureForReport instead (CodeRabbit, PR #2791)');
   check(hasEmbeddedJdArchive(
@@ -1254,6 +1294,7 @@ function runSelfTest() {
 
 // --- Run (CLI only; guarded so the module is safely importable for tests) ---
 if (isMainModule(import.meta.url)) {
+<<<<<<< HEAD
   const args = process.argv.slice(2);
   validateFlags(args, KNOWN_FLAGS, USAGE, {
     valueFlags: PATH_FLAGS,
@@ -1288,11 +1329,29 @@ if (isMainModule(import.meta.url)) {
   const reportsDir = reportsDirArg || DEFAULT_REPORTS_DIR;
   const jdsDir = jdsDirArg || DEFAULT_JDS_DIR;
   const trackerPath = trackerArg === null ? null : (trackerArg ?? DEFAULT_TRACKER_PATH);
+=======
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+
+  if (selfTestMode) {
+    runSelfTest();
+  }
+
+  const reportsDir = reportsDirArg || DEFAULT_REPORTS_DIR;
+  const jdsDir = jdsDirArg || DEFAULT_JDS_DIR;
+  const trackerPath = noTrackerMode ? null : (trackerArg || DEFAULT_TRACKER_PATH);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const result = checkJdArchive(reportsDir, jdsDir, { trackerPath });
   const unarchivedApplications = findUnarchivedApplications(trackerPath, reportsDir, jdsDir);
 
+<<<<<<< HEAD
   if (args.includes('--summary')) {
+=======
+  if (summaryMode) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     printSummary(result);
     printUnarchivedApplications(unarchivedApplications);
   } else {
@@ -1305,8 +1364,12 @@ if (isMainModule(import.meta.url)) {
     }, null, 2));
   }
 
+<<<<<<< HEAD
   // process.exitCode, not process.exit(): a write to a pipe can still be
   // queued here (it is on macOS), and process.exit() drops it, so a result
   // over the 64 KiB pipe buffer reached an agent's shell cut off mid-JSON.
   process.exitCode = hasMissingArchive(result.findings) ? 1 : 0;
+=======
+  process.exit(hasMissingArchive(result.findings) ? 1 : 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

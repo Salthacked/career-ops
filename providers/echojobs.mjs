@@ -15,10 +15,23 @@
 // configured. detect() is left matching `provider: echojobs` on purpose, so
 // that misconfiguration surfaces this clear message instead of a silent
 // "no provider matched" — remove the entry from portals.yml once seen.
+<<<<<<< HEAD
 
 const FEED_BASE = 'https://echojobs.io/api/jobs';
 
 <<<<<<< HEAD
+=======
+//
+// normalizeEchojobsJob() is kept (and still unit-tested) as a record of the
+// feed's shape; it is dead code today since fetch() never reaches it.
+//
+// Each row's `url` was the ORIGINAL ATS posting (e.g. jobs.ashbyhq.com/…), so
+// — unlike the feed host — job URLs were not pinned to echojobs.io; only the
+// feed fetch was host-locked.
+
+const FEED_BASE = 'https://echojobs.io/api/jobs';
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The retirement message thrown by fetch() below — also asserted verbatim in
 // tests/providers/echojobs.test.mjs, so update both together.
 const RETIRED_MESSAGE =
@@ -26,6 +39,7 @@ const RETIRED_MESSAGE =
   '(HTTP 429, Vercel checkpoint) and the site\'s robots.txt disallows /api (#2976). ' +
   'This provider is retired, not broken-and-fixable: remove `provider: echojobs` from ' +
   'portals.yml. See docs/SUPPORTED_JOB_BOARDS.md.';
+<<<<<<< HEAD
 =======
 /** @param {string} url */
 function assertEchojobsUrl(url) {
@@ -48,6 +62,8 @@ function resolveMaxPages(entry) {
   if (Number.isInteger(v) && v > 0) return Math.min(v, MAX_PAGES_CAP);
   return DEFAULT_MAX_PAGES;
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Guards against a doubled marker when the board already spells the work model
 // into the location itself ("Berlin (Hybrid)", "Hybrid - London").

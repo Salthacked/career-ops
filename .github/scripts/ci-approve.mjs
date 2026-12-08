@@ -5,11 +5,15 @@
 //   2. Agrupar por `head_sha` en local: un SHA → una decisión, aunque tenga 3 runs (matriz) esperando.
 //   3. Aprobar solo si: la PR está ABIERTA · el run es del `head.sha` ACTUAL de la PR · el autor no es bot ·
 //      la PR no toca `.github/**` ni `package.json`/`package-lock.json` (un run aprobado ejecuta el código del
+<<<<<<< HEAD
 //      fork) · pudimos leer sus ficheros (lista vacía = "no pude ver", nunca "inocuo") · la lista está
 //      COMPLETA (`changedFiles`), porque una lista cortada esconde justo lo que no se revisó y un recuento
 //      desconocido no permite saber si lo está · la lista y el head vienen de la MISMA respuesta de GraphQL
 //      (`headRefOid` + `files`), que es lo único que impide aprobar el SHA A con los ficheros del head B; una
 //      PR con más de una página de ficheros se rechaza en vez de aprobarse a ciegas.
+=======
+//      fork) · pudimos leer sus ficheros (lista vacía = "no pude ver", nunca "inocuo").
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //   4. Tope 20 aprobaciones por ejecución. El resto se queda para la siguiente pasada (*/30).
 // Env: GITHUB_TOKEN (o CI_APPROVE_TOKEN, ver ci-approve.yml) · GITHUB_REPOSITORY · DRY_RUN · CI_APPROVE_MAX (20)
 
@@ -48,6 +52,7 @@ async function getAll(url) {
   return out;
 }
 
+<<<<<<< HEAD
 /** El compare corta en 300 ficheros: una lista de ese tamaño puede venir truncada. */
 export const COMPARE_CAP = 300;
 
@@ -89,6 +94,8 @@ async function compareFilesForHead(prNumber, sha) {
   return { ...read, headNow: detail?.head?.sha };
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** Todos los runs `action_required` de pull_request. La API corta en 1000 resultados por búsqueda (23-sep: 1098 retenidos, los 98
  *  más viejos no se veían): se recorre por ventanas de `created`, y una ventana de más de 1000 se parte en dos. `page(url)` →
  *  {data, link}. Las ventanas comparten el borde y se deduplica por id: ningún run se pierde entre dos. */
@@ -136,6 +143,7 @@ export function decide({ sha, pr, files }) {
   if (pr.head.sha !== sha) return { ok: false, why: `SHA no es el head actual de #${pr.number} (${pr.head.sha.slice(0, 7)})` };
   if (isBot(pr.user)) return { ok: false, why: `autor bot (${pr.user.login})` };
   if (!files || !files.length) return { ok: false, why: `#${pr.number}: no pude leer sus ficheros, no apruebo a ciegas` };
+<<<<<<< HEAD
   // Una lista corta no es una lista limpia. `pulls/{n}/files` tiene tope, así que
   // un PR grande devuelve menos entradas de las que declara `changed_files`: el
   // fichero que importa puede estar justo en el tramo que no se leyó. Comparar los
@@ -156,6 +164,8 @@ export function decide({ sha, pr, files }) {
   if (files.length < declared) {
     return { ok: false, why: `#${pr.number}: la lista de ficheros está incompleta (${files.length} de ${declared}), no apruebo a ciegas` };
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const bad = touchesForbidden(files);
   if (bad.length) return { ok: false, why: `#${pr.number} toca ${bad.slice(0, 3).map((f) => f.filename || f).join(', ')}` };
   return { ok: true, why: `#${pr.number} abierta, head actual, autor ${pr.user.login}, ${files.length} ficheros seguros` };
@@ -186,6 +196,7 @@ export async function main() {
     const pr = bySha.get(sha) || null;
     if (!pr) { orphans++; continue; } // no es el head de ninguna PR abierta (push encima, cerrada o fusionada): nada que aprobar
     let files = [];
+<<<<<<< HEAD
     let declaredFiles;
     let headNow;
     try {
@@ -201,6 +212,14 @@ export async function main() {
       log(`#${pr.number} ${sha.slice(0, 7)}: no pude leer sus ficheros (${e.message.slice(0, 80)}): no apruebo`); continue;
     }
     const d = decide({ sha, pr: { ...pr, changed_files: declaredFiles, ...(headNow ? { head: { sha: headNow } } : {}) }, files });
+=======
+    try { files = await getAll(`repos/${REPO}/pulls/${pr.number}/files`); }
+    catch (e) {
+      if (e.rateLimited) { stop = 'rate'; log(`#${pr.number} ${sha.slice(0, 7)}: límite de tasa de GitHub al leer sus ficheros (${e.status}): se para la pasada; la siguiente lo reintenta`); break; }
+      log(`#${pr.number} ${sha.slice(0, 7)}: no pude leer sus ficheros (${e.message.slice(0, 80)}): no apruebo`); continue;
+    }
+    const d = decide({ sha, pr, files });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!d.ok) { log(`#${pr.number} ${sha.slice(0, 7)}: no : ${d.why}`); continue; }
     tried++;
     let all = true;

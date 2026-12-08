@@ -6,7 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { ROOT, pass, fail } from './helpers.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const root = realpathSync(mkdtempSync(join(tmpdir(), 'career-ops-state-writers-')));
 mkdirSync(join(root, 'data'), { recursive: true });
 const hook = join(root, 'slow-ledger-read.mjs');
@@ -46,20 +49,32 @@ writeFileSync(statePath, JSON.stringify({ byReport: { '999': previous } }));
 try {
   const writers = await Promise.all(reports.map(n => child('hired-share.mjs', ['--report', n, '--mark', 'never'])));
   check('every concurrent never decision persists with existing marks', () => {
+<<<<<<< HEAD
     for (const r of writers) assert.equal(r.status, 0, describeSpawn(r));
+=======
+    for (const r of writers) assert.equal(r.status, 0, r.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const state = JSON.parse(readFileSync(statePath, 'utf8')).byReport;
     for (const n of reports) assert.equal(state[n]?.status, 'never', `lost report ${n}`);
     assert.deepEqual(state['999'], previous);
   });
   const status = spawnSync(process.execPath, [join(ROOT, 'hired-share.mjs'), '--status'], { env, encoding: 'utf8' });
   check('status does not ask about a hire whose sharing was declined', () => {
+<<<<<<< HEAD
     assert.equal(status.status, 0, describeSpawn(status));
+=======
+    assert.equal(status.status, 0, status.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.deepEqual(JSON.parse(status.stdout).askable, []);
   });
   const declinedBeforeDraft = JSON.parse(readFileSync(statePath, 'utf8')).byReport['1'];
   const draft = await child('hired-share.mjs', ['--report', '1']);
   check('drafting preserves a permanent decline and every other report', () => {
+<<<<<<< HEAD
     assert.equal(draft.status, 0, describeSpawn(draft));
+=======
+    assert.equal(draft.status, 0, draft.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const state = JSON.parse(readFileSync(statePath, 'utf8')).byReport;
     assert.deepEqual(state['1'], declinedBeforeDraft);
     assert.equal(state['1'].status, 'never');
@@ -68,7 +83,11 @@ try {
   env.HISTORY_PATH = join(root, 'data', 'scan-history.tsv');
   writeFileSync(env.HISTORY_PATH, '2026-01-01\tfictional\n');
   const later = await child('hired-share.mjs', ['--report', '2', '--mark', 'later']);
+<<<<<<< HEAD
   assert.equal(later.status, 0, describeSpawn(later));
+=======
+  assert.equal(later.status, 0, later.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const ready = join(root, 'draft-ready'), resume = join(root, 'draft-resume');
   const pendingDraft = child('hired-share.mjs', ['--report', '2'], { DRAFT_READY: ready, DRAFT_RESUME: resume });
   let declined;
@@ -79,11 +98,16 @@ try {
       await new Promise(resolve => setTimeout(resolve, 10));
     }
     const never = await child('hired-share.mjs', ['--report', '2', '--mark', 'never']);
+<<<<<<< HEAD
     assert.equal(never.status, 0, describeSpawn(never));
+=======
+    assert.equal(never.status, 0, never.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     declined = JSON.parse(readFileSync(statePath, 'utf8')).byReport['2'];
   } finally { writeFileSync(resume, 'resume'); }
   const finishedDraft = await pendingDraft;
   check('a draft finishing after a concurrent never preserves the exact decline', () => {
+<<<<<<< HEAD
     assert.equal(finishedDraft.status, 0, describeSpawn(finishedDraft));
     assert.deepEqual(JSON.parse(readFileSync(statePath, 'utf8')).byReport['2'], declined);
   });
@@ -92,6 +116,16 @@ try {
   const allowedDraft = await child('hired-share.mjs', ['--report', '3']);
   check('a draft still records drafted when the saved decision is later', () => {
     assert.equal(allowedDraft.status, 0, describeSpawn(allowedDraft));
+=======
+    assert.equal(finishedDraft.status, 0, finishedDraft.stderr);
+    assert.deepEqual(JSON.parse(readFileSync(statePath, 'utf8')).byReport['2'], declined);
+  });
+  const allowed = await child('hired-share.mjs', ['--report', '3', '--mark', 'later']);
+  assert.equal(allowed.status, 0, allowed.stderr);
+  const allowedDraft = await child('hired-share.mjs', ['--report', '3']);
+  check('a draft still records drafted when the saved decision is later', () => {
+    assert.equal(allowedDraft.status, 0, allowedDraft.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.equal(JSON.parse(readFileSync(statePath, 'utf8')).byReport['3'].status, 'drafted');
   });
 } finally { rmSync(root, { recursive: true, force: true, maxRetries: 10 }); }

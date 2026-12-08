@@ -30,7 +30,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { acquirePipelineLock } from '../pipeline-lock.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -43,8 +46,12 @@ const historyPath = join(sandbox, 'scan-history.tsv');
 process.env.CAREER_OPS_SCAN_HISTORY = historyPath;
 
 const { planExpiredHistoryRows } = await import('../liveness-core.mjs');
+<<<<<<< HEAD
 const { normalizeUrlForDedup, seenJobKey, shouldDedupScanHistoryRow } = await import('../scan.mjs');
 const { localToday } = await import('../lib/local-today.mjs');
+=======
+const { normalizeUrlForDedup, shouldDedupScanHistoryRow } = await import('../scan.mjs');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // web/ is not in every checkout, and an unguarded import of it crashes the whole
 // suite there rather than skipping one case (#3269). The core half of this file
 // does not need web/ at all; only the end-to-end feed assertion does.
@@ -85,7 +92,11 @@ test('--no-record is parsed as a flag, not as a URL to check', () => {
     encoding: 'utf-8',
     timeout: 20000,
   });
+<<<<<<< HEAD
   assert.equal(out.status, 1, describeSpawn(out, `expected usage exit 1, got ${out.status}`));
+=======
+  assert.equal(out.status, 1, `expected usage exit 1, got ${out.status}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(out.stderr || '', /Usage:/);
 });
 
@@ -121,7 +132,11 @@ test('--help documents the opt-out', () => {
     encoding: 'utf-8',
     timeout: 20000,
   });
+<<<<<<< HEAD
   assert.equal(out.status, 0, describeSpawn(out));
+=======
+  assert.equal(out.status, 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(out.stdout || '', /--no-record/);
 });
 
@@ -304,6 +319,7 @@ test('a re-confirmed dead posting stops resurfacing in the web feed', { skip: HA
   assert.equal(await recordExpiredVerdicts([{ url: DEAD, result: 'expired' }]), 0);
 });
 
+<<<<<<< HEAD
 test('a pinned expired alias is not counted as a newly written row', async () => {
   const live = 'https://boards.greenhouse.io/acme/jobs/123';
   const dead = 'https://job-boards.greenhouse.io/acme/jobs/123';
@@ -323,6 +339,8 @@ test('a pinned expired alias is not counted as a newly written row', async () =>
   assert.equal(readFileSync(historyPath, 'utf-8'), before);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('the history read happens inside the lock, so a concurrent scan cannot cause a duplicate', async () => {
   // The plan is computed FROM the history, so reading it outside the lock is a
   // check-then-act: a scanner appending the same `skipped_expired` row in the

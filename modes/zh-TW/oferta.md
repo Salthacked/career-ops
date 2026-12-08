@@ -212,6 +212,9 @@
 ---
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## 結論 (lead)
 
 在 Block G 之後、`## Risk Summary` 之前寫入 `## 結論 (lead)` 區塊。它回答讀者打開報告時唯一想問的問題：我該投遞嗎？
@@ -232,6 +235,7 @@
 
 ---
 
+<<<<<<< HEAD
 ## Risk Summary (Block G 之後)
 
 在緊接 Block G 的 `## 結論 (lead)` 區塊之後、Block H 之前，以 `## Risk Summary` 區塊收尾報告本文 —— 每個風險訊號一列，順序固定 —— 讓候選人真正關心的問題（「這家公司值得加入嗎？」）在一個畫面內得到解答，而不必自己去拼湊 Block A、Block G 與外部檔案。
@@ -240,9 +244,11 @@
 
 每列三種狀態：`✅ {明確結論}` / `⚠️ {發現的問題}` / `— not evaluated`。**`— not evaluated` 是一等狀態：** 某個訊號無法執行時必須明確寫出該列，而不是省略，這樣全 ✅ 的摘要才可信。**特例：** 面試紅旗一列的未評估情況渲染為 `— no interview sessions yet`（同一「未評估」概念針對該列的更具體表述 —— 交叉參照檢查確實執行了，只是沒有找到紅旗檔案），並非第四種狀態。帶有未核實標記的紅旗檔案屬於一般的 `— not evaluated` 狀態，不適用此特例：檔案存在，所以該列不能說沒有面試 session。
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Risk Summary (Block G 之後)
 
-在 Block G 之後、Block H 之前，以 `## Risk Summary` 區塊收尾報告本文 —— 每個風險訊號一列，順序固定 —— 讓候選人真正關心的問題（「這家公司值得加入嗎？」）在一個畫面內得到解答，而不必自己去拼湊 Block A、Block G 與外部檔案。
+在緊接 Block G 的 `## 結論 (lead)` 區塊之後、Block H 之前，以 `## Risk Summary` 區塊收尾報告本文 —— 每個風險訊號一列，順序固定 —— 讓候選人真正關心的問題（「這家公司值得加入嗎？」）在一個畫面內得到解答，而不必自己去拼湊 Block A、Block G 與外部檔案。
 
 **只做彙整，不產生新判斷。** 每一列都引用來源訊號已經得出的結論。摘要絕不重新評分、重新加權或推翻原判斷 —— 如果某一列看起來有問題，應當修正來源訊號，而不是改這裡。
 
@@ -299,6 +305,9 @@
 **Archetype:** {偵測到的原型分類}
 **Score:** {X/5}
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **決定:** {應徵 | 考慮 | 先調查 | 略過}
 **Legitimacy:** {高信心 | 審慎推進 | 疑似虛假}
 **PDF:** {CV 產生狀態，如 ❌ 或 ✅}
@@ -309,6 +318,8 @@
 **Legitimacy:** {高信心 | 審慎推進 | 疑似虛假}
 **PDF:** {CV 產生狀態，如 ❌ 或 ✅}
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+
+{`## 結論 (lead)` 的那一句，逐字複製}
 
 ---
 
@@ -334,6 +345,7 @@
 (此處填入維度 G 的詳細訊號分析)
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## 結論 (lead)
 (一句話給出投或不投的判斷 —— 複述 `final_decision`，見上文結論一節)
 
@@ -342,6 +354,11 @@
 
 ## H) 開放式問題擬答草稿 (draft)
 =======
+=======
+## 結論 (lead)
+(一句話給出投或不投的判斷 —— 複述 `final_decision`，見上文結論一節)
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Risk Summary
 (每個風險訊號一列，順序固定 —— 見上文 Risk Summary 一節)
 
@@ -353,6 +370,7 @@
 
 ## ATS 關鍵字擷取
 (列出 15–20 個從該 JD 中擷取的高頻核心技術／業務關鍵字，用於履歷最佳化)
+<<<<<<< HEAD
 <<<<<<< HEAD
 
 ## Keyword Coverage
@@ -406,15 +424,26 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 ' {json-file}
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+
+## Job Description (archived verbatim)
+（職缺描述全文，逐字貼上——見下方要求）
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ```
+
+**JD 存檔（必要，#2789）：** 每份報告都必須包含 `## Job Description (archived verbatim)` 一節，原樣貼上職缺描述全文，不得摘要或改寫。該標題維持英文，因為 `check-jd-archive.mjs` 依名稱尋找它。`**URL:**` 不是存檔：職缺關閉後連結就會失效，原始要求也再也找不回來。該節第一行寫來源上可見的刊登日期（`Posted: {日期或頁面上顯示的相對時間}`，確實沒有時寫 `Posted: not visible in source`），不要用報告檔案本身的時間代替。若 JD 過長或無法完整引用，用 `archive-posting.mjs <url> --company={company-slug} --report={num}` 存檔，並在該節中**只**寫這一句：`See jds/{filename} for the full archive (archive-posting.mjs --report={num}).`。不得以改寫代替原文；完整規則見 `modes/oferta.md` 的 **JD archival**。
 
 ### 2. 登錄到 Tracker 紀錄簿
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 將這筆紀錄登記到 tracker：寫入 TSV 檔（`_shared.md` 的規則 9），再以 `node merge-tracker.mjs` 合併；嚴禁直接在 `data/applications.md` 中手動新增資料列。欄位：
 =======
 在 `data/applications.md` 的末尾追加這筆紀錄：
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+將這筆紀錄登記到 tracker：寫入 TSV 檔（`_shared.md` 的規則 9），再以 `node merge-tracker.mjs` 合併；嚴禁直接在 `data/applications.md` 中手動新增資料列。欄位：
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - 依序遞增的 ID 編號
 - 日期
 - 公司名稱

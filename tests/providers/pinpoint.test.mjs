@@ -249,6 +249,7 @@ try {
     fail('parsePinpointResponse should not drop a posting merely for lacking a description');
   }
 
+<<<<<<< HEAD
   // listingIdentity (#6908): the tenant label of the board's host and the
   // posting's id from the payload, which Pinpoint writes as a string of digits.
   {
@@ -295,6 +296,8 @@ try {
     else fail(`no-slug rows = ${JSON.stringify(noSlug)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`pinpoint provider tests crashed: ${e.message}`);
 }

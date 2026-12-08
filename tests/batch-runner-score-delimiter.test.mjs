@@ -25,6 +25,7 @@
 // This test extracts the REAL emitter out of batch/batch-runner.sh and runs it,
 // rather than restating it, so the two cannot drift apart.
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { pass, fail, rmSync, getBash } from './helpers.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -33,6 +34,11 @@ import { pass, fail, getBash } from './helpers.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, rmSync, getBash } from './helpers.mjs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';

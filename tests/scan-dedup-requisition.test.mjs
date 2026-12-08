@@ -12,6 +12,7 @@
 // The halves this file gates:
 //   - the requisition parse: Workday URL tails and labelled notes agree, and
 //     Workday's `-N` repost suffix is the same requisition;
+<<<<<<< HEAD
 //   - a seeded row that named no requisition does not hide a later posting
 //     that names one, including an Applied row. A candidate that names none
 //     stays a duplicate;
@@ -20,6 +21,13 @@
 //     lets later labelled openings through;
 //   - a pipeline row whose scan-history write never landed keeps the
 //     duplicate, since its requisition id was lost rather than absent.
+=======
+//   - the decision is conservative: any seeded row without a requisition, or a
+//     candidate without one, keeps the historical "duplicate" answer;
+//   - end to end through the CLI: the labelled tracker row lets JR25853 through
+//     once (not again on a second run), and an unlabelled tracker row still
+//     suppresses both.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
@@ -27,12 +35,18 @@ import { join } from 'path';
 import { execFileSync } from 'child_process';
 import {
   ANY_REQUISITION,
+<<<<<<< HEAD
   appendToPipeline,
   appendToScanHistory,
   collectSeenCompanyRoles,
   companyRoleDedupKey,
   isDistinctRequisition,
   loadDedupSnapshot,
+=======
+  collectSeenCompanyRoles,
+  companyRoleDedupKey,
+  isDistinctRequisition,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   matchesSeenCompanyRole,
   requisitionIdForDedup,
   requisitionIdsForDedup,
@@ -69,6 +83,7 @@ const trackerWith = (notes, { company = 'UBC', role = 'Programmer Analyst I' } =
     [{ text: 'req REQ-2026-10' }, ['REQ-2026-10'], 'a two-digit tail on a hyphenated base is part of the ID: one form (#3882)'],
     [{ url: 'https://careers.walmart.com/us/en/job/R-2593225' }, [], 'non-Workday URL is not parsed as a requisition'],
     [{ url: 'https://job-boards.greenhouse.io/acme/jobs/4244715009' }, [], 'generic board posting id is not a requisition'],
+<<<<<<< HEAD
     [{ url: 'https://www.google.com/about/careers/applications/jobs/results/100000000000000001' }, ['100000000000000001'], 'Google careers job id in the URL path is the requisition'],
     [{ url: 'https://www.google.com/about/careers/applications/jobs/results/100000000000000002-software-engineer?location=Zurich' }, ['100000000000000002'], 'Google slugged URL yields the same id as the id-only form'],
     [{ url: 'https://www.google.com/about/careers/applications/jobs/results/?q=engineer' }, [], 'Google results page names no posting'],
@@ -78,6 +93,9 @@ const trackerWith = (notes, { company = 'UBC', role = 'Programmer Analyst I' } =
     [{ requisitionId: ' * ' }, [], 'a padded star is the unknown marker'],
     [{ requisitionId: '*', text: 'req JR25919' }, ['JR25919'], 'a star id falls through to labelled text'],
     [{ requisitionId: 'JR25919' }, ['JR25919'], 'a supplied id is kept'],
+=======
+    [{ text: 'remote Canada; base CAD 140K' }, [], 'unlabelled note'],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ];
   for (const [input, want, label] of cases) {
     const got = requisitionIdsForDedup(input);
@@ -99,10 +117,14 @@ const trackerWith = (notes, { company = 'UBC', role = 'Programmer Analyst I' } =
     [new Set(['ABC123-1', 'ABC123']), ['ABC123-1'], false, 'ambiguous note seeded both forms: the Lever title form hits one'],
     [new Set(['ABC123-1', 'ABC123']), ['ABC123-2'], true, 'ambiguous note seeded both forms: the Lever sibling hits neither'],
     [new Set(['JR25919']), 'JR25919', false, 'a bare string candidate is still accepted'],
+<<<<<<< HEAD
     [new Set(['JR25919', ANY_REQUISITION]), 'JR25853', true, 'an unlabelled seed does not hide a different labelled id'],
     [new Set([ANY_REQUISITION]), 'JR25853', true, 'a seed that named no requisition does not hide a later id'],
     [new Set([ANY_REQUISITION]), requisitionIdsForDedup({ requisitionId: '*' }), false, 'a star id against an unlabelled seed is the same opening'],
     [new Set([ANY_REQUISITION]), null, false, 'a seed that named no requisition still hides a later row with no id'],
+=======
+    [new Set(['JR25919', ANY_REQUISITION]), 'JR25853', false, 'an unlabelled seed keeps the duplicate'],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     [new Set(['JR25919']), null, false, 'an unlabelled candidate keeps the duplicate'],
     [undefined, 'JR25853', false, 'no seed data keeps the duplicate'],
   ];
@@ -130,6 +152,7 @@ const trackerWith = (notes, { company = 'UBC', role = 'Programmer Analyst I' } =
   }
 }
 
+<<<<<<< HEAD
 // ── 3a. Google: a second opening with the same title and city is not a duplicate
 {
   const G = 'https://www.google.com/about/careers/applications/jobs/results/';
@@ -197,6 +220,8 @@ const trackerWith = (notes, { company = 'UBC', role = 'Programmer Analyst I' } =
   }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── 3b. A tracker with a URL column passes the URL through ───────────────────
 {
   const requisitionsByBase = new Map();
@@ -258,6 +283,7 @@ tracked_companies:
       script: ${board.script}
 `);
 
+<<<<<<< HEAD
     // An inherited CAREER_OPS_* override (a shell or CI setting) could point
     // the child away from this temp folder, so none of them pass through.
     const inherited = Object.fromEntries(Object.entries(process.env)
@@ -265,6 +291,11 @@ tracked_companies:
     const scan = () => execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
       cwd: dir,
       env: { ...inherited, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
+=======
+    const scan = () => execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+      cwd: dir,
+      env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -302,12 +333,18 @@ for (const notes of ['JR 25919; applied', 'JR:25919; applied', 'JR #25919; appli
 
 for (const notes of ['Req #25919; applied', 'req 25919; applied']) {
   const { afterFirst, afterSecond } = runScanTwice(notes);
+<<<<<<< HEAD
   const both = afterFirst.length === 2
     && afterFirst.some((line) => line.includes('_JR25919'))
     && afterFirst.some((line) => line.includes('_JR25853'))
     && afterSecond.length === 2;
   if (both) pass(`e2e: a note with no requisition id lets both openings through once (${notes})`);
   else fail(`e2e numeric note: ${JSON.stringify({notes, afterFirst, afterSecond})}`);
+=======
+  if (afterFirst.length === 0 && afterSecond.length === 0) {
+    pass(`e2e: ambiguous numeric note ${notes} retains conservative company/role dedup`);
+  } else fail(`e2e numeric note: ${JSON.stringify({notes, afterFirst, afterSecond})}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 {
@@ -360,6 +397,7 @@ for (const notes of ['Req #25919; applied', 'req 25919; applied']) {
 {
   try {
     const { afterFirst, afterSecond } = runScanTwice('applied; hybrid unconfirmed');
+<<<<<<< HEAD
     const both = afterFirst.length === 2
       && afterFirst.some((line) => line.includes('_JR25919'))
       && afterFirst.some((line) => line.includes('_JR25853'))
@@ -368,6 +406,12 @@ for (const notes of ['Req #25919; applied', 'req 25919; applied']) {
       pass('e2e control: an unlabelled tracker row does not hide later openings that name a requisition');
     } else {
       fail(`e2e control: ${afterFirst.length} entries after run 1, ${afterSecond.length} after run 2 (want both requisitions, once)`);
+=======
+    if (afterFirst.length === 0 && afterSecond.length === 0) {
+      pass('e2e control: an unlabelled tracker row still suppresses every same-titled posting');
+    } else {
+      fail(`e2e control: ${afterFirst.length} entries after run 1, ${afterSecond.length} after run 2 (want 0 and 0)`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   } catch (err) {
     fail(`e2e scan run (unlabelled tracker) failed: ${err.message}`);
@@ -413,15 +457,22 @@ for (const notes of ['Req #25919; applied', 'req 25919; applied']) {
     isDistinctRequisition(new Set(ids({ url: lever, text: 'JR-25919' })), ids({ url: lever, text: 'JR25919' })), true);
 
   // 5c. Numeric-only text (`Req #25919`) may have dropped a prefix, so it is
+<<<<<<< HEAD
   // not a requisition id. As a candidate it yields no form and stays a
   // duplicate. As a seed it records only the wildcard, which does not hide a
   // later row that names an id. A numeric Workday URL tail is still usable.
+=======
+  // no proof of a distinct requisition in either direction: as a candidate it
+  // yields no form, as a seed it records the wildcard. A numeric Workday URL
+  // tail is still usable — the URL is authoritative.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   for (const text of ['Req #25919', 'req 25919', 'req 25919-1']) {
     eq(`numeric-only note: "${text}" yields no form`, ids({ text }), []);
     eq(`numeric-only note: "${text}" as a candidate is never distinct`,
       isDistinctRequisition(new Set(['JR25919']), ids({ text })), false);
     const requisitions = new Map();
     collectSeenCompanyRoles({
+<<<<<<< HEAD
       applicationsText: trackerWith(text, { company: 'Acme', role: 'Engineer' }),
     }, {}, undefined, { requisitionsByBase: requisitions });
     const seeded = requisitions.get(companyRoleDedupKey('Acme', 'Engineer'));
@@ -429,6 +480,12 @@ for (const notes of ['Req #25919; applied', 'req 25919; applied']) {
       seeded instanceof Set && seeded.size === 1 && seeded.has(ANY_REQUISITION), true);
     eq(`numeric-only note: "${text}" does not hide a later labelled id`,
       isDistinctRequisition(seeded, ['JR25919']), true);
+=======
+      applicationsText: `| Company | Role | Notes |\n|---|---|---|\n| Acme | Engineer | ${text} |\n`,
+    }, {}, undefined, { requisitionsByBase: requisitions });
+    eq(`numeric-only note: "${text}" as a seed keeps every same-titled posting a duplicate`,
+      isDistinctRequisition(requisitions.get(companyRoleDedupKey('Acme', 'Engineer')), ['JR25919']), false);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   eq('numeric Workday URL tail is still a form', ids({ url: 'https://acme.wd1.myworkdayjobs.com/jobs/job/Engineer_25919' }), ['25919']);
 
@@ -472,11 +529,16 @@ ${workday.replace('London', 'New-York')}_JR200\t2026-09-22\tAcme\tEngineer\tAcme
       requisitions.get(companyRoleDedupKey('Acme', 'Engineer', undefined, 'New York')).add(ANY_REQUISITION);
       locatedRequisitions.get(baseKey).add(ANY_REQUISITION);
       eq('located keys: an unlabelled New York row does not poison London', matches('London', ['JR200']), false);
+<<<<<<< HEAD
       eq('located keys: an unlabelled located row does not hide a later labelled id', matches(undefined, ['JR300']), false);
+=======
+      eq('located keys: an unlabelled located row does catch a locationless candidate', matches(undefined, ['JR300']), true);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       seen.add(baseKey);
       requisitions.set(baseKey, new Set(['JR200']));
       eq('located keys: a locationless JR200 wildcard row catches London JR200', matches('London', ['JR200']), true);
       requisitions.set(baseKey, new Set([ANY_REQUISITION]));
+<<<<<<< HEAD
       eq('located keys: an unlabelled locationless row does not hide a later labelled id', matches('Paris', ['JR300']), false);
       eq('located keys: an unlabelled locationless row still hides a later row with no id', matches('Paris', []), true);
     }
@@ -544,3 +606,9 @@ ${workday.replace('London', 'New-York')}_JR200\t2026-09-22\tAcme\tEngineer\tAcme
   eq('history names no id: a labelled JR100 opening is not hidden', candidate(noId, ['JR100']), false);
   eq('history names no id: a later row with no id stays a duplicate', candidate(noId, []), true);
 }
+=======
+      eq('located keys: an unlabelled locationless row catches every city', matches('Paris', ['JR300']), true);
+    }
+  }
+}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

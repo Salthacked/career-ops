@@ -78,6 +78,7 @@ section('parseCompensation — hourly interval (annualization)');
   assert(result.max === 75 * 2080, `hourly max annualized: ${result?.max} = ${75 * 2080}`);
 }
 
+<<<<<<< HEAD
 {
   // Issue #6912: 50-65 USD per hour
   const result = parseCompensation({
@@ -92,6 +93,8 @@ section('parseCompensation — hourly interval (annualization)');
   assert(result.posted?.max === 65, 'issue #6912: posted.max is 65');
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 section('parseCompensation — monthly interval');
 
 {
@@ -145,6 +148,7 @@ section('parseCompensation — partial range (min only, max only)');
   assert(maxOnly.max === 200000, 'max-only: max = 200000');
 }
 
+<<<<<<< HEAD
 {
   // Issue #6912: from 120000 EUR per year
   const result = parseCompensation({
@@ -159,6 +163,8 @@ section('parseCompensation — partial range (min only, max only)');
   assert(!('max' in (result.posted ?? {})), 'issue #6912: posted.max is absent');
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 section('parseCompensation — unknown interval');
 
 {
@@ -299,8 +305,14 @@ section('parseCompensation — zero values');
   const bothZero = parseCompensation({
     compensation: { minValue: 0, maxValue: 0, currency: 'USD', interval: '1 YEAR' }
   });
+<<<<<<< HEAD
   // A { 0, 0 } range is a placeholder, not a salary: null, so salary_filter does not drop the posting.
   assert(bothZero === null, 'both zero is a placeholder and returns null');
+=======
+  assert(bothZero != null, 'both zero returns non-null');
+  assert(bothZero.min === 0, 'both zero: min = 0');
+  assert(bothZero.max === 0, 'both zero: max = 0');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -602,6 +614,7 @@ section('End-to-end — Ashby job through salary filter');
   assert(filter(malformed) === true, 'e2e: malformed → null → pass (conservative)');
 }
 
+<<<<<<< HEAD
 section('buildSalaryFilter — parity with and without period/posted (issue #6912)');
 
 {
@@ -620,6 +633,8 @@ section('buildSalaryFilter — parity with and without period/posted (issue #691
   assert(currFilter(withMeta) === currFilter(withoutMeta), 'buildSalaryFilter gives identical result with and without period/posted (currency mismatch)');
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ══════════════════════════════════════════════════════════════════════
 // Summary
 // ══════════════════════════════════════════════════════════════════════

@@ -13,10 +13,13 @@ const entrypoints = [
   '.kimi',
   '.opencode',
   '.qwen',
+<<<<<<< HEAD
   'claude-directory',
   'openai-directory',
   'cursor-directory',
   'antigravity-directory',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ].map(dir => join(dir, 'skills', 'career-ops', 'SKILL.md'));
 
 function findProjectRoot(skillPath) {

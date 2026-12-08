@@ -107,15 +107,21 @@ try {
   // ── CLI detection (injected probe: touches no real binaries) ──
   check('the first installed CLI wins', detectCli(CLI_CANDIDATES, b => b === 'codex').bin === 'codex');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   check('Hermes is excluded from batch candidates', !CLI_CANDIDATES.some(c => c.bin === 'hermes'));
   check('priority order is respected', detectCli(CLI_CANDIDATES, () => true).bin === 'claude');
   check('no CLI installed returns null', detectCli(CLI_CANDIDATES, () => false) === null);
   check('a Pi-only shell is detected', detectCli(CLI_CANDIDATES, b => b === 'pi')?.bin === 'pi');
+<<<<<<< HEAD
   check('an OMP-only shell is detected', detectCli(CLI_CANDIDATES, b => b === 'omp')?.bin === 'omp');
 =======
   check('priority order is respected', detectCli(CLI_CANDIDATES, () => true).bin === 'claude');
   check('no CLI installed returns null', detectCli(CLI_CANDIDATES, () => false) === null);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // ── applying annotations: row text is not a unique identity ──
   // pipeline.md does not enforce line uniqueness, so two byte-identical pending

@@ -437,6 +437,7 @@ func ComputeStatsMetrics(apps []model.CareerApplication) model.StatsMetrics {
 	// 5. Score Quality Tiers for Pie Chart breakdown
 	tierCounts := map[string]int{
 <<<<<<< HEAD
+<<<<<<< HEAD
 		"Elite (≥4.5)":       0,
 		"Strong (4.0-4.4)":   0,
 		"Viable (3.5-3.9)":   0,
@@ -449,6 +450,13 @@ func ComputeStatsMetrics(apps []model.CareerApplication) model.StatsMetrics {
 		"Moderate (3.0-3.4)": 0,
 		"Below Bar (<3.0)":  0,
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+		"Elite (≥4.5)":       0,
+		"Strong (4.0-4.4)":   0,
+		"Viable (3.5-3.9)":   0,
+		"Moderate (3.0-3.4)": 0,
+		"Below Bar (<3.0)":   0,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 	scoreTotal := 0
 	for _, app := range apps {
@@ -567,10 +575,14 @@ func GenerateInsights(sm model.StatsMetrics) []string {
 		topMode := sm.WorkModes[0]
 		insights = append(insights, fmt.Sprintf(i18n.Current.InsightWorkMode,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			topMode.Pct, i18n.Current.WorkModeLabel(topMode.Label)))
 =======
 			topMode.Pct, topMode.Label))
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+			topMode.Pct, i18n.Current.WorkModeLabel(topMode.Label)))
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 
 	// Pay insight

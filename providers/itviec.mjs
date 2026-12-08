@@ -1,6 +1,9 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
+<<<<<<< HEAD
 import { citySlug } from './_city-slug.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ITviec provider — Vietnam's largest IT job board (https://itviec.com), the
 // project's first Vietnamese source. Wire in via a `job_boards:` entry with
@@ -34,9 +37,12 @@ import { citySlug } from './_city-slug.mjs';
 
 import { BROWSER_LIKE_USER_AGENT, fetchTextWithRetry, sleep } from './_http.mjs';
 import { decodeEntities } from './_html-entities.mjs';
+<<<<<<< HEAD
 import { visibleText } from './_html-to-text.mjs';
 
 export { visibleText } from './_html-to-text.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const TRUSTED_HOST = 'itviec.com';
 const LIST_URL = 'https://itviec.com/it-jobs';
@@ -86,6 +92,24 @@ function assertItviecUrl(url) {
   return url;
 }
 
+<<<<<<< HEAD
+=======
+/**
+ * Collapse a markup fragment to its visible text.
+ * @param {string} fragment
+ * @returns {string}
+ */
+export function visibleText(fragment) {
+  return decodeEntities(
+    String(fragment ?? '')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<[^>]+>/g, ' '),
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const CITY_SLUGS = /** @type {const} */ ({
   hcm: 'ho-chi-minh-hcm',
   'ho chi minh': 'ho-chi-minh-hcm',
@@ -104,7 +128,20 @@ const CITY_SLUGS = /** @type {const} */ ({
  * @returns {string | null}
  */
 export function cityPath(location) {
+<<<<<<< HEAD
   return citySlug(location, CITY_SLUGS);
+=======
+  const key = String(location ?? '').trim().toLowerCase();
+  if (!key) return null;
+  // Own-property check: a user string like "constructor" or "toString" must
+  // resolve to null, not to an inherited Object.prototype member whose source
+  // text would then be interpolated into the request URL.
+  if (Object.hasOwn(CITY_SLUGS, key)) return CITY_SLUGS[key];
+  for (const [candidate, slug] of Object.entries(CITY_SLUGS)) {
+    if (key.includes(candidate)) return slug;
+  }
+  return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**

@@ -37,6 +37,7 @@
  *      role but never merges titles that differ by a city, country, language,
  *      segment or seniority word.
  *
+<<<<<<< HEAD
  *   3. SAME SOURCE. A repost is the same site listing the role again under a
  *      new URL. scan-history.tsv mixes many sources — the employer's ATS, job
  *      boards, aggregators, alert emails — and one live opening is routinely
@@ -46,6 +47,8 @@
  *      never changed. Membership therefore also requires the same source host
  *      (see sourceHost); a cross-source sighting is a duplicate, not a repost.
  *
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * ONE CASE THE TITLE RULE CANNOT SETTLE: a multi-employer aggregator. Its board
  * carries many different employers' postings under its own name, so identical
  * titles there are genuinely different jobs and every rule above rests on an
@@ -55,6 +58,7 @@
  * on a real history, an aggregator's clusters are indistinguishable by shape
  * from legitimate ones.
  *
+<<<<<<< HEAD
  * RETENTION. scan-history.tsv is append-only by contract — its rows are the
  * scanner's "seen" ledger, which is why a column may not be reordered
  * (DATA_CONTRACT.md) — but nothing ever removed a row, so an installation that
@@ -67,12 +71,17 @@
  * pass may not guess. Counts go to stderr, so `--json` on stdout stays
  * parseable.
  *
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Run: node detect-reposts.mjs             (JSON to stdout)
  *      node detect-reposts.mjs --summary   (human-readable table)
  *      node detect-reposts.mjs --window 60 (override 90-day window)
  *      node detect-reposts.mjs --min-span 7 (override 1-day minimum span)
+<<<<<<< HEAD
  *      node detect-reposts.mjs --retain-days 180 (drop rows older than 180 days first)
  *      node detect-reposts.mjs --retain-days 180 --dry-run (report, write nothing)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *      node detect-reposts.mjs --self-test
  *      node detect-reposts.mjs --help
  *
@@ -87,6 +96,7 @@ import { fileURLToPath } from 'url';
 // #2656 migrated the rest of the repo for exactly that reason.
 import { loadYaml } from './lib/yaml-document.mjs';
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { roleFuzzyMatch } from './role-matcher.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
@@ -112,6 +122,18 @@ const CAREER_OPS = getCareerOpsRoot();
 // docs/SCRIPTS.md gives a lane its own CAREER_OPS_SCAN_HISTORY for exactly this
 // reason, since the file is the dedup source.
 const SCAN_HISTORY_PATH = process.env.CAREER_OPS_SCAN_HISTORY || join(CAREER_OPS, 'data/scan-history.tsv');
+=======
+import { roleFuzzyMatch } from './role-matcher.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { normalizeCompanyName } from './invite-match.mjs';
+import { flagValue, validateFlags, safeIntFlag } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { parseDate } from './lib/parse-date.mjs';
+import { parseScanHistoryLine, scanHistoryLineHasColumn } from './lib/scan-history-columns.mjs';
+
+const CAREER_OPS = getCareerOpsRoot();
+const SCAN_HISTORY_PATH = join(CAREER_OPS, 'data/scan-history.tsv');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Same resolution scan.mjs uses, so a sandboxed run overrides both together.
 const PORTALS_PATH = process.env.CAREER_OPS_PORTALS || join(CAREER_OPS, 'portals.yml');
 const DEFAULT_WINDOW_DAYS = 90;
@@ -127,29 +149,41 @@ const MIN_REPOST_SPAN_DAYS = 1;
 // --- CLI args ---
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ADDING A FLAG: add it to BOTH lists below, and to USAGE. validateFlags reads
 // these, not the code that consumes the flag, so a new flag wired up everywhere
 // else still exits 1 with "unrecognized flag(s)". Appending to a list is also
 // the shape git merges most willingly: two branches can each add a flag here and
 // merge without a conflict, leaving whichever landed second working in every
 // file except this one. That is how --min-span arrived rejected (#2919).
+<<<<<<< HEAD
 const KNOWN_FLAGS = ['--window', '--min-span', '--summary', '--self-test', '--help', '-h', '--retain-days', '--dry-run'];
 const VALUE_FLAGS = ['--window', '--min-span', '--retain-days'];
 =======
 const KNOWN_FLAGS = ['--window', '--summary', '--self-test', '--help', '-h'];
 const VALUE_FLAGS = ['--window'];
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const KNOWN_FLAGS = ['--window', '--min-span', '--summary', '--self-test', '--help', '-h'];
+const VALUE_FLAGS = ['--window', '--min-span'];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const USAGE = `Usage:
   node detect-reposts.mjs                       # full JSON repost clusters to stdout
   node detect-reposts.mjs --summary             # human-readable table
   node detect-reposts.mjs --window 60           # override the default 90-day window
 <<<<<<< HEAD
+<<<<<<< HEAD
   node detect-reposts.mjs --min-span 7          # override the default 1-day minimum span
   node detect-reposts.mjs --retain-days 180     # drop rows older than 180 days first
   node detect-reposts.mjs --retain-days 180 --dry-run  # report what would be dropped
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  node detect-reposts.mjs --min-span 7          # override the default 1-day minimum span
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   node detect-reposts.mjs --self-test           # run the in-memory test suite
   node detect-reposts.mjs --help                # print this usage block and exit`;
 
@@ -157,6 +191,9 @@ const args = process.argv.slice(2);
 const summaryMode = args.includes('--summary');
 const selfTestMode = args.includes('--self-test');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Both numeric flags read through flagValue, so `--min-span=7` behaves exactly
 // like `--min-span 7` — the defect lib/cli-flags.mjs exists to keep the next
 // script from rediscovering. The rules and the reasoning now live in
@@ -166,12 +203,15 @@ const selfTestMode = args.includes('--self-test');
 const intFlag = (flag, fallback) => safeIntFlag(flagValue(args, flag), fallback);
 const windowDays = intFlag('--window', DEFAULT_WINDOW_DAYS);
 const minSpanDays = intFlag('--min-span', MIN_REPOST_SPAN_DAYS);
+<<<<<<< HEAD
 =======
 const windowValue = flagValue(args, '--window');
 const windowDays = windowValue !== undefined
   ? (Number.isNaN(parseInt(windowValue, 10)) ? DEFAULT_WINDOW_DAYS : parseInt(windowValue, 10))
   : DEFAULT_WINDOW_DAYS;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // --- Date helpers ---
 function daysBetween(d1, d2) {
@@ -180,10 +220,14 @@ function daysBetween(d1, d2) {
 
 // --- Parse scan-history.tsv ---
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Columns as declared in lib/scan-history-columns.mjs. The normalized_company
 // column is preferred as the clustering key when present; rows written before
 // it existed simply lack it and carry `normCompany: ''`, so a consumer
 // normalizes the raw company on the fly.
+<<<<<<< HEAD
 =======
 // Format: url, first_seen, portal, title, company, status, location, ...,
 //         normalized_company (trailing col 12, additive — see scan.mjs).
@@ -191,6 +235,8 @@ function daysBetween(d1, d2) {
 // present; rows written before it existed (fewer columns) simply lack it and
 // carry `normCompany: ''`, so a consumer normalizes the raw company on the fly.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export function parseScanHistory(content) {
   const lines = content.split('\n').filter(line => line.trim());
   if (lines.length === 0) return [];
@@ -208,6 +254,9 @@ export function parseScanHistory(content) {
       url: row.url.trim(),
       date,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       dateStr: row.first_seen.trim(),
       portal: row.portal.trim(),
       title: row.title.trim(),
@@ -218,6 +267,7 @@ export function parseScanHistory(content) {
       // companyKey() falls back to normalizing the raw name so old and new
       // rows still cluster on the same key.
       normCompany: row.normalized_company.trim(),
+<<<<<<< HEAD
 =======
       dateStr: firstSeen.trim(),
       portal: portal.trim(),
@@ -230,6 +280,8 @@ export function parseScanHistory(content) {
       // the raw name so old and new rows still cluster on the same key.
       normCompany: (cols[11] || '').trim(),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     });
   }
   return rows;
@@ -382,6 +434,113 @@ export function titleIdentityKey(title) {
   const raw = typeof row.company === 'string' ? row.company.trim() : '';
   return stored || normalizeCompanyName(raw) || raw.toLowerCase();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+}
+
+// Companies the user has marked `aggregator: true` in portals.yml, as a Set of
+// keys in the SAME space companyKey() produces, so the two can be compared
+// directly without re-deriving anything.
+//
+// Why this needs config rather than a heuristic: a multi-employer board posts
+// many different employers' roles under its own name, so identical titles there
+// are genuinely different jobs — the one case where title identity is not
+// enough. That cannot be inferred from the rows. Measured on a real history:
+// the aggregator's clusters and the legitimate ones are indistinguishable by
+// shape (both median 2 sightings over 2 dates, 1 row per date); the best
+// threshold available removed under half the aggregator clusters and needed a
+// magic number to do it. See #2703.
+//
+// portals.yml is a USER-LAYER file and may be absent (a fresh install, a
+// sandboxed test, CI). Absent, unreadable or malformed all degrade to "no
+// aggregators", which is exactly the behaviour before this existed — the
+// detector must never fail because an optional config is missing.
+// Returns a Map of key -> the raw name as written in portals.yml, not a bare
+// Set. The key is what the detector matches on; the raw name is what a reader
+// has to see. company-history.mjs renders a card for a flagged company even
+// when it has no tracker rows and no clusters, and without the original name
+// that card would be titled with the normalized key — "joinupch" rather than
+// "joinup.ch". Map.has() is identical to Set.has() on the matching path.
+// BOTH collections, not just tracked_companies. A multi-employer board is far
+// likelier to live under `job_boards` — that is what the section is for — and
+// the two entries this template ships the flag on (Founderful, joinup.ch) are
+// both there. Reading only one collection made the shipped default load ZERO
+// aggregators while looking configured, which is the worst version of this: a
+// flag the user can see in their own config and that silently does nothing.
+export function loadAggregatorCompanies(portalsPath = PORTALS_PATH) {
+  const found = new Map();
+  try {
+    if (!existsSync(portalsPath)) return found;
+    const doc = loadYaml(readFileSync(portalsPath, 'utf-8'));
+    for (const entries of [doc?.tracked_companies, doc?.job_boards]) {
+      if (!Array.isArray(entries)) continue;
+      for (const entry of entries) {
+        if (!entry || entry.aggregator !== true) continue;
+        const raw = typeof entry.name === 'string' ? entry.name.trim() : '';
+        if (!raw) continue;
+        const key = normalizeCompanyName(raw) || raw.toLowerCase();
+        if (key && !found.has(key)) found.set(key, raw);
+      }
+    }
+  } catch {
+    // A malformed portals.yml is scan.mjs's problem to report, not this
+    // script's problem to crash on.
+    return found;
+  }
+  return found;
+}
+
+// Set or Map — both answer .has(key), and every caller only asks that. Keeps a
+// hand-built Set working in tests while the loader returns a Map.
+export function isKeyLookup(value) {
+  return value instanceof Set || value instanceof Map;
+}
+
+// Canonical identity of a role TITLE, for deciding whether two listings are the
+// same opening. The key is the title's set of words: accent-folded, lowercased,
+// stripped of punctuation, deduplicated and sorted.
+//
+// Set equality is the whole point, and it is chosen against the two
+// alternatives on either side of it:
+//
+//   - Raw string equality is too tight. One opening re-listed months later
+//     routinely comes back with the words reordered or repunctuated
+//     ("Forward Deployed Engineer - Sweden" -> "Forward Deployed Engineer,
+//     Sweden"), and a detector that misses those misses real reposts.
+//
+//   - roleFuzzyMatch (what this used to use) is too loose. It merges titles
+//     that merely overlap enough, which is precisely how a family of sibling
+//     requisitions — same job, one per city/country/language/segment/level —
+//     collapses into a phantom repost cluster.
+//
+// Set equality sits exactly between them: every word must be accounted for on
+// both sides, so any city, country, language or seniority word present in one
+// title and absent from the other splits the two apart, while their ORDER and
+// punctuation are free to drift.
+//
+// No length or stopword filtering, deliberately. roleTokens drops words of 3
+// characters or fewer, which would erase the only thing distinguishing "…
+// Engineer - UK" from "… Engineer - US" and merge two countries' openings.
+//
+// Word splitting is script-preserving: it keeps any Unicode letter or number
+// and treats everything else as a separator, following the same reasoning as
+// #2429 for company names. Restricting to [a-z0-9] would fold every Japanese
+// or Cyrillic title to the empty string, and every such title at one company
+// would then share a key. A CJK title has no spaces to split on, so it stays a
+// single word and matches only its exact self — no over-clustering either way.
+//
+// A title that folds to nothing (all punctuation) falls back to its lowercased
+// raw text, the same guard companyKey uses.
+export function titleIdentityKey(title) {
+  const raw = String(title ?? '').trim();
+  const words = raw
+    .normalize('NFD')
+    .replace(/\p{Mn}/gu, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return raw.toLowerCase();
+  return [...new Set(words)].sort().join(' ');
 }
 
 function loadScanHistory(path = SCAN_HISTORY_PATH) {
@@ -616,6 +775,7 @@ export function detectReposts(rows, windowDays = DEFAULT_WINDOW_DAYS, minSpan = 
 
   const clusters = [];
   for (const [key, groupRows] of byCompany) {
+<<<<<<< HEAD
     let rows = groupRows;
     if (skip && skip.has(key)) {
       // The key merges a KK with a GK, so a flag on one must not silence the
@@ -629,16 +789,25 @@ export function detectReposts(rows, windowDays = DEFAULT_WINDOW_DAYS, minSpan = 
     }
     if (rows.length < 2) continue;
     clusters.push(...detectRepostsInGroup(rows, windowDays, minSpan));
+=======
+    if (groupRows.length < 2) continue;
+    if (skip && skip.has(key)) continue;
+    clusters.push(...detectRepostsInGroup(groupRows, windowDays, minSpan));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return clusters.sort((a, b) => (a.lastSeen < b.lastSeen ? 1 : -1));
 }
 
 // Cluster rows in a single company group. Rows are first grouped by title
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // identity, then each title group is sorted by date and a sliding window finds
 // sub-clusters within the windowDays span. This two-phase approach prevents
 // non-matching roles (e.g. a Product Manager between two Backend Engineer
 // postings) from breaking a valid repost cluster.
+<<<<<<< HEAD
 function partitionByCjkForm(group) {
   const forms = new Set();
   for (const row of group) {
@@ -663,6 +832,9 @@ function detectRepostsInGroup(rows, windowDays, minSpan = MIN_REPOST_SPAN_DAYS) 
 // Backend Engineer postings) from breaking a valid repost cluster.
 function detectRepostsInGroup(rows, windowDays) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+function detectRepostsInGroup(rows, windowDays, minSpan = MIN_REPOST_SPAN_DAYS) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const titleGroups = groupRowsByTitle(rows);
 
   const results = [];
@@ -672,6 +844,7 @@ function detectRepostsInGroup(rows, windowDays) {
       const sorted = [...group].sort((a, b) => (a.date < b.date ? -1 : 1));
       let cluster = [];
 
+<<<<<<< HEAD
       for (const row of sorted) {
         if (cluster.length === 0) {
           cluster = [row];
@@ -693,17 +866,45 @@ function detectRepostsInGroup(rows, windowDays) {
           }
           cluster = cluster.filter(c => daysBetween(c.date, row.date) <= windowDays);
           cluster.push(row);
+=======
+    for (const row of sorted) {
+      if (cluster.length === 0) {
+        cluster = [row];
+        continue;
+      }
+      const first = cluster[0];
+      const span = daysBetween(first.date, row.date);
+      if (span <= windowDays) {
+        cluster.push(row);
+      } else {
+        // Span exceeds window. Seal the current cluster if it has 2+ rows,
+        // then slide the window: drop the oldest row(s) until the new row
+        // fits within windowDays of the new cluster start. This preserves
+        // valid overlapping repost pairs that would otherwise be dropped
+        // (e.g. Jan 1 + Mar 15 sealed, but Mar 15 + Jun 10 also valid).
+        if (cluster.length >= 2) {
+          const result = buildRepostCluster(cluster, windowDays, minSpan);
+          if (result) results.push(result);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         }
       }
+<<<<<<< HEAD
       if (cluster.length >= 2) {
         const result = buildRepostCluster(cluster, windowDays, minSpan);
         if (result) results.push(result);
       }
+=======
+    }
+    if (cluster.length >= 2) {
+      const result = buildRepostCluster(cluster, windowDays, minSpan);
+      if (result) results.push(result);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
   return results;
 }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 // The site a posting URL belongs to, for constraint 3 of the header: hostname,
 // lowercased, without `www.`. A two-letter regional prefix is folded only on
@@ -780,148 +981,46 @@ function buildRepostCluster(clusterRows, windowDays, minSpan = MIN_REPOST_SPAN_D
 =======
 // Group one company's rows into title groups: a seed row plus every later row
 // whose title matches it (exact, case-insensitively, or via roleFuzzyMatch).
+=======
+// Group one company's rows into title groups: all rows sharing a
+// titleIdentityKey land in one group.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
-// The obvious implementation is a nested loop over rows, and that is what this
-// used to be. It degrades badly on the shape scan-history.tsv actually grows
-// into: the file is append-only with one row per scanned posting, so a large
-// employer accumulates thousands of DISTINCT titles. Nothing collapses, every
-// pair pays a full roleFuzzyMatch (which re-tokenizes both strings on every
-// call), and the run goes quadratic with a very expensive constant (#2383).
+// This is a single O(N) bucketing pass. It replaced a nested loop that compared
+// every pair of titles with roleFuzzyMatch, and then an inverted token index
+// built to make that nested loop affordable (#2383) on the shape
+// scan-history.tsv actually grows into — the file is append-only with one row
+// per scanned posting, so a large employer accumulates thousands of DISTINCT
+// titles and nothing collapses. Deciding membership by an equality key instead
+// of by pairwise similarity removes the quadratic term outright, so the index
+// that existed to prune it has nothing left to prune.
 //
-// Two structures replace the nested loop without changing what it computes:
+// The correctness reason for the change, rather than the speed one, is in
+// constraint 2 of the header: pairwise similarity merged sibling requisitions.
 //
-//   1. Rows are bucketed by their lowercased title in one pass. Every row in a
-//      bucket matches every other by the exact-title arm of the old condition,
-//      so a bucket is atomic: a seed either takes the whole bucket or none of
-//      it. Exact reposts (the overwhelming majority of real ones) therefore
-//      collapse in O(N) with no fuzzy calls at all, and toLowerCase() runs once
-//      per row instead of once per comparison.
-//
-//   2. Fuzzy matching then runs over DISTINCT buckets only, and even there is
-//      gated by an inverted index over non-baseline tokens. roleFuzzyMatch can
-//      only return true for two non-identical titles when their deduped token
-//      sets share at least two tokens, at least one of which is not a
-//      BASELINE_TOKENS word, and their Jaccard ratio is >= 0.6. All three are
-//      necessary conditions and all three are checked exactly here, so any
-//      bucket pair the gate drops is one roleFuzzyMatch would have rejected
-//      anyway. The gate filters calls, never verdicts: every surviving pair is
-//      still decided by roleFuzzyMatch itself.
-//
-// Ordering is preserved exactly, because it is load-bearing downstream. The
-// date sort in detectRepostsInGroup uses a comparator that returns 1 (not 0)
-// for equal dates, so same-date rows keep their input order only if the group
-// arrives in input order; buildRepostCluster also reads clusterRows[0].company.
-// Groups are therefore emitted in seed order and their rows re-sorted by
-// original array position, which is what the nested loop produced: the seed is
-// always the first not-yet-used row, and the inner loop appended the rest in
-// array order.
+// Ordering is load-bearing downstream and is preserved. The date sort in
+// detectRepostsInGroup uses a comparator returning 1 (not 0) for equal dates,
+// so same-date rows keep their input order only if the group arrives in input
+// order; buildRepostCluster also reads clusterRows[0].company. Groups are
+// therefore emitted in first-appearance order of their key, and rows within a
+// group stay in input order.
 function groupRowsByTitle(rows) {
-  // Pass 1 — bucket by lowercased title, remembering each row's original
-  // position so groups can be rebuilt in input order later.
-  const buckets = [];
-  const bucketOfKey = new Map();
-  for (let i = 0; i < rows.length; i++) {
-    const key = rows[i].title.toLowerCase();
-    let idx = bucketOfKey.get(key);
-    if (idx === undefined) {
-      idx = buckets.length;
-      bucketOfKey.set(key, idx);
-      // The representative title is the FIRST row's raw title, which is also
-      // the row the nested loop would have used as the seed. Other rows in the
-      // bucket differ from it only in case, and every decision roleFuzzyMatch
-      // makes runs on lowercased text, so the choice cannot change a verdict.
-      buckets.push({ title: rows[i].title, rowIdx: [], tokens: null, tokenSet: null });
-    }
-    buckets[idx].rowIdx.push(i);
-  }
-
-  // Single distinct title: the nested loop would have made one group of
-  // everything. Skip the index entirely.
-  if (buckets.length === 1) return [buckets[0].rowIdx.map(i => rows[i])];
-
-  // Pass 2 — tokenize each distinct title once, then index DISCRIMINATING
-  // token -> buckets. Baseline tokens are deliberately left out of the index:
-  // words like "engineer" or "platform" appear in most titles at a company, so
-  // indexing them would build one enormous posting list that has to be walked
-  // for every seed and can never, on its own, justify a match.
-  const postings = new Map();
-  for (let b = 0; b < buckets.length; b++) {
-    const tokens = [...new Set(roleTokens(buckets[b].title))];
-    buckets[b].tokens = tokens;
-    buckets[b].tokenSet = new Set(tokens);
-    for (const token of tokens) {
-      if (BASELINE_TOKENS.has(token)) continue;
-      let list = postings.get(token);
-      if (!list) { list = []; postings.set(token, list); }
-      list.push(b);
-    }
-  }
-
-  // Pass 3 — seed buckets in first-appearance order, gathering matches.
-  const used = new Uint8Array(buckets.length);
-  const seen = new Uint8Array(buckets.length);
-  const candidates = [];
   const groups = [];
-
-  for (let seed = 0; seed < buckets.length; seed++) {
-    if (used[seed]) continue;
-    used[seed] = 1;
-    const members = [seed];
-    const seedTokens = buckets[seed].tokens;
-
-    // Collect every bucket sharing at least one discriminating token with the
-    // seed. A bucket that shares none cannot match: roleFuzzyMatch requires a
-    // non-baseline word in the overlap, so it would return false without ever
-    // being asked.
-    for (const token of seedTokens) {
-      const list = postings.get(token);
-      if (!list) continue;
-      for (const b of list) {
-        if (b === seed || used[b] || seen[b]) continue;
-        seen[b] = 1;
-        candidates.push(b);
-      }
+  const groupOfKey = new Map();
+  for (const row of rows) {
+    const key = titleIdentityKey(row.title);
+    let idx = groupOfKey.get(key);
+    if (idx === undefined) {
+      idx = groups.length;
+      groupOfKey.set(key, idx);
+      groups.push([]);
     }
-
-    // Ascending bucket order keeps the candidate walk deterministic. It cannot
-    // change the outcome — each candidate is tested against the seed alone —
-    // but it makes the traversal reproducible run to run.
-    candidates.sort((a, b) => a - b);
-    for (const b of candidates) {
-      seen[b] = 0;
-      // Exact overlap over the deduped token sets, then the exact Jaccard
-      // ratio |A n B| / |A u B| with |A u B| = |A| + |B| - |A n B|. Both are
-      // the same numbers roleFuzzyMatch computes; failing either is a verdict
-      // it would have reached itself.
-      const candSet = buckets[b].tokenSet;
-      let overlap = 0;
-      for (const token of seedTokens) if (candSet.has(token)) overlap += 1;
-      if (overlap < 2) continue;
-      const union = seedTokens.length + buckets[b].tokens.length - overlap;
-      if (overlap / union < 0.6) continue;
-      if (roleFuzzyMatch(buckets[seed].title, buckets[b].title)) {
-        used[b] = 1;
-        members.push(b);
-      }
-    }
-    candidates.length = 0;
-
-    if (members.length === 1) {
-      groups.push(buckets[seed].rowIdx.map(i => rows[i]));
-      continue;
-    }
-    // Appended one index at a time rather than spread: a pathological history
-    // can put a very large number of rows into a single bucket, and a spread
-    // that wide overflows the argument stack.
-    const merged = [];
-    for (const b of members) for (const i of buckets[b].rowIdx) merged.push(i);
-    merged.sort((a, b) => a - b);
-    groups.push(merged.map(i => rows[i]));
+    groups[idx].push(row);
   }
-
   return groups;
 }
 
+<<<<<<< HEAD
 // A fuzzy-matched cluster becomes a repost cluster only when (a) at least two
 // distinct URLs are present (same URL means a dedup hit, not a repost), and
 // (b) every row's first_seen date falls within windowDays of every other row.
@@ -930,6 +1029,22 @@ function groupRowsByTitle(rows) {
 // seen on multiple scan dates doesn't inflate the repost count.
 function buildRepostCluster(clusterRows, windowDays) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// A title-identity cluster becomes a repost cluster only when (a) at least two
+// distinct URLs are present (same URL means a dedup hit, not a repost), (b)
+// every row's first_seen date falls within windowDays of every other row, and
+// (c) the span between the earliest and latest first_seen is at least
+// minSpan days. We enforce the window by requiring max-min span <= windowDays.
+// Rows sharing the same URL are collapsed (only the earliest sighting is kept)
+// so a URL seen on multiple scan dates doesn't inflate the repost count.
+//
+// (c) is what keeps concurrent openings out. Two URLs first seen on the same
+// date were listed side by side in one sweep — that is a company running two
+// requisitions at once, which is the opposite of re-listing one requisition
+// later, and it is the single largest source of false positives in a real
+// history (165 of 252 clusters when it was missing). See header constraint 1.
+function buildRepostCluster(clusterRows, windowDays, minSpan = MIN_REPOST_SPAN_DAYS) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const byUrl = new Map();
   for (const row of clusterRows) {
     if (!byUrl.has(row.url) || row.date < byUrl.get(row.url).date) {
@@ -1090,6 +1205,7 @@ function runSelfTest() {
     scanRow('https://jobs.example.com/initech/2', '2026-01-10', 'Channel Account Manager - Spain', 'Initech'),
   ];
   check(detectReposts(perCountry, DEFAULT_WINDOW_DAYS).length === 0, 'two countries\' requisitions are not a repost');
+<<<<<<< HEAD
 
   // Shape 4 — one opening picked up by two sources on different days: the
   // employer's ATS first, a job-board copy later. Same company, same title,
@@ -1107,6 +1223,8 @@ function runSelfTest() {
   check(sourceHost('https://ca.example.com/jobs/1') !== sourceHost('https://www.example.com/jobs/1'), 'a two-letter subdomain of an unknown site stays its own source');
   check(sourceHost('https://boards.greenhouse.io/acme/jobs/1') === sourceHost('https://job-boards.greenhouse.io/acme/jobs/2'), 'Greenhouse host aliases are one source');
   check(sourceHost('https://job-boards.eu.greenhouse.io/acme/jobs/1') === 'greenhouse.io', 'the EU Greenhouse host folds too');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   check(
     detectReposts(perCountry, DEFAULT_WINDOW_DAYS, 0).length === 0,
     'a trailing country word splits the titles even with the span floor disabled',
@@ -1263,10 +1381,14 @@ function runSelfTest() {
 
 // --- Run (CLI only; guarded so the module is safely importable for tests) ---
 <<<<<<< HEAD
+<<<<<<< HEAD
 if (isMainModule(import.meta.url)) {
 =======
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Replaces a bare --help check that never looked at the other flags, so a
   // mistyped --window was ignored and the scan silently used the 90-day
   // default instead of the window that was asked for (#2919). validateFlags
@@ -1277,15 +1399,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // imports detectReposts/parseScanHistory from here, so a top-level check
   // would judge the IMPORTER's argv.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // requireOperand: without it, `--window --summary` reads --summary as the
   // window value; flagValue() has no adjacency check, parseInt('--summary')
   // is NaN, and windowDays silently falls back to DEFAULT_WINDOW_DAYS at exit
   // 0 instead of reporting the malformed flag (#3087). Nothing more specific
   // to say than the shared message.
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+<<<<<<< HEAD
 =======
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (selfTestMode) {
     runSelfTest();

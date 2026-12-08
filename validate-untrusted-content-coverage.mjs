@@ -25,6 +25,7 @@
  */
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { dirname, join, relative, sep } from 'path';
 import { fileURLToPath } from 'url';
@@ -38,6 +39,14 @@ import { dirname, join, sep } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { USER_PATHS } from './update-system.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { readFileSync, existsSync, readdirSync } from 'fs';
+import { dirname, join, relative, sep } from 'path';
+import { fileURLToPath } from 'url';
+import { USER_PATHS } from './update-system.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { listTree } from './lib/walk-tree.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -167,6 +176,7 @@ export function hasCanonicalHeading(text) {
 // helpers (deriveIngestingModes, isUserLayerPath, hasDirectiveMarker) does not
 // run the validation and process.exit() out from under the importer.
 <<<<<<< HEAD
+<<<<<<< HEAD
 const USAGE = `Usage: node validate-untrusted-content-coverage.mjs [--self-test]
 
 Checks that AGENTS.md carries the untrusted external content directive, that
@@ -183,6 +193,9 @@ if (isMainModule(import.meta.url)) {
 =======
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (process.argv.includes('--self-test')) {
     console.log('Running validate-untrusted-content-coverage.mjs self-tests...');
 
@@ -297,10 +310,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // globSync expands the whole subtree in one call, so a nested checkout is
   // filtered out of the result rather than skipped during a descent: a worktree
   // under modes/ turned 174 candidate files into 459, all of them somebody
   // else's, and this validator would have graded them as ours (#3762).
+<<<<<<< HEAD
   const candidates = [
     // listTree, not globSync: glob has no idea what a nested checkout is, so a
     // worktree parked under modes/ would put a second repository's mode files
@@ -317,6 +334,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     ...globSync('modes/**/*.md', { cwd: ROOT }),
     ...globSync('batch/*.md', { cwd: ROOT }),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const candidates = [
+    // listTree, not globSync: glob has no idea what a nested checkout is, so a
+    // worktree parked under modes/ would put a second repository's mode files
+    // under this gate (#3818).
+    ...listTree(join(ROOT, 'modes'), { match: /\.md$/ }).map((f) => relative(ROOT, f)),
+    // batch/ is flat and gitignored apart from its scripts and prompt, so a
+    // plain read is right here — and existsSync keeps a checkout without it
+    // from turning a coverage report into an ENOENT.
+    ...(existsSync(join(ROOT, 'batch'))
+      ? readdirSync(join(ROOT, 'batch')).filter((f) => f.endsWith('.md')).map((f) => `batch/${f}`)
+      : []),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   ].map((p) => p.split(sep).join('/'));
 
   const required = deriveIngestingModes(candidates, (rel) => readFileSync(join(ROOT, rel), 'utf-8'));

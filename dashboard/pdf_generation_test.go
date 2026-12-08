@@ -4,13 +4,19 @@ package main
 
 import (
 	"encoding/json"
+<<<<<<< HEAD
 	"errors"
 	"io/fs"
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+<<<<<<< HEAD
 	"time"
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 	"github.com/santifer/career-ops/dashboard/internal/ui/screens"
 )
@@ -37,6 +43,7 @@ func init() {
 			os.Stderr.WriteString("generator script must be resolved from the checkout\n")
 			os.Exit(1)
 		}
+<<<<<<< HEAD
 		// What generate-pdf.mjs leaves at the PDF path (os.Args[3]) decides
 		// the dashboard's verdict, so the stand-in writes the way it does: a
 		// PDF, or, over a warn-only page budget, a sibling draft and the two
@@ -53,10 +60,13 @@ func init() {
 				_ = os.WriteFile(pdfPath, []byte("%PDF"), 0o644)
 			}
 		}
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 		os.Exit(0)
 	}
 }
 
+<<<<<<< HEAD
 // fakeNode puts a copy of this test executable on PATH as `node`, so
 // runGeneratePDF spawns it in place of generate-pdf.mjs, and swaps the
 // opener for one that records what would have been opened.
@@ -164,6 +174,8 @@ func TestSummarizeUndeliveredWithoutBudgetLines(t *testing.T) {
 	}
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 func TestRunGeneratePDFUsesCheckoutWithSelectedDataRoot(t *testing.T) {
 	checkout := getRepoRoot()
 	root := t.TempDir()

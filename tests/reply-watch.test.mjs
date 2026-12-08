@@ -7,7 +7,10 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { ROOT, NODE, rmSync } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+<<<<<<< HEAD
 import { acquireTrackerLock, canonicalizeTrackerPath, trackerLockDirFor } from '../tracker-utils.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const SCRIPT = join(ROOT, 'reply-watch.mjs');
 
@@ -23,13 +26,21 @@ function setupWorkspace() {
   return { tmp, dataDir, trackerFile };
 }
 
+<<<<<<< HEAD
 function runReplyWatch(tmp, trackerFile, candidatesFile = null, input = '', timeoutMs = 30000) {
+=======
+function runReplyWatch(tmp, trackerFile, candidatesFile = null, input = '') {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const args = candidatesFile ? [candidatesFile] : [];
   return spawnSync(NODE, [SCRIPT, ...args], {
     cwd: tmp,
     input,
     encoding: 'utf-8',
+<<<<<<< HEAD
     timeout: timeoutMs,
+=======
+    timeout: 30000,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     env: { ...process.env, CAREER_OPS_TRACKER: trackerFile }
   });
 }
@@ -85,7 +96,11 @@ test('No status-log entry is written on a no-op re-run', () => {
   rmSync(tmp, { recursive: true, force: true });
 });
 
+<<<<<<< HEAD
 test('Status-log append failure leaves the tracker status unchanged', () => {
+=======
+test('Status-log append failure does not abort the tracker update', () => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { tmp, dataDir, trackerFile } = setupWorkspace();
   const candFile = join(tmp, 'cands.json');
   writeFileSync(candFile, JSON.stringify([{
@@ -99,11 +114,21 @@ test('Status-log append failure leaves the tracker status unchanged', () => {
   // Make log file a directory so appendFileSync fails
   mkdirSync(logFile);
 
+<<<<<<< HEAD
   const before = readFileSync(trackerFile, 'utf-8');
   const res = runReplyWatch(tmp, trackerFile, candFile, 'y\n');
   assert.equal(res.status, 0, describeSpawn(res));
   assert.match(res.stderr || res.stdout, /Could not write the status log for #1, so it stays Applied/);
   assert.equal(readFileSync(trackerFile, 'utf-8'), before);
+=======
+  const res = runReplyWatch(tmp, trackerFile, candFile, 'y\n');
+  assert.equal(res.status, 0, describeSpawn(res));
+  assert.match(res.stderr || res.stdout, /failed to append to status-log\.tsv/);
+
+  // Tracker is still updated
+  const trackerContent = readFileSync(trackerFile, 'utf-8');
+  assert.match(trackerContent, /\| 1 \|.+?\| Interview \|/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   rmSync(tmp, { recursive: true, force: true });
 });
@@ -178,6 +203,7 @@ test('reply-watch.mjs renders and applies one confirmed update per company-wide 
 
   rmSync(tmp, { recursive: true, force: true });
 });
+<<<<<<< HEAD
 
 test('a reply-watch run killed while set-status waits on the tracker lock reports how far the child got', async () => {
   const { tmp, trackerFile } = setupWorkspace();
@@ -208,3 +234,5 @@ test('a reply-watch run killed while set-status waits on the tracker lock report
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -9,20 +9,33 @@ const root = mkdtempSync(join(tmpdir(), 'career-ops-capture-collision-'));
 const previousRoot = process.env.CAREER_OPS_ROOT;
 process.env.CAREER_OPS_ROOT = root;
 const { archiveUrl } = await import('../archive-posting.mjs?archive-posting-collision');
+<<<<<<< HEAD
 const pdf = readFileSync(new URL('./fixtures/saved-posting.pdf', import.meta.url));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function browser() {
   return { async newContext() {
     let url;
     return { async route() {}, async close() {}, async newPage() {
       return { async goto(value) { url = value; return { status: () => 200 }; }, url() { return url; },
+<<<<<<< HEAD
         async waitForTimeout() {}, async title() { return 'Platform Engineer | Example'; }, async $eval() { return 'Platform Engineer'; },
         async evaluate() { return 'Platform Engineer at Example. Build reliable services, support production operations, and improve platform observability. Work with engineering teams on software delivery and incident response.'; },
         async emulateMedia() {}, async pdf() { return pdf; } };
+=======
+        async waitForTimeout() {}, async title() { return 'Engineer | Fictional'; }, async $eval() { return 'Engineer'; },
+        async evaluate() { return 'Fictional engineering role with responsibilities and requirements. '.repeat(40); },
+        async pdf() { return Buffer.from('%PDF-fixture ' + url); } };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } };
   } };
 }
 function check(label, fn) { try { fn(); pass(label); } catch (e) { fail(`${label}: ${e.message}`); process.exitCode = 1; } }
+<<<<<<< HEAD
 const capture = url => archiveUrl(browser(), url, { company: 'Example', role: 'Platform Engineer' });
+=======
+const capture = url => archiveUrl(browser(), url, { company: 'Fictional', role: 'Engineer' });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const read = result => readFileSync(join(root, 'jds', result.filename), 'utf8');
 try {
   const urls = [101, 202].map(n => `https://boards.greenhouse.io/fictional/jobs/${n}`);
@@ -32,8 +45,13 @@ try {
   check('distinct same-title postings retain independent captures', () => {
     assert.notEqual(first.filename, second.filename);
     assert.equal(read(first), firstBytes);
+<<<<<<< HEAD
     assert.equal(read(second), pdf.toString('utf8'));
     assert.match(first.filename, /^\d{4}-\d{2}-\d{2}_example_platform-engineer.*\.pdf$/);
+=======
+    assert.equal(read(second), '%PDF-fixture ' + urls[1]);
+    assert.match(first.filename, /^\d{4}-\d{2}-\d{2}_fictional_engineer.*\.pdf$/);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   const repeated = await capture(urls[0]);
   check('repeated URL preserves the earlier snapshot', () => {

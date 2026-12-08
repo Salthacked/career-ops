@@ -3,54 +3,62 @@
 # This is the single source of truth for your personal data across all modes.
 
 candidate:
-  full_name: "Oluwatobi Salami"
-  email: "salamitobimi@gmail.com"
-  phone: "+234-9019613810"
-  location: "Lagos, NG"
-  linkedin: "linkedin.com/in/oluwatobisalt"
+  full_name: "Jane Smith"
+  # Optional. Professional headline shown directly under the name on the CV
+  # (modes/pdf.md's candidate.title). Tailor it to the JD's own title wording
+  # when your real level supports it — never inflate. Omit or leave blank for
+  # no title element.
+  # title: "Senior Backend Engineer"
+  email: "jane@example.com"
+  # Optional. Any other mailboxes that are also you. Follow-up contact extraction uses these to
+  # avoid reporting your own address as somebody to chase, when a tracker note happens to cite it.
+  # alternate_emails:
+  #   - "jane@previous-employer.example"
+  phone: "+1-555-0123"
+  # Optional. Used by `/career-ops email` contact blocks in markets where WeChat
+  # is an expected recruiting channel. Omit or leave blank if not applicable.
+  wechat: ""
+  location: "San Francisco, CA"
+  linkedin: "linkedin.com/in/janesmith"
   portfolio_url: "https://janesmith.dev"
-  github: "github.com/salthacked"
-  twitter: "https://x.com/boredpageof"
-  # (Optional) Canva resume design ID for visual CV generation via /career-ops pdf.
-  # Find it in your Canva design URL: https://www.canva.com/design/DAxxxxxxx/...
-  # The ID starts with "D" and is 11 characters long.
-  # canva_resume_design_id: "DAxxxxxxxxx"
+  github: "github.com/janesmith"
+  twitter: "https://x.com/janesmith"
+  # Optional profile photo for the PDF CV (opt-in, #264). Leave empty to omit it
+  # entirely: US/UK and many-market ATS penalize photos, so the photoless layout
+  # is the default. Set it only for DACH/European markets (Germany, Austria,
+  # Switzerland) where a professional photo is expected. Use a local file path or
+  # a data: URL — the PDF renderer inlines local images.
+  photo: ""
+  # Optional framing for the CV photo: rounded (default), circle, or square.
+  photo_style: rounded
 
 target_roles:
   # Your North Star roles — what you're optimizing for
   primary:
-    - "Product Manager"
-    - "Project Manager"
-    - "Senior Product Manager"
+    - "Senior AI Engineer"
+    - "Staff ML Engineer"
   # Archetypes help the evaluation system score fit
-  archetypes: # primary = dream role, secondary = good fit, adjacent = stretch
+  archetypes:
+    - name: "AI/ML Engineer"
+      level: "Senior/Staff"
+      fit: "primary"        # primary = dream role, secondary = good fit, adjacent = stretch
     - name: "AI Product Manager"
       level: "Senior"
       fit: "secondary"
-    - name: "Technical PM"
-      level: "Senior"
-      fit: "primary"
-    - name: "AI Strategy & Governance"
-      level: "Lead/Manager"
-      fit: "secondary" # Leveraging your NESREA/Safeguards background
-    - name: "Operations Lead"
-      level: "Head of Ops"
+    - name: "Solutions Architect"
+      level: "Mid-Senior"
       fit: "adjacent"
 
 narrative:
   # Your professional headline (1 line)
-  headline: "Principal Engineer turned AI Product Builder & Governance Expert"
+  headline: "ML Engineer turned AI product builder"
   # Your exit story — what makes you unique
-  exit_story: "8+ years managing national-scale safeguards at NESREA, followed by launching 0-to-1 AI platforms at Mavik Labs. I bridge the gap between technical complexity and enforceable policy."
+  exit_story: "Built and sold my SaaS after 5 years. Now focused on applied AI at scale."
   # Your top 3-5 superpowers
   superpowers:
     - "End-to-end ML pipelines"
     - "Fast prototyping (idea to prod in 2 weeks)"
     - "Cross-functional communication"
-    - "Technical Backlog Grooming (Translating Vision to Dev Tasks)"
-    - "Regulatory Hacking & Safeguard Implementation"
-    - "Cross-functional Leadership (Research, Engineering, Policy)"
-    - "Agile Lifecycle Management (Jira/ClickUp/Notion)"
   # Proof points — projects, articles, case studies with measurable impact
   proof_points:
     - name: "Project Alpha"
@@ -65,9 +73,9 @@ narrative:
   #   password: "demo-2026"
 
 compensation:
-  target_range: "$150K-200K" # Your target total comp
+  target_range: "$150K-200K"     # Your target total comp
   currency: "USD"
-  minimum: "$120K" # Walk-away number
+  minimum: "$120K"               # Walk-away number
   location_flexibility: "Remote preferred, 1 week/month on-site possible"
 
 location:
@@ -182,6 +190,21 @@ language:
 #   min_new_merged_prs: 5
 #   max_age_days: 30
 
+# (Optional) Rename the session after the posting it handles, e.g.
+# "VP Infrastructure, Acme Health", in hosts that let the agent set its own
+# session title. Single-posting modes only; a no-op elsewhere. Default: auto.
+# Set to off to keep your own titles.
+# session_title: auto
+
+# Optional. Private repos the `expand` mode's GitHub evidence step
+# (`node github-evidence.mjs`, needs a logged-in `gh`) may use as evidence.
+# Empty by default: a private repo appears only by name and PR and commit counts,
+# never with PR titles or commit dates, until you add it here yourself as
+# "owner/repo". Only PR and commit metadata is read, never source code or commit
+# messages, and nothing reaches cv.md without your confirmation.
+# github_evidence:
+#   private_allowlist: []            # e.g. ["acme-corp/billing-service"]
+
 # Controls which model tier evaluates your offers. Valid values:
 #   economy  -- cheapest/fastest model, no extended thinking. Best for high-volume scanning.
 #   standard -- balanced model, no extended thinking. Default if this key is absent.
@@ -221,10 +244,16 @@ cv:
   # Find it in your Canva design URL: https://www.canva.com/design/DAxxxxxxx/...
   # The ID starts with "D" and is 11 characters long.
   # canva_resume_design_id: "DAxxxxxxxxx"
+<<<<<<< HEAD
   # Which CV template to use by default. Value is the kebab-case name of a
   # cv-template.<name>.html file. Built-in templates live in templates/; put your
   # own in {DATA_ROOT}/data/templates/ (e.g. cv-template.modern.html, selected
   # with template: modern). Leave unset/commented to use the built-in
+=======
+  # Which CV template to use by default. Value is the kebab-case name of a file
+  # in templates/ named cv-template.<name>.html (e.g. "modern" ->
+  # templates/cv-template.modern.html). Leave unset/commented to use the built-in
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   # templates/cv-template.html. You can also pick per-generation just by asking
   # (e.g. "use the modern template").
   # template: modern
@@ -251,6 +280,7 @@ cv:
   #
   # This exists so the order can live in your profile instead of in
   # templates/cv-template.html, which update-system.mjs restores on every update.
+<<<<<<< HEAD
   # cv.md stays the baseline: the section-order guard validates that the rendered
   # CV matches either cv.md's section order or the canonical tailored order
   # (modes/pdf.md), and fails if it diverges from both (unless --allow-reorder is set).
@@ -275,6 +305,11 @@ cv:
   # and the tracker row's role. The canonical PDF and data/pdf-index.tsv are
   # untouched. Same as passing --upload-copy to generate-pdf.mjs.
   # upload_copy: true
+=======
+  # cv.md stays the source of truth: the section-order guard still compares the
+  # rendered CV against it, and still fails if they disagree.
+  # sections: [skills, education, certifications, awards]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   # Sections that the AI must never remove, shorten, or paraphrase during CV generation or tailoring.
   # (Enforced programmatically in HTML/PDF pipeline via build-cv-html and generate-pdf; LaTeX pipeline is not covered yet.)
@@ -461,6 +496,7 @@ cover_letter:
 # pipeline:
 #   triage_threshold: 3.5
 #   triage_min_urls: 5
+<<<<<<< HEAD
 #   prescore:
 #     enabled: false
 #     gate_threshold: 3.0
@@ -501,6 +537,8 @@ cover_letter:
 #
 # The single `pipeline:` example above includes both gates; enable prescore
 # there rather than adding a second `pipeline:` mapping.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 # ── Re-apply Cooldown Windows ──────────────────────────────────────────────
 #

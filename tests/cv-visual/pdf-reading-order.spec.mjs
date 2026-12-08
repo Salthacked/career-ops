@@ -44,6 +44,7 @@ test('cover-letter achievements retain DOM order in the PDF text stream', async 
   expectInOrder(text, ['OPENINGMARK', 'PROFILEMARK', '• FIRSTACHIEVEMENT', '• SECONDACHIEVEMENT', 'PROBLEMMARK', 'CLOSINGMARK']);
 });
 
+<<<<<<< HEAD
 const nameFirstCv = {
   PAGE_WIDTH: '8.5in',
   LANG: 'en',
@@ -87,6 +88,8 @@ for (const template of ['cv-template.jake.html', 'cv-template.leadership.html'])
   });
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('modern CV headings precede their section bodies in the PDF text stream', async ({ page }) => {
   const values = {};
   const sections = [

@@ -60,6 +60,9 @@ Inside Claude Code, `/status` reports the active login and shows an API-key row 
 `ANTHROPIC_AUTH_TOKEN` and the cloud-provider switches (`CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`) take precedence too, so check those if a stray key is not the culprit.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### A settings.json helper can bring the key back
 
 Even with the environment clean, `~/.claude/settings.json` can set `apiKeyHelper` — a script Claude Code runs to produce an API key on every request. When it is set, that key wins over your subscription login, so the steps above alone will not fix billing.
@@ -80,6 +83,7 @@ Remove it then restart Claude Code:
 
 Project-level `.claude/settings.json` and `~/.claude/settings.local.json` can set the same key — check those too if it keeps coming back.
 
+<<<<<<< HEAD
 ### The batch mode is the exception worth knowing
 
 `batch/batch-runner.sh` drives `claude -p` workers by default, and the headless path does not use the interactive login. If you want batch runs on your subscription rather than on credits, generate a long-lived token once:
@@ -88,6 +92,11 @@ Project-level `.claude/settings.json` and `~/.claude/settings.local.json` can se
 
 `batch/batch-runner.sh` drives `claude -p` workers, and the headless path does not use the interactive login. If you want batch runs on your subscription rather than on credits, generate a long-lived token once:
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+### The batch mode is the exception worth knowing
+
+`batch/batch-runner.sh` drives `claude -p` workers by default, and the headless path does not use the interactive login. If you want batch runs on your subscription rather than on credits, generate a long-lived token once:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```bash
 claude setup-token          # requires an active Claude subscription
@@ -164,6 +173,9 @@ To configure OpenCode with a custom provider:
 > separate path from running a CLI as your engine.)
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 > **Headless runs need a model in config.** `opencode run` resolves its model
 > from the top-level `model` key (format `provider/model`, so an OpenRouter id
 > that itself contains a slash reads `openrouter/vendor/model:free`). Scripts
@@ -182,12 +194,15 @@ curl -s https://openrouter.ai/api/v1/models \
 Prefer a large context window for career-ops: the batch paths send many rows in
 a single prompt and parse strict JSON back, so a small context or a chatty small
 model both fail the parse.
+<<<<<<< HEAD
 =======
    # For Windows PowerShell:
    $env:OPENAI_API_BASE="https://openrouter.ai/api/v1"
    $env:OPENAI_API_KEY="your_openrouter_api_key_here"
    ```
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### Kimi K2.5 via OpenCode (Verified)
 
 > **Kimi the model, not Kimi the CLI.** This recipe runs the Kimi K2.5 *model* through the **OpenCode** CLI. That is a different thing from using the standalone **Kimi CLI** as your host (see [Supported CLIs](SUPPORTED_CLIS.md)). The names collide; the setups don't. Follow the steps below inside OpenCode.
@@ -299,7 +314,11 @@ When choosing a budget-friendly model, you need strong reasoning capabilities to
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
 
+<<<<<<< HEAD
 > **Standalone evaluator (no CLI config needed):** every OpenAI-compatible provider above (DeepSeek, Qwen, GLM, Together, Groq, OpenRouter, Requesty, Cheaper Inference, API Route, Runcrate, …) works directly through `node openai-eval.mjs` — just set a base URL, model, and key:
+=======
+> **Standalone evaluator (no CLI config needed):** every OpenAI-compatible provider above (DeepSeek, Qwen, GLM, Together, Groq, OpenRouter, Requesty, Cheaper Inference, API Route, …) works directly through `node openai-eval.mjs` — just set a base URL, model, and key:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 > ```bash
 > OPENAI_BASE_URL=https://openrouter.ai/api/v1 \
 > OPENAI_MODEL=deepseek/deepseek-chat \
@@ -330,6 +349,7 @@ When choosing a budget-friendly model, you need strong reasoning capabilities to
 > ```
 > As with other hosted providers, this sends your CV and job description to the configured endpoint. Use it only if you choose to share that data with the provider.
 >
+<<<<<<< HEAD
 > OpenCode Go (`https://opencode.ai/zen/go/v1`) is an OpenAI-compatible gateway that works the same way. Its docs ask clients to identify themselves and send a session id, so `openai-eval.mjs` and `openai-tailor.mjs` send a `User-Agent` (`career-ops/<version>`) and one `x-opencode-session` id per run automatically, for `opencode.ai` only. Per its [docs](https://opencode.ai/v2/docs/console/go/#where-can-i-use-it), Go is designed for coding-agent traffic and is monitored for abuse, so check its terms before pointing batch evaluations at it.
 >
 > Runcrate (`https://api.runcrate.ai/v1`) is another OpenAI-compatible endpoint that works the same way. Model ids carry the vendor prefix, such as `deepseek-ai/DeepSeek-V4.1-Flash`:
@@ -404,6 +424,8 @@ When choosing a budget-friendly model, you need strong reasoning capabilities to
 > ```
 > As with other hosted providers, this sends your CV and job description to the configured endpoint. Straitly then forwards each request to the model's upstream provider, so your CV and job description also reach that provider.
 >
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 > Run `node openai-eval.mjs --help` for per-provider examples. For 100% local/private use, point `--url` at a local server (LM Studio / llama.cpp / vLLM) or use `node ollama-eval.mjs`.
 
 > NVIDIA NIM also works (hosted `https://integrate.api.nvidia.com/v1` or a self-hosted container's `/v1`), e.g. `--model meta/llama-3.3-70b-instruct`. The hosted free tier can queue for minutes, so raise `OPENAI_TIMEOUT_MS` above the 300s default.

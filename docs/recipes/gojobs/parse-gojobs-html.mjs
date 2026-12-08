@@ -6,7 +6,10 @@
  * interactive Radware challenge.
  */
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'fs';
+<<<<<<< HEAD
 import { homedir } from 'os';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { extname, isAbsolute, join, relative, resolve, sep } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -16,6 +19,7 @@ const CAPTCHA = ['radware captcha page', 'botmanager_support', 'validate.perfdri
 // Keep this recipe self-contained: users copy this file to local/, where core
 // module-relative imports would no longer resolve. The local-parser provider
 // launches scripts with the career-ops checkout as cwd.
+<<<<<<< HEAD
 
 // The path spelled as given and with its symlinks resolved, so a cwd reached
 // through a link (macOS's /var -> /private/var) still matches.
@@ -45,6 +49,8 @@ function isPluginInstallCopy(dir) {
 }
 
 // The same order as getCareerOpsRoot() in path-resolver.mjs.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function getCareerOpsRoot() {
   const env = process.env.CAREER_OPS_ROOT?.trim() || process.env.CAREER_OPS_DATA_DIR?.trim();
   if (env) return resolve(process.cwd(), env);
@@ -53,7 +59,10 @@ function getCareerOpsRoot() {
     const configured = readFileSync(marker, 'utf8').trim();
     if (configured) return resolve(process.cwd(), configured);
   }
+<<<<<<< HEAD
   if (isPluginInstallCopy(process.cwd())) return join(homedir(), 'career-ops-data');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return process.cwd();
 }
 

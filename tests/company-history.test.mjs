@@ -289,6 +289,7 @@ console.log('\n--- 4. real-file loaders ---');
 
     const counts = buildFollowupCountsByAppNum(followups.rows);
     eq('buildFollowupCountsByAppNum: counts appNum 1 once', counts.get(1), 1);
+<<<<<<< HEAD
 
     const mixedTsv = [
       'url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation',
@@ -310,6 +311,8 @@ console.log('\n--- 4. real-file loaders ---');
     ok('scoped LoaderCo cluster counted both URLs', churnOf(scoped.clusters, 'LoaderCo').clusters[0]?.repostCount === 2);
     eq('scoped load leaves OtherCo off the LoaderCo card', churnOf(scoped.clusters, 'OtherCo').label, 'none-detected');
     eq('full load still clusters OtherCo', churnOf(full.clusters, 'OtherCo').clusters.length, 1);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }

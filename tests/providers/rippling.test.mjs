@@ -320,6 +320,7 @@ try {
   if (probeOpts?.redirect === 'error') pass('rippling.fetch() probe request still passes redirect:"error"');
   else fail(`rippling.fetch() probe request redirect = ${JSON.stringify(probeOpts?.redirect)}`);
 
+<<<<<<< HEAD
   // max_pages: 1 on the entry: the probe's one page is also the entry's last.
   // It is still a probe, so nothing warns and the board is not tagged (#7180).
   const { result: probedAtCap, errors: probeAtCapErrors } = await captureConsoleErrors(() => rippling.fetch({ ...bigEntry, max_pages: 1 }, {
@@ -341,6 +342,8 @@ try {
     fail(`rippling.fetch() scan at max_pages: 1: ripplingTruncated=${scannedAtCap.ripplingTruncated}, errors ${JSON.stringify(scanAtCapErrors)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A ctx.fetch* rejection while ctx.maxPages is set (a probe) propagates
   // UNWRAPPED — verify-portals identifies ProbePageBudgetReached by instanceof,
   // so it must not be caught/swallowed/rewrapped here.
@@ -386,6 +389,7 @@ try {
   } else {
     fail(`rippling fetch-error stop should carry ripplingTruncated, got ${laterFail.ripplingTruncated}`);
   }
+<<<<<<< HEAD
 
   // listingIdentity (#6908): the posting id the payload already carries
   // becomes the strong ATS-native identity, next to the board slug.
@@ -515,6 +519,8 @@ try {
       fail(`rippling.fetch() cross-page fold: total=${straddleJobs.length}, straddled=${JSON.stringify(straddled)}`);
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 } catch (e) {
   fail(`rippling provider tests crashed: ${e.message}`);

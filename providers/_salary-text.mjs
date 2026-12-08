@@ -6,7 +6,11 @@
 // with _ are never loaded as providers (see _registry.mjs).
 
 /**
+<<<<<<< HEAD
  * Rewrite a number's separators into a form Number reads correctly.
+=======
+ * Rewrite a number's separators into a form parseFloat reads correctly.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Both separators mean different things in different markets: Spain, Germany,
  * Italy, the Netherlands and Brazil group thousands with a period ("35.000" is
@@ -42,6 +46,7 @@ function canonicalizeSeparators(numStr) {
   // salary field, in both directions.
   const sep = lastComma !== -1 ? ',' : lastDot !== -1 ? '.' : null;
   if (sep === null) return numStr;
+<<<<<<< HEAD
   // Indian grouping runs 3-2-2 from the right ("12,00,000" for 1.2 million):
   // no comma but the last is followed by three digits, so the heuristic below
   // keeps the first comma as a decimal point and reads the leading group as
@@ -50,10 +55,13 @@ function canonicalizeSeparators(numStr) {
   if (sep === ',' && /^\d{1,2}(?:,\d{2})+,\d{3}$/.test(numStr)) {
     return numStr.replace(/,/g, '');
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const grouped = new RegExp(`(\\d)\\${sep}(?=\\d{3}(?!\\d))`, 'g');
   return numStr.replace(grouped, '$1').replace(sep, '.');
 }
 
+<<<<<<< HEAD
 const ISO_4217_CODES = new Set(Intl.supportedValuesOf('currency'));
 
 /**
@@ -162,12 +170,17 @@ function parseChineseAmount(raw) {
   return { min, max, mid: (min + max) / 2 };
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Parse a written amount or range into numbers. Annual suffixes and currency
  * tokens are stripped, never interpreted: the currency is the caller's to
  * read, and a non-annual period ("/hr", "per month") leaves the string
  * unparseable, so it returns null rather than a figure in the wrong unit.
+<<<<<<< HEAD
  * Chinese spellings are read by parseChineseAmount() above.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * @param {unknown} raw
  * @returns {{min: number, max: number, mid: number} | null}
@@ -175,6 +188,7 @@ function parseChineseAmount(raw) {
 export function parseAmount(raw) {
   let s = String(raw ?? '').trim();
   if (!s || s === '?' || s === '-' || /^(n\/?a|null)$/i.test(s)) return null;
+<<<<<<< HEAD
   if (ZH_HINT_RE.test(s)) return parseChineseAmount(s);
   // Decided on the whole string, before any label, bullet suffix or note is
   // cut away: "Monthly salary: 5,000 USD" and "5,000 USD • per month" lose
@@ -203,12 +217,15 @@ export function parseAmount(raw) {
   // A trailing parenthetical with no digits is a note ("(note: negotiable)",
   // "(Spain)"), never part of the figure.
   s = s.replace(/\s*\([^()\d]*\)\s*$/, '').trim();
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Keep period recognition separate from amount parsing, but allow an explicit
   // annual suffix to coexist with the numeric value.
   // It may appear on either side of a trailing currency token ("60k CAD per
   // year" or "60k per year CAD"), so strip annual/currency/annual in that
   // order. Other periods remain unparseable because callers must annualize them
   // from the JD's own inputs before treating them as annual gross.
+<<<<<<< HEAD
   // "a year" ("$100,000 - $120,000 a year") and "p.a." close an annual
   // figure the same way "per year" does.
   const stripAnnual = (value) => value.replace(
@@ -264,6 +281,23 @@ export function parseAmount(raw) {
     return n * (unit ? unitFactor(unit) : scale);
   };
   const range = s.match(new RegExp(`^([\\d.,]+)\\s*${UNIT_RE}?\\s*[-–—~〜]\\s*([\\d.,]+)\\s*${UNIT_RE}?$`, 'i'));
+=======
+  const stripAnnual = (value) => value.replace(/\s*(?:\/\s*(?:year|yr)|per\s+(?:year|annum)|annual(?:ly)?|yearly)\s*$/i, '').trim();
+  s = stripAnnual(s);
+  // Strip currency symbols anywhere (US pay-transparency ranges often repeat the
+  // symbol on both bounds: "$123,684—$254,644 USD") and a trailing 3-letter
+  // ISO-4217-style alpha token (any case — "450k SEK", "80-90k eur"). Exactly
+  // three letters, so the lone "k" magnitude suffix ("80k") is never eaten, and
+  // prose ("competitive") still fails the numeric match below even after losing
+  // its last three letters.
+  s = s.replace(/[€$£¥]/g, '').replace(/\s*[A-Za-z]{3}\s*$/, '').trim();
+  s = stripAnnual(s);
+  const toNum = (numStr, kFlag) => {
+    const n = parseFloat(canonicalizeSeparators(numStr));
+    return Number.isNaN(n) ? null : (kFlag ? n * 1000 : n);
+  };
+  const range = s.match(/^([\d.,]+)\s*(k)?\s*[-–—]\s*([\d.,]+)\s*(k)?$/i);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (range) {
     const lo = toNum(range[1], range[2] || range[4]); // "80-90k": k applies to both
     const hi = toNum(range[3], range[4] || range[2]);
@@ -271,7 +305,11 @@ export function parseAmount(raw) {
     const min = Math.min(lo, hi), max = Math.max(lo, hi);
     return { min, max, mid: (min + max) / 2 };
   }
+<<<<<<< HEAD
   const single = s.match(new RegExp(`^([\\d.,]+)\\s*${UNIT_RE}?$`, 'i'));
+=======
+  const single = s.match(/^([\d.,]+)\s*(k)?$/i);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (single) {
     const v = toNum(single[1], single[2]);
     return v === null ? null : { min: v, max: v, mid: v };
@@ -283,6 +321,7 @@ export function parseAmount(raw) {
  * The pay period a compensation string names, or null when it names none.
  *
  * @param {unknown} raw
+<<<<<<< HEAD
  * @returns {'annual' | 'monthly' | 'weekly' | 'daily' | 'hourly' | null}
  */
 export function compensationPeriod(raw) {
@@ -324,10 +363,20 @@ export function compensationPeriod(raw) {
     if (at !== -1 && (first === null || at < first.at)) first = { at, period };
   }
   if (first) return first.period;
+=======
+ * @returns {'annual' | 'monthly' | 'hourly' | null}
+ */
+export function compensationPeriod(raw) {
+  const value = String(raw ?? '');
+  if (/(?:\/\s*(?:year|yr)\b|\bper\s+(?:year|annum)\b|\bannual(?:ly)?\b|\byearly\b)/i.test(value)) return 'annual';
+  if (/(?:\/\s*(?:month|mo)\b|\bper\s+month\b|\bmonthly\b)/i.test(value)) return 'monthly';
+  if (/(?:\/\s*(?:hour|hr)\b|\bper\s+hour\b|\bhourly\b)/i.test(value)) return 'hourly';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return null;
 }
 
 // Symbols that name exactly one currency. `$` does not (USD, CAD, AUD…).
+<<<<<<< HEAD
 const CURRENCY_SYMBOLS = /** @type {Record<string, string>} */ ({
   '€': 'EUR', '£': 'GBP', '₹': 'INR', '₩': 'KRW', '₺': 'TRY', '฿': 'THB', '₪': 'ILS', '₫': 'VND', '₱': 'PHP', '₽': 'RUB', '₴': 'UAH', '₦': 'NGN',
 });
@@ -337,11 +386,18 @@ const CURRENCY_MARKERS = /** @type {[RegExp, string][]} */ ([
   [/(?<![A-Za-z])NZ\$/, 'NZD'], [/(?<![A-Za-z])HK\$/, 'HKD'], [/(?<![A-Za-z])NT\$/, 'TWD'], [/(?<![A-Za-z])US\$/, 'USD'], [/(?<![A-Za-z])MX\$/, 'MXN'],
   [/\bzł(?![A-Za-z])/i, 'PLN'], [/(?<![A-Za-z])Kč(?![A-Za-z])/i, 'CZK'], [/(?<![A-Za-z])Ft(?![A-Za-z])/, 'HUF'],
 ]);
+=======
+const CURRENCY_SYMBOLS = /** @type {Record<string, string>} */ ({ '€': 'EUR', '£': 'GBP' });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const CURRENCY_CODE_RE = /(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g;
 
 /**
  * The currency a compensation string names: its one upper-case three-letter
+<<<<<<< HEAD
  * code ("USD"), else its one unambiguous symbol (€, £, ₹). `undefined` when it
+=======
+ * code ("USD"), else its one unambiguous symbol (€, £). `undefined` when it
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * names none, a bare `$` included, so the caller may fall back to another
  * source; `''` when it names more than one, so no fallback overrides the text.
  *
@@ -350,10 +406,15 @@ const CURRENCY_CODE_RE = /(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g;
  */
 export function compensationCurrency(raw) {
   const text = String(raw ?? '');
+<<<<<<< HEAD
   const codes = new Set((text.match(CURRENCY_CODE_RE) || []).map(canonicalCurrencyCode).filter(Boolean));
   if (/人民[币幣]/.test(text)) codes.add('CNY');
   const symbols = new Set([...text].map((c) => CURRENCY_SYMBOLS[c]).filter(Boolean));
   for (const [re, code] of CURRENCY_MARKERS) if (re.test(text)) symbols.add(code);
+=======
+  const codes = new Set(text.match(CURRENCY_CODE_RE) || []);
+  const symbols = new Set([...text].map((c) => CURRENCY_SYMBOLS[c]).filter(Boolean));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (codes.size === 1) return [...codes][0];
   if (codes.size === 0 && symbols.size === 1) return [...symbols][0];
   if (codes.size === 0 && symbols.size === 0) return undefined;
@@ -372,7 +433,11 @@ export function parseAnnualCompensation(raw) {
   const text = String(raw ?? '');
   const period = compensationPeriod(text);
   if (period && period !== 'annual') return null;
+<<<<<<< HEAD
   return parseAmount(
     text.replace(CURRENCY_CODE_RE, (code) => (canonicalCurrencyCode(code) ? ' ' : code)).replace(/\s+/g, ' '),
   );
+=======
+  return parseAmount(text.replace(CURRENCY_CODE_RE, ' ').replace(/\s+/g, ' '));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

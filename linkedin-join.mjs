@@ -78,7 +78,10 @@ import { resolveColumns, parseTrackerRow, normalizeTextKey } from './tracker-par
 import { asciiFold } from './lib/ascii-fold.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { localToday } from './lib/local-today.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
 
 const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
@@ -140,16 +143,25 @@ const companyQuery = flagValue(args, '--company') ?? null;
  * anonymized tracker rows reduce to zero distinctive tokens and drop out as
  * targets entirely rather than matching arbitrary connections.
  */
+<<<<<<< HEAD
 const LEGAL_FORMS = new Set([
   'inc', 'incorporated', 'llc', 'llp', 'ltd', 'limited', 'corp', 'corporation',
   'co', 'company', 'gmbh', 'mbh', 'ag', 'kg', 'sa', 'sas', 'sarl', 'bv', 'nv',
   'ab', 'oy', 'as', 'aps', 'plc', 'pty', 'srl', 'spa', 'kk', 'pte', 'pvt',
 ]);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const GENERIC = new Set([
   // articles / conjunctions
   'the', 'a', 'an', 'and', 'of', 'for',
   // legal forms
+<<<<<<< HEAD
   ...LEGAL_FORMS,
+=======
+  'inc', 'incorporated', 'llc', 'llp', 'ltd', 'limited', 'corp', 'corporation',
+  'co', 'company', 'gmbh', 'mbh', 'ag', 'kg', 'sa', 'sas', 'sarl', 'bv', 'nv',
+  'ab', 'oy', 'as', 'aps', 'plc', 'pty', 'srl', 'spa', 'kk', 'pte', 'pvt',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // corporate filler
   'holdings', 'holding', 'group', 'groupe', 'international', 'global',
   'worldwide', 'enterprises', 'enterprise', 'ventures', 'capital', 'partners',
@@ -195,6 +207,7 @@ export function foldToken(token) {
 }
 
 /**
+<<<<<<< HEAD
  * Join each run of single-letter tokens that spells a legal form into that one
  * token. The split on punctuation turns "Acme L.L.C." into acme, l, l, c and
  * "Novo Nordisk A/S" into novo, nordisk, a, s: the letters are not the generic
@@ -226,6 +239,8 @@ function joinDottedLegalForms(tokens) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Split a company name into folded tokens.
  *
  * Parentheticals are dropped: tracker rows carry agency or disambiguation
@@ -241,11 +256,19 @@ export function companyTokens(name) {
   const raw = String(name || '');
   const parens = [...raw.matchAll(/\(([^)]*)\)/g)].map(m => m[1].trim()).filter(Boolean);
   const base = raw.replace(/\([^)]*\)/g, ' ');
+<<<<<<< HEAD
   const all = joinDottedLegalForms(base
     .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean)
     .map(foldToken)
     .filter(Boolean));
+=======
+  const all = base
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean)
+    .map(foldToken)
+    .filter(Boolean);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return {
     all,
     distinctive: all.filter(t => !GENERIC.has(t)),
@@ -867,6 +890,7 @@ function main() {
   // test importing this module for its exports must never trigger that on the
   // test runner's argv. requireOperand catches `--csv --summary`, where the
   // operand is missing and the next token is another flag.
+<<<<<<< HEAD
   // An empty value (`--csv ""`, a shell variable that expanded to nothing)
   // passes requireOperand, which refuses only `--csv=` and a swallowed flag.
   // Read as absent, `--csv ""` joined data/Connections.csv instead of the
@@ -880,6 +904,8 @@ function main() {
       return 1;
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
 
   if (selfTestMode) return selfTest();
@@ -894,6 +920,7 @@ function main() {
     console.error(`--since expects a 4-digit year, got "${sinceRaw}".`);
     return 1;
   }
+<<<<<<< HEAD
   // A year after this one leaves no connection to match, so --company answered
   // "No. No first-degree connection in your export lists this company." for a
   // typo such as 2052 for 2025, at exit 0. Refused like a future --since in
@@ -903,6 +930,8 @@ function main() {
     console.error(`--since expects a 4-digit year no later than ${thisYear}, got "${sinceRaw}".`);
     return 1;
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // existsSync is true for a directory, and readFileSync then throws EISDIR as
   // a raw node:fs stack. Every input goes through readOrNull so a bad path,
@@ -994,6 +1023,7 @@ function main() {
 // Entry guard (repo convention, cf. contacts.mjs / stats.mjs / invite-match.mjs):
 // without it, importing this module to unit-test its exports runs the whole CLI
 // and exits the test process.
+<<<<<<< HEAD
 //
 // process.exitCode, not process.exit(): a write to a pipe can still be queued
 // when main() returns (it is on macOS), and process.exit() drops it, so a
@@ -1001,4 +1031,8 @@ function main() {
 // off mid-JSON. main() is synchronous, so the process ends once stdout drains.
 if (isMainModule(import.meta.url)) {
   process.exitCode = main();
+=======
+if (isMainModule(import.meta.url)) {
+  process.exit(main());
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

@@ -14,7 +14,10 @@
  * exits 1. A failed write removes only files this call created.
  */
 import fs from "node:fs";
+<<<<<<< HEAD
 import { tryAcquireDirLockSync, releaseOrWarn } from "./lib/dir-lock.mjs";
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import path from "node:path";
 import { isMainModule } from "./lib/is-main-module.mjs";
 import { isPostingUrl, trackerTsvLine } from "./lib/tracker-addition.mjs";
@@ -39,7 +42,11 @@ function textProblem(name, value) {
 /**
  * @param {string} root
  * @param {object} payload
+<<<<<<< HEAD
  * @param {Pick<typeof fs, "mkdirSync"|"mkdtempSync"|"openSync"|"closeSync"|"fstatSync"|"lstatSync"|"writeFileSync"|"linkSync"|"unlinkSync"|"rmSync">} [fsImpl]
+=======
+ * @param {Pick<typeof fs, "mkdirSync"|"existsSync"|"writeFileSync"|"unlinkSync">} [fsImpl]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @returns {{ok: true} | {ok: false, error: string}}
  */
 export function writeEvaluationArtifacts(root, payload, fsImpl = fs) {
@@ -92,29 +99,39 @@ export function writeEvaluationArtifacts(root, payload, fsImpl = fs) {
 
   const tsv = trackerTsvLine({ num, today, company, role, score, reportFile, notes, via, url });
   const attempted = [];
+<<<<<<< HEAD
   let lock;
   try {
     fsImpl.mkdirSync(reportsDir, { recursive: true });
     fsImpl.mkdirSync(additionsDir, { recursive: true });
     lock = tryAcquireDirLockSync(`${reportPath}.lock`, { staleMs: 30_000, createParent: true });
     if (!lock) throw new Error(`report is busy: ${reportPath}; retry the save`);
+=======
+  try {
+    fsImpl.mkdirSync(reportsDir, { recursive: true });
+    fsImpl.mkdirSync(additionsDir, { recursive: true });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     writeNew(fsImpl, reportPath, markdown, attempted);
     writeNew(fsImpl, tsvPath, tsv, attempted);
   } catch (err) {
     const cleanupError = cleanupNew(fsImpl, attempted);
     const message = `Could not save the evaluation report: ${err.message}`;
     return fail(cleanupError ? `${message} ${cleanupError}` : message);
+<<<<<<< HEAD
   } finally {
     try {
       for (const { staging } of attempted) removeStaging(fsImpl, staging);
     } finally {
       if (lock) releaseOrWarn(lock);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return { ok: true };
 }
 
 function writeNew(fsImpl, filePath, content, attempted) {
+<<<<<<< HEAD
   // Keep failures before identity capture off the final artifact path, so a
   // failed fstat cannot leave an orphan that blocks the next save with EEXIST.
   const staging = fsImpl.mkdtempSync(path.join(path.dirname(filePath), ".evaluation-"));
@@ -145,10 +162,16 @@ function removeStaging(fsImpl, staging) {
   } catch (err) {
     console.error(`Warning: evaluation staging cleanup failed at ${staging}: ${err.message}`);
   }
+=======
+  const existed = fsImpl.existsSync(filePath);
+  attempted.push({ filePath, existed });
+  fsImpl.writeFileSync(filePath, content, "utf8");
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 function cleanupNew(fsImpl, attempted) {
   const problems = [];
+<<<<<<< HEAD
   for (const { filePath, identity } of attempted) {
     try {
       // The private staging link pins our inode until rollback has finished:
@@ -156,6 +179,11 @@ function cleanupNew(fsImpl, attempted) {
       // (which creating a hard link changes on some filesystems).
       const current = fsImpl.lstatSync(filePath, { bigint: true });
       if (!current.isFile() || current.dev !== identity.dev || current.ino !== identity.ino) continue;
+=======
+  for (const { filePath, existed } of attempted) {
+    if (existed) continue;
+    try {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       fsImpl.unlinkSync(filePath);
     } catch (err) {
       if (err?.code !== "ENOENT") problems.push(err.message);

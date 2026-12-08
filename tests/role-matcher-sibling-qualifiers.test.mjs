@@ -128,6 +128,7 @@ try {
 } catch (error) {
   fail(`role-matcher sibling-qualifier tests could not run: ${error.message}`);
 }
+<<<<<<< HEAD
 
 // senioritiesAgree: merge-tracker's check for a pair of postings on two
 // different boards, where the URLs cannot tell one opening from two.
@@ -155,3 +156,5 @@ try {
 } catch (error) {
   fail(`senioritiesAgree tests could not run: ${error.message}`);
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

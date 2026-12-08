@@ -2,9 +2,15 @@
 
 ## Prerequisites
 
+<<<<<<< HEAD
 - An AI coding CLI — [Claude Code](https://claude.ai/code), Codex, Qwen Code, OpenCode, Pi, Oh My Pi, GitHub Copilot CLI, Antigravity CLI, Grok Build CLI, or Hermes Agent (see [Supported CLIs](SUPPORTED_CLIS.md))
 - [Node.js](https://nodejs.org) 22.13+ and `git` (`npx` ships with Node — the installer refuses to run without them). 22.13 is the first release where `node:sqlite`, used by the tracker index (see [tracker](SCRIPTS.md#tracker)), needs no flag
 - (Optional) Go 1.26+ (for the dashboard TUI)
+=======
+- An AI coding CLI — [Claude Code](https://claude.ai/code), Codex, Qwen Code, OpenCode, Pi, GitHub Copilot CLI, Antigravity CLI, Grok Build CLI, or Hermes Agent (see [Supported CLIs](SUPPORTED_CLIS.md))
+- [Node.js](https://nodejs.org) 22.13+ and `git` (`npx` ships with Node — the installer refuses to run without them). 22.13 is the first release where `node:sqlite`, used by the tracker index (see [tracker](SCRIPTS.md#tracker)), needs no flag
+- (Optional) Go 1.21+ (for the dashboard TUI)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Quick Start
 
@@ -44,8 +50,13 @@ browser storage:
 That also means a normal web-session branch push does **not** persist them to
 GitHub: a new cloud session starts from the repository again, without the
 ignored files from the previous VM. Keep a personal workflow in one session
+<<<<<<< HEAD
 and move any output you need to secure storage before its environment expires
 ([backup patterns](BACKUP_STRATEGIES.md)). Never force-add these paths. For a durable workspace shared across many
+=======
+and move any output you need to secure storage before its environment expires.
+Never force-add these paths. For a durable workspace shared across many
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 sessions, use the local quick start below.
 
 ### Recommended — one command
@@ -124,6 +135,7 @@ npx playwright install chromium
 
 On NixOS, skip this step: the browsers it downloads can't run there. Use the flake dev shell instead, as described in [NIXOS.md](NIXOS.md).
 
+<<<<<<< HEAD
 On macOS releases where Playwright fails to install or launch bundled Chromium (e.g. macOS 12 Monterey), point Playwright to your system Google Chrome installation:
 
 ```bash
@@ -144,6 +156,8 @@ Set this flag **only when the configured proxy itself blocks connections to priv
 
 The browser that the scanners, liveness checks and the dashboard's apply session start is different: all of its traffic goes through a local egress filter that refuses private, loopback and cloud-metadata addresses on every connection, redirects and DNS answers included. When `HTTPS_PROXY`, `HTTP_PROXY` or `ALL_PROXY` is set, the filter opens the browser's connections through that proxy, with or without `CAREER_OPS_TRUST_PROXY_EGRESS`, as Chromium does with those variables on Linux. A literal private address is still refused. A name is still checked when it resolves locally; a name that only the proxy can resolve is left to it. `NO_PROXY` destinations connect directly and are fully checked. The filter only chains through `http://` and `https://` proxies, not SOCKS, and the same credentials rule applies.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Available Commands
 
 | Action | How |

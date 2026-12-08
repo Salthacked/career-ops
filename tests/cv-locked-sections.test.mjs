@@ -6,7 +6,11 @@ import { pathToFileURL } from 'url';
 console.log('\ncv-locked-sections (#2053)');
 
 try {
+<<<<<<< HEAD
   const { validateLockedSections, lockedSectionExcerpts } = await import(pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href);
+=======
+  const { validateLockedSections } = await import(pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // validateLockedSections tests
   const cvMarkdown = '# Education\n* Bachelor of Science\n* Foo University\n\n# Work Experience\n* Software Engineer\n';
@@ -61,6 +65,7 @@ try {
     fail('validateLockedSections must throw when locked section content differs');
   }
 
+<<<<<<< HEAD
   // A long section is excerpted around the first difference, not dumped whole
   {
     const common = 'x'.repeat(500);
@@ -75,6 +80,8 @@ try {
     else fail(`lockedSectionExcerpts altered a short section: ${shortExp}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let threwOmission = false;
   try {
     validateLockedSections(missingSectionHtml, cvMarkdown, ['education']);

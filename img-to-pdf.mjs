@@ -37,8 +37,12 @@ import { chromium } from 'playwright';
 import { resolve, dirname, extname } from 'path';
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import { existsSync } from 'fs';
+<<<<<<< HEAD
 import { fileURLToPath } from 'url';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { isMainModule } from './lib/is-main-module.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const MIME_TYPES = {
   '.png': 'image/png',
@@ -160,10 +164,14 @@ export async function convertImageToPdf(inputPath, outputPath) {
         const img = document.getElementById('career-ops-img');
         return !!img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
 <<<<<<< HEAD
+<<<<<<< HEAD
       }, undefined, { timeout: 10000 });
 =======
       }, { timeout: 10000 });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      }, undefined, { timeout: 10000 });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } catch (err) {
       throw new Error(`Image failed to decode within 10s (unreadable or corrupt file?): ${inputPath}`);
     }
@@ -323,10 +331,14 @@ async function main() {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 const isMain = isMainModule(import.meta.url);
 =======
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const isMain = isMainModule(import.meta.url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (isMain) {
   main();
 }

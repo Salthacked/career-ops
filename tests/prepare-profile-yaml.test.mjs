@@ -5,7 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, pass, fail } from './helpers.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const root = mkdtempSync(join(tmpdir(), 'career-ops-prepare-yaml-'));
 mkdirSync(join(root, 'config')); mkdirSync(join(root, 'output'));
 writeFileSync(join(root, 'output', 'fictional.pdf'), '%PDF-fixture');
@@ -19,7 +22,11 @@ try {
   for (const [i, yaml] of ["full_name: \"Alex O'Connor\"\nphone: '+1 555 0100' # private contact\n", "full_name: 'Alex O''Connor'\nphone: +1 555 0100 # private contact\n"].entries()) {
     const r = run(yaml);
     check(`quoted apostrophe name and inline comment decode to exact values (case ${i + 1})`, () => {
+<<<<<<< HEAD
       assert.equal(r.status, 0, describeSpawn(r));
+=======
+      assert.equal(r.status, 0, r.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.match(r.stdout, /first_name\s+Alex\n/);
       assert.match(r.stdout, /last_name\s+O'Connor\n/);
       assert.match(r.stdout, /phone\s+\+1 555 0100\n/);
@@ -28,6 +35,7 @@ try {
   }
   const plain = run('full_name: Alex Example\nemail: alex@example.invalid\nphone: +1 555 0100\n');
   check('plain scalar YAML retains existing prefill behavior', () => {
+<<<<<<< HEAD
     assert.equal(plain.status, 0, describeSpawn(plain)); assert.match(plain.stdout, /last_name\s+Example\n/); assert.ok(plain.stdout.includes('alex@example.invalid'));
   });
   writeFileSync(join(root, 'config', 'profile.yml'), 'full_name: Alex Example\n');
@@ -44,11 +52,22 @@ try {
   const invalid = run('full_name: [unclosed\n');
   check('malformed YAML fails rather than presenting fabricated fields', () => {
     assert.equal(invalid.status, 1, describeSpawn(invalid)); assert.match(invalid.stderr, /profile.*YAML/i);
+=======
+    assert.equal(plain.status, 0, plain.stderr); assert.match(plain.stdout, /last_name\s+Example\n/); assert.ok(plain.stdout.includes('alex@example.invalid'));
+  });
+  const invalid = run('full_name: [unclosed\n');
+  check('malformed YAML fails rather than presenting fabricated fields', () => {
+    assert.equal(invalid.status, 1); assert.match(invalid.stderr, /profile.*YAML/i);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   for (const [key, value] of [['email', '[a, b]'], ['phone', '{x: 1}']]) {
     const r = run(`full_name: Alex Example\n${key}: ${value}\n`);
     check(`${key} rejects a collection instead of prefilling coerced text`, () => {
+<<<<<<< HEAD
       assert.equal(r.status, 1, describeSpawn(r));
+=======
+      assert.equal(r.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.ok(r.stderr.includes(key));
       assert.ok(r.stderr.includes(join(root, 'config', 'profile.yml')));
       assert.equal(r.stdout, '');
@@ -56,6 +75,7 @@ try {
   }
   const scalars = run('full_name: Alex Example\nemail: null\nphone: 5550100\n');
   check('nullish and numeric scalars retain the existing empty and string values', () => {
+<<<<<<< HEAD
     assert.equal(scalars.status, 0, describeSpawn(scalars));
     assert.match(scalars.stdout, /phone\s+5550100\n/);
     assert.ok(!scalars.stdout.includes('null'));
@@ -99,4 +119,10 @@ try {
     assert.match(exampleShape.stdout, /last_name\s+Quinn\n/);
     assert.ok(!exampleShape.stderr.includes('must be a scalar'));
   });
+=======
+    assert.equal(scalars.status, 0, scalars.stderr);
+    assert.match(scalars.stdout, /phone\s+5550100\n/);
+    assert.ok(!scalars.stdout.includes('null'));
+  });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } finally { rmSync(root, { recursive: true, force: true, maxRetries: 10 }); }

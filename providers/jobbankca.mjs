@@ -48,7 +48,10 @@
 import { fetchTextWithRetry, BROWSER_LIKE_USER_AGENT, sleep } from './_http.mjs';
 import { decodeEntities } from './_html-entities.mjs';
 import { resolveProfileKeywords } from './_profile-keywords.mjs';
+<<<<<<< HEAD
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const FEED_URL = 'https://www.jobbank.gc.ca/jobsearch/feed/jobSearchRSSfeed';
 const TRUSTED_HOST = 'www.jobbank.gc.ca';
@@ -171,7 +174,11 @@ function stripTags(s) {
   let out = s;
   do {
     prev = out;
+<<<<<<< HEAD
     out = out.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? '' : tag));
+=======
+    out = out.replace(/<[^>]+>/g, '');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } while (out !== prev);
   // A malformed/nested bracket construct (`<<a>b>`) can leave a lone `>` (or,
   // symmetrically, a lone `<`) behind even at fixed point: the loop above only
@@ -255,7 +262,10 @@ export default {
     const byUrl = new Map();
     const errors = [];
     let succeeded = 0;
+<<<<<<< HEAD
     let laterPageFailed = false; // a page after the first failed: that keyword is only partly read
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     for (const keyword of keywords) {
       let keywordFailed = false;
@@ -273,8 +283,11 @@ export default {
           if (page === 1) {
             keywordFailed = true;
             errors.push(`"${keyword}": ${(err && err.message) || err}`);
+<<<<<<< HEAD
           } else {
             laterPageFailed = true; // the pages already read are kept
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           }
           break;
         }
@@ -296,6 +309,7 @@ export default {
       throw new Error(`jobbankca: all ${keywords.length} keyword request(s) failed — ${errors[0]}`);
     }
 
+<<<<<<< HEAD
     // Part of the board was never read: a keyword failed while another
     // answered, or a later page failed. scan.mjs takes a board's health from
     // the returned array, so the result says so; unmarked, the board is logged
@@ -303,5 +317,8 @@ export default {
     const jobs = [...byUrl.values()];
     if (errors.length || laterPageFailed) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
     return jobs;
+=======
+    return [...byUrl.values()];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 };

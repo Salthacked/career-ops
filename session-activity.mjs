@@ -46,7 +46,10 @@ import { createHash, randomUUID } from 'crypto';
 import { join, resolve } from 'path';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = getCareerOpsRoot();
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
@@ -204,6 +207,7 @@ export function describeActiveOwner(owner) {
   return `another session appears to already be active on "${owner.key}"${label}, started ${when} — continuing anyway`;
 }
 
+<<<<<<< HEAD
 const USAGE = [
   'Usage: node session-activity.mjs <claim|check|release|gc> [key] [options]',
   '',
@@ -270,6 +274,30 @@ function runCli(argv = process.argv.slice(2)) {
     return 1;
   }
 
+=======
+function runCli() {
+  const [,, cmd, arg] = process.argv;
+  const labelIdx = process.argv.indexOf('--label');
+  const label = labelIdx > -1 ? process.argv[labelIdx + 1] : undefined;
+  const tokenIdx = process.argv.indexOf('--token');
+  const token = tokenIdx > -1 ? process.argv[tokenIdx + 1] : undefined;
+  const ttlIdx = process.argv.indexOf('--ttl-ms');
+  const ttlMs = ttlIdx > -1 ? Number(process.argv[ttlIdx + 1]) : undefined;
+
+  if (cmd === '--help' || cmd === '-h' || !cmd) {
+    process.stdout.write([
+      'Usage: node session-activity.mjs <claim|check|release|gc> [key] [options]',
+      '',
+      '  claim <key> [--label text] [--ttl-ms N]   Claim key as active (never blocks)',
+      '  check <key>                                Report whether key is currently claimed',
+      '  release <key> --token <token>              Release a claim this caller owns',
+      '  gc                                          Remove stale sentinels',
+      '',
+    ].join('\n'));
+    return 0;
+  }
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (cmd === 'claim') {
     if (!arg) { process.stderr.write('Usage: node session-activity.mjs claim <key>\n'); return 1; }
     const result = claimActivity(arg, { label, ttlMs });

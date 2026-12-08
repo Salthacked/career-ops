@@ -13,10 +13,14 @@ const ROOT = join(__dirname, '..');
 // Note: The global install command token ("npm i -g @santifer/career-ops") was deliberately
 // left out pending a separate translation rollout across the 14 remaining files.
 const REQUIRED_TOKENS = [
+<<<<<<< HEAD
   'A-H',
   // The data in employers/ is CC BY 4.0, not MIT like the code: every
   // translation links its license.
   'employers/LICENSE',
+=======
+  'A-H'
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 
 // RETIRED_TOKENS should be updated deliberately whenever a fact legitimately changes.

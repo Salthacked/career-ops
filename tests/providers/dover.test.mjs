@@ -3,9 +3,13 @@
 // Dover's careers page reads a same-origin, DRF-paginated
 // `app.dover.com/api/v1/careers-page/<board-uuid>/jobs?limit=&offset=` envelope
 // (`{ count, next, previous, results }`) — see the header comment in
+<<<<<<< HEAD
 // providers/dover.mjs for the full shape. A careers page published as
 // app.dover.com/jobs/<slug> resolves to its board uuid through
 // app.dover.com/api/v1/careers-page-slug/<slug> first.
+=======
+// providers/dover.mjs for the full shape.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -15,10 +19,13 @@ console.log('\nProvider — dover');
 const BOARD = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 const CAREERS = `https://app.dover.com/Acme/careers/${BOARD}`;
 const API0 = `https://app.dover.com/api/v1/careers-page/${BOARD}/jobs?limit=300&offset=0`;
+<<<<<<< HEAD
 // The /jobs/<slug> form: the slug resolves to the board uuid through a lookup endpoint.
 const SLUG_URL = 'https://app.dover.com/jobs/acme';
 const SLUG_LOOKUP = 'https://app.dover.com/api/v1/careers-page-slug/acme';
 const lookupBody = { id: BOARD, slug: 'acme', name: 'Acme Corp' };
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** One posting in Dover's list shape. */
 const row = (id, title, extra = {}) => ({
@@ -213,8 +220,11 @@ try {
   else fail(`dover.fetch() made ${hugeCalls} calls, ${huge.length} jobs`);
   if (hugeErrors.some((e) => /raise max_pages/.test(e))) pass('dover.fetch() warns to raise max_pages on a real cap stop');
   else fail(`dover.fetch() cap warning missing: ${JSON.stringify(hugeErrors)}`);
+<<<<<<< HEAD
   if (huge.truncated?.reason === 'page-cap' && huge.truncated?.fetched === 1500) pass('dover.fetch() marks a capped board with jobs.truncated');
   else fail(`dover.fetch() cap flag: ${JSON.stringify(huge.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // A short page that is also the last allowed page is a natural end, not a cap.
   let lastCalls = 0;
@@ -231,6 +241,7 @@ try {
   // Probe: ctx.maxPages: 1 → exactly one request; a rejection propagates unwrapped.
   let probeCalls = 0;
   let probeOpts = null;
+<<<<<<< HEAD
   const probed = await dover.fetch(big, { maxPages: 1, fetchJson: async (_u, o) => { probeCalls++; probeOpts = o; return full(0, 300); } });
   if (probed.truncated) fail(`dover.fetch() flagged a probe as truncated: ${JSON.stringify(probed.truncated)}`);
   else pass('dover.fetch() leaves a ctx.maxPages probe unflagged');
@@ -263,6 +274,21 @@ try {
   }
   if (unwrapped && failProbeCalls === 1) pass('dover.fetch() propagates a status-less rejection unwrapped after exactly one call while probing');
   else fail(`dover.fetch() probe failure: unwrapped=${unwrapped}, calls=${failProbeCalls}`);
+=======
+  await dover.fetch(big, { maxPages: 1, fetchJson: async (_u, o) => { probeCalls++; probeOpts = o; return full(0, 300); } });
+  if (probeCalls === 1 && probeOpts?.redirect === 'error') pass('dover.fetch() honors ctx.maxPages: 1 (one request, redirect:"error")');
+  else fail(`dover.fetch() probe made ${probeCalls} calls, opts ${JSON.stringify(probeOpts)}`);
+
+  class FakeProbeBudget extends Error {}
+  let unwrapped = false;
+  try {
+    await dover.fetch(big, { maxPages: 1, fetchJson: async () => { throw new FakeProbeBudget('budget'); } });
+  } catch (e) {
+    unwrapped = e instanceof FakeProbeBudget;
+  }
+  if (unwrapped) pass('dover.fetch() propagates a ctx.fetch* rejection unwrapped while probing');
+  else fail('dover.fetch() must not swallow/rewrap a rejection while probing');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // A first-page failure is a broken board, not an empty one: it throws.
   let firstFailThrew = false;
@@ -284,13 +310,17 @@ try {
       throw Object.assign(new Error('HTTP 404'), { status: 404 });
     },
   }));
+<<<<<<< HEAD
   if (later.truncated?.reason === 'fetch-error' && later.truncated?.fetched === 300) pass('dover.fetch() marks a board cut short by a later-page failure with jobs.truncated');
   else fail(`dover.fetch() fetch-error flag: ${JSON.stringify(later.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (later.length === 300 && !laterErrors.some((e) => /raise max_pages/.test(e))) {
     pass('dover.fetch() keeps earlier pages on a later-page failure and does not warn "raise max_pages"');
   } else {
     fail(`dover.fetch() later failure: ${later.length} jobs, ${JSON.stringify(laterErrors)}`);
   }
+<<<<<<< HEAD
 
   // ── /jobs/<slug> careers-page form ──────────────────────────────────────
   // detect(): synchronous, request-free; returns the slug lookup URL.
@@ -485,6 +515,8 @@ try {
   });
   if (retryCalls === 2 && retried.length === 3) pass('dover.fetch() retries a transient slug lookup failure during a normal scan');
   else fail(`dover.fetch() lookup retry: ${retryCalls} lookups, ${retried.length} jobs`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`dover provider tests crashed: ${e.stack || e.message}`);
 }

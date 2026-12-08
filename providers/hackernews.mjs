@@ -218,7 +218,11 @@ export function replaceAnchorsWithHref(text) {
  * Exported for unit testing.
  *
  * @param {string} text  Raw comment text (may contain HTML; tags are stripped).
+<<<<<<< HEAD
  * @param {string} fallbackUrl  Used when no job link is found (fetch() passes the comment's own permalink).
+=======
+ * @param {string} threadUrl  Fallback url if no URL in comment (fetch() passes the comment's own permalink).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @returns {{ title: string, url: string, company: string, location: string } | null}
  *   null when the comment is empty, deleted, or carries no usable title.
  */

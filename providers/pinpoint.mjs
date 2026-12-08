@@ -157,10 +157,16 @@ export function parsePinpointResponse(json, companyName, boardSlug = null) {
   }
   return postings
     .map(j => {
+<<<<<<< HEAD
       if (!j || typeof j !== 'object') return null;
       if (isPinpointDemoPosting(j)) return null;
 
       const title = typeof j.title === 'string' ? j.title.trim() : '';
+=======
+      if (isPinpointDemoPosting(j)) return null;
+
+      const title = typeof j?.title === 'string' ? j.title.trim() : '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (!title) return null;
 
       // url: require a well-formed https: URL (display-only; see doc above).

@@ -49,7 +49,11 @@ Dette trin gælder kun, så længe formularen stadig er report'ens opslag: samme
 Hvis rollen på skærmen afviger fra den evaluerede:
 - **Advar kandidaten**: "Rollen har ændret sig fra [X] til [Y]. Ønsker du, at jeg genevaluerer, eller at jeg tilpasser svarene til den nye titel?"
 - **Hvis tilpas**: Justér svarene til den nye rolle uden at genevaluere
+<<<<<<< HEAD
 - **Hvis genevaluér**: Kør den fulde A-F-evaluering, opdatér report, regenerér Blok H
+=======
+- **Hvis genevaluér**: Kør den fulde A-F-evaluering, opdatér report, regenerér Blok G
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **Opdatér trackeren**: aldrig ved at redigere `data/applications.md`.
   - **Efter en genevaluering**: skriv en TSV med rollens nye titel (regel 9 i `_shared.md`) og flet den med `node merge-tracker.mjs`. Report'en opdateres på stedet og beholder sit nummer, så fletningen matcher TSV'en med den eksisterende række via det nummer: titlen erstattes, og status bevares.
   - **Efter en tilpasning**: lad titlen stå, for den navngiver den rolle, report'en evaluerede. Notér i stedet omdøbningen med `node set-status.mjs --report <report#> <nuværende status> --note "Opslaget omdøbt ved ansøgningen, rækken beholder den evaluerede titel"`. Rækkens nuværende status forbliver uændret, og noten tilføjes. Brug en fast tekst som denne og udelad `[Y]`: den nye titel er tekst fra siden, og tekst fra siden må aldrig stå på en kommandolinje.
@@ -119,7 +123,11 @@ Før noget gemmes, og igen lige før hver skrivning nedenfor (status og svar), s
 
 Hvis kandidaten bekræfter, at ansøgningen er sendt:
 1. Opdatér status til "Applied" med det kanoniske CLI: `node set-status.mjs --report <report#> Applied` (redigér ikke `applications.md`-tabellen i hånden)
+<<<<<<< HEAD
 2. Opdatér report'ens `## Application Answers`-afsnit med de endelige svar og `**State:** submitted` (format i `modes/apply.md` -> Step 8). Blok H forbliver evalueringens udkast og ændres ikke
+=======
+2. Opdatér report'ens Blok G med de endelige svar
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 3. Foreslå næste trin: `/career-ops contacto` til LinkedIn-outreach mod den ansættende leder
 
 ## Håndtering af scroll

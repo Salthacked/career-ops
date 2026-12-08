@@ -18,10 +18,41 @@
 // rare tenant whose board exceeds one page.
 
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
+<<<<<<< HEAD
 import { ripplingBoardSlug } from './_rippling-board.mjs';
 
 const CAREERS_HOST = 'ats.rippling.com';
 const API_BASE = `https://${CAREERS_HOST}/api/v2/board`;
+
+// Largest pageSize the client itself ever requests (see header comment).
+const PAGE_SIZE = 1000;
+
+// Page count ceiling, independent of what `totalPages` reports — a growing
+// or tampered response must not turn one portals.yml line into an unbounded
+// request loop. DEFAULT_MAX_PAGES * PAGE_SIZE = 10,000 postings is already
+// implausible for one company; MAX_PAGES_CAP leaves headroom for an explicit
+// override without going unbounded.
+const DEFAULT_MAX_PAGES = 10;
+const MAX_PAGES_CAP = 50;
+
+// Delay between successive pages of one tenant's own pagination loop — the
+// common single-page board never pays it.
+const INTER_PAGE_DELAY_MS = 200;
+
+const RETRY_POLICY = { retries: 2 };
+
+// Why the walk over one tenant's pages stopped.
+const STOP_REASON = {
+  COMPLETE: 'complete',
+  CAP: 'cap',
+  FETCH_ERROR: 'fetch-error',
+};
+=======
+
+const CAREERS_HOST = 'ats.rippling.com';
+const API_BASE = `https://${CAREERS_HOST}/api/v2/board`;
+const SLUG_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Largest pageSize the client itself ever requests (see header comment).
 const PAGE_SIZE = 1000;
@@ -70,9 +101,15 @@ function resolveSlug(entry) {
 /** Build one page's board API URL for a validated slug. */
 function apiUrlForSlug(slug, page) {
   // slug is config-derived (portals.yml careers_url), already restricted to
+<<<<<<< HEAD
   // the slug charset in _rippling-board.mjs — plain encodeURIComponent here is
   // defense-in-depth, not a host-controlled response field that would need a
   // surrogate-safe encoder with a drop-the-posting fallback.
+=======
+  // SLUG_RE's charset — plain encodeURIComponent here is defense-in-depth,
+  // not a host-controlled response field that would need a surrogate-safe
+  // encoder with a drop-the-posting fallback.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const encodedSlug = encodeURIComponent(slug);
   const apiUrl = new URL(`${API_BASE}/${encodedSlug}/jobs`);
   apiUrl.searchParams.set('page', String(page));
@@ -103,6 +140,7 @@ function resolveMaxPages(entry) {
 }
 
 /**
+<<<<<<< HEAD
  * The posting's ATS-native identity: the configured board slug and the
  * posting's own `id` from the payload, never parsed out of a URL. Rippling
  * ids are opaque strings (UUIDs on live boards), kept exactly as the payload
@@ -193,6 +231,8 @@ function finalizeRipplingJobs(byUrl) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Parse one page of the Rippling v2 board API response. Exported for unit
  * tests.
  *
@@ -205,6 +245,7 @@ function finalizeRipplingJobs(byUrl) {
  *               the pipeline/history, never server-fetched here).
  *   - company:  the portal entry name (the feed is per-tenant and carries no
  *               company field, same as recruitee).
+<<<<<<< HEAD
  *   - location: every `locations[]` entry across sibling items sharing a
  *               posting URL, formatted with country/remote and joined with
  *               ` · `; "" when the array is empty/absent.
@@ -220,6 +261,51 @@ export function parseRipplingPage(json, companyName, slug) {
   const byUrl = new Map();
   const rawCount = parseRipplingPageInto(json, companyName, slug, byUrl);
   return { jobs: finalizeRipplingJobs(byUrl), rawCount };
+=======
+ *   - location: every `locations[].name`, joined with ` · ` (a posting can
+ *               list more than one place); "" when the array is empty/absent.
+ *
+ * @param {any} json
+ * @param {string} companyName
+ * @returns {{jobs: Array<{title: string, url: string, company: string, location: string}>, rawCount: number}}
+ */
+export function parseRipplingPage(json, companyName) {
+  if (!json || typeof json !== 'object' || !Array.isArray(json.items)) {
+    const got = json && typeof json === 'object' ? Object.keys(json).join(', ') : typeof json;
+    throw new Error(`rippling: unexpected response — expected items[], got: [${got}]`);
+  }
+  const rawCount = json.items.length;
+  const jobs = json.items
+    .map((j) => {
+      const title = typeof j?.name === 'string' ? j.name.trim() : '';
+      if (!title) return null;
+
+      // url must be an absolute https posting link on ats.rippling.com — Rippling
+      // always serves postings there (no custom-domain case), so an off-host URL
+      // is untrusted and dropped. url is the dedup key.
+      let url = '';
+      const rawUrl = typeof j?.url === 'string' ? j.url.trim() : '';
+      if (rawUrl) {
+        try {
+          const parsed = new URL(rawUrl);
+          if (parsed.protocol === 'https:' && parsed.hostname === CAREERS_HOST) url = parsed.href;
+        } catch {
+          // malformed URL → leave url = '' → dropped below
+        }
+      }
+      if (!url) return null;
+
+      const locs = Array.isArray(j?.locations) ? j.locations : [];
+      const location = locs
+        .map((l) => (l && typeof l.name === 'string' ? l.name.trim() : ''))
+        .filter(Boolean)
+        .join(' · ');
+
+      return { title, url, location, company: companyName };
+    })
+    .filter(Boolean);
+  return { jobs, rawCount };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** @type {Provider} */
@@ -247,7 +333,11 @@ export default {
     // swallow its ProbePageBudgetReached rejection, propagate it unwrapped.
     const probing = ctxCap !== Infinity;
 
+<<<<<<< HEAD
     const byUrl = new Map();
+=======
+    const jobs = [];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     let stopReason = STOP_REASON.COMPLETE;
     let page = 0;
     for (; page < pagesToFetch; page++) {
@@ -263,12 +353,21 @@ export default {
         // surface the failure so scan/portal-health do not record an empty board.
         if (probing || page === 0) throw err;
         const attempts = err?.attempts ?? RETRY_POLICY.retries + 1;
+<<<<<<< HEAD
         console.error(`⚠️  rippling: ${entry.name} truncated at page ${page + 1} of ${pagesToFetch} after ${attempts} attempts (${byUrl.size} jobs): ${err.message}`);
+=======
+        console.error(`⚠️  rippling: ${entry.name} truncated at page ${page + 1} of ${pagesToFetch} after ${attempts} attempts (${jobs.length} jobs): ${err.message}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         stopReason = STOP_REASON.FETCH_ERROR;
         break;
       }
 
+<<<<<<< HEAD
       const rawCount = parseRipplingPageInto(json, entry.name, slug, byUrl);
+=======
+      const { jobs: pageJobs, rawCount } = parseRipplingPage(json, entry.name);
+      jobs.push(...pageJobs);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
       // Natural end: the source's own raw row count for this page (before
       // malformed-row filtering) is short of PAGE_SIZE. Break WITHOUT
@@ -278,16 +377,23 @@ export default {
       if (rawCount < PAGE_SIZE) break;
     }
 
+<<<<<<< HEAD
     const jobs = finalizeRipplingJobs(byUrl);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Only a healthy walk that ran out of its OWN entry.max_pages /
     // DEFAULT_MAX_PAGES budget counts as capped — never a probe's ctx.maxPages
     // cap and never a fetch-error stop: this warning means the ceiling
     // truncated a healthy board, not that the board broke.
+<<<<<<< HEAD
     // Never during a probe: on a max_pages: 1 entry the probe's one page is also
     // the entry's last, so pagesToFetch === maxPages alone cannot tell them
     // apart (#7180).
     if (stopReason === STOP_REASON.COMPLETE && page === pagesToFetch && pagesToFetch === maxPages && !probing) {
+=======
+    if (stopReason === STOP_REASON.COMPLETE && page === pagesToFetch && pagesToFetch === maxPages) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       stopReason = STOP_REASON.CAP;
       console.error(`⚠️  rippling: ${entry.name} truncated at max_pages=${maxPages} (${jobs.length} jobs) — raise max_pages on this entry for more`);
     }

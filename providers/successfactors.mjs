@@ -139,6 +139,9 @@ export function resolveConfig(entry) {
   // doubling the endpoint segment onto itself. Single-domain tenants (the
   // common case) have an empty pathname, so base === origin unchanged.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   //
   // A saved-search "category" page, /go/<Category-Name>/<numericId>/ (with an
   // optional /<offset>/ once it is paginated, /go/All-Jobs/9170201/25/), is the
@@ -149,9 +152,12 @@ export function resolveConfig(entry) {
   // (/Bluebeam/go/X/123/ -> /Bluebeam).
   const path = u.pathname
     .replace(/\/go\/[^/]+\/\d+(?:\/\d+)?\/?$/i, '')
+<<<<<<< HEAD
 =======
   const path = u.pathname
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .replace(/\/(?:search|tile-search-results|services\/recruiting\/v1\/jobs)\/?$/i, '')
     .replace(/\/+$/, '');
   const base = u.origin + path;
@@ -455,10 +461,14 @@ async function fetchCsb(entry, cfg, ctx, { probe = false } = {}) {
   let firstErr = null;
 
   for (const locale of locales) {
+<<<<<<< HEAD
     if (jobs.length >= maxJobs) {
       truncated.push(`locales not read: ${locales.slice(locales.indexOf(locale)).join(', ')}`);
       break;
     }
+=======
+    if (jobs.length >= MAX_JOBS) break;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const fetchPage = (page) => ctx.fetchJson(cfg.jobsApi, {
       method: 'POST',
       redirect: 'error',
@@ -467,10 +477,14 @@ async function fetchCsb(entry, cfg, ctx, { probe = false } = {}) {
     });
     let total = null;
 <<<<<<< HEAD
+<<<<<<< HEAD
     let failed = false;
     // True only when a cap (page or job) ended the read of this locale. A short
     // page, an empty page, the reported total, or a fetch error are not caps.
     let capHit = false;
+=======
+    let failed = false;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const localeIds = new Set();
     for (let sweep = 0; sweep < CSB_SWEEPS; sweep++) {
       const lastPageFor = (count) => Math.min(maxPages - 1, Math.ceil(count / CSB_PAGE_SIZE) - 1);
@@ -488,13 +502,21 @@ async function fetchCsb(entry, cfg, ctx, { probe = false } = {}) {
           if (result.status === 'rejected') {
             firstErr ??= result.reason;
             failed = true;
+<<<<<<< HEAD
             // Keep successful siblings from this batch before leaving the locale.
             continue;
+=======
+            break pages; // this locale failed (e.g. 307 legacy redirect) — try the next
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           }
           succeededOnce = true;
           const json = result.value;
           if (total === null) {
+<<<<<<< HEAD
             total = Number.isFinite(json?.totalJobs) && json.totalJobs >= 0 ? json.totalJobs : null;
+=======
+            total = typeof json?.totalJobs === 'number' ? json.totalJobs : null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
             if (total !== null) lastPage = lastPageFor(total);
           }
           // Page-fullness checks below use the raw response count, not rows.length:
@@ -504,6 +526,7 @@ async function fetchCsb(entry, cfg, ctx, { probe = false } = {}) {
           const rawCount = Array.isArray(json?.jobSearchResult) ? json.jobSearchResult.length : 0;
           if (rawCount === 0) break pages;
           const rows = parseCsbJobs(json, cfg, locale);
+<<<<<<< HEAD
 =======
     for (let page = 0; page < maxPages; page++) {
       let json;
@@ -530,6 +553,8 @@ async function fetchCsb(entry, cfg, ctx, { probe = false } = {}) {
       if (rawCount === 0) break;
       const rows = parseCsbJobs(json, cfg, locale);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
           for (const row of rows) {
             localeIds.add(row.id);
@@ -538,16 +563,22 @@ async function fetchCsb(entry, cfg, ctx, { probe = false } = {}) {
             const job = { title: row.title, url: row.url, company: entry.name, location: row.location };
             if (typeof row.postedAt === 'number') job.postedAt = row.postedAt;
             jobs.push(job);
+<<<<<<< HEAD
             if (jobs.length >= maxJobs) {
               capHit = total === null || localeIds.size < total;
               break pages;
             }
           }
           if (batch[i] === maxPages - 1 && rawCount >= CSB_PAGE_SIZE && (total === null || (batch[i] + 1) * CSB_PAGE_SIZE < total)) capHit = true;
+=======
+            if (jobs.length >= MAX_JOBS) break pages;
+          }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           // Stop once we've covered the reported total, or on a short page.
           if (total !== null && (batch[i] + 1) * CSB_PAGE_SIZE >= total) break pages;
           if (rawCount < CSB_PAGE_SIZE) break pages;
         }
+<<<<<<< HEAD
         if (failed) break pages;
         page = batch[batch.length - 1] + 1;
       }
@@ -564,6 +595,11 @@ async function fetchCsb(entry, cfg, ctx, { probe = false } = {}) {
     warnTruncated(entry, truncated.join('; '), 'csb', maxPages, maxJobs);
     if (!probe && !boardTruncation(jobs)) {
       markTruncated(jobs, jobs.length >= maxJobs ? 'job-cap' : 'page-cap', { fetched: jobs.length });
+=======
+        page = batch[batch.length - 1] + 1;
+      }
+      if (failed || total === null || localeIds.size >= total || jobs.length >= MAX_JOBS) break;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
   if (!probe && !succeededOnce && firstErr) throw firstErr;

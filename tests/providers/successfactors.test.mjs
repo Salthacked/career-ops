@@ -77,6 +77,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A /go/<Category>/<id>/ saved-search page copied from a careers site is not a
   // brand prefix: it must resolve to the tenant root, where the tile endpoint
   // answers, not to .../go/<Category>/<id>/tile-search-results/ (200, zero tiles).
@@ -110,8 +113,11 @@ try {
     fail(`resolveConfig over-stripped a non-category /go/ path: ${goBrand.base} | ${goDeep.base}`);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // detect() — literal SF hosts auto-claim; branded RMK hosts (jobs.zf.com) do
   // NOT (they carry no "successfactors" string and rely on explicit provider:).
   if (sf.detect({ name: 'X', careers_url: 'https://acme.successfactors.eu/careers' })) {
@@ -400,6 +406,9 @@ try {
     }
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // CSB paging against a server whose default sort reshuffles ties on every
   // request (BMW's live behavior): every posting must still come back.
   {
@@ -461,6 +470,7 @@ try {
       fail(`successfactors CSB parallel pages: ${jobs.length} jobs, ${pagesAsked.length} requests, peak ${peak} in flight, first=${jobs[0]?.title} last=${jobs.at(-1)?.title}`);
     }
   }
+<<<<<<< HEAD
   // Host guard: supported branded hosts pass; unsafe hosts are rejected before any request.
   {
     const ok = ['https://jobs.sap.com', 'https://jobs.zf.com/search/', 'https://jobs.schaeffler.com', 'https://jobs.hensoldt.net', 'https://careers.te.com/search/', 'https://career5.successfactors.eu/careers', 'https://careers.nemetschek.com/Bluebeam/'];
@@ -604,6 +614,8 @@ try {
   }
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (err) {
   fail(`successfactors provider test threw: ${err.message}`);
 }

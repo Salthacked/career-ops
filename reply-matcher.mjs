@@ -2,11 +2,15 @@
  * reply-matcher.mjs — deterministic matcher that maps email reply candidates to application tracker entries.
  */
 
+<<<<<<< HEAD
 import { inviteEvidence } from './lib/invite-evidence.mjs';
 import { isPlaceholderCompany } from './lib/placeholder-cell.mjs';
 import { parseAppliedDate } from './followup-cadence.mjs';
 import { companiesMatchIgnoringCorporateForm, LEGAL_SUFFIXES } from './tracker-utils.mjs';
 import { normalizeTextKey } from './tracker-parse.mjs';
+=======
+import { isPlaceholderCompany } from './lib/placeholder-cell.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 export function extractDomain(emailStr) {
   if (!emailStr) return null;
@@ -35,6 +39,7 @@ export function normalizeChinese(s) {
 // partial role matches, and reaching confidence `high` next to any
 // post-application keyword.
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Definition in lib/placeholder-cell.mjs — it lived here and in
 // process-quality.mjs, and a third reader of the same files had neither.
 =======
@@ -42,6 +47,10 @@ function isPlaceholderCompany(company) {
   return !/[\p{L}\p{N}]/u.test(company);
 }
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Definition in lib/placeholder-cell.mjs — it lived here and in
+// process-quality.mjs, and a third reader of the same files had neither.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Short names must land on a word boundary. The normalized check further down
 // has always required more than two characters, but the two substring checks
@@ -65,12 +74,16 @@ const SHORT_NAME_MAX = 3;
 const NO_WORD_SEPARATOR_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // \p{M} sits alongside \p{L}/\p{N} in both lookarounds so a combining mark counts
 // as part of a word rather than as a boundary. Without it, "data" matches inside
 // "datá" — the mark belongs to the preceding base letter, so that is the middle
 // of a word, not the end of one. This has to agree with LATIN_WORD_RE: a needle
 // allowed to CONTAIN marks needs boundaries that treat marks as word material,
 // or the two halves of the rule disagree about where a word ends.
+<<<<<<< HEAD
 function matchesOnWordBoundary(text, company) {
   const escaped = company.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(text);
@@ -79,6 +92,11 @@ function matchesOnWordBoundary(text, company) {
   const escaped = company.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+function matchesOnWordBoundary(text, company) {
+  const escaped = company.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(text);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 export function checkCompanyMatch(text, company) {
@@ -91,6 +109,9 @@ export function checkCompanyMatch(text, company) {
   // three-character supplementary-plane name reported 4 and slipped past the
   // threshold into the substring path its BMP equivalent was refused.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   //
   // \p{M} counts, for the same reason it counts in matchesOnWordBoundary's
   // lookarounds: a combining mark is word material. This gate exists to measure
@@ -102,10 +123,13 @@ export function checkCompanyMatch(text, company) {
   // `Tata`, were long enough to skip it. See the fourth-predicate note below.
   const wordMaterial = company.replace(/[^\p{L}\p{M}\p{N}]/gu, '');
   const isShortName = Array.from(wordMaterial).length <= SHORT_NAME_MAX;
+<<<<<<< HEAD
 =======
   const alphanumeric = company.replace(/[^\p{L}\p{N}]/gu, '');
   const isShortName = Array.from(alphanumeric).length <= SHORT_NAME_MAX;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (isShortName && !NO_WORD_SEPARATOR_RE.test(company)) {
     return matchesOnWordBoundary(text, company);
   }
@@ -437,9 +461,85 @@ export function checkRoleMatch(text, role) {
   // (see GENERIC_ROLE_WORDS) are excluded no matter how long they are — a bare
   // "Talent" or "Specialist" match is exactly the false-positive pattern from
   // #2671, not evidence of a real match.
+  // Note tNorm is used only by the substring branch below. The whole-word branch
+  // tests the RAW text, because normalizeStr strips all whitespace and a
+  // boundary rule needs the delimiters intact — there is nothing left to anchor
+  // to once every character is adjacent to another.
   const roleParts = role.split(/[\s_\\/()-]+/);
   for (const part of roleParts) {
-    if (part.length > 3 && !GENERIC_ROLE_WORDS.has(part.toLowerCase()) && tNorm.includes(normalizeStr(part))) {
+    if (part.length <= 3) continue;
+
+    // Splitting on [\s_\\/()-]+ leaves attached punctuation behind ("Director,"
+    // keeps its comma), which both defeats a boundary anchor and, before this,
+    // defeated the substring test outright — "director," is not in the text.
+    // Two forms, deliberately. `stripped` keeps its case and is what reaches the
+    // matcher; `bare` is lowercased and is only ever read by the gates below.
+    //
+    // Lowercasing the needle would be worse than redundant. matchesOnWordBoundary
+    // is already case-insensitive ('iu'), and the two mechanisms disagree:
+    // toLowerCase() applies FULL case mapping, which turns "İ" into "i" + U+0307,
+    // while the regex 'i' flag uses SIMPLE case folding, under which "İ" does not
+    // fold to that pair. Hand it the lowercased form and the needle is decomposed
+    // while the text is composed, so a genuine mention can never match.
+    // \p{M} belongs in this class for the same reason it belongs in the gate and
+    // in both lookarounds: a combining mark is word material, not punctuation to
+    // peel off. Without it, an NFD word ENDING in a mark loses it — "Chargé" as
+    // e+U+0301 strips to "Charge" — and the boundary test then correctly refuses
+    // the result, because the mark still sitting in the text makes that position
+    // mid-grapheme. The word stops matching itself.
+    //
+    // FOUR predicates define "word material" in this file (this strip,
+    // LATIN_WORD_RE, matchesOnWordBoundary's lookarounds, and the length gate in
+    // checkCompanyMatch) and they have to move as a unit. Updating two of them is
+    // what produced that bug (CodeRabbit, #3535); the length gate was the one
+    // left behind, and it is counted with \p{M} now.
+    const stripped = part.replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '');
+    const bare = stripped.toLowerCase();
+
+    // The whole-word requirement applies to Latin-script parts ONLY, and every
+    // other script keeps the substring test it had before — including the gates
+    // above it, which is why the routing happens HERE and not before `bare` is
+    // consulted. Stripping punctuation can push a part under the length gate:
+    // "工程师。" is four characters and three without the ideographic period, so
+    // gating on the stripped form would silently drop three-character Chinese
+    // titles that main matches. Non-Latin parts are therefore judged on `part`,
+    // exactly as before; only the Latin branch looks at `bare`.
+    //
+    // #3455 is a bug about English boilerplate — "Analytic" matching inside
+    // "Analytics" — and "which scripts have word boundaries" turns out to be
+    // the wrong question to answer in order to fix it. It has no clean answer:
+    // Japanese runs without separators in all three of its scripts, while
+    // Korean DOES separate words with spaces but glues grammatical particles
+    // straight onto the noun ("개발자" + "를" -> "개발자를"), so a boundary rule
+    // silently stops matching a genuinely mentioned Korean title. Both of those
+    // were real false negatives in earlier drafts of this fix, found one script
+    // at a time — which is the argument for not enumerating scripts at all.
+    //
+    // Restricting the stricter rule to Latin fixes the reported bug and leaves
+    // every other script byte-identical to its previous behaviour.
+    if (!LATIN_WORD_RE.test(bare) || stripped.length > MAX_BOUNDARY_NEEDLE) {
+      // Deliberately the raw `part`, mirroring the pre-existing condition
+      // exactly. Every word in GENERIC_ROLE_WORDS is pure Latin and would have
+      // routed to the branch below, so this can never fire here — it is kept so
+      // the two paths can be read as "unchanged" and "new" rather than
+      // diffed for silent omissions.
+      if (!GENERIC_ROLE_WORDS.has(part.toLowerCase()) && tNorm.includes(normalizeStr(part))) return true;
+      continue;
+    }
+
+    // Latin branch only: re-apply the length and generic-word gates to the
+    // stripped form, so "AI!!" is not four characters of significance and
+    // "Recruiter," cannot slip past the #2671 blocklist on its comma.
+    if (bare.length <= 3 || GENERIC_ROLE_WORDS.has(bare)) continue;
+
+    // Reuse the company-name boundary helper rather than a second copy of the
+    // same rule: it already escapes the needle and anchors on \p{L}/\p{N}
+    // lookarounds instead of \b, which is what this needs. \b would be wrong in
+    // both directions — a CJK ideograph is not \w, so \b reports a boundary and
+    // matches "data" inside "data工程师"; while "_" IS \w, so \b reports none
+    // and misses "data_engineer", though "_" is one of the separators the role
+    // title itself is split on.
+    if (matchesOnWordBoundary(text, stripped)) {
       return true; // partial match on a significant word
     }
   }
@@ -639,6 +739,72 @@ function companyWideEligible(app, emailRange) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
+// A company-wide rejection is only safe when the application definitely
+// existed by the time the email arrived. Exact dates collapse to one instant;
+// the tracker's `~YYYY-MM` backfill form is a range, and is eligible only when
+// the WHOLE month is on/before the email date. Unknown shapes fail closed.
+function comparableDateRange(raw) {
+  const value = String(raw ?? '').trim();
+  if (!value) return null;
+  const approximate = value.match(/^~(\d{4})-(\d{2})$/);
+  if (approximate) {
+    const year = Number(approximate[1]);
+    const month = Number(approximate[2]);
+    if (month < 1 || month > 12) return null;
+    return {
+      earliest: Date.UTC(year, month - 1, 1),
+      latest: Date.UTC(year, month, 1) - 1,
+    };
+  }
+  const calendarDate = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/i);
+  let calendarInstant = null;
+  if (calendarDate) {
+    const year = Number(calendarDate[1]);
+    const month = Number(calendarDate[2]);
+    const day = Number(calendarDate[3]);
+    calendarInstant = Date.UTC(year, month - 1, day);
+    const date = new Date(calendarInstant);
+    if (
+      date.getUTCFullYear() !== year
+      || date.getUTCMonth() !== month - 1
+      || date.getUTCDate() !== day
+    ) return null;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return { earliest: calendarInstant, latest: calendarInstant };
+  }
+  // ISO date-times without an explicit zone parse in the host's local time,
+  // which would make eligibility vary across machines. Fail closed instead.
+  if (
+    /^\d{4}-\d{2}-\d{2}T/i.test(value)
+    && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value)
+  ) return null;
+  const parsed = Date.parse(value);
+  if (!Number.isFinite(parsed)) return null;
+  return { earliest: parsed, latest: parsed };
+}
+
+function candidateReceivedAt(cand) {
+  return comparableDateRange(
+    cand?.received_at ?? cand?.receivedAt ?? cand?.email_date ?? cand?.date,
+  );
+}
+
+function canonicalStatus(raw) {
+  return String(raw ?? '').replace(/\*\*/g, '').trim().toLowerCase();
+}
+
+function companyKey(raw) {
+  return normalizeStr(normalizeChinese(String(raw ?? ''))).replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+}
+
+function companyWideEligible(app, emailRange) {
+  if (!emailRange || !['applied', 'evaluated'].includes(canonicalStatus(app?.status))) return false;
+  const appliedRange = comparableDateRange(app?.date);
+  if (!appliedRange) return false;
+  return appliedRange.latest <= emailRange.earliest;
+}
+
 export function matchCandidates(candidates, apps, followups = []) {
   const results = [];
   
@@ -653,7 +819,10 @@ export function matchCandidates(candidates, apps, followups = []) {
     let bestMatches = [];
     let highestScore = -1;
     let anyRoleMatch = false;
+<<<<<<< HEAD
     const excludedRoles = [];
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     
     for (const app of apps) {
       // The tracker Date is an evaluation date. Only an explicit own submission
@@ -710,9 +879,13 @@ export function matchCandidates(candidates, apps, followups = []) {
       const isRoleExactMatch = checkRoleMatchExact(textContext, app.role);
       const isRolePartialMatch = !isRoleExactMatch && checkRoleMatch(textContext, app.role);
 <<<<<<< HEAD
+<<<<<<< HEAD
       if (isRoleExactMatch || isRolePartialMatch) anyRoleMatch = true;
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      if (isRoleExactMatch || isRolePartialMatch) anyRoleMatch = true;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const isRoleMatch = isRoleExactMatch || (isRolePartialMatch && (isCompanyMatch || hasDomainMatch));
       if (isRoleMatch) {
         score += 1.5;
@@ -769,16 +942,28 @@ export function matchCandidates(candidates, apps, followups = []) {
       const match = bestMatches[0];
       delete match.score;
       results.push(match);
+<<<<<<< HEAD
     } else if (bestMatches.length > 0) {
       const tiedApps = bestMatches
         .map(match => apps.find(app => app.num === match.application_num))
         .filter(Boolean);
       const tiedCompanyCount = countDistinctCompanies(tiedApps.map(app => app.company));
+=======
+    } else if (bestMatches.length > 1) {
+      const tiedApps = bestMatches
+        .map(match => apps.find(app => app.num === match.application_num))
+        .filter(Boolean);
+      const tiedCompanies = new Set(tiedApps.map(app => companyKey(app.company)).filter(Boolean));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const emailRange = candidateReceivedAt(cand);
       const isRejection = classifyReply(cand).type === 'Rejected';
       const eligible = tiedApps.filter(app => companyWideEligible(app, emailRange));
 
+<<<<<<< HEAD
       if (isRejection && !anyRoleMatch && tiedCompanyCount === 1 && eligible.length > 0) {
+=======
+      if (isRejection && !anyRoleMatch && tiedCompanies.size === 1 && eligible.length > 0) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         results.push({
           message_id: cand.message_id,
           company_hint: eligible[0].company,

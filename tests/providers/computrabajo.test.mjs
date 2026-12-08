@@ -117,7 +117,10 @@ test('fetch() enforces the 3-page / 15-posting crawl caps and paces with the sha
   assert.equal(calls.length, 3);
   assert.equal(jobs.length, 4);
   assert.equal(slept.length, 2, 'a pause between pages, none before the first');
+<<<<<<< HEAD
   assert.equal(jobs.truncated, undefined, 'a walk that reached a short page is complete, so unmarked');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.ok(slept.every((ms) => ms >= 2000 && ms <= 5000));
 
   const warn = console.warn;
@@ -129,6 +132,7 @@ test('fetch() enforces the 3-page / 15-posting crawl caps and paces with the sha
     assert.equal(out.length, 15);
     assert.equal(capped.calls.length, 1);
     assert.match(warnings.join('\n'), /crawl limit/);
+<<<<<<< HEAD
     // Partly read, so scan.mjs must log it partial, not reachable.
     assert.deepEqual(out.truncated, { fetched: 15, reason: 'page-cap' });
   } finally {
@@ -151,6 +155,8 @@ test('a full page that reaches max_jobs is a cap stop even when its last cards r
     assert.equal(capped.calls.length, 1);
     assert.match(warnings.join('\n'), /crawl limit/);
     assert.deepEqual(jobs.truncated, { fetched: 15, reason: 'page-cap' });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     console.warn = warn;
   }
@@ -189,7 +195,10 @@ test('a challenge on a later page keeps the earlier pages and warns', async () =
     const jobs = await provider.fetch({ name: 'X', careers_url: BASE }, makeCtx({ 1: page(card('L1')), 2: challenge }).ctx);
     assert.equal(jobs.length, 1);
     assert.match(warnings.join('\n'), /anti-bot challenge on page 2/);
+<<<<<<< HEAD
     assert.deepEqual(jobs.truncated, { fetched: 1, reason: 'challenge' });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     console.warn = warn;
   }
@@ -204,7 +213,10 @@ test('a page-1 fetch error is thrown; a later one keeps the earlier pages', asyn
   try {
     const jobs = await provider.fetch({ name: 'X', careers_url: BASE }, makeCtx({ 1: page(card('E1')), 2: boom }).ctx);
     assert.equal(jobs.length, 1);
+<<<<<<< HEAD
     assert.deepEqual(jobs.truncated, { fetched: 1, reason: 'fetch-error' });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     console.warn = warn;
   }
@@ -212,9 +224,14 @@ test('a page-1 fetch error is thrown; a later one keeps the earlier pages', asyn
 
 test('health probe: ctx.maxPages 1 makes exactly one request and propagates a rejection unwrapped', async () => {
   const probe = makeCtx({ 1: page(card('H1')), 2: page(card('H2')) }, { maxPages: 1 });
+<<<<<<< HEAD
   const probed = await provider.fetch({ name: 'X', careers_url: BASE }, probe.ctx);
   assert.equal(probe.calls.length, 1);
   assert.equal(probed.truncated, undefined, 'a probe reads one page by design and stays unmarked');
+=======
+  await provider.fetch({ name: 'X', careers_url: BASE }, probe.ctx);
+  assert.equal(probe.calls.length, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   class ProbePageBudgetReached extends Error {}
   const sentinel = new ProbePageBudgetReached('budget');
@@ -237,6 +254,7 @@ test('computrabajo keeps a sort order the user put in the URL', async () => {
   assert.equal(new URL(calls[0].url).searchParams.get('by'), 'salary');
 });
 
+<<<<<<< HEAD
 test('computrabajo sends the default sort under /ofertas-de-trabajo/ too (rule 6 changed in #6691)', async () => {
   const { ctx, calls } = makeCtx({ 1: page(card('R1')) });
   await provider.fetch({ name: 'Computrabajo Colombia', careers_url: 'https://co.computrabajo.com/ofertas-de-trabajo/?q=python' }, ctx);
@@ -248,5 +266,17 @@ test('computrabajo keeps a user sort under /ofertas-de-trabajo/ too', async () =
   const { ctx, calls } = makeCtx({ 1: page(card('R2')) });
   await provider.fetch({ name: 'Computrabajo Colombia', careers_url: 'https://co.computrabajo.com/ofertas-de-trabajo/?q=python&by=salary' }, ctx);
   assert.equal(new URL(calls[0].url).searchParams.get('by'), 'salary');
+=======
+test('computrabajo adds no sort under /ofertas-de-trabajo/, which robots.txt keeps free of by=', async () => {
+  const { ctx, calls } = makeCtx({ 1: page(card('R1')) });
+  await provider.fetch({ name: 'Computrabajo Colombia', careers_url: 'https://co.computrabajo.com/ofertas-de-trabajo/?q=python' }, ctx);
+  assert.equal(new URL(calls[0].url).searchParams.has('by'), false);
+});
+
+test('computrabajo drops a by= the user put under /ofertas-de-trabajo/', async () => {
+  const { ctx, calls } = makeCtx({ 1: page(card('R2')) });
+  await provider.fetch({ name: 'Computrabajo Colombia', careers_url: 'https://co.computrabajo.com/ofertas-de-trabajo/?q=python&by=salary' }, ctx);
+  assert.equal(new URL(calls[0].url).searchParams.has('by'), false);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(new URL(calls[0].url).searchParams.get('q'), 'python');
 });

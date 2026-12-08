@@ -21,7 +21,10 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, chmodS
 import { join, delimiter } from 'node:path';
 import { tmpdir } from 'node:os';
 import { getBash, rmSync } from './helpers.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const SRC = readFileSync(new URL('../batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const RESOLVER = readFileSync(new URL('../path-resolver.mjs', import.meta.url), 'utf8');
@@ -138,7 +141,11 @@ function run(f, { profile, dryRun = true, model, careerOpsRoot = f.dataRoot } = 
     stdio: ['ignore', 'pipe', 'pipe'],
     timeout: 30000,
   });
+<<<<<<< HEAD
   assert.equal(result.status, 0, describeSpawn(result, `runner exited ${result.status}:\n\n`));
+=======
+  assert.equal(result.status, 0, `runner exited ${result.status}:\n${result.stdout}\n${result.stderr}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return result;
 }
 

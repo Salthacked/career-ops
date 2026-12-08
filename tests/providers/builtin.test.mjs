@@ -201,6 +201,7 @@ try {
     fail(`throw handling: ${JSON.stringify(survived.map((j) => j.title))}`);
   }
 
+<<<<<<< HEAD
   // ── fetch: a probe sees the rejection instead of an empty board ─────
   // verify-portals identifies a live-but-capped board by the budget cutoff's
   // identity, and a broken one by the error itself (#7175's rule, and
@@ -219,6 +220,8 @@ try {
     fail(`probe rejection: ${probeThrew ? JSON.stringify(probeThrew.message) : 'swallowed into a result'}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── resolveHost / market hosts ──────────────────────────────────────
   const { resolveHost, parseCards, parseSalary, parsePostedAt, composeLocation } = mod;
 

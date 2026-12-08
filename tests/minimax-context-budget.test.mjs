@@ -1,7 +1,11 @@
 import { pass, fail } from './helpers.mjs';
 import { buildBudgetedPrompt, DEFAULT_MAX_TOKENS, DEFAULT_SAFETY_MARGIN } from '../lib/context-budget.mjs';
 
+<<<<<<< HEAD
 const cases = [["MiniMax-M4", 1000000], ["MiniMax-M3.1-Flash", 1000000], ["MiniMax-M3", 1000000], ["MiniMax-M2.7", 204800]];
+=======
+const cases = [["MiniMax-M3", 1000000], ["MiniMax-M2.7", 204800]];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 for (const [modelName, contextWindow] of cases) {
   const jdText = 'x'.repeat((DEFAULT_MAX_TOKENS + 1000) * 4);
   const result = buildBudgetedPrompt({ modelName, jdText });
@@ -18,6 +22,7 @@ for (const [modelName, contextWindow] of cases) {
   if (override.budgetReport.budget === 16000 - DEFAULT_SAFETY_MARGIN) pass(modelName + ' honors an explicit budget');
   else fail(modelName + ' ignored an explicit budget');
 }
+<<<<<<< HEAD
 // Reserve the output cap and evaluator framing, then allow for the section estimator's 12% error.
 for (const [outputCap, inputLimit] of [[4096, 869186], [32768, 843955], [262144, 642104]]) {
   const input = 'x'.repeat(inputLimit * 4);
@@ -32,6 +37,8 @@ for (const [outputCap, inputLimit] of [[4096, 869186], [32768, 843955], [262144,
     fail(`M4 input budget boundary was incorrect for output cap ${outputCap}`);
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 for (const modelName of [undefined, 'unknown-model', 'constructor']) {
   const result = buildBudgetedPrompt({ modelName });
   if (result.budgetReport.budget === DEFAULT_MAX_TOKENS - DEFAULT_SAFETY_MARGIN) pass('Unknown models retain the default context budget');

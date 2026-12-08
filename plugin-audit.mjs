@@ -15,11 +15,18 @@
 // and regex literals cannot hide or fake a load, and specifiers and identifiers
 // are checked at the value Node reads, after escapes and line continuations.
 
+<<<<<<< HEAD
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { lexJs, MAX_RUNS } from './lib/js-lexer.mjs';
+=======
+import { readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { validateFlags } from './lib/cli-flags.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { listTree } from './lib/walk-tree.mjs';
 
 // Built from fragments so the literal API/firewall tokens never appear verbatim
@@ -73,6 +80,7 @@ const USAGE = `Usage:
   node plugin-audit.mjs --help`;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 const isP = (t, v) => t !== undefined && t.t === 'punct' && t.v === v;
 const isId = (t, v) => t !== undefined && t.t === 'ident' && t.v === v;
 const isStr = (t) => t !== undefined && t.t === 'string';
@@ -110,6 +118,8 @@ function parseArgs(argv) {
   };
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function collectSpecifiers(src) {
   const specs = [];
   for (const re of [IMPORT_RE, DYN_IMPORT_RE, REQUIRE_RE]) {
@@ -121,6 +131,7 @@ function collectSpecifiers(src) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 }
 
+<<<<<<< HEAD
 /** The module specifier of `import <clause> from 'x'`, or undefined. T[i] is `import`. */
 function importClauseSpec(T, i) {
   for (let j = i + 1; j < T.length; j++) {
@@ -301,6 +312,23 @@ function localFetchIndex(T, lineOf) {
     return before === undefined || BEFORE_A_METHOD.has(before.v) || (before.t === 'ident' && ['async', 'static', 'get', 'set'].includes(before.v));
   };
   return (i) => cover[i] === 0 && !isMethodName(i);
+=======
+function listMjs(dir) {
+  return listTree(dir, {
+    match: /\.(mjs|js|cjs)$/,
+    skip: (e) => e.name === 'node_modules' || e.name === '.git',
+    // Deliberately walks INTO a nested checkout. This is a deny-list scan over
+    // third-party plugin code: a directory that could opt out of the audit by
+    // planting a `.git` marker is a place to hide a forbidden import.
+    allowNestedCheckouts: true,
+    // ...and follows links, for the same reason. `import()` resolves a symlink
+    // of either kind, so whatever a link reaches is code the plugin can load:
+    // a symlinked file (which the hand-rolled walk this replaced did read) and
+    // a symlinked directory (which it did not — a hole this closes). walkTree
+    // stops at a link onto its own ancestor, so a loop cannot hang the audit.
+    links: 'follow',
+  }).map((abs) => ({ abs, rel: path.relative(dir, abs).split(path.sep).join('/') }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -570,14 +598,20 @@ export function auditPlugin(dir) {
 
 // CLI: node plugin-audit.mjs <dir>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
   validateFlags(args, KNOWN_FLAGS, USAGE);
   const dir = args.find(a => !a.startsWith('-'));
+<<<<<<< HEAD
 =======
 if (import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1] || '').href) {
   const { dir } = parseArgs(process.argv);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!dir) { console.error(USAGE); process.exit(2); }
   let result;
   try { result = auditPlugin(path.resolve(dir)); } catch (e) { console.error('audit failed:', e.message); process.exit(2); }

@@ -19,7 +19,10 @@
  */
 
 import { fetchJsonWithRetry, sleep } from "./_http.mjs";
+<<<<<<< HEAD
 import { safeEncodeURIComponent } from "./_safe-url.mjs";
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Jobstreet / SEEK provider — hits the public SEEK v5 JobSearch REST API.
 //
@@ -47,9 +50,13 @@ import { safeEncodeURIComponent } from "./_safe-url.mjs";
 //   ID-Main  → id.jobstreet.com (Indonesia)
 //   SG-Main  → sg.jobstreet.com (Singapore)
 //   MY-Main  → my.jobstreet.com (Malaysia)
+<<<<<<< HEAD
 //   PH-Main  → ph.jobstreet.com (Philippines)
 //   AU-Main  → au.seek.com      (Australia — set api: https://au.seek.com/api/jobsearch/v5/search;
 //              www.seek.com.au now 308-redirects there, and redirects are refused)
+=======
+//   AU-Main  → www.seek.com.au  (Australia — set api: https://www.seek.com.au/api/jobsearch/v5/search)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //   NZ-Main  → www.seek.co.nz   (New Zealand)
 //   HK-Main  → hk.jobsdb.com    (Hong Kong)
 //
@@ -86,12 +93,18 @@ const ALLOWED_JOBSTREET_HOSTS = new Set([
   "jobstreet.co.id",
   "sg.jobstreet.com",
   "my.jobstreet.com",
+<<<<<<< HEAD
   "ph.jobstreet.com",
   // SEEK's Hong Kong property keeps the JobsDB brand; same v5 search API.
   "hk.jobsdb.com",
   "www.seek.com.au",
   // SEEK moved its AU API to au.seek.com (www.seek.com.au answers 308 there).
   "au.seek.com",
+=======
+  // SEEK's Hong Kong property keeps the JobsDB brand; same v5 search API.
+  "hk.jobsdb.com",
+  "www.seek.com.au",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   "www.seek.co.nz",
 ]);
 
@@ -110,7 +123,11 @@ const V5_SEARCH_PATH = "/api/jobsearch/v5/search";
 
 // Job-detail path by market. Only the Indonesian sites carry the `/id/` locale
 // prefix (https://id.jobstreet.com/id/job/<id>). Every other SEEK-platform host
+<<<<<<< HEAD
 // — my/ph/sg.jobstreet.com, www.seek.com.au, www.seek.co.nz — serves /job/<id> and
+=======
+// — my/sg.jobstreet.com, www.seek.com.au, www.seek.co.nz — serves /job/<id> and
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // answers 404 on /id/job/<id> (verified against live ids, 2026-08-28). A global
 // switch either way breaks one market, which is why this is keyed on the host.
 const ID_LOCALE_HOSTS = new Set([
@@ -140,12 +157,16 @@ function assertJobstreetUrl(url) {
   }
   if (parsed.protocol !== "https:")
     throw new Error(`jobstreet: URL must use HTTPS: ${url}`);
+<<<<<<< HEAD
   if (parsed.username || parsed.password)
     throw new Error(`jobstreet: URL must not include credentials: ${url}`);
   if (parsed.port && parsed.port !== "443")
     throw new Error(`jobstreet: unexpected port "${parsed.port}" in ${url}`);
   const hostname = parsed.hostname.replace(/\.$/, "").toLowerCase();
   if (!ALLOWED_JOBSTREET_HOSTS.has(hostname))
+=======
+  if (!ALLOWED_JOBSTREET_HOSTS.has(parsed.hostname))
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     throw new Error(
       `jobstreet: untrusted hostname "${parsed.hostname}" — must be one of: ${[...ALLOWED_JOBSTREET_HOSTS].join(", ")}`,
     );
@@ -205,6 +226,7 @@ function toEpochMs(value) {
  *   title with the listing's `workTypes` (e.g. "[Part time]"); off by default
  * @returns {import('./_types.js').Job|null}
  */
+<<<<<<< HEAD
 function trimStr(value) {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -224,22 +246,42 @@ export function parseJobstreetItem(
   if (!item || typeof item !== "object") return null;
 
   let title = trimStr(item.title);
+=======
+export function parseJobstreetItem(
+  item,
+  origin,
+  fallbackCompany,
+  options = {},
+) {
+  if (!item || typeof item !== "object") return null;
+
+  let title = (item.title || "").trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!title) return null;
 
   if (options.appendWorkType) {
     const types = Array.isArray(item.workTypes)
       ? /** @type {unknown[]} */ (item.workTypes)
+<<<<<<< HEAD
           .map((t) => trimStr(t))
+=======
+          .map((t) => String(t ?? "").trim())
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           .filter(Boolean)
       : [];
     if (types.length) title = `${title} [${types.join(", ")}]`;
   }
 
   // Build job URL from the job ID — path prefix depends on the market host
+<<<<<<< HEAD
   const rawId = normalizeJobId(item.id);
   if (!rawId) return null;
   const jobId = safeEncodeURIComponent(rawId);
   if (jobId === null) return null;
+=======
+  const jobId = (item.id || "").trim();
+  if (!jobId) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const url = `${origin}${jobDetailPath(origin)}${jobId}`;
 
   // Validate URL hostname belongs to allowed set
@@ -261,11 +303,21 @@ export function parseJobstreetItem(
 
   // Prefer advertiser.description for the branded company name, fall back
   // to companyName (which can be shorter/less specific), then entry name.
+<<<<<<< HEAD
   const company =
     trimStr(item.advertiser?.description)
     || trimStr(item.companyName)
     || trimStr(fallbackCompany);
   const location = trimStr(item.locations?.[0]?.label);
+=======
+  const company = (
+    item.advertiser?.description ||
+    item.companyName ||
+    fallbackCompany ||
+    ""
+  ).trim();
+  const location = (item.locations?.[0]?.label || "").trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const postedAt = toEpochMs(item.listingDate);
 
   return {
@@ -383,26 +435,43 @@ export default {
         json = /** @type {any} */ (
           await fetchJsonWithRetry(ctx, searchUrl, { redirect: "error" })
         );
+<<<<<<< HEAD
         assertJobstreetEnvelope(json);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       } catch (err) {
         // A health probe's budget errors must propagate unchanged. In a real
         // scan, keep earlier pages but make the partial result conspicuous.
         if (page === 1 || probing) throw err;
         console.warn(
+<<<<<<< HEAD
           `jobstreet: page ${page} failed — ${err instanceof Error ? err.message : String(err)}`,
+=======
+          `jobstreet: page ${page} failed after retries — ${err instanceof Error ? err.message : String(err)}`,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         );
         stopReason = "fetch-error";
         break;
       }
 
+<<<<<<< HEAD
       const data = json.data;
+=======
+      // Preserve the existing envelope behavior; response validation is a
+      // separate concern from this pagination completeness fix.
+      const data = Array.isArray(json?.data) ? json.data : [];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (data.length === 0) break;
 
       if (Number.isSafeInteger(json?.totalCount) && json.totalCount >= 0) {
         latestTotal = json.totalCount;
       }
       for (const item of data) {
+<<<<<<< HEAD
         const job = parseJobstreetItem(item, JOB_URL_ORIGIN.get(origin) || origin, fallbackCompany, {
+=======
+        const job = parseJobstreetItem(item, origin, fallbackCompany, {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           appendWorkType,
         });
         if (job) allJobs.push(job);

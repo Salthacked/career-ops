@@ -1,10 +1,15 @@
 # Mode: intake — Multi-Source Profile Intake
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 **Unattended runs** (`modes/_shared.md` → **Unattended runs**): never ask and never wait. Unless the prompt already approves named items, show the Step 4 proposal table, write nothing, and end with `needs_confirmation: approval {n} proposed edits - rerun with "approve" and the items to apply`.
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+**Unattended runs** (`modes/_shared.md` → **Unattended runs**): never ask and never wait. Unless the prompt already approves named items, show the Step 4 proposal table, write nothing, and end with `needs_confirmation: approval {n} proposed edits - rerun with "approve" and the items to apply`.
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Purpose
 
 A thin profile produces a generic tailored CV. This mode populates

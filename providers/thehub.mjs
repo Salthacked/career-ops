@@ -31,12 +31,17 @@
 // Wire in via a `job_boards:` entry with `provider: thehub`.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { coerceId } from './_ids.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { safeEncodeURIComponent } from './_safe-url.mjs';
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const FEED_BASE = 'https://thehub.io/api/v2/jobsandfeatured';
 const TRUSTED_HOST = 'thehub.io';
 const DEFAULT_COUNTRY_CODE = 'EU';
@@ -102,15 +107,21 @@ export function normalizeHubJob(j, fallbackCompany) {
   const id = typeof j.id === 'string' ? j.id.trim() : '';
   if (!id) return null;
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A lone surrogate in id would throw URIError out of encodeURIComponent and
   // abort the caller's pagination loop; id is also the dedup key (byUrl). Drop
   // this one.
   const encodedId = safeEncodeURIComponent(id);
   if (encodedId === null) return null;
   const url = `https://${TRUSTED_HOST}/jobs/${encodedId}`;
+<<<<<<< HEAD
 =======
   const url = `https://${TRUSTED_HOST}/jobs/${encodeURIComponent(id)}`;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const company =
     j.company && typeof j.company === 'object' && typeof j.company.name === 'string' && j.company.name.trim()

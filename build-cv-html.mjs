@@ -25,6 +25,9 @@
 //   is found the built-in fallback builder is used, preserving full backward
 //   compatibility.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // Section completeness (#3852):
 //   A template's manifest may declare the sections it owns (`sections: all`,
@@ -32,6 +35,7 @@
 //   never falls back: a missing, malformed, or empty partial fails the render
 //   with the file named. Templates that declare nothing keep the silent
 //   fallback above.
+<<<<<<< HEAD
 
 import { readFile, writeFile, stat, mkdir } from 'fs/promises';
 import { existsSync, readFileSync, realpathSync } from 'fs';
@@ -58,21 +62,38 @@ const TITLE_BLOCK_RE = /\n([ \t]*)\{\{TITLE_BLOCK\}\}/g;
 
 const PROFILE_PATH = getProfilePath();
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 import { readFile, writeFile, stat, mkdir } from 'fs/promises';
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readFileSync, realpathSync } from 'fs';
 import { resolve, dirname, basename, join, extname, isAbsolute } from 'path';
 import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
+import { loadYaml } from './lib/yaml-document.mjs';
 import { stripEmptySections } from './cv-sections-core.mjs';
+import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { validateLockedSections, sectionKey } from './generate-pdf.mjs';
+import { readLockedSections } from './theme-style.mjs';
+import { hasRequiredFields, validatePayload } from './lib/cv-payload-schema.mjs';
+import { resolveTrackerPath, resolveWorkspaceRoot } from './tracker-utils.mjs';
+import { PAGE_WIDTHS, resolvePageFormat } from './lib/page-format.mjs';
+import { PARTIAL_SECTIONS, declaredSections, parseMeta } from './lib/template-manifest.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const DATA_ROOT = getCareerOpsRoot();
+const trackerPath = resolveTrackerPath(DATA_ROOT);
+const workspaceRoot = resolveWorkspaceRoot(trackerPath);
 const TEMPLATE_PATH = resolve(__dirname, 'templates', 'cv-template.html');
 const PLACEHOLDER_RE = /\{\{[A-Z_]+\}\}/g;
 const CONTACT_ROW_RE = /<div class="contact-row">[\s\S]*?<\/div>/;
 
+<<<<<<< HEAD
 const PAGE_WIDTHS = { letter: '8.5in', a4: '210mm' };
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const PROFILE_PATH = getProfilePath();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const PHOTO_MIME_BY_EXT = new Map([
   ['.png', 'image/png'],
   ['.jpg', 'image/jpeg'],
@@ -92,9 +113,13 @@ const DEFAULT_SECTION_TITLES = {
   certifications: 'Certifications',
   awards: 'Awards & Honors',
 <<<<<<< HEAD
+<<<<<<< HEAD
   interests: 'Interests',
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  interests: 'Interests',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   skills: 'Skills',
 };
 
@@ -134,11 +159,18 @@ function normalizeUrl(url) {
     .replace(/'/g, '&#39;');
 }
 
+<<<<<<< HEAD
 // Sanitize a URL for an href attribute: only allow the schemes the template's
 // contact row uses, coerce bare emails/domains, drop javascript:/data: and other
 // script-bearing schemes, then HTML-escape for the attribute context.
 function sanitizeUrl(url) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Normalize a URL: only allow the schemes the template's contact row uses,
+// coerce bare emails/domains, and drop javascript:/data: and other
+// script-bearing schemes. Returns '' when the URL is rejected.
+function normalizeUrl(url) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (typeof url !== 'string') return '';
   url = url.trim();
   if (!url) return '';
@@ -157,15 +189,21 @@ function sanitizeUrl(url) {
     }
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return url;
 }
 
 // normalizeUrl(), HTML-escaped for an href attribute.
 function sanitizeUrl(url) {
   return escapeHtml(normalizeUrl(url));
+<<<<<<< HEAD
 =======
   return escapeHtml(url);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 function sanitizeImageSrc(src) {
@@ -177,6 +215,9 @@ function sanitizeImageSrc(src) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The payload is written by the tailoring model from an untrusted posting, so a
 // local photo path is honoured only when it is the one the user set in
 // config/profile.yml (#5094). data: and http(s) URLs carry no local read.
@@ -190,6 +231,7 @@ function profilePhotoValue() {
   }
 }
 
+<<<<<<< HEAD
 // A relative candidate.photo comes from config/profile.yml, a user-layer file,
 // so it is read from the data root, where that file and the user's other files
 // live. It used to resolve against this script's directory, so with the user
@@ -207,6 +249,8 @@ function resolveProfileRelative(photo) {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 async function prepareCandidatePhoto(candidate) {
   const c = candidate && typeof candidate === 'object' ? { ...candidate } : {};
   const photo = typeof c.photo === 'string' ? c.photo.trim() : '';
@@ -239,12 +283,18 @@ async function prepareCandidatePhoto(candidate) {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (photo !== profilePhotoValue()) {
     throw new Error(`Profile photo path ${photo} does not match candidate.photo in config/profile.yml; a local photo path is read only from the profile`);
   }
 
+<<<<<<< HEAD
   const photoPath = isAbsolute(photo) ? photo : resolveProfileRelative(photo);
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const photoPath = isAbsolute(photo) ? photo : resolve(__dirname, photo);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
   const mime = PHOTO_MIME_BY_EXT.get(extname(photoPath).toLowerCase());
@@ -352,13 +402,19 @@ function parsePartial(source) {
   // Step 1: locate the ENTRY zone.
   const entryZoneMatch = /<!--ENTRY-->([\s\S]*?)<!--\/ENTRY-->/.exec(source);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!entryZoneMatch) {
     throw new Error('Malformed partial: missing <!--ENTRY-->...<!--/ENTRY--> tags');
   }
   const entryZone = entryZoneMatch[1];
+<<<<<<< HEAD
 =======
   const entryZone = entryZoneMatch ? entryZoneMatch[1] : source;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Step 2: extract named conditional-block definitions from the entry zone.
   const blockRe = /<!--([A-Z][A-Z0-9_]+)-->([\s\S]*?)<!--\/\1-->/g;
@@ -435,6 +491,7 @@ function fillEntry(entryTemplate, blocks, fields, blockValues) {
       const block = blocks.get(name);
       if (!block) continue;
 <<<<<<< HEAD
+<<<<<<< HEAD
       const scalarKey = name.endsWith('_BLOCK') ? name.slice(0, -6) : name;
       const markup = present
         ? fillTemplateTokens(block.present, { [name]: value, [scalarKey]: value })
@@ -444,6 +501,13 @@ function fillEntry(entryTemplate, blocks, fields, blockValues) {
       const markup = present ? block.present.replace(`{{${name}}}`, () => value) : block.absent;
       out = out.replace(`{{${name}}}`, () => markup);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      const scalarKey = name.endsWith('_BLOCK') ? name.slice(0, -6) : name;
+      const markup = present 
+        ? block.present.replace(new RegExp(`\\{\\{(${name}|${scalarKey})\\}\\}`, 'g'), () => value) 
+        : block.absent;
+      out = out.replace(new RegExp(`\\{\\{${name}\\}\\}`, 'g'), () => markup);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
 
@@ -462,6 +526,9 @@ function fillEntry(entryTemplate, blocks, fields, blockValues) {
 // Load section partials from the sections/ directory co-located with the
 // template. Returns a Map<sectionName, { entryTemplate, blocks }> for each
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // partial file found.
 //
 // Two contracts, chosen by the template's manifest (#3852):
@@ -478,6 +545,7 @@ function fillEntry(entryTemplate, blocks, fields, blockValues) {
 //     malformed, so the built-in builder renders it.
 //
 // Every problem is collected before throwing so one run names them all.
+<<<<<<< HEAD
 function loadSectionPartials(templatePath) {
   const sectionsDir = join(dirname(templatePath), 'sections');
   let declared;
@@ -520,24 +588,51 @@ function loadSectionPartials(templatePath) {
 =======
 // partial file found. Sections with no partial file are absent from the map
 // and fall back to the built-in builders.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function loadSectionPartials(templatePath) {
   const sectionsDir = join(dirname(templatePath), 'sections');
+  let declared;
+  try {
+    declared = declaredSections(parseMeta(templatePath));
+  } catch (err) {
+    throw new Error(`Template ${templatePath}: ${err.message}`);
+  }
+  const owned = declared || new Set();
   const partials = new Map();
-  if (!existsSync(sectionsDir)) return partials;
+  const problems = [];
 
-  const sectionNames = [
-    'competencies', 'experience', 'projects', 'education', 'certifications', 'awards', 'skills',
-  ];
-  for (const name of sectionNames) {
+  for (const name of PARTIAL_SECTIONS) {
     const partialPath = join(sectionsDir, `${name}.html`);
-    if (!existsSync(partialPath)) continue;
-    try {
-      const source = readFileSync(partialPath, 'utf-8');
-      partials.set(name, parsePartial(source));
-    } catch {
-      // Silently skip malformed partial files — fall back to built-in builder.
+    const rel = `sections/${name}.html`;
+    if (!existsSync(partialPath)) {
+      if (owned.has(name)) problems.push(`${rel} is declared but does not exist`);
+      continue;
     }
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    let parsed;
+    try {
+      parsed = parsePartial(readFileSync(partialPath, 'utf-8'));
+    } catch (err) {
+      if (owned.has(name)) problems.push(`${rel} is declared but malformed: ${err.message}`);
+      continue; // undeclared: fall back to the built-in builder, as before
+    }
+    if (owned.has(name) && !parsed.entryTemplate) {
+      problems.push(`${rel} is declared but its ENTRY zone is empty`);
+      continue;
+    }
+    partials.set(name, parsed);
+  }
+
+  if (problems.length) {
+    throw new Error(
+      `Template ${templatePath} declares sections it cannot render:\n`
+        + problems.map((p) => `  - ${p}`).join('\n')
+        + '\nA declared section must ship a partial that parses — fix the file, or drop it from the manifest\'s "sections" list.'
+    );
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return partials;
 }
@@ -567,10 +662,14 @@ function buildExperience(entries, partial) {
   if (!Array.isArray(entries) || entries.length === 0) return '';
   if (!partial) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     return entries.filter(e => hasRequiredFields(e, 'experience', 'html')).map(e => {
 =======
     return entries.filter(Boolean).map(e => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    return entries.filter(e => hasRequiredFields(e, 'experience', 'html')).map(e => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const bullets = Array.isArray(e.bullets)
         ? e.bullets.filter(Boolean).map(b => `        <li>${escapeHtml(b)}</li>`).join('\n')
         : '';
@@ -578,21 +677,31 @@ function buildExperience(entries, partial) {
         ? `\n    <div class="job-location">${escapeHtml(e.location)}</div>`
         : '';
 <<<<<<< HEAD
+<<<<<<< HEAD
       const context = e.context
         ? `\n    <div class="job-context">${escapeHtml(e.context)}</div>`
         : '';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      const context = e.context
+        ? `\n    <div class="job-context">${escapeHtml(e.context)}</div>`
+        : '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       return `<div class="job">
     <div class="job-header">
       <span class="job-company">${escapeHtml(e.company)}</span>
       <span class="job-period">${escapeHtml(e.dates || e.period || '')}</span>
     </div>
 <<<<<<< HEAD
+<<<<<<< HEAD
     <div class="job-role">${escapeHtml(e.role)}</div>${context}${location}
 =======
     <div class="job-role">${escapeHtml(e.role)}</div>${location}
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    <div class="job-role">${escapeHtml(e.role)}</div>${context}${location}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     <ul>
 ${bullets}
     </ul>
@@ -602,19 +711,27 @@ ${bullets}
 
   const { entryTemplate, blocks } = partial;
 <<<<<<< HEAD
+<<<<<<< HEAD
   return entries.filter(e => hasRequiredFields(e, 'experience', 'html')).map(e => {
 =======
   return entries.filter(Boolean).map(e => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return entries.filter(e => hasRequiredFields(e, 'experience', 'html')).map(e => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const bullets = Array.isArray(e.bullets)
       ? e.bullets.filter(Boolean).map(b => `<li>${escapeHtml(b)}</li>`).join('\n    ')
       : '';
     const blockValues = new Map([
       ['LOCATION_BLOCK', { value: escapeHtml(e.location || ''), present: Boolean(e.location) }],
 <<<<<<< HEAD
+<<<<<<< HEAD
       ['CONTEXT_BLOCK', { value: escapeHtml(e.context || ''), present: Boolean(e.context) }],
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      ['CONTEXT_BLOCK', { value: escapeHtml(e.context || ''), present: Boolean(e.context) }],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     ]);
     return fillEntry(entryTemplate, blocks, {
       COMPANY: escapeHtml(e.company || ''),
@@ -622,9 +739,13 @@ ${bullets}
       ROLE: escapeHtml(e.role || ''),
       LOCATION: escapeHtml(e.location || ''),
 <<<<<<< HEAD
+<<<<<<< HEAD
       CONTEXT: escapeHtml(e.context || ''),
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      CONTEXT: escapeHtml(e.context || ''),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       BULLETS: bullets,
     }, blockValues);
   }).join('\n  ');
@@ -633,6 +754,7 @@ ${bullets}
 function buildProjects(entries, partial) {
   if (!Array.isArray(entries) || entries.length === 0) return '';
   if (!partial) {
+<<<<<<< HEAD
 <<<<<<< HEAD
     return entries.filter(e => hasRequiredFields(e, 'projects', 'html')).map(e => {
       const badge = e.badge
@@ -649,6 +771,17 @@ function buildProjects(entries, partial) {
         ? `<span class="project-badge">${escapeHtml(e.badge)}</span>`
         : '';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    return entries.filter(e => hasRequiredFields(e, 'projects', 'html')).map(e => {
+      const badge = e.badge
+        ? `<span class="project-badge">${escapeHtml(e.badge)}</span>`
+        : '';
+      const nameText = escapeHtml(e.name || '');
+      const url = sanitizeUrl(e.url);
+      const nameHtml = url
+        ? `<a href="${url}">${nameText}</a>`
+        : nameText;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // Prefer a single description; fall back to joining bullets into one line so
       // a bullets-shaped payload still renders inside the .project-desc block.
       const descText = e.description
@@ -661,20 +794,28 @@ function buildProjects(entries, partial) {
         : '';
       return `<div class="project">
 <<<<<<< HEAD
+<<<<<<< HEAD
     <div class="project-title">${nameHtml}${badge}</div>${desc}${tech}
 =======
     <div class="project-title">${escapeHtml(e.name)}${badge}</div>${desc}${tech}
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    <div class="project-title">${nameHtml}${badge}</div>${desc}${tech}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   </div>`;
     }).join('\n  ');
   }
 
   const { entryTemplate, blocks } = partial;
 <<<<<<< HEAD
+<<<<<<< HEAD
   return entries.filter(e => hasRequiredFields(e, 'projects', 'html')).map(e => {
 =======
   return entries.filter(Boolean).map(e => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return entries.filter(e => hasRequiredFields(e, 'projects', 'html')).map(e => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const descText = e.description
       || (Array.isArray(e.bullets) ? e.bullets.filter(Boolean).join(' ') : '');
     const blockValues = new Map([
@@ -683,6 +824,9 @@ function buildProjects(entries, partial) {
       ['TECH_BLOCK',  { value: escapeHtml(e.tech || ''),  present: Boolean(e.tech) }],
     ]);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const nameText = escapeHtml(e.name || '');
     const url = sanitizeUrl(e.url);
     const nameHtml = url
@@ -696,21 +840,33 @@ function buildProjects(entries, partial) {
       ? e.bullets.filter(Boolean) : [];
     const descBlock = blocks.get('DESC_BLOCK');
     if (multi.length > 1 && descBlock) {
+<<<<<<< HEAD
       const present = multi
         .map(b => {
           const value = escapeHtml(b);
           return fillTemplateTokens(descBlock.present, { DESC_BLOCK: value, DESC: value });
         })
+=======
+      // The expanded block is scanned again by fillEntry, so encode braces in
+      // the bullet text: a literal {{DESC}} must render as text, not be treated
+      // as a template reference.
+      const literalBraces = (t) => escapeHtml(t).replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
+      const present = multi
+        .map(b => descBlock.present.replace(/\{\{(DESC_BLOCK|DESC)\}\}/g, () => literalBraces(b)))
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         .join('\n  ');
       entryBlocks = new Map(blocks);
       entryBlocks.set('DESC_BLOCK', { ...descBlock, present });
     }
     return fillEntry(entryTemplate, entryBlocks, {
       NAME:  nameHtml,
+<<<<<<< HEAD
 =======
     return fillEntry(entryTemplate, blocks, {
       NAME:  escapeHtml(e.name || ''),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       BADGE: escapeHtml(e.badge || ''),
       DESC:  escapeHtml(descText),
       TECH:  escapeHtml(e.tech || ''),
@@ -721,6 +877,7 @@ function buildProjects(entries, partial) {
 function buildEducation(entries, partial) {
   if (!Array.isArray(entries) || entries.length === 0) return '';
   if (!partial) {
+<<<<<<< HEAD
 <<<<<<< HEAD
     return entries.filter(e => hasRequiredFields(e, 'education', 'html')).map(e => {
       const org = e.org
@@ -735,6 +892,15 @@ function buildEducation(entries, partial) {
         ? ` <span class="edu-org">${escapeHtml(e.org)}</span>`
         : '';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    return entries.filter(e => hasRequiredFields(e, 'education', 'html')).map(e => {
+      const org = e.org
+        ? ` <span class="edu-org">${escapeHtml(e.org)}</span>`
+        : '';
+      const location = e.location
+        ? `\n    <div class="edu-location">${escapeHtml(e.location)}</div>`
+        : '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const desc = e.description
         ? `\n    <div class="edu-desc">${escapeHtml(e.description)}</div>`
         : '';
@@ -743,15 +909,20 @@ function buildEducation(entries, partial) {
       <div class="edu-title">${escapeHtml(e.title)}${org}</div>
       <div class="edu-year">${escapeHtml(e.year || '')}</div>
 <<<<<<< HEAD
+<<<<<<< HEAD
     </div>${location}${desc}
 =======
     </div>${desc}
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    </div>${location}${desc}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   </div>`;
     }).join('\n  ');
   }
 
   const { entryTemplate, blocks } = partial;
+<<<<<<< HEAD
 <<<<<<< HEAD
   return entries.filter(e => hasRequiredFields(e, 'education', 'html')).map(e => {
     const blockValues = new Map([
@@ -767,16 +938,28 @@ function buildEducation(entries, partial) {
       DESC:     escapeHtml(e.description || ''),
 =======
   return entries.filter(Boolean).map(e => {
+=======
+  return entries.filter(e => hasRequiredFields(e, 'education', 'html')).map(e => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const blockValues = new Map([
-      ['ORG_BLOCK',  { value: escapeHtml(e.org || ''),         present: Boolean(e.org) }],
-      ['DESC_BLOCK', { value: escapeHtml(e.description || ''), present: Boolean(e.description) }],
+      ['ORG_BLOCK',      { value: escapeHtml(e.org || ''),         present: Boolean(e.org) }],
+      ['LOCATION_BLOCK', { value: escapeHtml(e.location || ''),    present: Boolean(e.location) }],
+      ['DESC_BLOCK',     { value: escapeHtml(e.description || ''), present: Boolean(e.description) }],
     ]);
     return fillEntry(entryTemplate, blocks, {
+<<<<<<< HEAD
       TITLE: escapeHtml(e.title || ''),
       ORG:   escapeHtml(e.org || ''),
       YEAR:  escapeHtml(e.year || ''),
       DESC:  escapeHtml(e.description || ''),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      TITLE:    escapeHtml(e.title || ''),
+      ORG:      escapeHtml(e.org || ''),
+      LOCATION: escapeHtml(e.location || ''),
+      YEAR:     escapeHtml(e.year || ''),
+      DESC:     escapeHtml(e.description || ''),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }, blockValues);
   }).join('\n  ');
 }
@@ -785,10 +968,14 @@ function buildCertifications(entries, partial) {
   if (!Array.isArray(entries) || entries.length === 0) return '';
   if (!partial) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     return entries.filter(e => hasRequiredFields(e, 'certifications', 'html')).map(e => {
 =======
     return entries.filter(Boolean).map(e => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    return entries.filter(e => hasRequiredFields(e, 'certifications', 'html')).map(e => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const org = e.org ? `<span class="cert-org">${escapeHtml(e.org)}</span>` : '<span class="cert-org"></span>';
       const year = e.year ? `<span class="cert-year">${escapeHtml(e.year)}</span>` : '<span class="cert-year"></span>';
       return `<div class="cert-item">
@@ -801,10 +988,14 @@ function buildCertifications(entries, partial) {
 
   const { entryTemplate, blocks } = partial;
 <<<<<<< HEAD
+<<<<<<< HEAD
   return entries.filter(e => hasRequiredFields(e, 'certifications', 'html')).map(e => {
 =======
   return entries.filter(Boolean).map(e => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return entries.filter(e => hasRequiredFields(e, 'certifications', 'html')).map(e => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const blockValues = new Map([
       // An absent field resolves to the partial's _EMPTY fallback, emitting an
       // empty <span> for table-cell alignment rather than being removed.
@@ -827,10 +1018,14 @@ function buildAwards(entries, partial) {
   if (!Array.isArray(entries) || entries.length === 0) return '';
   if (!partial) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     return entries.filter(e => hasRequiredFields(e, 'awards', 'html')).map(e => {
 =======
     return entries.filter(Boolean).map(e => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    return entries.filter(e => hasRequiredFields(e, 'awards', 'html')).map(e => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const org = e.org ? `<span class="award-org">${escapeHtml(e.org)}</span>` : '<span class="award-org"></span>';
       const year = e.year ? `<span class="award-year">${escapeHtml(e.year)}</span>` : '<span class="award-year"></span>';
       return `<div class="award-item">
@@ -843,10 +1038,14 @@ function buildAwards(entries, partial) {
 
   const { entryTemplate, blocks } = partial;
 <<<<<<< HEAD
+<<<<<<< HEAD
   return entries.filter(e => hasRequiredFields(e, 'awards', 'html')).map(e => {
 =======
   return entries.filter(Boolean).map(e => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return entries.filter(e => hasRequiredFields(e, 'awards', 'html')).map(e => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const blockValues = new Map([
       // As with certifications, an absent field resolves to the partial's
       // _EMPTY fallback so the table cells stay aligned across rows.
@@ -862,6 +1061,9 @@ function buildAwards(entries, partial) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Interests renders as one comma-joined, sentence-cased line rather than a
 // repeating table like certifications/awards, so a partial's entryTemplate
 // (built for one row per entry) doesn't fit — html-only, no partial support,
@@ -876,6 +1078,7 @@ function buildInterests(items) {
     .join(', ');
 }
 
+<<<<<<< HEAD
 function buildSkills(categories, partial) {
   if (!Array.isArray(categories) || categories.length === 0) return '';
   if (!partial) {
@@ -888,6 +1091,14 @@ function buildSkills(categories, partial) {
   if (!partial) {
     const items = categories.filter(Boolean).map(c => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+function buildSkills(categories, partial) {
+  if (!Array.isArray(categories) || categories.length === 0) return '';
+  if (!partial) {
+    const kept = categories.filter(c => hasRequiredFields(c, 'skills', 'html'));
+    if (kept.length === 0) return '';
+    const items = kept.map(c => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const cat = c.category
         ? `<span class="skill-category">${escapeHtml(c.category)}:</span> `
         : '';
@@ -898,12 +1109,18 @@ function buildSkills(categories, partial) {
 
   const { entryTemplate, blocks } = partial;
 <<<<<<< HEAD
+<<<<<<< HEAD
   const kept = categories.filter(c => hasRequiredFields(c, 'skills', 'html'));
   if (kept.length === 0) return '';
   const items = kept.map(c => {
 =======
   const items = categories.filter(Boolean).map(c => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const kept = categories.filter(c => hasRequiredFields(c, 'skills', 'html'));
+  if (kept.length === 0) return '';
+  const items = kept.map(c => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const blockValues = new Map([
       ['CATEGORY_BLOCK', { value: escapeHtml(c.category || ''), present: Boolean(c.category) }],
     ]);
@@ -913,10 +1130,14 @@ function buildSkills(categories, partial) {
     }, blockValues);
   }).join('\n');
 <<<<<<< HEAD
+<<<<<<< HEAD
   return `<div class="skills-grid">\n${items}\n  </div>`;
 =======
   return items;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return `<div class="skills-grid">\n${items}\n  </div>`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 // Rebuild the whole .contact-row block. Its markup uses fixed "|" separators
@@ -951,16 +1172,22 @@ function buildContactRow(candidate) {
     items.push(`<span>${escapeHtml(c.location)}</span>`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Separators are generated by CSS (`.contact-row > *:not(:last-child)::after`)
   // rather than emitted as their own elements. An element of its own is an
   // independent box on both the flex and the inline path, so wrapping could put
   // a separator at the start of a line; generated content belongs to the item
   // before it and cannot be separated from it by a line break.
   return `<div class="contact-row">\n      ${items.join('\n      ')}\n    </div>`;
+<<<<<<< HEAD
 =======
   const sep = '\n      <span class="separator">|</span>\n      ';
   return `<div class="contact-row">\n      ${items.join(sep)}\n    </div>`;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 function buildPhoto(candidate, name) {
@@ -971,6 +1198,9 @@ function buildPhoto(candidate, name) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Professional title / headline under the name (candidate.title). An ATS reads
 // this first to place the candidate ("Backend Engineer" vs "Accountant"); a CV
 // with no title forces the reader to infer the role. Empty/absent → no element,
@@ -980,6 +1210,7 @@ function buildTitle(candidate) {
   return title ? `<div class="header-title">${escapeHtml(title)}</div>` : '';
 }
 
+<<<<<<< HEAD
 function renderReport(payload, partials) {
   const sectionTitles = { ...DEFAULT_SECTION_TITLES, ...(payload.sections || {}) };
   const candidate = payload.candidate || {};
@@ -992,6 +1223,14 @@ function renderReport(payload, partials) {
   const candidate = payload.candidate || {};
   const pageWidth = PAGE_WIDTHS[payload.page_format] || PAGE_WIDTHS.letter;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+function renderReport(payload, partials) {
+  const sectionTitles = { ...DEFAULT_SECTION_TITLES, ...(payload.sections || {}) };
+  const candidate = payload.candidate || {};
+  // The sheet this body has to fit is chosen by generate-pdf.mjs, so both read
+  // the same resolver rather than each keeping a fallback of their own.
+  const pageWidth = PAGE_WIDTHS[resolvePageFormat(payload.page_format, { profilePath: PROFILE_PATH, country: payload.country })];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const substitutions = {
     LANG: escapeHtml(payload.lang || 'en'),
@@ -999,10 +1238,14 @@ function renderReport(payload, partials) {
     NAME: escapeHtml(candidate.name || ''),
     SECTION_SUMMARY: escapeHtml(sectionTitles.summary),
 <<<<<<< HEAD
+<<<<<<< HEAD
     SUMMARY_TEXT: escapeHtml(payload.summary),
 =======
     SUMMARY_TEXT: escapeHtml(payload.summary || ''),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    SUMMARY_TEXT: escapeHtml(payload.summary),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     SECTION_COMPETENCIES: escapeHtml(sectionTitles.competencies),
     COMPETENCIES: buildCompetencies(payload.competencies, partials.get('competencies')),
     SECTION_EXPERIENCE: escapeHtml(sectionTitles.experience),
@@ -1016,15 +1259,21 @@ function renderReport(payload, partials) {
     SECTION_AWARDS: escapeHtml(sectionTitles.awards),
     AWARDS: buildAwards(payload.awards, partials.get('awards')),
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     SECTION_INTERESTS: escapeHtml(sectionTitles.interests),
     INTERESTS: buildInterests(payload.interests),
     SECTION_SKILLS: escapeHtml(sectionTitles.skills),
     SKILLS: buildSkills(payload.skills, partials.get('skills')),
     CONSENT: escapeHtml((payload.consent || '').trim()),
+<<<<<<< HEAD
 =======
     SECTION_SKILLS: escapeHtml(sectionTitles.skills),
     SKILLS: buildSkills(payload.skills, partials.get('skills')),
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
   return { substitutions, candidate };
 }
@@ -1077,7 +1326,18 @@ function renderHtml(template, payload, templatePath) {
   // no <img>), so they are rebuilt as whole blocks before placeholder fill.
   let html = template.replace(CONTACT_ROW_RE, () => buildContactRow(candidate));
   html = html.replace(/\{\{PHOTO\}\}/g, () => buildPhoto(candidate, candidate.name));
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // Captures the placeholder's own leading newline + indentation so an empty
+  // title drops the whole line — matching just the token (as every other
+  // {{PLACEHOLDER}} above does) would leave a blank line where the token sat,
+  // which is not byte-identical to a template that never had the slot
+  // (CodeRabbit, #3763). With a title, the indentation is reused verbatim so
+  // output is unchanged from the token-only replace this replaces.
+  const titleBlock = buildTitle(candidate);
+  html = html.replace(/\n([ \t]*)\{\{TITLE_BLOCK\}\}/g, (_, indent) => (titleBlock ? `\n${indent}${titleBlock}` : ''));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Drop the optional sections (projects, education) that have no entries, so
   // an absent one leaves no bare header behind. See cv-sections-core.mjs.
@@ -1109,7 +1369,16 @@ function renderHtml(template, payload, templatePath) {
   return html;
 }
 
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Payload validation lives in lib/cv-payload-schema.mjs, shared with
+// build-cv-latex.mjs: the two formats have different key contracts (this one's
+// education entry is {title, org, year, description}; the LaTeX one is
+// {institution, degree, dates, coursework}), and keeping both tables in one
+// place is what lets each reject the other's vocabulary by name (#3523).
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function countBullets(payload) {
   const ex = Array.isArray(payload.experience)
     ? payload.experience.flatMap(e => (Array.isArray(e?.bullets) ? e.bullets : []))
@@ -1119,6 +1388,9 @@ function countBullets(payload) {
 
 async function writeAndReport(html, absOutput, payload, extra = {}) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { warnings = [], ...rest } = extra;
   const outDir = dirname(absOutput);
   if (!existsSync(outDir)) await mkdir(outDir, { recursive: true });
@@ -1128,19 +1400,26 @@ async function writeAndReport(html, absOutput, payload, extra = {}) {
   const cvMarkdown = existsSync(cvPath) ? readFileSync(cvPath, 'utf-8') : '';
   validateLockedSections(html, cvMarkdown, lockedKeys);
 
+<<<<<<< HEAD
 =======
   const outDir = dirname(absOutput);
   if (!existsSync(outDir)) await mkdir(outDir, { recursive: true });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   await writeFile(absOutput, html, 'utf-8');
 
   const fileInfo = await stat(absOutput);
   const report = {
 <<<<<<< HEAD
+<<<<<<< HEAD
     ...rest,
 =======
     ...extra,
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    ...rest,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     file: basename(absOutput),
     path: absOutput,
     sizeKB: parseFloat((fileInfo.size / 1024).toFixed(1)),
@@ -1155,15 +1434,22 @@ async function writeAndReport(html, absOutput, payload, extra = {}) {
       totalBullets: countBullets(payload),
     },
 <<<<<<< HEAD
+<<<<<<< HEAD
     warnings,
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    warnings,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     valid: true,
   };
   console.log(JSON.stringify(report, null, 2));
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── Markdown rendering (#4824) ──────────────────────────────────────────────
 //
 // A zero-token, read-only view of the same payload the HTML builder renders, so
@@ -1190,6 +1476,7 @@ function mdUrl(url) {
     c => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
 }
 
+<<<<<<< HEAD
 // The {{TOKEN}} that renders each payload section, for templateSlotWarnings.
 // renderHtml fills the content slot; renderMarkdown keeps a section only where
 // the template places its title (templateSectionOrder below), and the consent
@@ -1206,6 +1493,8 @@ function markdownSectionSlots() {
   };
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Section keys in the order the template places their {{SECTION_*}} titles.
 function templateSectionOrder(template) {
   return Object.keys(DEFAULT_SECTION_TITLES)
@@ -1310,6 +1599,7 @@ async function runMarkdown(args) {
     console.error(`Input file not found: ${absInput}`);
     process.exit(1);
   }
+<<<<<<< HEAD
   const inputStat = await stat(absInput, { bigint: true });
   const outputStat = existsSync(absOutput) ? await stat(absOutput, { bigint: true }) : null;
   if (outputStat && (realpathSync.native(absOutput) === realpathSync.native(absInput)
@@ -1317,6 +1607,8 @@ async function runMarkdown(args) {
     console.error(`Output path is the input file: ${absOutput}`);
     process.exit(1);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Never overwrite the source payload with its own rendering (a swapped or
   // repeated argument). realpath also catches a symlink or a ./-relative alias.
   if (absOutput === absInput || (existsSync(absOutput) && realpathSync(absOutput) === realpathSync(absInput))) {
@@ -1341,15 +1633,22 @@ async function runMarkdown(args) {
     console.error(JSON.stringify({ valid: false, errors, warnings }, null, 2));
     process.exit(1);
   }
+<<<<<<< HEAD
   const template = await readFile(templatePath, 'utf-8');
   warnings.push(...templateSlotWarnings(payload, template, markdownSectionSlots(), basename(templatePath)));
   for (const message of warnings) console.error(`Warning: ${message}`);
   await mkdir(dirname(absOutput), { recursive: true });
+=======
+  for (const message of warnings) console.error(`Warning: ${message}`);
+  await mkdir(dirname(absOutput), { recursive: true });
+  const template = await readFile(templatePath, 'utf-8');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   await writeFile(absOutput, renderMarkdown(payload, template), 'utf-8');
   console.log(JSON.stringify({ file: basename(absOutput), path: absOutput, format: 'markdown', warnings, valid: true }, null, 2));
   process.exit(0);
 }
 
+<<<<<<< HEAD
 async function main() {
   // `--markdown=<path>` is `--markdown <path>`. Matched only as a bare token,
   // the = form missed the Markdown branch, and the HTML path below took the
@@ -1358,6 +1657,8 @@ async function main() {
     ? ['--markdown', arg.slice('--markdown='.length)]
     : [arg]));
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 async function main() {
   const args = process.argv.slice(2);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
@@ -1367,9 +1668,13 @@ async function main() {
     console.error('  node build-cv-html.mjs <input.json> <output.html> [template.html]');
     console.error('  node build-cv-html.mjs --preview <input.json> [template.html]');
 <<<<<<< HEAD
+<<<<<<< HEAD
     console.error('  node build-cv-html.mjs <input.json> --markdown <output.md> [template.html]');
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    console.error('  node build-cv-html.mjs <input.json> --markdown <output.md> [template.html]');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.error('  node build-cv-html.mjs --test');
     console.error('');
     console.error('  [template.html] defaults to templates/cv-template.html. Pass the path');
@@ -1381,14 +1686,20 @@ async function main() {
     console.error('  (e.g. sections/experience.html). Partials control the DOM');
     console.error('  structure, tag names, and class names for each section.');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.error('  When no partial file is found the built-in builder is used —');
     console.error('  unless the template manifest declares the section (#3852):');
     console.error('  `sections: all` or `sections: experience, education` in the');
     console.error('  <!-- career-ops-template --> block makes a missing or malformed');
     console.error('  partial fail the build instead of falling back.');
+<<<<<<< HEAD
 =======
     console.error('  When no partial file is found the built-in builder is used.');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     process.exit(args.includes('--help') ? 0 : 1);
   }
 
@@ -1398,11 +1709,15 @@ async function main() {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (args.includes('--markdown')) {
     await runMarkdown(args);
     return;
   }
 
+<<<<<<< HEAD
   const preview = args[0] === '--preview';
   // A flag is never a path. Read by position, a trailing `--preview` or a
   // mistyped flag became the output path, and the HTML CV was written to a
@@ -1420,6 +1735,11 @@ async function main() {
   const [inputPath, outputPath, templateArg] = preview
     ? [args[1], resolve(__dirname, 'output', 'cv-preview.html'), args[2]]
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const preview = args[0] === '--preview';
+  const [inputPath, outputPath, templateArg] = preview
+    ? [args[1], resolve(DATA_ROOT, 'output', 'cv-preview.html'), args[2]]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     : args;
   if (!inputPath || !outputPath) {
     console.error('Usage: node build-cv-html.mjs <input.json> <output.html> [template.html]');
@@ -1459,6 +1779,9 @@ async function main() {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { errors, warnings } = validatePayload(payload, 'html');
   if (errors.length) {
     console.error('Invalid CV payload:');
@@ -1466,6 +1789,10 @@ async function main() {
     console.error(JSON.stringify({ valid: false, errors, warnings }, null, 2));
     process.exit(1);
   }
+<<<<<<< HEAD
+=======
+  for (const message of warnings) console.error(`Warning: ${message}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const template = await readFile(templatePath, 'utf-8');
   warnings.push(...templateSlotWarnings(payload, template, HTML_SECTION_SLOTS, basename(templatePath)));
@@ -1483,10 +1810,14 @@ async function main() {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   await writeAndReport(html, absOutput, payload, preview ? { status: 'preview-ready', warnings } : { warnings });
 =======
   await writeAndReport(html, absOutput, payload, preview ? { status: 'preview-ready' } : {});
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  await writeAndReport(html, absOutput, payload, preview ? { status: 'preview-ready', warnings } : { warnings });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   process.exit(0);
 }
 
@@ -1510,9 +1841,13 @@ async function runSelfTest() {
       role: 'Test Engineer',
       location: 'Remote',
 <<<<<<< HEAD
+<<<<<<< HEAD
       context: 'Seed-stage startup; joined as employee #7.',
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      context: 'Seed-stage startup; joined as employee #7.',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       dates: 'June 2024 - Present',
       bullets: [
         'Built automated testing pipelines with CI/CD integration',
@@ -1529,9 +1864,13 @@ async function runSelfTest() {
       title: 'Bachelor of Science in Computer Science',
       org: 'Test University',
 <<<<<<< HEAD
+<<<<<<< HEAD
       location: 'City, State',
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      location: 'City, State',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       year: '2024',
       description: 'Coursework: Data Structures, Algorithms, Machine Learning.',
     }],
@@ -1542,9 +1881,13 @@ async function runSelfTest() {
       { category: 'Frameworks', items: ['FastAPI', 'React', 'PyTorch'] },
     ],
 <<<<<<< HEAD
+<<<<<<< HEAD
     interests: ['Reading sci-fi & fantasy', 'Hiking', 'Chess'],
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    interests: ['Reading sci-fi & fantasy', 'Hiking', 'Chess'],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 
   if (!existsSync(TEMPLATE_PATH)) {
@@ -1574,6 +1917,9 @@ async function runSelfTest() {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Guard buildInterests(): comma-joined, sentence-cased (only the first item
   // keeps its capital), and escaped like every other free-text field.
   if (!html.includes('Reading sci-fi &amp; fantasy, hiking, chess')) {
@@ -1581,8 +1927,11 @@ async function runSelfTest() {
     process.exit(1);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Guard the github contact-row case added for #2170: the link must render
   // with the sanitized href from the sample.
   if (!html.includes('href="https://github.com/test"')) {
@@ -1592,12 +1941,16 @@ async function runSelfTest() {
 
   // Guard the absent-field side of the same case: omitting candidate.github
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // must drop its whole contact item, leaving no dangling one.
   //
   // Counted as ITEMS, not separator elements: separators are generated by CSS
   // on each item but the last, so there is no separator node to count and an
   // off-by-one in the item list is what a dangling separator would now look
   // like. One fewer item is exactly the old "one fewer separator" assertion.
+<<<<<<< HEAD
   const { github, ...candidateWithoutGithub } = sample.candidate;
   const htmlWithoutGithub = renderHtml(template, { ...sample, candidate: candidateWithoutGithub });
   const countSeparators = (h) => {
@@ -1610,6 +1963,14 @@ async function runSelfTest() {
   const htmlWithoutGithub = renderHtml(template, { ...sample, candidate: candidateWithoutGithub });
   const countSeparators = (h) => (h.match(/class="separator"/g) || []).length;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const { github, ...candidateWithoutGithub } = sample.candidate;
+  const htmlWithoutGithub = renderHtml(template, { ...sample, candidate: candidateWithoutGithub });
+  const countSeparators = (h) => {
+    const row = h.match(/<div class="contact-row">([\s\S]*?)<\/div>/);
+    return row ? (row[1].match(/<\/a>|<\/span>/g) || []).length : 0;
+  };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (htmlWithoutGithub.includes('github.com/test')) {
     console.error('Self-test failed: github contact link rendered when candidate.github is absent');
     process.exit(1);
@@ -1662,12 +2023,18 @@ async function runSelfTest() {
     process.exit(1);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!html.includes('class="skills-grid"')) {
     console.error('Self-test failed: skills section is missing .skills-grid wrapper');
     process.exit(1);
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Guard that partials-based rendering produces the correct field values.
   if (!html.includes('Test Corp') || !html.includes('Test Engineer')) {
@@ -1681,6 +2048,9 @@ async function runSelfTest() {
     process.exit(1);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (!html.includes('class="job-context"') || !html.includes('Seed-stage startup; joined as employee #7.')) {
     console.error('Self-test failed: job-context block not rendered when context is present');
     process.exit(1);
@@ -1699,6 +2069,7 @@ async function runSelfTest() {
     console.error('Self-test failed: edu-location block not rendered when education location is present');
     process.exit(1);
   }
+<<<<<<< HEAD
 
   // Guard that a project's bullets array renders one DESC_BLOCK per bullet
   // (2+ bullets, no description), while a plain description stays a single block.
@@ -1738,13 +2109,50 @@ async function runSelfTest() {
     experience: [{ company: 'Acme', role: 'Engineer', dates: '2023', bullets: [] }],
     education: [{ title: 'BSc', org: 'Test University', year: '2024' }],
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
-  // Test with an experience entry that has no location to verify the LOCATION_BLOCK
-  // conditional removal path.
+  // Guard that a project's bullets array renders one DESC_BLOCK per bullet
+  // (2+ bullets, no description), while a plain description stays a single block.
+  const multiBulletHtml = renderHtml(template, {
+    ...sample,
+    projects: [{ name: 'Multi', bullets: ['First bullet', 'Second bullet', 'Third bullet'] }],
+  }, TEMPLATE_PATH);
+  // Literal placeholder text inside a bullet must render as text, not be
+  // re-read as a template reference (which would fail as an unresolved marker).
+  let literalHtml;
+  try {
+    literalHtml = renderHtml(template, {
+      ...sample,
+      projects: [{ name: 'Literal', bullets: ['Uses {{DESC}} syntax', 'Also {{DESC_BLOCK}} here'] }],
+    }, TEMPLATE_PATH);
+  } catch (err) {
+    console.error(`Self-test failed: literal placeholder text in a project bullet: ${err.message}`);
+    process.exit(1);
+  }
+  if (!literalHtml.includes('&#123;&#123;DESC&#125;&#125;') || !literalHtml.includes('&#123;&#123;DESC_BLOCK&#125;&#125;')) {
+    console.error('Self-test failed: literal placeholders in project bullets were not preserved');
+    process.exit(1);
+  }
+  if ((multiBulletHtml.match(/class="project-desc"/g) || []).length !== 3) {
+    console.error('Self-test failed: project bullets did not render one block per bullet');
+    process.exit(1);
+  }
+  if ((html.match(/class="project-desc"/g) || []).length !== 1) {
+    console.error('Self-test failed: project description should render as a single block');
+    process.exit(1);
+  }
+
+  // Test with experience and education entries that have no location to verify
+  // the LOCATION_BLOCK conditional removal path.
   const noLocSample = {
     ...sample,
     experience: [{ company: 'Acme', role: 'Engineer', dates: '2023', bullets: [] }],
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    education: [{ title: 'BSc', org: 'Test University', year: '2024' }],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     projects: [],
   };
   let noLocHtml;
@@ -1759,6 +2167,9 @@ async function runSelfTest() {
     process.exit(1);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (noLocHtml.includes('class="job-context"') || buildExperience(noLocSample.experience).includes('class="job-context"')) {
     console.error('Self-test failed: job-context block rendered when context is absent');
     process.exit(1);
@@ -1767,8 +2178,11 @@ async function runSelfTest() {
     console.error('Self-test failed: edu-location block rendered when education location is absent');
     process.exit(1);
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Test with certifications that are missing optional org/year fields to verify
   // the EMPTY block fallback (empty <span> for table-cell alignment).
@@ -1786,16 +2200,24 @@ async function runSelfTest() {
   }
   // The partial should emit an empty <span class="cert-org"> for alignment.
 <<<<<<< HEAD
+<<<<<<< HEAD
   const orgCount = (certHtml.match(/class="cert-org"/g) || []).length;
   if (orgCount !== 2) {
 =======
   if (!certHtml.includes('class="cert-org"')) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const orgCount = (certHtml.match(/class="cert-org"/g) || []).length;
+  if (orgCount !== 2) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.error('Self-test failed: cert-org empty-block not emitted for table alignment');
     process.exit(1);
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Guard the payload key contract (#3523): an education section written with
   // another tool's key names (institution/degree/dates) renders no education at
   // all. It must be rejected, not silently dropped, and the empty entry must
@@ -1968,8 +2390,11 @@ async function runSelfTest() {
     }
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const absOutput = resolve(join(tmpdir(), 'build-cv-html-test.html'));
   await writeAndReport(html, absOutput, sample, { status: 'self-test-passed' });
 

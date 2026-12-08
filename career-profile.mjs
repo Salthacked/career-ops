@@ -6,7 +6,11 @@
  */
 
 import { createHash } from 'crypto';
+<<<<<<< HEAD
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+=======
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'path';
 import { createInterface } from 'readline';
 import * as yaml from 'js-yaml';
@@ -16,7 +20,10 @@ import { withPipelineLock } from './pipeline-lock.mjs';
 import { validateProfile, loadValidatedProfile } from './lib/career-profile.mjs';
 import { prepareCvSelection, verifyCvSelection } from './lib/profile-cv-selection.mjs';
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+<<<<<<< HEAD
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const root = getCareerOpsRoot();
 const profilePath = join(root, 'data', 'career-profile.yml');
@@ -60,7 +67,11 @@ function entityEvidenceKey(entry) {
 
 function classifyHeading(heading) {
   const text = heading.toLowerCase();
+<<<<<<< HEAD
   if (/^(experience|work experience|employment|employment history|work history|professional experience|pengalaman kerja|pengalaman)$/.test(text)) return 'experiences';
+=======
+  if (/^(experience|work experience|employment|professional experience|pengalaman kerja|pengalaman)$/.test(text)) return 'experiences';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (/^(projects?|selected projects|portfolio|proyek|proyek pilihan)$/.test(text)) return 'projects';
   if (/^(education|academic background|pendidikan)$/.test(text)) return 'education';
   if (/^(skills?|technical skills|core competencies|keahlian|keterampilan)$/.test(text)) return 'skills';
@@ -69,6 +80,7 @@ function classifyHeading(heading) {
   return null;
 }
 
+<<<<<<< HEAD
 // Splits a skills line on `,` `;` and `|`, except inside (), [] or {}.
 function splitSkills(value) {
   const parts = [];
@@ -107,10 +119,13 @@ function levelLabelledSkill(label, payload) {
   return `${name} (${value})`;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function parseCv(text, source) {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   const result = { candidate: {}, summary: [], experiences: [], projects: [], education: [], certifications: [], skills: [] };
   let section = null;
+<<<<<<< HEAD
   // Depth of the heading that opened the current section (`##` is 2), so an
   // unrecognized heading at that depth or higher closes it instead of being
   // read as an entry of the section before it (#6782).
@@ -122,6 +137,9 @@ function parseCv(text, source) {
   // Indentation of the bullet that opened the current entry, so a deeper
   // sub-bullet stays a fact of it instead of opening an entry of its own.
   let entityIndent = 0;
+=======
+  let entity = null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const addFact = (collection, value, line) => {
     const fact = { id: stableId(collection, value, source, entity?.label ?? ''), text: value,
       evidence: { source, line, quote: lines[line - 1].trim() }, review_status: 'needs_review' };
@@ -142,17 +160,25 @@ function parseCv(text, source) {
     if (heading) {
       const title = heading[2].trim();
       const found = classifyHeading(title);
+<<<<<<< HEAD
       if (found) { section = found; sectionDepth = heading[1].length; entity = null; entityOrigin = null; return; }
       if (section && heading[1].length <= sectionDepth) { section = null; entity = null; entityOrigin = null; return; }
+=======
+      if (found) { section = found; entity = null; return; }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (section && ['experiences', 'projects', 'education'].includes(section)) {
         entity = { id: stableId(section, title, source), label: title,
           evidence: { source, line: lineNo, quote: raw.trim() }, facts: [] };
         result[section].push(entity);
+<<<<<<< HEAD
         entityOrigin = 'heading';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
       return;
     }
     if (!section) return;
+<<<<<<< HEAD
     const unbulleted = line.replace(/^\s*(?:[-*+]\s+|\d+[.)]\s+)/, '');
     // A line that is one bold span from end to end (`**Senior ML Engineer**`) is
     // a title, not a `**Label:** value` pair, so it gets no trailing colon. A
@@ -185,12 +211,25 @@ function parseCv(text, source) {
         ? entity && (entityOrigin !== 'bullet' || indent > entityIndent)
         : entity && entityOrigin === 'heading';
       if (attach) addFact(section, value, lineNo);
+=======
+    const value = line.replace(/^\s*(?:[-*+]\s+|\d+[.)]\s+)/, '').replace(/^\*\*(.+?)\*\*:?\s*/, '$1: ').trim();
+    if (!value) return;
+    if (section === 'summary') addFact(section, value, lineNo);
+    else if (section === 'skills') {
+      for (const skill of value.split(/[,;|]/).map((s) => s.trim()).filter(Boolean)) addFact(section, skill, lineNo);
+    } else if (section === 'certifications') addFact(section, value, lineNo);
+    else if (['experiences', 'projects', 'education'].includes(section)) {
+      if (/^\s*(?:[-*+]\s+|\d+[.)]\s+)/.test(raw) && entity) addFact(section, value, lineNo);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       else {
         entity = { id: stableId(section, value, source), label: value,
           evidence: { source, line: lineNo, quote: raw.trim() }, facts: [] };
         result[section].push(entity);
+<<<<<<< HEAD
         entityOrigin = isBullet ? 'bullet' : 'line';
         entityIndent = indent;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
     }
   });
@@ -374,7 +413,11 @@ async function doImport(args) {
     const tmpPath = `${profilePath}.tmp`;
     try {
       writeFileSync(tmpPath, yaml.dump(merged, { noRefs: true, lineWidth: 100 }), { encoding: 'utf8', flag: 'w' });
+<<<<<<< HEAD
       renameSyncWithRetry(tmpPath, profilePath);
+=======
+      renameSync(tmpPath, profilePath);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } catch (error) {
       try { rmSync(tmpPath, { force: true }); } catch { /* keep the save error, not the cleanup one */ }
       throw error;

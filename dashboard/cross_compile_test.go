@@ -9,6 +9,7 @@ import (
 
 // Every platform variant must still compile.
 //
+<<<<<<< HEAD
 // The open_*.go files split on build tags (linux, darwin, windows and the
 // rest), and `go build` only ever compiles the variant for the host. CI runs `go test ./...` on each runner, so the Windows files are
 // compiled by exactly one job: the Windows one, which is also the flakiest.
@@ -16,6 +17,16 @@ import (
 // The consequence is quiet. Change a helper that open_windows.go calls on a
 // Mac, and everything passes locally and on the ubuntu leg while the Windows
 // build is broken — and `go vet` will not tell you either, because
+=======
+// internal/data splits three times on build tags — tracker_process_*.go,
+// tracker_replace_*.go — and `go build` only ever compiles the variant for the
+// host. CI runs `go test ./...` on each runner, so the Windows files are
+// compiled by exactly one job: the Windows one, which is also the flakiest.
+//
+// The consequence is quiet. Change the processStatus type, or getProcessStatus's
+// signature, on a Mac and everything passes locally and on the ubuntu leg while
+// the Windows build is broken — and `go vet` will not tell you either, because
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // it type-checks for the host too.
 //
 // All three targets build today, so this is a ratchet.
@@ -119,7 +130,11 @@ func classifyBuildFailure(output string) buildFailureKind {
 }
 
 // Every Go diagnostic carries the file:line:column form
+<<<<<<< HEAD
 // ("open_windows.go:14:9: undefined: openCommand"), which is both the most
+=======
+// ("internal/data/x.go:14:9: undefined: processAlive"), which is both the most
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // reliable marker and independent of the message wording.
 var goDiagnosticRe = regexp.MustCompile(`\.go:\d+:\d+:`)
 
@@ -156,7 +171,11 @@ func firstLine(s string) string {
 // excusing exactly the failure the guard exists to catch.
 func TestBuildFailureClassification(t *testing.T) {
 	const downloadLine = "go: downloading github.com/charmbracelet/x/ansi v0.11.8\n"
+<<<<<<< HEAD
 	const diagnostic = "open_windows.go:14:9: undefined: openCommand\n"
+=======
+	const diagnostic = "internal/data/tracker_process_windows.go:14:9: undefined: processAlive\n"
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 	for _, tc := range []struct {
 		name   string

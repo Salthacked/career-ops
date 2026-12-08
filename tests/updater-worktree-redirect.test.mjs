@@ -19,7 +19,11 @@ import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, NODE, ROOT, rmSync, hermeticGitEnv } from './helpers.mjs';
+<<<<<<< HEAD
 import { parseWorktreeList, worktreeUpdateTarget, resolveTargetRef } from '../update-system.mjs';
+=======
+import { parseWorktreeList, worktreeUpdateTarget } from '../update-system.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\n🧪 Testing updater worktree redirect...');
 
@@ -207,6 +211,7 @@ function runUpdater(cwd, args, env) {
     rmSync(fx.base, { recursive: true, force: true });
   }
 }
+<<<<<<< HEAD
 
 // ── 6. Interactive update mode instructions contract (#7092) ──
 {
@@ -413,3 +418,5 @@ function runUpdater(cwd, args, env) {
     rmSync(fx.base, { recursive: true, force: true });
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

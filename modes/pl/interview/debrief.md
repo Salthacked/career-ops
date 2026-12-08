@@ -22,7 +22,11 @@ Po prawdziwej rozmowie zapisz, o co pytano, oceń, co wypadło dobrze, a co nie,
 6. **Bank historii** w `interview-prep/story-bank.md` — dodaj nowe historie, jeśli się pojawiły
 7. **CV** w `cv.md` + `article-digest.md` (jeśli istnieje) — aby oprzeć sugerowane odpowiedzi na rzeczywistym doświadczeniu
 8. **Wycofane twierdzenia** w `interview-prep/retracted-claims.md` (jeśli istnieje) — twarda blokada; nigdy nie używaj wycofanego twierdzenia w sugerowanej odpowiedzi, nawet jeśli kandydat wypowiedział je na rozmowie
+<<<<<<< HEAD
 9. **Plik przygotowań do konkretnej roli** — dopisz notatki z debriefu (albo przy powtórzeniu zastąp wpis tej rundy, zobacz Step 1d); popraw w miejscu każdy istniejący fakt, któremu rozmowa bezpośrednio przeczy (zobacz Step 1b)
+=======
+9. **Plik przygotowań do konkretnej roli** — dopisz notatki z debriefu; popraw w miejscu każdy istniejący fakt, któremu rozmowa bezpośrednio przeczy (zobacz Step 1b)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
@@ -53,8 +57,11 @@ Jeśli pamięć jest niepełna, zadaj pytania naprowadzające:
 
 Ustaw jawny znacznik źródła: **`input_source: recall`**.
 
+<<<<<<< HEAD
 **Format i ton (obie ścieżki, jedno krótkie pytanie, do pominięcia).** Zapytaj raz: „Szybko o charakterze rundy: jaki był format (recruiter screen / 1:1 / panel / group / take-home review), ile osób było na rozmowie, jak opisałbyś/opisałabyś ton (relaxed-conversational / structured-formal / rapid-fire / adversarial) i jak komfortowo się czułeś/czułaś (1-5 albo kilka własnych słów)?" Jeśli transkrypcja pokazuje format, liczbę osób lub ton, zaproponuj je do potwierdzenia. **Nigdy nie wnioskuj ani nie uzupełniaj komfortu za kandydata**: to jego subiektywna ocena, więc zapisz ją tylko jego własnymi słowami, a jeśli ją pominie, nie zapisuj jej. Jeśli pominie całe pytanie, nie zapisuj żadnej z czterech wartości.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 Niezależnie od ścieżki, która dostarczyła dane pytań/odpowiedzi, Step 2 i dalsze kroki działają na nich identycznie — szczera ocena, zamykanie luk oraz aktualizacje banku pytań i banku historii nie rozróżniają debriefu z `input_source: transcript` od debriefu z `input_source: recall`. Sam znacznik jest nadal przenoszony bez zmian, aby Step 9 mógł go odczytać.
 
 ---
@@ -80,6 +87,7 @@ Ten krok nigdy nie dotyka `interview-prep/retracted-claims.md` ani banku histori
 
 ---
 
+<<<<<<< HEAD
 ## Step 1c — Capture Interviewer-Stated Priorities
 
 Zapisując, o co pytano, zapisz też, czego według rozmówcy rola potrzebuje najbardziej: priorytety, problemy, „największe projekty to X", „luka to codzienne zachowanie, a nie spisana polityka", „potrzebujemy kogoś, kto samodzielnie poprowadzi Z". Często pojawiają się dopiero na samym końcu, w odpowiedzi na pytanie zadane przez kandydata (np. co rola ma dostarczyć w ciągu sześciu miesięcy), więc przejrzyj zarówno główną część rozmowy, jak i jej ostatnie minuty.
@@ -106,6 +114,8 @@ Zanim cokolwiek zapiszesz (od odpowiedzi zależą Step 8 i Step 9), sprawdź, cz
 
 ---
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Step 2 — Honest Assessment Per Question
 
 Dla każdego pytania przygotuj:
@@ -151,7 +161,11 @@ Czasem prawdziwa rozmowa wydobywa historię, do której kandydat się nie przygo
 
 > „Wspomniałeś/aś o [X] w swojej odpowiedzi — to brzmi jak materiał na pełnoprawną historię STAR+R. Chcesz ją teraz rozpisać, póki jest świeża?"
 
+<<<<<<< HEAD
 Jeśli tak, rozpisz ją jako historię STAR+R (Situation, Task, Action, Result, Reflection) i dopisz do `interview-prep/story-bank.md` jako blok `### ` w dokładnie takim formacie jak `templates/story-bank.template.md` (utwórz plik z tego szablonu, jeśli go brakuje). Zachowaj etykiety po angielsku, zawsze uwzględnij `**A (Action):**` i nie dodawaj linii `**Provenance:**`.
+=======
+Jeśli tak, rozpisz ją jako historię STAR+R (Situation, Task, Action, Result, Reflection) i dopisz do `interview-prep/story-bank.md`.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
@@ -166,7 +180,11 @@ Jeśli kandydat zna format kolejnej rundy:
 
    Oznacz każde przewidywanie jako `[inferred]` — nigdy nie przedstawiaj przewidywanego pytania tak, jakby pochodziło od prawdziwych kandydatów lub osób z wewnątrz.
 
+<<<<<<< HEAD
 2. **Zbuduj listę priorytetów** przygotowań do kolejnej rundy — uporządkowaną według wagi luki i prawdopodobieństwa, że zostanie sprawdzona. Jeśli Step 1c zapisał wskazane priorytety, mają one tę samą wagę co luki: dla każdego wskaż, która z istniejących historii kandydata (z `interview-prep/story-bank.md`, `cv.md`, `article-digest.md`) na niego odpowiada, albo oznacz go jako „brak historii", aby kandydat mógł to uczciwie przyznać. Priorytety decydują, od którego istniejącego doświadczenia zacząć; nigdy nie dodają twierdzeń o kandydacie.
+=======
+2. **Zbuduj listę priorytetów** przygotowań do kolejnej rundy — uporządkowaną według wagi luki i prawdopodobieństwa, że zostanie sprawdzona
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 3. **Zaproponuj uruchomienie** `interview/plan` ze szczegółami kolejnej rundy, aby zbudować pełny plan przygotowań
 
@@ -188,7 +206,11 @@ Bądź szczery. Przedział prawdopodobieństwa z jasnym uzasadnieniem jest bardz
 
 ## Step 8 — Save Debrief
 
+<<<<<<< HEAD
 Dopisz do `interview-prep/{company-slug}-{role-slug}.md`. **Jeśli Step 1d potwierdził powtórzenie**, zamiast tego zastąp istniejący wpis `## Round [N] Debrief — [YYYY-MM-DD]` tej rundy (nagłówek i wszystko do następnego nagłówka `## `), aby jedna rozmowa miała jeden wpis; dopisuj tylko wtedy, gdy plik nie ma wpisu dla tej rundy i daty.
+=======
+Dopisz do `interview-prep/{company-slug}-{role-slug}.md`:
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ```markdown
 ## Round [N] Debrief — [YYYY-MM-DD]
@@ -208,14 +230,18 @@ Dopisz do `interview-prep/{company-slug}-{role-slug}.md`. **Jeśli Step 1d potwi
 **Interviewers:** [jeśli znani]
 **Priority prep:** [3 najważniejsze tematy do zamknięcia przed kolejną rundą]
 
+<<<<<<< HEAD
 ### Stated Priorities (omit if the interviewer named none)
 - "[krótki dosłowny cytat, a przy danych z przypominania parafraza oznaczona (recalled)]" — [mówca], [runda]
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ### Process Intel (recruiter / HM screens — omit if not applicable)
 **Comp discussed:** [yes / no — jeśli tak, co powiedziano i na czym się zakotwiczono]
 **Timeline:** [wszelkie wspomniane daty lub terminy]
 **Other candidates:** [jeśli ujawniono]
 **Next steps:** [co rozmówca powiedział, że będzie dalej i do kiedy]
+<<<<<<< HEAD
 
 ### Interview Format and Tone (any round — omit if the candidate skipped it)
 **Interview format and tone:** (wymień tylko pola, na które kandydat odpowiedział; punkty bez odpowiedzi usuń całkowicie, bez placeholderów i bez wywnioskowanych wartości)
@@ -226,16 +252,27 @@ Dopisz do `interview-prep/{company-slug}-{role-slug}.md`. **Jeśli Step 1d potwi
 ```
 
 **Jeśli w tej rundzie ustnie padła kwota wynagrodzenia** (kandydat podał liczbę, a nie tylko „temat wynagrodzenia się pojawił"), dopisz jedną linię `stated` do `data/salary-observations.tsv` (utwórz plik, jeśli brakuje; format według `docs/SCRIPTS.md` → salary-gap) z numerem tracker#, datą tej rundy, kwotą/walutą, źródłem `user`, krótką notatką, etykietą rundy i imieniem rozmówcy. Dzięki temu `interview/plan` może przypomnieć kandydatowi o tym przed kolejną rundą — zobacz Inputs #9 w tym trybie. Przy powtórzeniu pomiń tę linię, jeśli plik ma już wiersz `stated` z tym samym tracker#, rundą, datą, kwotą i walutą.
+=======
+```
+
+**Jeśli w tej rundzie ustnie padła kwota wynagrodzenia** (kandydat podał liczbę, a nie tylko „temat wynagrodzenia się pojawił"), dopisz jedną linię `stated` do `data/salary-observations.tsv` (utwórz plik, jeśli brakuje; format według `docs/SCRIPTS.md` → salary-gap) z numerem tracker#, datą tej rundy, kwotą/walutą, źródłem `user`, krótką notatką, etykietą rundy i imieniem rozmówcy. Dzięki temu `interview/plan` może przypomnieć kandydatowi o tym przed kolejną rundą — zobacz Inputs #9 w tym trybie.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
 ## Step 9 — Write Session Transcript
 
+<<<<<<< HEAD
 Po debriefie zapisz również czytelny maszynowo zapis sesji w `interview-prep/sessions/{company-slug}-{role-slug}-{round}-{YYYY-MM-DD}.md`. Użyj odpowiedzi ze Step 1d, nigdy nie nadpisuj po cichu: bez wcześniejszego pliku zapisz nazwę bazową; dla osobnej rundy zapisz kolejny wolny licznik (`-2`, `-3`, ...) przed `.md`; przy powtórzeniu zaktualizuj na miejscu plik wybrany przez kandydata. Zobacz sekcję "File names" w README. To uporządkowany zapis rundy dla dalszych trybów analitycznych; tury oznaczone mówcą pozwalają odczytać każdą ze stron bez zgadywania, kto mówił. Pełna specyfikacja znajduje się w `interview-prep/sessions/README.md`.
 
 **Sprawdź znacznik `input_source` ustawiony w Step 1.** Jeśli `input_source: transcript`, pomiń rekonstrukcję: nie generuj transkrypcji od nowa z wyników Step 1/Step 2 — byłaby to kopia gorszej jakości od prawdziwego źródła, z którego pochodzi. Zamiast tego zapisz oryginalną transkrypcję bezpośrednio, lekko znormalizowaną do poniższego schematu (etykiety mówców, front-matter, tagi kompetencji z oceny w Step 2). Jeśli `input_source: recall`, zrekonstruuj transkrypcję z wyników Step 1/Step 2 jak dotychczas — nowy plik z przypominania nie ma dosłownego oryginału do zachowania.
 
 **Reguła powtórzenia (Step 1d potwierdził powtórzenie).** Wybrany plik może zawierać dosłowne tury z wcześniejszego debriefu z transkrypcji, a nic w nim tego nie mówi. Przy `input_source: transcript` transkrypcja zastępuje tury i `stated_priorities` pliku. Przy `input_source: recall` zachowaj istniejące tury i `stated_priorities` pliku dokładnie takie, jakie są, i dodaj tylko to, co wniosło przypominanie: pytania, których plikowi brakuje (jako nowe tury `## Q` w kolejności rozmowy), tagi kompetencji przy odpowiedziach bez tagu oraz klucze formatu i tonu podane przez kandydata w tym uruchomieniu. Nigdy nie przepisuj istniejącej tury z przypominania.
+=======
+Po debriefie zapisz również czytelny maszynowo zapis sesji w `interview-prep/sessions/{company-slug}-{role-slug}-{round}-{YYYY-MM-DD}.md`. To uporządkowany zapis rundy dla dalszych trybów analitycznych; tury oznaczone mówcą pozwalają odczytać każdą ze stron bez zgadywania, kto mówił. Pełna specyfikacja znajduje się w `interview-prep/sessions/README.md`.
+
+**Sprawdź znacznik `input_source` ustawiony w Step 1.** Jeśli `input_source: transcript`, pomiń rekonstrukcję: nie generuj transkrypcji od nowa z wyników Step 1/Step 2 — byłaby to kopia gorszej jakości od prawdziwego źródła, z którego pochodzi. Zamiast tego zapisz oryginalną transkrypcję bezpośrednio, lekko znormalizowaną do poniższego schematu (etykiety mówców, front-matter, tagi kompetencji z oceny w Step 2). Jeśli `input_source: recall`, zrekonstruuj transkrypcję z wyników Step 1/Step 2 jak dotychczas — z przypominania nigdy nie powstaje dosłowny oryginał do zachowania.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 Format:
 
@@ -247,6 +284,7 @@ round: [screen | hiring-manager | technical | system-design | behavioral | onsit
 date: YYYY-MM-DD
 interviewer_role: [rola, jeśli znana]
 source: debrief
+<<<<<<< HEAD
 stated_priorities:        # zapisywane tylko z danych z transkrypcji; pomiń, jeśli nic nie wskazano (Step 1c); powtórzenie z przypominania zachowuje istniejącą listę
   - speaker: "[imię lub rola albo unknown]"
     quote: "[krótki dosłowny cytat w podwójnym cudzysłowie]"
@@ -254,6 +292,8 @@ format: [recruiter screen | 1:1 | panel | group | take-home review]   # opcjonal
 people_on_call: [liczba]                                              # opcjonalne
 tone: [relaxed-conversational | structured-formal | rapid-fire | adversarial]   # opcjonalne
 candidate_comfort: "[1-5 albo krótkie sformułowanie własnymi słowami kandydata]"      # opcjonalne
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ---
 
 ## Q1
@@ -271,12 +311,16 @@ Zasady dotyczące zapisu:
 - **Otaguj każdą odpowiedź.** W linii bezpośrednio nad każdą linią `**Candidate:**` umieść `<!-- competency: tag[, tag...] -->` — małymi literami, kebab-case, rozdzielone przecinkami przy odpowiedziach obejmujących wiele kompetencji (np. `system-design`, `people-leadership`, `incident-response`). Każdą odpowiedź oceniłeś już w Step 2, więc taguj na podstawie tej oceny, a nie czytaj od nowa. Tagi są dowolne; wybierz kompetencję, którą pytanie faktycznie sprawdzało.
 - **Zrekonstruuj turę kandydata wiernie.** Użyj tego, co kandydat zgłosił, że powiedział, w Step 1, a nie wyidealizowanej odpowiedzi. „Correct/complete answer" ze Step 2 należy do pliku debriefu, nigdy do transkrypcji — transkrypcja rejestruje to, co się wydarzyło.
 - **`source: debrief`.**
+<<<<<<< HEAD
 - **`stated_priorities` trafia do front matter** (Step 1c) jako lista YAML elementów `speaker` + `quote`, aby skrypty i `interview/plan` mogły ją odczytać bez parsowania treści. Każdy `quote` ujmij w podwójny cudzysłów, aby front matter pozostał poprawnym YAML i odtwarzał dokładnie to, co powiedziano: przy ręcznym escapowaniu najpierw poprzedź znakiem ucieczki backslashe, a dopiero potem wewnętrzne podwójne cudzysłowy, aby dosłowne `\n` w cudzysłowiu pozostało dwoma znakami zamiast stać się znakiem nowej linii. Runda i data elementu to własne pola `round` i `date` pliku. Każdy `speaker` również ujmij w podwójny cudzysłów i escapuj tak jak `quote` (najpierw backslashe, potem wewnętrzne podwójne cudzysłowy): wartość taka jak `Hiring Manager: Jane` zawiera dwukropek i bez cudzysłowu jest niepoprawnym YAML. Pomiń to pole, gdy nic nie wskazano, i nigdy nie zapisuj go z `input_source: recall`: nowy plik z przypominania go nie dostaje, a powtórzenie z przypominania zachowuje bez zmian istniejącą listę wybranego pliku. Nigdy nie umieszczaj priorytetów w pliku sesji ćwiczeniowej, bo nie ma w niej prawdziwego rozmówcy.
 - **`format`, `people_on_call`, `tone` i `candidate_comfort` to opcjonalne klucze front matter** z wartościami ze Step 1 / Step 8, aby dalsze tryby mogły je odczytać bez parsowania prozy. Zapisz tylko klucze, na które kandydat odpowiedział; resztę pomiń i nigdy nie zapisuj `candidate_comfort`, jeśli kandydat go nie podał. `candidate_comfort` ujmij w podwójny cudzysłów (może to być dowolny tekst); przy ręcznym escapowaniu najpierw poprzedź znakiem ucieczki backslashe, a dopiero potem wewnętrzne podwójne cudzysłowy, tak jak przy `quote`. Pliki sesji ćwiczeniowych ich nie zawierają.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Plik sesji trafia do katalogu ignorowanego przez git (prawdziwe imiona i nazwy firm nigdy nie trafiają do kontroli wersji); zapisz go bez anonimizacji.
 
 ---
 
+<<<<<<< HEAD
 ## Step 10 — Record the call on the tracker
 
 Po zapisaniu debriefu zapisz potwierdzone fakty przy aplikacji. Dopasuj każdy nowy fakt do deal-breakera, który użytkownik już zapisał w `modes/_profile.md` lub `config/profile.yml`. O każde dopasowanie pytaj osobno i pokaż fakt oraz zdanie z profilu. `debrief-sync.mjs` odrzuca wartość `--dealbreaker` zawierającą średnik (`;`), tabulator lub znak nowej linii, a to zatrzymuje całe wywołanie. Jeśli zdanie zawiera któryś z nich, powiedz użytkownikowi, który to znak, i poproś o jednowierszową wersję bez tego znaku, o tym samym znaczeniu. Nie usuwaj znaku i nie przeredagowuj zdania samodzielnie. Sprawdź wersję użytkownika pod kątem wszystkich trzech znaków i proś ponownie, dopóki nie zawiera żadnego z nich. Następnie zapytaj `Zapisać ten deal-breaker w raporcie i trackerze? [y/N]`. Zachowaj każde zdanie, które użytkownik potwierdzi, lub jego jednowierszową wersję. Pomiń każde zdanie, które odrzuci.
@@ -300,12 +344,18 @@ Ponowne uruchomienie tych samych poleceń jest bezpieczne: zdanie, kontakt ani d
 
 ---
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ## Rules
 
 - **Rób debrief natychmiast.** Pamięć szczegółów rozmowy szybko zanika — w ciągu kilku godzin konkretne pytania i reakcje ulegają zapomnieniu. Uruchom ten skill tego samego dnia.
 - **Nie łagodź luk.** Luka 🔴 nazwana 🟡 z uprzejmości wróci w następnej rundzie.
+<<<<<<< HEAD
 - **Nigdy nie wkładaj kandydatowi w usta zmyślonych twierdzeń.** Poprawne/pełne odpowiedzi mogą korzystać z ogólnej wiedzy dziedzinowej, ale każde sugerowane twierdzenie osobiste lub wskaźnik musi pochodzić z tego, co powiedział kandydat, z `cv.md`, `article-digest.md` lub banku historii zgodnie z poniższą regułą pochodzenia.
 - **Liczby z banku historii wymagają potwierdzonego pochodzenia (provenance).** Bank historii dostarcza narrację i sformułowania; jego liczby nie są równoważne z `cv.md` (AGENTS.md, Source-of-Truth Boundary). Zanim liczba z banku historii trafi do poprawionej odpowiedzi, poprawki luki lub nowej historii, uruchom `node story-provenance-check.mjs --summary` i postępuj zgodnie z kategorią (bucket), do której przypisał tę liczbę: `existing` można użyć; `supportedByResume` i `derived-unverified` nigdy nie są powtarzane jako fakt, więc albo pomiń liczbę, albo zapytaj kandydata, dając mu cztery możliwości z AGENTS.md (potwierdzić w obecnym brzmieniu, podać poprawną liczbę, tylko narracja, „nie wiem"), zamiast sugerującego pytania tak/nie; `user-cannot-confirm` nigdy nie jest używane jako liczba, tylko jako narracja. Ten tryb nie zapisuje znacznika `**Provenance:**`; odpowiedź kandydata obowiązuje w tej sesji.
+=======
+- **Nigdy nie wkładaj kandydatowi w usta zmyślonych twierdzeń.** Poprawne/pełne odpowiedzi mogą korzystać z ogólnej wiedzy dziedzinowej, ale każde sugerowane twierdzenie osobiste lub wskaźnik musi pochodzić z tego, co powiedział kandydat, z `cv.md`, `article-digest.md` lub banku historii.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **Wycofane twierdzenia to twarda blokada (hard gate).** Jeśli twierdzenie znajduje się w `interview-prep/retracted-claims.md`, nigdy nie sugeruj kandydatowi jego użycia — nawet jeśli padło na prawdziwej rozmowie. Zasygnalizuj to: „To twierdzenie jest na Twojej liście wycofanych — nie obroni się pod presją. Oto wersja, która się na nim nie opiera."
 - **Zapisuj nowe wycofania.** Jeśli debrief ujawni twierdzenie, którego kandydat użył na prawdziwej rozmowie, a które teraz uznaje za nie do obrony, zaproponuj dopisanie go do `interview-prep/retracted-claims.md`: `**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 - **Wyciągaj braki słownictwa wprost.** Jeśli kandydat użył nieprecyzyjnego terminu tam, gdzie istnieje precyzyjny, dopisz go do `interview-prep/interview-prep-guide.md` w sekcji słownictwa (jeśli kandydat ją prowadzi).

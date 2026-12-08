@@ -84,9 +84,15 @@ if (!existsSync(join(ROOT, 'web', 'src'))) {
 // What separates the template from documentation about it is the window. The
 // template is the one place where `## G)` is followed by `## Risk Summary`,
 // so the lead heading is required inside that run. Anchoring the run on the
+<<<<<<< HEAD
 // LAST of each marker does not work: in a mode that puts its template first
 // and its prose second, the last `## G)` and last `## Risk Summary` sit far
 // apart and swallow the document.
+=======
+// LAST of each marker does not work: modes/tr/is-ilani.md puts its template
+// first and its prose second, so its last `## G)` and last `## Risk Summary`
+// sit ~140 lines apart and swallow the document.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Keyed on the report skeleton instead of the filename: a locale whose
 // evaluation mode is not named oferta.md (tr/is-ilani.md, ja/kyujin.md,
 // ar/fursah.md) is invisible to the oferta.md walk in test-all.mjs. A file

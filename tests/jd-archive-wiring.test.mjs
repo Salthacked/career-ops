@@ -19,7 +19,10 @@
 
 import { pass, fail, ROOT } from './helpers.mjs';
 import { FROZEN_EVALUATION_MODES, discoverEvaluationModes, readModeText } from './evaluation-mode-parity-helpers.mjs';
+<<<<<<< HEAD
 import { hasEmbeddedJdArchive } from '../check-jd-archive.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -54,6 +57,7 @@ try {
     fail('docs/SCRIPTS.md missing the check-jd-archive section');
   }
 
+<<<<<<< HEAD
   // The Main Files table moved from AGENTS.md to modes/_files.md (#6693).
   const filesDoc = readFile('modes/_files.md');
   if (filesDoc.includes('`check-jd-archive.mjs`')) {
@@ -62,6 +66,14 @@ try {
     fail('modes/_files.md Main Files table missing check-jd-archive.mjs');
   }
   const agentsDoc = readFile('AGENTS.md');
+=======
+  const agentsDoc = readFile('AGENTS.md');
+  if (agentsDoc.includes('`check-jd-archive.mjs`')) {
+    pass('AGENTS.md Main Files table lists check-jd-archive.mjs');
+  } else {
+    fail('AGENTS.md Main Files table missing check-jd-archive.mjs');
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (/REQUIRED.*Job Description \(archived verbatim\)|Job Description \(archived verbatim\).*REQUIRED/.test(agentsDoc)) {
     pass('AGENTS.md states the JD-archive section as required, not conditional');
   } else {
@@ -93,6 +105,7 @@ try {
     fail(`localized evaluation modes missing the Job Description (archived verbatim) section: ${localizedWithoutArchive.join(', ')}`);
   }
 
+<<<<<<< HEAD
   // Each template's own placeholder line, left in place by an evaluator, must
   // not pass as an archive. check-jd-archive.mjs collects them from modes/ by
   // shape (a parenthesized line under the heading); a template whose
@@ -113,6 +126,8 @@ try {
     fail(`check-jd-archive.mjs credits an unfilled template placeholder as an archive: ${unrejectedPlaceholders.join('; ')}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const pdfDoc = readFile('modes/pdf.md');
   if (!/write the JD to a scratch file[\s\S]{0,20}if it isn't already one/.test(pdfDoc)) {
     pass('modes/pdf.md no longer phrases JD archival as conditional ("if it isn\'t already one")');

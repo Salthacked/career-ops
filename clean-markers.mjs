@@ -10,7 +10,10 @@
  *   node clean-markers.mjs audit  <file...>                 # report only, never modifies
  *   node clean-markers.mjs clean  <file...>                 # strip markers, then report
  *   node clean-markers.mjs clean  --ascii cover-letter.md   # also force plain-ASCII punctuation
+<<<<<<< HEAD
  *   node clean-markers.mjs audit  --keep-script-joiners f.md  # keep joiners emoji/Persian/Indic spelling needs
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   node clean-markers.mjs --help                           # show this message (-h is an alias)
  *
  * Exit code 1 if any file FAILS audit — usable as a pre-send gate. Dependency-free: text only,
@@ -33,6 +36,7 @@ const label = cp => NAMED[cp] || (isTag(cp) ? `TAG U+${cp.toString(16).toUpperCa
 
 const TEXT_EXT = new Set(['.html','.htm','.md','.txt','.json','.csv','.svg','.xml','.tex']);
 
+<<<<<<< HEAD
 // --keep-script-joiners (#5268): ZWJ, ZWNJ and VS16 are part of the spelling in emoji sequences,
 // Persian and Brahmic scripts. A single joiner is kept only between the characters that need it;
 // anything else — next to Latin letters or spaces, at a line edge, or in a run of two or more,
@@ -75,6 +79,14 @@ function cleanText(t, ascii, keepJoiners){
   for(let i=0; i<chars.length; i++){ const ch=chars[i], cp=ch.codePointAt(0);
     if(cp===0x00AD) continue;
     if(((cp in NAMED)||isTag(cp)||isVS(cp)) && !(keepJoiners && isScriptJoiner(chars, i))) continue;
+=======
+function scanText(t){ const f={}; for(const ch of t){const l=label(ch.codePointAt(0)); if(l)f[l]=(f[l]||0)+1;} return f; }
+function cleanText(t, ascii){
+  let out='';
+  for(const ch of t){ const cp=ch.codePointAt(0);
+    if(cp===0x00AD) continue;
+    if((cp in NAMED)||isTag(cp)||isVS(cp)) continue;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     out+=ch;
   }
   if(ascii) out=out.replace(/[‘’‚‛]/g,"'").replace(/[“”„‟]/g,'"').replace(/[–—―]/g,'-').replace(/…/g,'...');
@@ -98,6 +110,7 @@ function processFile(file, mode, opts){
     const t = readFileSync(file,'utf8');
     const isHtml = ext==='.html'||ext==='.htm';
     // For HTML, exclude BOTH <style> and <script> from scanning AND cleaning (mask, then restore).
+<<<<<<< HEAD
     const { found, kept } = scanText(isHtml ? maskCode(t).masked : t, opts.keepJoiners);
     // Kept joiners are named on every line, so the exception stays visible rather than silent.
     const keptNote = opts.keepJoiners ? `; kept ${kept} script joiner${kept===1?'':'s'}` : '';
@@ -114,6 +127,22 @@ function processFile(file, mode, opts){
     }
     const ok = Object.keys(found).length===0;
     console.log(`  ${ok?'✅ PASS':'❌ FAIL'} ${file}: hidden chars: ${ok?'none':JSON.stringify(found)}${keptNote}`);
+=======
+    const found = scanText(isHtml ? maskCode(t).masked : t);
+    if(mode==='clean' && (Object.keys(found).length || opts.ascii)){
+      let cleaned;
+      if(isHtml){ const { masked, masks } = maskCode(t); cleaned = restoreCode(cleanText(masked, opts.ascii), masks); }
+      else { cleaned = cleanText(t, opts.ascii); }
+      writeFileSync(file, cleaned);
+      const after = readFileSync(file,'utf8');
+      const re = scanText(isHtml ? maskCode(after).masked : after);
+      const ok = Object.keys(re).length===0;
+      console.log(`  ${ok?'✅':'⚠️ '} ${file}: cleaned text (${Object.keys(found).length?JSON.stringify(found):'no hidden chars'}${opts.ascii?', ASCII-normalized':''})`);
+      return ok;
+    }
+    const ok = Object.keys(found).length===0;
+    console.log(`  ${ok?'✅ PASS':'❌ FAIL'} ${file}: hidden chars: ${ok?'none':JSON.stringify(found)}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return ok;
   }
 
@@ -121,14 +150,21 @@ function processFile(file, mode, opts){
   return true;
 }
 
+<<<<<<< HEAD
 const KNOWN_FLAGS = ['--ascii', '--keep-script-joiners', '--help', '-h'];
+=======
+const KNOWN_FLAGS = ['--ascii', '--help', '-h'];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const USAGE = `Usage:
   node clean-markers.mjs audit <file...>            # report only, never modifies
   node clean-markers.mjs clean <file...>            # strip markers, then report
   node clean-markers.mjs clean --ascii <file...>    # also force plain-ASCII punctuation
+<<<<<<< HEAD
   node clean-markers.mjs audit --keep-script-joiners <file...>
   node clean-markers.mjs clean --keep-script-joiners <file...>
                                                     # keep single joiners that emoji, Persian and Indic text need
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   node clean-markers.mjs audit -- -draft.md         # -- ends the flags, for a path starting with a dash
   node clean-markers.mjs --help                     # print this usage block and exit`;
 
@@ -137,12 +173,19 @@ const argv = process.argv.slice(2);
 const endOfOptions = argv.indexOf('--');
 validateFlags(endOfOptions === -1 ? argv : argv.slice(0, endOfOptions), KNOWN_FLAGS, USAGE);
 const mode = argv[0]==='clean' ? 'clean' : 'audit';
+<<<<<<< HEAD
 const opts = { ascii:false, keepJoiners:false };
+=======
+const opts = { ascii:false };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const files = [];
 for(let i=(argv[0]==='clean'||argv[0]==='audit')?1:0; i<argv.length; i++){
   if(i===endOfOptions){ files.push(...argv.slice(i+1)); break; }
   if(argv[i]==='--ascii') opts.ascii = true;
+<<<<<<< HEAD
   else if(argv[i]==='--keep-script-joiners') opts.keepJoiners = true;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   else files.push(argv[i]);
 }
 if(!files.length){ console.log(USAGE); process.exit(2); }

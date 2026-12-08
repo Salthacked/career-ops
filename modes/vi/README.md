@@ -40,7 +40,11 @@ language:
 | Tệp | Dịch từ | Vai trò |
 |-----|---------|---------|
 | `_shared.md` | `modes/_shared.md` | Ngữ cảnh chung, archetype, hệ thống chấm điểm, quy tắc toàn cục, đặc thù thị trường Việt Nam |
+<<<<<<< HEAD
 | `tuyen-dung.md` | `modes/oferta.md` | Đánh giá đầy đủ một tin tuyển dụng (Block A-H, Risk Summary) |
+=======
+| `tuyen-dung.md` | `modes/oferta.md` | Đánh giá đầy đủ một tin tuyển dụng (Block A-G, Risk Summary, Block H) |
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 | `ung-tuyen.md` | `modes/apply.md` | Trợ lý điền form ứng tuyển trực tiếp (bản rút gọn) |
 | `pipeline.md` | `modes/pipeline.md` | Hộp thư URL / Second Brain cho các tin đã thu thập |
 

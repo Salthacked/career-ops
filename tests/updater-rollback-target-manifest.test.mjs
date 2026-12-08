@@ -8,7 +8,10 @@
  * a target-only file replaced by a directory.
  */
 
+<<<<<<< HEAD
 import { execFileSync } from 'node:child_process';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -27,6 +30,7 @@ import {
   MANIFEST_USER_PATH_OVERLAPS,
   isSafeManifestPath,
   manifestTreeFiles,
+<<<<<<< HEAD
   pruneOldBackupBranches,
   pruneStaleTargetRefs,
   targetRefForBackup,
@@ -34,6 +38,12 @@ import {
 import { fail, makeUpdaterRepo, pass, rmSync, sealProcessGitEnv } from './helpers.mjs';
 
 sealProcessGitEnv();
+=======
+  pruneStaleTargetRefs,
+  targetRefForBackup,
+} from '../update-system.mjs';
+import { fail, makeUpdaterRepo, pass, rmSync } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const updaterSource = readFileSync(join(ROOT, 'update-system.mjs'), 'utf8');
@@ -231,6 +241,7 @@ function rejectedBy(fn) {
   }
 }
 
+<<<<<<< HEAD
 // ── 5b. Old backup branches are deleted; what a user or rollback needs is kept ──
 {
   const { dir, g, ctx } = makeUpdaterRepo({ prefix: 'co-backup-retention-' });
@@ -319,6 +330,8 @@ function rejectedBy(fn) {
   }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── 6. Tree expansion yields concrete, safe files only ──
 {
   const { dir, g, ctx } = makeUpdaterRepo({
@@ -430,17 +443,30 @@ function rollbackChildEnv() {
   return env;
 }
 
+<<<<<<< HEAD
 function runRollback(dir, timeout = 30_000, extraEnv = {}) {
+=======
+function runRollback(dir, timeout = 30_000) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return spawnSync(process.execPath, ['update-system.mjs', 'rollback'], {
     cwd: dir,
     encoding: 'utf8',
     timeout,
+<<<<<<< HEAD
     env: { ...rollbackChildEnv(), ...extraEnv },
+=======
+    env: rollbackChildEnv(),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
 }
 
 // Long names, so a couple of hundred files overflow the 32,767-character
+<<<<<<< HEAD
 // Windows command line when passed as one argv.
+=======
+// Windows command line when passed as one argv. Rollback restores one file per
+// git call, so the count is kept low and the length is carried by the names.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const bulkFile = (i) => `system/nested/bulk/${'argv-length-'.repeat(11)}${String(i).padStart(4, '0')}.txt`;
 
 function seedRollbackRepo(prefix, { paired, fetchTarget, targetChangesPreExisting = false, bulkFiles = 0, backupLayout = 'module' }) {
@@ -1063,14 +1089,19 @@ function readMaybe(path) {
       'the bulk fixture is longer than the Windows command-line limit',
       `bulk fixture is only ${argvChars} characters`,
     );
+<<<<<<< HEAD
     const trace = join(dir, '.git', 'rollback-trace.json');
     const result = runRollback(dir, 180_000, { GIT_TRACE2_EVENT: trace });
+=======
+    const result = runRollback(dir, 180_000);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const output = outputOf(result);
     check(
       result.status === 0 && !result.error,
       'rollback succeeds with more restored files than one command line can name',
       `bulk rollback failed (status ${result.status}): ${output.slice(-600)}`,
     );
+<<<<<<< HEAD
     const checkouts = readFileSync(trace, 'utf8').trim().split('\n')
       .map((line) => JSON.parse(line))
       .filter((event) => event.event === 'start' && event.argv.includes('checkout')
@@ -1087,6 +1118,8 @@ function readMaybe(path) {
       'each rollback checkout keeps literal file paths within the argv budget',
       'a rollback checkout lost literal paths, the option terminator, or the argv bound',
     );
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     check(
       /rollback system files/.test(g('log', '-1', '--format=%s')),
       'the rollback commit lands with a restore list longer than the Windows argv limit',
@@ -1103,6 +1136,7 @@ function readMaybe(path) {
       'the bulk files carry their backup bytes after rollback',
       'bulk files were not restored from the backup',
     );
+<<<<<<< HEAD
     check(
       readMaybe(join(dir, 'cv.md')) === 'user cv current\n'
         && readMaybe(join(dir, 'writing-samples/private.md')) === 'user sibling current\n',
@@ -1155,6 +1189,8 @@ function readMaybe(path) {
       'a failed checkout skips target-only removal and update-state clearing',
       'rollback continued downstream after its checkout failed',
     );
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

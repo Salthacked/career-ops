@@ -366,6 +366,7 @@ try {
       months: 3,
       limit: 5,
 <<<<<<< HEAD
+<<<<<<< HEAD
       now,
     });
     if (
@@ -377,6 +378,13 @@ try {
     if (
       result.companies[0]?.company === 'Acme' &&
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      now: new Date('2026-07-20T00:00:00Z'),
+    });
+    if (
+      result.companies[0]?.company === 'Acme' &&
+      result.generated_at === '2026-07-20' &&
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       seenFetchOptions.every((call) => call.options?.redirect === 'manual') &&
       String(seenFetchOptions[0]?.url) === 'https://techcrunch.com/feed/' &&
       seenFetchOptions.some((call) => String(call.url) === 'https://techcrunch.com/final-feed/')
@@ -390,6 +398,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Opt-in source: siliconangle is accepted by --sources, is fetched only when
   // requested, and is not part of the default set.
   {
@@ -423,8 +434,11 @@ try {
     }
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   globalThis.fetch = async (url, options) => {
     const res = new Response('', {
       status: 302,
@@ -483,11 +497,15 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A fixed `now`: the Hacker News query cutoff and the candidate window are
   // both measured back from it.
   const hnNow = new Date('2026-07-20T00:00:00Z');
   const hnCutoff = Math.floor(hnNow.getTime() / 1000) - 3 * 31 * 24 * 60 * 60;
   const hnRequestUrls = [];
+<<<<<<< HEAD
   globalThis.fetch = async (url, options) => {
     hnRequestUrls.push(String(url));
 =======
@@ -495,6 +513,10 @@ try {
   const recentBeta = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString();
   globalThis.fetch = async (url, options) => {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  globalThis.fetch = async (url, options) => {
+    hnRequestUrls.push(String(url));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const res = new Response(JSON.stringify({
       hits: [
         {
@@ -502,10 +524,14 @@ try {
           url: '',
           objectID: '123',
 <<<<<<< HEAD
+<<<<<<< HEAD
           created_at: '2026-07-18T10:00:00.000Z',
 =======
           created_at: recentAcme,
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+          created_at: '2026-07-18T10:00:00.000Z',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           story_text: 'Acme raises funding.',
         },
         {
@@ -513,10 +539,14 @@ try {
           url: 'https://techcrunch.com/beta',
           objectID: '124',
 <<<<<<< HEAD
+<<<<<<< HEAD
           created_at: '2026-07-19T10:00:00.000Z',
 =======
           created_at: recentBeta,
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+          created_at: '2026-07-19T10:00:00.000Z',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           story_text: 'Beta raises funding.',
         },
       ],
@@ -534,6 +564,9 @@ try {
       months: 3,
       limit: 5,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       now: hnNow,
     });
     if (hnRequestUrls.length > 0 && hnRequestUrls.every((url) => url.includes(`numericFilters=created_at_i>${hnCutoff}`))) {
@@ -541,9 +574,12 @@ try {
     } else {
       fail(`Hacker News cutoff not taken from opts.now (expected ${hnCutoff}): ${JSON.stringify(hnRequestUrls)}`);
     }
+<<<<<<< HEAD
 =======
     });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const acme = result.companies.find((c) => c.company === 'Acme');
     const beta = result.companies.find((c) => c.company === 'Beta');
     const acmeEvidence = acme?.funding.sources[0];

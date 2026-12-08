@@ -192,6 +192,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   for (const next of ['-h', '-v', '-o=notes.txt']) {
     const opts = { valueFlags: ['--since', '-o'], requireOperand: true };
     const r = runValidate(['--since', next], ['--since', '--help', '-h', '-v', '-o'], 'USAGE-TEXT', opts);
@@ -222,8 +225,11 @@ try {
     }
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   {
     // The guard that keeps this OPT-IN: without requireOperand the behaviour is
     // unchanged, so callers with richer validation of their own (scan.mjs tells
@@ -272,6 +278,9 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   {
     // An empty value in equals form is a missing operand (#5127).
     const opts = { valueFlags: ['--since'], requireOperand: true };
@@ -290,8 +299,11 @@ try {
     }
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`cli-flags tests crashed: ${e.message}`);
 }

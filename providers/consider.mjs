@@ -2,6 +2,7 @@
 /** @typedef {import('./_types.js').Provider} Provider */
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { BROWSER_LIKE_USER_AGENT, fetchJsonWithRetry, fetchResponseWithRetry, sleep } from './_http.mjs';
 import { markTruncated } from '../lib/board-truncation.mjs';
 import { workplaceField } from './_workplace-type.mjs';
@@ -13,6 +14,10 @@ import { workplaceField } from './_workplace-type.mjs';
 // from a same-origin JSON endpoint we can hit directly (discovered via a
 // headless capture of the board's network calls):
 =======
+=======
+import { BROWSER_LIKE_USER_AGENT } from './_http.mjs';
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Consider provider — VC "talent network" portfolio boards on getconsider.com
 // (Founderful, Creandum, Balderton, Lightspeed, Notion Capital, …). The board
 // is a JS app, but its data comes from a same-origin JSON endpoint we can hit
@@ -91,6 +96,7 @@ function toEpochMs(value) {
 const ENDPOINT_PATH = '/api-boards/search-jobs';
 const DEFAULT_SIZE = 500;
 <<<<<<< HEAD
+<<<<<<< HEAD
 // The API answers HTTP 500 to a larger size, so an entry's value is clamped to it.
 const MAX_SIZE = 1000;
 // Page ceiling, independent of what `total` and `meta.sequence` report. 10 pages
@@ -106,6 +112,11 @@ const INTER_PAGE_DELAY_MS = 250;
 const HANDSHAKE_TIMEOUT_MS = 8_000;
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Budget for the anonymous GET that seeds the session cookie and csrfToken.
+// Shorter than the POST budget so a slow board page can't eat the full timeout.
+const HANDSHAKE_TIMEOUT_MS = 8_000;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // SSRF guard. The POST target host is config-driven (built from the portals.yml
 // careers_url), so pin it to a public HTTPS origin before fetching. Consider
@@ -133,6 +144,7 @@ function resolveOrigin(entry) {
   return parsed.origin;
 }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 // The board page carries its server state as one JSON object on a single
 // line of an inline script: `window.serverInitialData = {...};`, which ends
@@ -185,12 +197,21 @@ function extractBoard(data) {
 // null so the caller can still attempt the POST (it will 412, but that is a
 // cleaner signal than a silent skip — and it keeps the same observable
 // behaviour for boards that don't enforce CSRF).
+=======
+// Perform the anonymous GET /jobs handshake that Consider requires before
+// accepting a POST. Returns { cookie, csrfToken } — either field is null if
+// the server did not supply it. On any network failure the catch returns both
+// null so the caller can still attempt the POST (it will 412, but that is a
+// cleaner signal than a silent skip — and it keeps the same observable
+// behaviour as the pre-fix code for boards that don't enforce CSRF).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // The GET goes through ctx.fetchResponse, never bare fetch. resolveOrigin()
 // only vets the hostname as written; the address it resolves to is checked by
 // the provider DNS guard, and that guard applies only inside the ctx fetch
 // helpers (#3096). A bare fetch here left this one hop unvalidated while the
 // POST right after it was covered. A ctx without fetchResponse (an older
+<<<<<<< HEAD
 // embedder, a test stub) degrades to all null rather than falling back to an
 // unguarded request.
 const NO_HANDSHAKE = Object.freeze({ cookie: null, csrfToken: null, board: null });
@@ -207,6 +228,12 @@ function retryPolicy(ctx) {
 
 async function acquireCsrfHandshake(origin, ctx) {
   if (typeof ctx.fetchResponse !== 'function') return NO_HANDSHAKE;
+=======
+// embedder, a test stub) degrades to null/null rather than falling back to an
+// unguarded request.
+async function acquireCsrfHandshake(origin, ctx) {
+  if (typeof ctx.fetchResponse !== 'function') return { cookie: null, csrfToken: null };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   try {
     // redirect:'error' blocks every redirect unconditionally. A redirect-to-
     // private-IP (169.254.169.254, ::1, …) would otherwise bypass the host
@@ -216,6 +243,7 @@ async function acquireCsrfHandshake(origin, ctx) {
     // not a browser-style opaque one (jobvite.mjs uses that to classify a
     // redirect target). This handshake never needs to look at the redirect,
     // only refuse it, so 'error' is the simpler choice — the resulting
+<<<<<<< HEAD
     // TypeError is caught below as a degraded handshake (all null), which is
     // correct.
     const res = await fetchResponseWithRetry(ctx, `${origin}/jobs`, {
@@ -226,6 +254,18 @@ async function acquireCsrfHandshake(origin, ctx) {
     // ctx.fetchResponse throws on a non-2xx, so this only fires for a ctx that
     // hands one back anyway. Either way a refused GET must not be scraped.
     if (!res.ok) return NO_HANDSHAKE;
+=======
+    // TypeError is caught below as a degraded handshake (null/null), which is
+    // correct.
+    const res = await ctx.fetchResponse(`${origin}/jobs`, {
+      headers: { 'user-agent': BROWSER_LIKE_USER_AGENT, accept: 'text/html,*/*' },
+      redirect: 'error',
+      timeoutMs: HANDSHAKE_TIMEOUT_MS,
+    });
+    // ctx.fetchResponse throws on a non-2xx, so this only fires for a ctx that
+    // hands one back anyway. Either way a refused GET must not be scraped.
+    if (!res.ok) return { cookie: null, csrfToken: null };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const html = await res.text();
 
     // getSetCookie() returns each Set-Cookie header as its own string, avoiding
@@ -240,6 +280,7 @@ async function acquireCsrfHandshake(origin, ctx) {
       .filter(Boolean)
       .join('; ') || null;
 
+<<<<<<< HEAD
     const data = extractServerData(html);
     return { cookie, csrfToken: extractCsrfToken(data), board: extractBoard(data) };
   } catch {
@@ -261,6 +302,20 @@ function resolveBoard(entry, pageBoard) {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // Consider embeds the CSRF token as `"csrfToken":"<value>"` inside a JSON
+    // payload in a <script> tag on the board landing page. The 8-char lower
+    // bound rules out placeholder strings and short error tokens.
+    const m = html.match(/"csrfToken"\s*:\s*"([^"]{8,})"/);
+    const csrfToken = m ? m[1] : null;
+
+    return { cookie, csrfToken };
+  } catch {
+    return { cookie: null, csrfToken: null };
+  }
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function locationString(job) {
   if (Array.isArray(job.locations) && job.locations.length) {
     return job.locations.filter(l => typeof l === 'string').join(', ');
@@ -473,12 +528,29 @@ export default {
     if (!entry.consider_board) throw new Error(`consider: ${entry.name} needs a 'consider_board' id in portals.yml`);
     const size = Number.isInteger(entry.consider_size) && entry.consider_size > 0 ? entry.consider_size : DEFAULT_SIZE;
 
+    // Perform the CSRF handshake before the POST. ctx._acquireHandshake is a
+    // test seam: set it to a stub in unit tests so no real network call is made.
+    const { cookie, csrfToken } = await (
+      typeof ctx._acquireHandshake === 'function'
+        ? ctx._acquireHandshake(origin)
+        : acquireCsrfHandshake(origin, ctx)
+    );
+
+    const csrfHeaders = {};
+    if (cookie) csrfHeaders.cookie = cookie;
+    if (csrfToken) csrfHeaders['x-csrf-token'] = csrfToken;
+
     const json = await ctx.fetchJson(origin + ENDPOINT_PATH, {
       method: 'POST',
       // redirect:'error' so a 3xx from the (config-driven) board host can't be
       // followed to a private/metadata IP — the host guard above pins the first hop.
       redirect: 'error',
-      headers: { 'content-type': 'application/json', accept: 'application/json', referer: origin + '/jobs' },
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        referer: origin + '/jobs',
+        ...csrfHeaders,
+      },
       body: JSON.stringify({
         meta: { size },
         board: { id: String(entry.consider_board), isParent: true },

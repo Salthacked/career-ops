@@ -82,7 +82,10 @@ import { createDecipheriv } from 'crypto';
 import { sleep } from './_http.mjs';
 import { htmlToText } from './_html-to-text.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
+<<<<<<< HEAD
 import { markKeywordScope, markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const API_PATH = '/api/outer/ats-apply/website/jobs/v2';
 // Explicit allowlist, not a `*.mokahr.com` wildcard: hire-r1-ats.mokahr.com is a
@@ -106,25 +109,46 @@ const INTER_PAGE_DELAY_MS = 400;
 // tenants). Only orgId + siteId are load-bearing for the API; the prefix is
 // cosmetic and ignored here.
 const TENANT_PATH_RE = /^\/(?:social-recruitment|campus-recruitment|apply)\/([^/]+)\/(\d+)\/?$/;
+<<<<<<< HEAD
+=======
+// Exact paths excluded by app.mokahr.com/robots.txt (checked 2026-08-26).
+// Keep this pathname-scoped: robots.txt does not exclude other routes.
+const ROBOTS_EXCLUDED_PATHS = new Set([
+  '/social-recruitment/lingjuninvest/46355',
+  '/social-recruitment/shopee/74378',
+]);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * @param {string} url
  * @returns {{ orgId: string, siteId: number, baseUrl: string, apiUrl: string } | null}
  */
 function parseTenantUrl(url) {
+<<<<<<< HEAD
   if (typeof url !== 'string') return null;
   let u;
   try { u = new URL(url); } catch { return null; }
   const host = u.hostname.replace(/\.$/, '').toLowerCase();
   if (u.protocol !== 'https:' || u.username || u.password || !ALLOWED_HOSTS.has(host)) return null;
+=======
+  let u;
+  try { u = new URL(url); } catch { return null; }
+  if (u.protocol !== 'https:' || !ALLOWED_HOSTS.has(u.hostname)) return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const m = TENANT_PATH_RE.exec(u.pathname);
   if (!m) return null;
   const siteId = Number(m[2]);
   if (!Number.isSafeInteger(siteId) || siteId <= 0) return null;
+<<<<<<< HEAD
   // Only the validated hostname is kept: an input port never picks the service.
   const origin = `https://${host}`;
   const pathname = u.pathname.replace(/\/$/, '');
   return { orgId: m[1], siteId, baseUrl: `${origin}${pathname}`, apiUrl: `${origin}${API_PATH}` };
+=======
+  const pathname = u.pathname.replace(/\/$/, '');
+  if (ROBOTS_EXCLUDED_PATHS.has(pathname)) return null;
+  return { orgId: m[1], siteId, baseUrl: `${u.origin}${pathname}`, apiUrl: `${u.origin}${API_PATH}` };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -222,7 +246,10 @@ export default {
   id: 'mokahr',
 
   detect(entry) {
+<<<<<<< HEAD
     if (!entry || typeof entry !== 'object') return null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const url = entry.careers_url;
     if (typeof url !== 'string') return null;
     if (!parseTenantUrl(url)) return null;
@@ -230,15 +257,26 @@ export default {
   },
 
   async fetch(entry, ctx) {
+<<<<<<< HEAD
     const tenant = parseTenantUrl(entry?.careers_url);
+=======
+    const tenant = parseTenantUrl(entry.careers_url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!tenant) {
       throw new Error(`mokahr: careers_url must be an allowed HTTPS tenant URL on ${[...ALLOWED_HOSTS].join(' or ')} with a positive site ID`);
     }
 
+<<<<<<< HEAD
     const keywords = Array.isArray(entry?.keywords) && entry.keywords.length
       ? entry.keywords
       : DEFAULT_KEYWORDS;
     const entryMaxPages = Number(entry?.max_pages) > 0 ? Number(entry.max_pages) : DEFAULT_MAX_PAGES;
+=======
+    const keywords = Array.isArray(entry.keywords) && entry.keywords.length
+      ? entry.keywords
+      : DEFAULT_KEYWORDS;
+    const entryMaxPages = Number(entry.max_pages) > 0 ? Number(entry.max_pages) : DEFAULT_MAX_PAGES;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const maxPages = Math.min(entryMaxPages, Number(ctx?.maxPages) > 0 ? Number(ctx.maxPages) : Infinity);
 
     /** @type {Map<string, import('./_types.js').Job>} */
@@ -246,7 +284,11 @@ export default {
     let firstRequest = true;
     let succeededOnce = false;
 
+<<<<<<< HEAD
     for (const [keywordIndex, keyword] of keywords.entries()) {
+=======
+    for (const keyword of keywords) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       for (let page = 1; page <= maxPages; page++) {
         if (firstRequest) firstRequest = false;
         else await sleep(INTER_PAGE_DELAY_MS, ctx);
@@ -270,9 +312,13 @@ export default {
         } catch (err) {
           if (!succeededOnce) throw err;
           console.error(`  ⚠ mokahr: keyword "${keyword}" page ${page} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
+<<<<<<< HEAD
           // The rest of the board was never read: the result says so, so scan.mjs
           // logs it partial instead of reachable (ADDING_A_PROVIDER.md).
           return markKeywordScope(markTruncated([...seen.values()], 'fetch-error', { fetched: seen.size }), 'keywords', keywords.slice(0, keywordIndex + 1));
+=======
+          return [...seen.values()];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         }
 
         let decrypted;
@@ -284,9 +330,13 @@ export default {
         } catch (err) {
           if (!succeededOnce) throw err;
           console.error(`  ⚠ mokahr: keyword "${keyword}" page ${page} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
+<<<<<<< HEAD
           // The rest of the board was never read: the result says so, so scan.mjs
           // logs it partial instead of reachable (ADDING_A_PROVIDER.md).
           return markKeywordScope(markTruncated([...seen.values()], 'fetch-error', { fetched: seen.size }), 'keywords', keywords.slice(0, keywordIndex + 1));
+=======
+          return [...seen.values()];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         }
 
         succeededOnce = true;
@@ -305,6 +355,10 @@ export default {
       }
     }
 
+<<<<<<< HEAD
     return markKeywordScope([...seen.values()], 'keywords', keywords);
+=======
+    return [...seen.values()];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 };

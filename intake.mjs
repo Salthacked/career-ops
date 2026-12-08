@@ -60,6 +60,7 @@ import {
 import { dirname, extname, join, relative, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { isMainModule } from './lib/is-main-module.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
@@ -79,10 +80,17 @@ const SNAPSHOT_DIR = join(dirname(STATE_FILE), 'intake-snapshots');
 // documents/ are picked up too — the folders are guidance, not a gate.
 export const INTAKE_FOLDERS = ['cv', 'linkedin', 'diplomas', 'references', 'ai-export'];
 =======
+=======
+import { isMainModule } from './lib/is-main-module.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { writeFileAtomic, acquireTrackerLock } from './tracker-utils.mjs';
+import { isNestedCheckout } from './lib/mjs-files.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const DOCS_DIR = process.env.CAREER_OPS_DOCUMENTS_DIR || join(ROOT, 'documents');
-const STATE_FILE = process.env.CAREER_OPS_INTAKE_STATE || join(ROOT, 'data', 'intake-state.json');
+const DATA_ROOT = getCareerOpsRoot();
+const DOCS_DIR = process.env.CAREER_OPS_DOCUMENTS_DIR || join(DATA_ROOT, 'documents');
+const STATE_FILE = process.env.CAREER_OPS_INTAKE_STATE || join(DATA_ROOT, 'data', 'intake-state.json');
 
 // The four intake folders from the issue spec. Files directly under
 // documents/ are picked up too — the folders are guidance, not a gate.
@@ -142,6 +150,7 @@ function defaultProbe(candidate) {
     execFileSync(candidate.name, candidate.probeArgs, { stdio: 'pipe', timeout: 5_000 });
     return true;
 <<<<<<< HEAD
+<<<<<<< HEAD
   } catch (err) {
     return probeRan(err);
   }
@@ -175,6 +184,34 @@ export function probeRan(err) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  } catch (err) {
+    return probeRan(err);
+  }
+}
+
+/**
+ * Given whatever execFileSync threw from a version probe, did the binary
+ * actually run? Pure and exported so the self-test can cover every error shape
+ * without needing a real binary on PATH.
+ *
+ * A nonzero exit is NOT proof of absence. Poppler's pdftotext exits 0 on `-v`,
+ * but Xpdf's — the Glyph & Cog build shipped by xpdfreader.com and by
+ * MSYS2/mingw64 — prints its version and exits 99. Reading that as "not
+ * installed" silently skipped every PDF on a machine where extraction worked
+ * perfectly, and the scan summary blamed a missing extractor.
+ *
+ * What separates present-but-grumpy from absent is whether the process ran at
+ * all: execFileSync sets `status` to the exit code when it did, and leaves it
+ * null with code ENOENT / EACCES / ETIMEDOUT when the binary is missing,
+ * unrunnable, or wedged. A wedged binary stays excluded on purpose — extract()
+ * would hit the same timeout on every source.
+ */
+export function probeRan(err) {
+  return typeof err?.status === 'number';
+}
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export function sha256(text) {
   return createHash('sha256').update(text).digest('hex');
 }
@@ -201,6 +238,7 @@ export function computeDelta(state, sources) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 function toNullProtoLedger(raw) {
   const out = Object.create(null);
   if (!raw || typeof raw !== 'object') return out;
@@ -215,6 +253,8 @@ function toNullProtoLedger(raw) {
   return out;
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Raised when the ingest ledger exists and cannot be trusted.
  *
@@ -226,6 +266,7 @@ class StateError extends Error {
   constructor(message) { super(message); this.name = 'StateError'; }
 }
 
+<<<<<<< HEAD
 export function loadState() {
   // Absent is a first run — an empty ledger is correct.
   if (!existsSync(STATE_FILE)) return { ingested: toNullProtoLedger(null) };
@@ -257,14 +298,40 @@ export function loadState() {
   }
   return parsed;
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function loadState() {
+  // Absent is a first run — an empty ledger is correct.
   if (!existsSync(STATE_FILE)) return { ingested: {} };
+  let parsed;
   try {
-    return JSON.parse(readFileSync(STATE_FILE, 'utf-8')) || { ingested: {} };
-  } catch {
-    return { ingested: {} };
+    parsed = JSON.parse(readFileSync(STATE_FILE, 'utf-8'));
+  } catch (err) {
+    // Existing and unreadable is NOT a first run. Returning an empty ledger
+    // makes every already-ingested document look new, so intake re-proposes
+    // additions the user has already reviewed — and the review is the whole
+    // human-in-the-loop step this mode exists for. Saying so costs one message;
+    // hiding it costs the user's trust in the proposals.
+    throw new StateError(
+      `${STATE_FILE} is not valid JSON (${String(err.message).split('\n')[0]}) — `
+      + 'fix or delete it; deleting means already-ingested documents are proposed again.',
+    );
   }
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new StateError(`${STATE_FILE} does not contain a JSON object — fix or delete it.`);
+  }
+  // Absent is an empty ledger and `{}` is right. Present but not an object is
+  // the same silent reset one level down — it was replaced with `{}` and then
+  // written back by commitState, so every reviewed document looked new again.
+  if (parsed.ingested === undefined || parsed.ingested === null) parsed.ingested = {};
+  else if (typeof parsed.ingested !== 'object' || Array.isArray(parsed.ingested)) {
+    throw new StateError(`${STATE_FILE} has an "ingested" that is not an object — fix or delete it.`);
+  }
+  return parsed;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 function listSourceFiles() {
@@ -311,10 +378,14 @@ function listSourceFiles() {
     for (const entry of readDir(dir)) {
       if (entry.name.startsWith('.')) continue;
 <<<<<<< HEAD
+<<<<<<< HEAD
       if (entry.isDirectory() && !isNestedCheckout(join(dir, entry.name))) claimRealDirs(join(dir, entry.name));
 =======
       if (entry.isDirectory()) claimRealDirs(join(dir, entry.name));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      if (entry.isDirectory() && !isNestedCheckout(join(dir, entry.name))) claimRealDirs(join(dir, entry.name));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   };
   claimRealDirs(DOCS_DIR);
@@ -354,12 +425,18 @@ function listSourceFiles() {
           if (realDirs.has(target)) continue;
         }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         // A repository someone cloned into documents/ is not a document they
         // dropped in: every source file in it would be offered as intake
         // material for the profile (#3762).
         if (isNestedCheckout(abs)) continue;
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         walk(abs);
       } else if (isFile) out.push(abs);
     }
@@ -578,6 +655,7 @@ const COMMIT_ALL = Symbol('commit-all');
 // confirmation would mark declined sources as ingested and silently bury them
 // on every future run, so an empty list records nothing.
 <<<<<<< HEAD
+<<<<<<< HEAD
 async function commitState(result, only = []) {
   mkdirSync(dirname(STATE_FILE), { recursive: true });
   const lock = await acquireTrackerLock(`${STATE_FILE}.lock`, { tracker: STATE_FILE });
@@ -629,12 +707,37 @@ function commitState(result, only = []) {
     state.ingested[s.path] = { hash: s.hash, ingestedAt: now };
     count += 1;
   }
+=======
+async function commitState(result, only = []) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   mkdirSync(dirname(STATE_FILE), { recursive: true });
-  writeFileSync(STATE_FILE, JSON.stringify(state, null, 2) + '\n', 'utf-8');
-  return count;
+  const lock = await acquireTrackerLock(`${STATE_FILE}.lock`, { tracker: STATE_FILE });
+  try {
+    const all = only === COMMIT_ALL;
+    const state = loadState();
+    state.ingested = state.ingested || {};
+    const now = new Date().toISOString();
+    let count = 0;
+    for (const s of computeDelta(state, result.sources.filter(source => source.status !== 'ingested'))) {
+      if (!s.hash || s.status === 'ingested') continue;
+      if (!all && !only.includes(s.path)) continue;
+      state.ingested[s.path] = { hash: s.hash, ingestedAt: now };
+      count += 1;
+    }
+    // Atomic for the same reason as hired-share's: a truncating write that is
+    // interrupted leaves unparseable JSON, which is the condition the loader
+    // above now refuses to silently paper over.
+    writeFileAtomic(STATE_FILE, JSON.stringify(state, null, 2) + '\n');
+    return count;
+  } finally {
+    lock.release();
+  }
 }
+<<<<<<< HEAD
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function printSummary(result) {
   console.log(`documents/: ${result.documentsDir}`);
   console.log(`PDF extractor: ${result.pdfExtractor || 'none — ' + PDF_INSTALL_HINT}`);
@@ -674,6 +777,9 @@ function runSelfTest() {
   eq('ladder degrades to null', detectPdfExtractor(() => false), null);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A version probe that exits nonzero is not proof the binary is absent:
   // Xpdf's pdftotext prints its version and exits 99. Only a process that never
   // ran counts as missing.
@@ -686,8 +792,11 @@ function runSelfTest() {
     probeRan({ code: 'ETIMEDOUT', status: null, signal: 'SIGTERM' }), false);
   eq('missing error object counts as absent', probeRan(undefined), false);
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const state = { ingested: { 'cv/master.md': { hash: sha256('old') } } };
   const delta = computeDelta(state, [
     { path: 'cv/master.md', hash: sha256('old') },
@@ -725,6 +834,7 @@ function runSelfTest() {
   process.exit(failed > 0 ? 1 : 0);
 }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 /**
  * Resolve, contain and extract one source named on the command line. Shared by
@@ -815,11 +925,15 @@ const isMain = isMainModule(import.meta.url);
 =======
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const isMain = isMainModule(import.meta.url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // A function, not a bare `if (isMain)` block, so the success paths can `return`
 // instead of calling process.exit(0). `--text` writes a whole CV to stdout and
 // is meant to be piped; process.exit() is synchronous and can truncate a pipe
 // write that hasn't drained. Falling off the end leaves exitCode at 0.
+<<<<<<< HEAD
 <<<<<<< HEAD
 const INTAKE_USAGE = [
   'Usage: node intake.mjs [--summary]',
@@ -857,6 +971,9 @@ async function main() {
   const result = extractAll({ withText: commitIdx !== -1 });
 =======
 function main() {
+=======
+async function main() {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const args = process.argv.slice(2);
   if (args.includes('--self-test')) runSelfTest();
 
@@ -914,6 +1031,7 @@ function main() {
       process.exit(1);
     }
 <<<<<<< HEAD
+<<<<<<< HEAD
     // commitState() matches the scan's documents/-relative keys exactly, so a
     // path spelled any other way (`./cv/master.md`, `documents/cv/master.md` as
     // modes/intake.md annotates proposals, a typo) recorded nothing at exit 0,
@@ -955,6 +1073,9 @@ function main() {
 =======
     const count = commitState(result, all ? COMMIT_ALL : only);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const count = await commitState(result, all ? COMMIT_ALL : only);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     console.log(`Recorded ${count} source(s) as ingested → ${STATE_FILE}`);
     return;
   }
@@ -963,6 +1084,9 @@ function main() {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (isMain) {
   // Only StateError. Every other expected failure in main() already prints one
   // line and exits 1; a ledger this function cannot trust is the one that
@@ -976,6 +1100,9 @@ if (isMain) {
     process.exit(1);
   }
 }
+<<<<<<< HEAD
 =======
 if (isMain) main();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

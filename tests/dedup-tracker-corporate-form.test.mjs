@@ -25,6 +25,7 @@ const SAME = [
   ['Foo GmbH', 'Foo', true],
   ['Foo SRL', 'Foo', true],
   ['Foo, Inc', 'Foo', true],
+<<<<<<< HEAD
   // #7161: a dotted initialism tokenizes one letter per token and has to
   // collapse back into its form word before the tail check.
   ['Acme', 'Acme G.m.b.H.', true],
@@ -32,6 +33,8 @@ const SAME = [
   ['Acme', 'Acme S.A.', true],
   ['Acme', 'Acme S.A. Holdings', true],
   ['Acme L.L.C.', 'Acme', true],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 const DISTINCT = [
   // Both strip to "acme" under a naive suffix-strip key — the exact fold the
@@ -41,12 +44,15 @@ const DISTINCT = [
   ['Acme Robotics', 'Acme', false],
   // "Barco" merely ends in the letters "co"; no separator-delimited tail.
   ['Barco', 'Bar', false],
+<<<<<<< HEAD
   // #7161: a collapsed run counts only when it spells a form word. "xy" and a
   // lone "c" do not, and the stem itself is never collapsed, so "Acme S"
   // leaves a bare "a" tail against "Acme S.A.".
   ['Acme', 'Acme C', false],
   ['Acme', 'Acme X Y', false],
   ['Acme S', 'Acme S.A.', false],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ];
 for (const [a, b, exp] of [...SAME, ...DISTINCT]) {
   const got = companiesMatchIgnoringCorporateForm(a, b);
@@ -144,6 +150,7 @@ function runDedup(rows) {
     fail(`exact-company twins were split across buckets: ${JSON.stringify(rows)}`);
   }
 }
+<<<<<<< HEAD
 
 // 2e. #7161: dotted legal forms widen the match. The dotted twin of a bare name
 // merges, but rows whose single-letter tail does not spell a form word, and a
@@ -163,3 +170,5 @@ function runDedup(rows) {
     fail(`dotted legal form merged the wrong rows: ${JSON.stringify(rows)}`);
   }
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

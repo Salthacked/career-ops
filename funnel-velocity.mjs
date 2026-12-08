@@ -5,12 +5,18 @@
  * Three payloads, decreasing availability:
  *   1. calibration — own funnel rates (canonical ever* definition imported from
 <<<<<<< HEAD
+<<<<<<< HEAD
  *      stats.mjs) vs candidate-side market benchmark ranges. Works day one;
  *      folds status-log history when the ledger is present so a row rejected
  *      after an interview still counts as having reached Interview (#3493).
 =======
  *      stats.mjs) vs candidate-side market benchmark ranges. Works day one.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ *      stats.mjs) vs candidate-side market benchmark ranges. Works day one;
+ *      folds status-log history when the ledger is present so a row rejected
+ *      after an interview still counts as having reached Interview (#3493).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *   2. waiting — in-flight Applied rows and elapsed days vs the typical
  *      first-response window. Per-row factual reporting, not an aggregate claim.
  *   3. velocity — median/p75 days per stage hop, folded from the append-only
@@ -42,6 +48,7 @@
 
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
+<<<<<<< HEAD
 <<<<<<< HEAD
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
@@ -81,28 +88,64 @@ const USAGE = `Usage:
 import { fileURLToPath, pathToFileURL } from 'url';
 import * as yaml from 'js-yaml';
 import { computeFunnel, computeTrackerStats } from './stats.mjs';
+=======
+import { fileURLToPath } from 'url';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { computeFunnel, computeFunnelWithHistory, parseStatusLogStages, trackerStatusByNum, computeTrackerStats } from './stats.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 import { resolveTrackerPath, loadCanonicalStates, resolveCanonicalState } from './tracker-utils.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
 import { parseAppliedDate, normalizeStatus } from './followup-cadence.mjs';
+import { flagValue, validateFlags } from './lib/cli-flags.mjs';
+import { localToday } from './lib/local-today.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
-const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
-const STATES_FILE = join(CAREER_OPS, 'templates/states.yml');
+// Two roots, because this file reads both layers and they are not the same
+// directory. CODE_ROOT is where the shipped templates live; DATA_ROOT is where
+// the USER's tracker and overrides live, and getCareerOpsRoot() is what honours
+// CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR / the .career-ops-data marker.
+//
+// One name for both is how this went wrong: the constant was called CAREER_OPS
+// and held __dirname, so it read correctly for templates and silently pointed
+// the tracker lookup at the checkout. A user with a data root configured got
+// "No tracker found ... nothing to calibrate yet" — indistinguishable from
+// having no data.
+const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
+const DATA_ROOT = getCareerOpsRoot();
+const STATES_FILE = join(CODE_ROOT, 'templates/states.yml');
 
+<<<<<<< HEAD
 const args = process.argv.slice(2);
 const summaryMode = args.includes('--summary');
 const selfTestMode = args.includes('--self-test');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const KNOWN_FLAGS = ['--summary', '--self-test', '--benchmarks', '--help', '-h'];
+const VALUE_FLAGS = ['--benchmarks'];
+
+const USAGE = `Usage:
+  node funnel-velocity.mjs                       # JSON report
+  node funnel-velocity.mjs --summary             # human-readable report
+  node funnel-velocity.mjs --benchmarks <path>   # override the benchmark YAML file
+  node funnel-velocity.mjs --self-test           # run the built-in fixtures
+  node funnel-velocity.mjs --help|-h              # show this message`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 // `web` sits alongside `set-status` because it is the same class of event: a
 // status change made in the web app is recorded as the user makes it, not
 // reconstructed afterwards. Only the door differs.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // `reply-watch` is the same class: the user confirms the update interactively;
 // the transition is observed at that moment, not reconstructed later.
 // `dedup-tracker` is the opposite class: the kept row of a duplicate pair takes
 // over the removed row's more advanced status, and that transition was found
 // at dedup time, not observed then (#5536).
+<<<<<<< HEAD
 // `close-stale` is the same class: close-stale.mjs moves a long-silent Applied
 // row to Discarded in bulk, dated the day it ran. That is when the silence was
 // declared, not when anything happened, so it must not read as a hop (#5794).
@@ -117,6 +160,13 @@ const VALID_SOURCES = new Set(['set-status', 'web', 'correction', 'backfill', 'm
 // counted but excluded: they are reconstructed after the fact, not observed.
 const DAY_MATH_SOURCES = new Set(['set-status', 'web', 'correction']);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const VALID_SOURCES = new Set(['set-status', 'web', 'correction', 'backfill', 'manual', 'reply-watch', 'dedup-tracker']);
+// Sources whose dates are trusted for day-math. backfill/manual/dedup-tracker
+// are parsed and counted but excluded: they are reconstructed after the fact,
+// not observed.
+const DAY_MATH_SOURCES = new Set(['set-status', 'web', 'correction', 'reply-watch']);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // The hops a candidate can measure from their own tracker. Applied→Rejected is
 // tracked separately from the forward hops — a "days to terminal" number that
@@ -124,14 +174,20 @@ const DAY_MATH_SOURCES = new Set(['set-status', 'web', 'correction']);
 const HOPS = [
   { key: 'appliedToResponded', from: 'Applied', to: 'Responded' },
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   { key: 'respondedToAssessment', from: 'Responded', to: 'Assessment' },
   { key: 'assessmentToInterview', from: 'Assessment', to: 'Interview' },
   // Keep the direct hop for legacy rows that moved from Responded straight to
   // Interview before Assessment became a first-class lifecycle stage.
   { key: 'respondedToInterview', from: 'Responded', to: 'Interview', excludeIntermediate: 'Assessment' },
+<<<<<<< HEAD
 =======
   { key: 'respondedToInterview', from: 'Responded', to: 'Interview' },
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   { key: 'interviewToOffer', from: 'Interview', to: 'Offer' },
   { key: 'appliedToRejected', from: 'Applied', to: 'Rejected' },
 ];
@@ -328,7 +384,10 @@ export function computeVelocity(timelines, todayStr) {
 =======
       const fromIdx = timeline.findIndex(o => o.to === hop.from && o.dayMath);
       if (fromIdx === -1) continue;
-      const next = timeline.slice(fromIdx + 1).find(o => o.to === hop.to && o.dayMath);
+      const later = timeline.slice(fromIdx + 1);
+      const nextIdx = later.findIndex(o => o.to === hop.to && o.dayMath);
+      const next = nextIdx === -1 ? null : later[nextIdx];
+      if (next && hop.excludeIntermediate && later.slice(0, nextIdx).some(o => o.to === hop.excludeIntermediate)) continue;
       if (next) {
         const d = daysBetween(timeline[fromIdx].date, next.date);
         if (d === null || d < 0) continue;
@@ -360,6 +419,7 @@ export function computeVelocity(timelines, todayStr) {
 export function loadBenchmarks(explicitPath) {
   const path = explicitPath
 <<<<<<< HEAD
+<<<<<<< HEAD
     || (existsSync(join(DATA_ROOT, 'config/benchmarks.yml')) ? join(DATA_ROOT, 'config/benchmarks.yml') : join(CODE_ROOT, 'templates/benchmarks.yml'));
   let doc;
   try {
@@ -370,6 +430,12 @@ export function loadBenchmarks(explicitPath) {
   try {
     doc = yaml.load(readFileSync(path, 'utf-8'));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    || (existsSync(join(DATA_ROOT, 'config/benchmarks.yml')) ? join(DATA_ROOT, 'config/benchmarks.yml') : join(CODE_ROOT, 'templates/benchmarks.yml'));
+  let doc;
+  try {
+    doc = loadYaml(readFileSync(path, 'utf-8'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     throw new Error(`Cannot read benchmarks at ${path}: ${err.message}`);
   }
@@ -405,11 +471,17 @@ export function computeCalibration(funnel, benchmarks) {
     smallSample,
     claimMinN: CLAIM_MIN_N,
 <<<<<<< HEAD
+<<<<<<< HEAD
     // 'ledger' when the ever* counts fold status-log history (rejected-after-
     // interview rows counted at the stage they reached), 'snapshot' otherwise.
     basis: funnel.basis === 'ledger' ? 'ledger' : 'snapshot',
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    // 'ledger' when the ever* counts fold status-log history (rejected-after-
+    // interview rows counted at the stage they reached), 'snapshot' otherwise.
+    basis: funnel.basis === 'ledger' ? 'ledger' : 'snapshot',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     responseRate: classify(funnel.everApplied > 0 ? funnel.responseRate : null, benchmarks.response_rate),
     interviewRate: classify(funnel.everApplied > 0 ? funnel.interviewRate : null, benchmarks.application_to_interview),
   };
@@ -474,6 +546,9 @@ export function analyze({ trackerContent, logContent, benchmarks, states, todayS
   const rows = parseTrackerRows(trackerContent);
   const stats = computeTrackerStats(trackerContent);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Ledger-aware funnel when the transition log carries usable history: a row now
   // sitting in a terminal snapshot (Rejected/Discarded) still counts for the
   // middle stages it passed through, so interviewRate/responseRate stop
@@ -486,9 +561,12 @@ export function analyze({ trackerContent, logContent, benchmarks, states, todayS
   const funnel = ledgerStages.length > 0
     ? computeFunnelWithHistory(trackerStatusByNum(trackerContent), ledgerStages)
     : computeFunnel(stats.byStatus);
+<<<<<<< HEAD
 =======
   const funnel = computeFunnel(stats.byStatus);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const { observations, unparseable, unknownSources } = parseStatusLog(logContent, states);
   const timelines = foldObservations(observations);
 
@@ -579,7 +657,11 @@ export function renderSummary(result, todayStr) {
 =======
     out.push(fmtCalibrationLine('Response rate', cal.responseRate, cal.smallSample, cal.everApplied));
     out.push(fmtCalibrationLine('Interview rate', cal.interviewRate, cal.smallSample, cal.everApplied));
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    if (cal.basis === 'ledger') out.push('  (rates fold status-log history — a row rejected after an interview still counts as reaching Interview)');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (cal.smallSample) out.push(`  (comparative claims need n≥${cal.claimMinN} applied; you have ${cal.everApplied})`);
   }
 
@@ -701,6 +783,9 @@ function selfTest() {
     `velocity: a web transition reaches the hop figures (expected n=1, got ${webVelocity.appliedToResponded.n})`);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // reply-watch is the same event class as set-status/web: the user confirms the
   // update interactively and it is recorded at that moment (not reconstructed
   // after the fact the way backfill/manual are). A reply-watch transition that is
@@ -719,8 +804,11 @@ function selfTest() {
   check(rwVelocity.appliedToResponded.n === 1,
     `velocity: a reply-watch transition reaches the hop figures (expected n=1, got ${rwVelocity.appliedToResponded.n})`);
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // -- fold --
   const timelines = foldObservations(observations);
   const t2 = timelines.get(2);
@@ -747,6 +835,9 @@ function selfTest() {
   check(velocity.interviewToOffer.n === 1 && velocity.interviewToOffer.insufficientData, 'velocity: I→O n=1 insufficient');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const ASSESSMENT_FIXTURE = [
     '10\t2026-06-01\tApplied\tResponded\tset-status\t',
     '10\t2026-06-04\tResponded\tAssessment\tset-status\t',
@@ -763,8 +854,11 @@ function selfTest() {
   check(assessmentVelocity.respondedToInterview.n === 0,
     `velocity: Assessment path must not count as legacy Responded→Interview, got n=${assessmentVelocity.respondedToInterview.n}`);
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // three completed A→R measurements → median renders
   const logWithThird = LOG_FIXTURE + '\n4\t2026-06-27\tApplied\tResponded\tset-status\t';
   const v3 = computeVelocity(foldObservations(parseStatusLog(logWithThird, states).observations), TODAY);
@@ -773,10 +867,14 @@ function selfTest() {
 
   // -- benchmarks + classification --
 <<<<<<< HEAD
+<<<<<<< HEAD
   const bm = loadBenchmarks(join(CODE_ROOT, 'templates/benchmarks.yml')).benchmarks;
 =======
   const bm = loadBenchmarks(join(CAREER_OPS, 'templates/benchmarks.yml')).benchmarks;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const bm = loadBenchmarks(join(CODE_ROOT, 'templates/benchmarks.yml')).benchmarks;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   check(bm.response_rate && Array.isArray(bm.response_rate.range_pct), 'benchmarks: shipped file loads');
   check(bm.days_first_response.range_days[1] === 14, 'benchmarks: first-response window upper bound');
   check(!('time_to_fill' in bm), 'benchmarks: employer-side time_to_fill must not exist');
@@ -816,6 +914,9 @@ function selfTest() {
   check(below.includes('(2025, directional)'), 'tone: benchmark year + directional attached');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // -- ledger-aware calibration (#3493): a terminal Rejected snapshot must not
   // erase the middle stages the row actually reached. Same shape stats.mjs uses. --
   const ledgerHeader = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|------|---------|------|-------|--------|-----|--------|-------|';
@@ -890,8 +991,11 @@ function selfTest() {
   check(discardSnap.calibration.everApplied === 10, `ledger-funnel: snapshot leaves a no-history Discarded row out of everApplied, got ${discardSnap.calibration.everApplied}`);
   check(discardLed.calibration.everApplied === discardSnap.calibration.everApplied, `ledger-funnel: ledger path agrees with snapshot on a no-history Discarded row, got ${discardLed.calibration.everApplied} vs ${discardSnap.calibration.everApplied}`);
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // -- waiting --
   const waitTracker = [
     '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |',
@@ -983,6 +1087,7 @@ function selfTest() {
 
 // --- Main ---
 <<<<<<< HEAD
+<<<<<<< HEAD
 function main() {
   const args = process.argv.slice(2);
   // requireOperand refuses `--benchmarks=` and a swallowed flag, but not an
@@ -1007,20 +1112,33 @@ function flagValue(name) {
 
 function main() {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+function main() {
+  const args = process.argv.slice(2);
+  validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+
+  const summaryMode = args.includes('--summary');
+  const selfTestMode = args.includes('--self-test');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (selfTestMode) { selfTest(); return; }
 
   let benchmarks;
   try {
 <<<<<<< HEAD
+<<<<<<< HEAD
     benchmarks = loadBenchmarks(flagValue(args, '--benchmarks')).benchmarks;
 =======
     benchmarks = loadBenchmarks(flagValue('--benchmarks')).benchmarks;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    benchmarks = loadBenchmarks(flagValue(args, '--benchmarks')).benchmarks;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } catch (err) {
     console.error(`Error: ${err.message}`);
     process.exit(1);
   }
   const states = loadCanonicalStates(STATES_FILE);
+<<<<<<< HEAD
 <<<<<<< HEAD
   const trackerPath = resolveTrackerPath(DATA_ROOT);
   const logPath = join(dirname(trackerPath), 'status-log.tsv');
@@ -1036,6 +1154,15 @@ function main() {
   const logContent = existsSync(logPath) ? readFileSync(logPath, 'utf-8') : '';
   const todayStr = new Date().toISOString().slice(0, 10);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const trackerPath = resolveTrackerPath(DATA_ROOT);
+  const logPath = join(dirname(trackerPath), 'status-log.tsv');
+  const trackerContent = existsSync(trackerPath) ? readFileSync(trackerPath, 'utf-8') : '';
+  const logContent = existsSync(logPath) ? readFileSync(logPath, 'utf-8') : '';
+  // LOCAL day: the UTC day is tomorrow for a west-of-Greenwich evening run, so
+  // every "waiting" figure read one day high (#3070).
+  const todayStr = localToday();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (!trackerContent) {
     if (summaryMode) console.log(`No tracker found at ${trackerPath} — nothing to calibrate yet.`);
@@ -1055,7 +1182,11 @@ if (isMainModule(import.meta.url)) {
   else console.log(JSON.stringify({ ...result, generatedAt: todayStr }, null, 2));
 }
 
+<<<<<<< HEAD
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+if (isMainModule(import.meta.url)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   main();
 }

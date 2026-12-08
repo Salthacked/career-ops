@@ -19,6 +19,7 @@ import { dirname, resolve, join, relative, isAbsolute } from "path";
 import { fileURLToPath } from "url";
 import { parseArgs } from "util";
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { assertFacts, newFactWarnings, printFactWarnings } from "./verify-cv-facts.mjs";
 import { resolveTemplate } from "./cv-templates.mjs";
 import { isMainModule } from "./lib/is-main-module.mjs";
@@ -29,6 +30,13 @@ import { buildOutputName, slugFromReport } from "./lib/output-names.mjs";
 import { assertFacts } from "./verify-cv-facts.mjs";
 import { resolveTemplate } from "./cv-templates.mjs";
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { assertFacts, printFactWarnings } from "./verify-cv-facts.mjs";
+import { resolveTemplate } from "./cv-templates.mjs";
+import { isMainModule } from "./lib/is-main-module.mjs";
+import { PAGE_FORMATS, normalizePageFormat, pageFormatForCountry } from "./lib/page-format.mjs";
+import { getCareerOpsRoot } from "./path-resolver.mjs";
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // output/ is a USER-layer directory. Anchoring it to the script directory made
@@ -40,6 +48,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_ROOT = resolve(getCareerOpsRoot(), "output");
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Resolve a requested cover-letter output path.
  *
@@ -84,6 +95,7 @@ export function safeOutputPath(raw) {
 function containedInOutput(absPath) {
   const rel = relative(OUTPUT_ROOT, absPath);
   return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+<<<<<<< HEAD
 }
 
 /** Assert that a payload object contains the required keys and that their values are non-empty strings. */
@@ -93,6 +105,8 @@ function safeOutputPath(raw) {
   // Derive a sanitized filename from raw string (strip path separators and dots)
   const filename = basename(raw).replace(/[^a-zA-Z0-9._-]/g, "-").replace(/\.{2,}/g, "-");
   return join(OUTPUT_ROOT, filename);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** Assert that a payload object contains the required keys. */
@@ -163,6 +177,9 @@ function buildCredentialsBlock(candidate) {
 
 /** Build the escaped company, city, and date line for the letter. */
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function buildDateline(letter, hasRecipientBlock = false) {
   // The pack contract gives {{DATELINE}} the date and leaves the company and
   // city to the address block directly beneath it, so joining all three prints
@@ -175,6 +192,7 @@ function buildDateline(letter, hasRecipientBlock = false) {
   // one; either way, dropping company and city would lose them with nothing
   // taking their place. The shipped base template is the second case, so it
   // keeps the full join exactly as before.
+<<<<<<< HEAD
   const company = typeof letter.company === "string" ? letter.company : "";
   const parts = hasRecipientBlock
     ? [letter.date]
@@ -288,6 +306,113 @@ function buildDateline(letter) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const parts = hasRecipientBlock
+    ? [letter.date]
+    : [letter.company, letter.city, letter.date];
+  return parts.filter(Boolean).map(escapeHtml).join(" &nbsp;&nbsp; ");
+}
+
+/**
+ * Build the optional recipient address block for a business letter.
+ *
+ * The pack authoring contract places {{RECIPIENT_BLOCK}} bare and expects the
+ * filler to emit its own wrapper, so this returns a complete
+ * `<div class="recipient">` or an empty string, never a bare fragment. Each
+ * line is its own `<div>` rather than a `<br>` join, which is what the packs'
+ * own CSS targets.
+ *
+ * A partial recipient is normal and renders as far as it goes: a company with
+ * no named individual, or a name with no street address, are both ordinary
+ * states for a cover letter. Only a recipient with nothing usable in it (blank or whitespace-only fields included), or no
+ * recipient at all, yields the empty string, so a letter without an addressee
+ * still renders instead of failing.
+ *
+ * Accepts `address_lines` (array, the contract's shape) or `address` (string).
+ */
+function buildRecipientBlock(letter) {
+  const r = letter.recipient;
+  if (!r || typeof r !== "object") return "";
+  const addressLines = Array.isArray(r.address_lines)
+    ? r.address_lines
+    : r.address
+      ? [r.address]
+      : [];
+  // Trim before filtering: `filter(Boolean)` alone keeps "   ", which renders as
+  // a blank line inside the wrapper rather than as the absent field it is.
+  // Falsy first, so 0 / "" / null drop out as they always have, THEN coerce.
+  // Coercing first would turn 0 into the string "0" and keep it as an address
+  // line; leaving a truthy non-string uncoerced crashes the compare below.
+  const lines = [r.name, r.title, r.company, ...addressLines]
+    .filter(Boolean)
+    .map((v) => String(v).trim())
+    .filter(Boolean);
+  if (!lines.length) return "";
+
+  // Once this block renders, the dateline drops the company and city, so they
+  // have to land here or they leave the letter entirely. A recipient given as a
+  // bare name is the case that exposed it: the block held one line, the dateline
+  // went date-only, and both values were simply gone from the output.
+  //
+  // Appended only when the recipient did not already supply them, compared
+  // case-insensitively against every line including the address, so a recipient
+  // that names its own company keeps exactly one copy.
+  // Compared by comma-delimited component, not by whole line. An address line
+  // is routinely "123 Main St, Boston, MA" while letter.city is "Boston, MA":
+  // the lines differ, so a whole-line compare appends the city a second time,
+  // which is the duplication this whole change exists to stop.
+  // A trailing US ZIP is stripped from the LAST component only. "Boston, MA
+  // 02101" and the city "Boston, MA" otherwise differ in that component and the
+  // city gets appended a second time, and an address carrying a ZIP is the
+  // ordinary case rather than an edge one. Confined to the final component and
+  // to a recognisable ZIP shape, so a street number cannot be eaten; formats
+  // this cannot recognise simply keep today's behaviour.
+  const components = (v) => {
+    const parts = String(v)
+      .split(",")
+      .map((part) => part.toLowerCase().replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    if (parts.length) {
+      const last = parts[parts.length - 1].replace(/\s+\d{5}(?:-\d{4})?$/, "").trim();
+      if (last) parts[parts.length - 1] = last;
+    }
+    return parts;
+  };
+
+  /** Does `hay` contain `needle` as a contiguous run of components? */
+  const containsRun = (hay, needle) => {
+    if (!needle.length || needle.length > hay.length) return false;
+    for (let i = 0; i + needle.length <= hay.length; i++) {
+      if (needle.every((n, j) => hay[i + j] === n)) return true;
+    }
+    return false;
+  };
+
+  // Where each one belongs differs, so they are not both appended. A company
+  // goes straight after the recipient's name and title and ABOVE the street
+  // address; pushing it to the end put it below the street, which is not an
+  // address block (#4069 review). The city stays last, where it already sat.
+  // `lines` starts as name, title, company, then the address lines, all through
+  // the same filters, so the first `headCount` entries are exactly that head.
+  const headCount = [r.name, r.title, r.company]
+    .filter(Boolean)
+    .map((v) => String(v).trim())
+    .filter(Boolean).length;
+  for (const [extra, insertAt] of [[letter.company, headCount], [letter.city, null]]) {
+    const v = typeof extra === "string" ? extra.trim() : "";
+    if (!v) continue;
+    const want = components(v);
+    if (lines.some((l) => containsRun(components(l), want))) continue;
+    if (insertAt === null) lines.push(v);
+    else lines.splice(insertAt, 0, v);
+  }
+
+  const escaped = lines.map(escapeHtml);
+  return `<div class="recipient">\n${escaped.map((l) => `    <div>${l}</div>`).join("\n")}\n  </div>`;
+}
+
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** Build the optional achievements list for the letter body. */
 function buildAchievementsBlock(achievements) {
   if (!achievements || !achievements.length) return "";
@@ -460,6 +585,9 @@ export function buildHtml(payload, templatePath) {
   const signatureBlock = buildSignatureBlock(letter.signature, candidate.name);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const recipientBlock = buildRecipientBlock(letter);
   // The gate's predicate is "the address block will RENDER", which needs both
   // halves: recipient data to put in it, and a slot in the loaded template to
@@ -468,8 +596,11 @@ export function buildHtml(payload, templatePath) {
   // the company and city entirely — dropped from the dateline, with no address
   // block downstream to reprint them.
   const rendersRecipientBlock = Boolean(recipientBlock) && html.includes("{{RECIPIENT_BLOCK}}");
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const replacements = {
     "{{NAME}}": escapeHtml(candidate.name),
     "{{CONTACT_LINE}}": buildContactLine(candidate),
@@ -745,6 +876,27 @@ async function main() {
   return rendered;
 }
 
+/**
+ * Answers and other text the candidate supplied for this letter.
+ *
+ * Read `user_inputs` (the list cover mode writes) and `answers` (the same
+ * texts as an object). Do not read `letter`: the draft is the document under
+ * check, and a sentence that appears only there must not support itself.
+ *
+ * @param {object} [payload]
+ * @returns {string[]}
+ */
+export function letterInputTexts(payload = {}) {
+  return [...collectInputText(payload?.user_inputs), ...collectInputText(payload?.answers)];
+}
+
+function collectInputText(value) {
+  if (typeof value === 'string') return value.trim() ? [value] : [];
+  if (Array.isArray(value)) return value.flatMap(collectInputText);
+  if (value && typeof value === 'object') return Object.values(value).flatMap(collectInputText);
+  return [];
+}
+
 /** Parse a payload, run the fact gate, and render the cover-letter PDF. */
 async function main() {
   const { values: args } = parseArgs({
@@ -752,6 +904,7 @@ async function main() {
       payload: { type: "string" },
       out:     { type: "string" },
       format:  { type: "string" },
+      country: { type: "string" },
       report:  { type: "string" },
       help:    { type: "boolean", short: "h" },
     },
@@ -761,15 +914,30 @@ async function main() {
   if (args.help || !args.payload) {
     console.log(`
 Usage:
-  node generate-cover-letter.mjs --payload payload.json [--out output/path.pdf] [--format letter|a4] [--report NNN]
+  node generate-cover-letter.mjs --payload payload.json [--out output/path.pdf] [--format letter|a4] [--country XX] [--report NNN]
 
   --payload   Path to the JSON payload file (required)
   --out       Override output path from payload (optional)
-  --format    Override output PDF page format (letter|a4, default: a4)
+  --format    Override output PDF page format (letter|a4). Defaults to
+              config/profile.yml page_format, then letter.
+  --country   Employer's ISO 3166-1 country code (e.g. DE). Picks the sheet
+              only when page_format is "auto". Defaults to the payload's country.
   --report    Link the PDF to a tracker report number in data/pdf-index.tsv
 `);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
     process.exit(args.help ? 0 : 1);
+  }
+
+  // Supplied flags are validated like generate-pdf.mjs does. A typo that fell
+  // through to the profile or the payload would print a letter on the wrong sheet.
+  // `auto` is a profile or payload value, never a sheet, so --format rejects it.
+  if (args.format !== undefined && !normalizePageFormat(args.format)) {
+    console.error(`Invalid format "${args.format}". Use: ${[...PAGE_FORMATS].join(", ")}`);
+    process.exit(1);
+  }
+  if (args.country !== undefined && !pageFormatForCountry(args.country)) {
+    console.error(`Invalid country "${args.country}". Use a two-letter ISO 3166-1 code, e.g. --country=DE.`);
+    process.exit(1);
   }
 
   const payloadPath = resolve(args.payload);
@@ -803,16 +971,24 @@ Usage:
     // validator before importing Playwright or writing a PDF so a failed gate
     // cannot leave behind a misleading artifact.
 <<<<<<< HEAD
+<<<<<<< HEAD
     const factOptions = {
       label: "cover letter",
       planTexts: letterInputTexts(payload),
     };
     const factCheck = assertFacts(html, factOptions);
+=======
+    const factCheck = assertFacts(html, {
+      label: "cover letter",
+      planTexts: letterInputTexts(payload),
+    });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Ahead of the verdict, because it qualifies it: with no config the phrase
     // lists are empty, so a silent gate here covers metrics and facts only.
     if (factCheck.configMissing) {
       console.error("No config/cv-facts.json — forbidden/advisory phrase checks did not run.");
     }
+<<<<<<< HEAD
     if (factCheck.verdict === "warn") {
       console.error(`CV fact check warning: cover letter`);
       printFactWarnings(factCheck, console.error);
@@ -871,19 +1047,26 @@ Usage:
     }
 =======
     const factCheck = assertFacts(html, { label: "cover letter" });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (factCheck.verdict === "warn") {
       console.error(`CV fact check warning: cover letter`);
-      for (const phrase of factCheck.warnings) {
-        console.error(`  - advisory phrase: ${phrase}`);
-      }
+      printFactWarnings(factCheck, console.error);
     }
     // Imported only after fact validation so a failed gate does not load
     // Playwright or create a PDF artifact.
     const { renderHtmlToPdf } = await import("./generate-pdf.mjs");
     const outputPath = resolve(payload.output_path);
     await renderHtmlToPdf(html, outputPath, {
-      format: args.format || "a4",
+      // Passed through unresolved. renderHtmlToPdf ranks it against the user's
+      // config/profile.yml, so a cover letter and its CV cannot end up on
+      // different paper because only one of them carried a flag.
+      format: args.format,
+      country: args.country || payload.country,
       reportNum: args.report,
+      // Declared, never inferred: this script always renders a cover letter, and
+      // the manifest must not file it as the report's CV (#3887).
+      kind: 'cover',
       inputPath: payloadPath,
     });
     console.log(`\nCover letter PDF: ${payload.output_path}`);

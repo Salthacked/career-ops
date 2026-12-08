@@ -44,7 +44,11 @@ career-ops yönlendiricisi her oturumda `config/profile.yml` içindeki `language
 | `_shared.md` | `modes/_shared.md` (EN) | Paylaşılan bağlam, arketipler, global kurallar, Türkiye piyasa özelinde terimler |
 | `is-ilani.md` | `modes/oferta.md` (EN) | Tek bir ilanın tam değerlendirmesi (Bloklar A-H) |
 | `basvuru.md` | `modes/apply.md` (EN) | Başvuru formu için canlı asistan |
+<<<<<<< HEAD
 | `pipeline.md` | `modes/pipeline.md` (EN) | URL gelen kutusu / biriktirilmiş ilanlar için ikinci beyin |
+=======
+| `pipeline.md` | `modes/pipeline.md` (ES) | URL gelen kutusu / biriktirilmiş ilanlar için ikinci beyin |
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 | `project.md` | `modes/project.md` (EN) | Portfolyo projesi değerlendirmesi |
 | `training.md` | `modes/training.md` (EN) | Eğitim ve kurs değerlendirmesi |
 | `tracker.md` | `modes/tracker.md` (EN) | Başvuru takipçisi |

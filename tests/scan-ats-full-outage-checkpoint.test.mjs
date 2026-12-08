@@ -11,15 +11,21 @@
 // the bug is not in any single function but in the interaction between the
 // breaker, the checkpoint writer, and the exit path, and only a whole run
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // exercises all three. The child runs against a sandbox data root — pointed at
 // by CAREER_OPS_ROOT, since scan-ats-full.mjs's paths follow the data root
 // rather than the cwd (#3510) — with a stubbed `dns.lookup`, so no network is
 // involved and the resolver's behaviour is exact:
+<<<<<<< HEAD
 =======
 // exercises all three. The child runs in a sandbox cwd (every path
 // scan-ats-full.mjs touches is relative) with a stubbed `dns.lookup`, so no
 // network is involved and the resolver's behaviour is exact:
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 //   EAI_AGAIN  — a resolver-level failure; trips the breaker  → checkpoint kept
 //   ENOTFOUND  — NXDOMAIN, an ordinary dead board; no outage  → checkpoint deleted
@@ -32,10 +38,14 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { pass, fail, run, formatRunFailure, lastRunFailure, NODE, ROOT } from './helpers.mjs';
 =======
 import { pass, fail, run, formatRunFailure, NODE, ROOT } from './helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, run, formatRunFailure, lastRunFailure, NODE, ROOT } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nscan-ats-full — a resolver-outage stop keeps its checkpoint (#2283)');
 
@@ -54,10 +64,15 @@ const CHECKPOINT_REL = join('data', 'cache', 'ats-full-checkpoint.json');
  */
 function makeSandbox() {
 <<<<<<< HEAD
+<<<<<<< HEAD
   // Laid out exactly like a real data root — portals.yml at the top,
   // data/cache/ beneath it — because that is what it is handed to the child as.
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // Laid out exactly like a real data root — portals.yml at the top,
+  // data/cache/ beneath it — because that is what it is handed to the child as.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-outage-'));
   // Minimal portals.yml: main() exits early without one. The filters never
   // matter here — no board is reachable, so no posting reaches them.
@@ -122,6 +137,9 @@ function sweep(dir, dnsCode, extraArgs = []) {
     cwd: dir,
     // Pacing would only add wall-clock time to a run whose every lookup fails.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // CAREER_OPS_ROOT is what actually isolates this sweep: cwd stays pinned too,
     // so a path that quietly went back to following the shell would still be
     // caught by tests/scan-data-paths-under-data-root.test.mjs rather than
@@ -133,9 +151,12 @@ function sweep(dir, dnsCode, extraArgs = []) {
       STUB_DNS_CODE: dnsCode,
       CAREER_OPS_DNS_LOOKUPS_PER_MIN: '0',
     },
+<<<<<<< HEAD
 =======
     env: { ...process.env, STUB_DNS_CODE: dnsCode, CAREER_OPS_DNS_LOOKUPS_PER_MIN: '0' },
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     timeout: 120_000,
   });
 }
@@ -145,6 +166,9 @@ function sweep(dir, dnsCode, extraArgs = []) {
   const dir = makeSandbox();
   try {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // A history-derived Greenhouse board is present, but the directory sweep's
     // resolver breaker must stop the run before this second network phase.
     mkdirSync(join(dir, 'data'), { recursive: true });
@@ -154,8 +178,11 @@ function sweep(dir, dnsCode, extraArgs = []) {
         + 'https://job-boards.greenhouse.io/history-co/jobs/1\t2026-09-01\tgreenhouse\tEngineer\tHistory Co\tadded\tRemote\n',
       'utf-8',
     );
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const out = sweep(dir, 'EAI_AGAIN');
     const cpPath = join(dir, CHECKPOINT_REL);
     let resumeAt = null;
@@ -216,12 +243,18 @@ function sweep(dir, dnsCode, extraArgs = []) {
     // would double-count the portion the first run completed.
     if (resumeAt !== null) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       // This second run tests checkpoint accounting, not history seeding. The
       // history fixture above exists only to prove the outage-stopped run never
       // starts that network phase; remove it before the clean resume.
       rmSync(join(dir, 'data', 'scan-history.tsv'), { force: true });
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const resumed = sweep(dir, 'ENOTFOUND', ['--resume']);
       if (resumed === null) {
         fail(`--resume after an outage stop failed${formatRunFailure()}`);
@@ -244,6 +277,9 @@ function sweep(dir, dnsCode, extraArgs = []) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- a filter edited since the checkpoint refuses --resume, by name ---
 // The boards swept before the stop were filtered under the old portals.yml, so
 // finishing the sweep under a new one would mix two configurations in one run.
@@ -274,8 +310,11 @@ function sweep(dir, dnsCode, extraArgs = []) {
   }
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- a sweep that merely hit dead boards still cleans up after itself ---
 {
   const dir = makeSandbox();
@@ -305,6 +344,9 @@ function sweep(dir, dnsCode, extraArgs = []) {
   }
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // --- retired boards are reported separately, not as scanned companies ---
 {
@@ -354,5 +396,8 @@ function sweep(dir, dnsCode, extraArgs = []) {
     rmSync(dir, { recursive: true, force: true });
   }
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

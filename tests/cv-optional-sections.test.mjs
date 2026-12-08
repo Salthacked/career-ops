@@ -1,5 +1,6 @@
 // tests/cv-optional-sections.test.mjs — the optional CV sections
 <<<<<<< HEAD
+<<<<<<< HEAD
 // (competencies, experience, projects, education, certifications, awards,
 // skills) must vanish entirely when they have no entries, rather than
 // rendering a bare section header with nothing under it.
@@ -8,6 +9,11 @@
 // vanish entirely when they have no entries, rather than rendering a bare
 // section header with nothing under it.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// (competencies, experience, projects, education, certifications, awards,
+// skills) must vanish entirely when they have no entries, rather than
+// rendering a bare section header with nothing under it.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // #1879 fixed this for projects; education is the same bug (not every
 // candidate has a degree). Certifications was fixed once directly in
@@ -21,6 +27,9 @@
 // no LaTeX marker, so it is html-only. Skills (#2515) is optional for the
 // plainest reason of all: plenty of candidates simply have no skills section.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Work experience (#2504) is the last of the seven and the one that sounds
 // wrong until you name the people it is for: students, new graduates, and
 // career changers with no professional history to list, who lead with
@@ -29,6 +38,7 @@
 // rather than parsed, so the boundary pattern is the whole correctness story
 // — see the header comment in cv-sections-core.mjs for the failure modes
 // exercised here.
+<<<<<<< HEAD
 //
 // Skills carries one extra burden the other six do not. It is the LAST
 =======
@@ -38,6 +48,10 @@
 //
 // Skills carries one extra burden the other five do not. It is the LAST
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+//
+// Skills carries one extra burden the other six do not. It is the LAST
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // section in every shipped template, so it may have no following section marker
 // to stop at; with the shared `…|$` boundary, stripping it would run to
 // end-of-file and swallow the closing document skeleton. Its patterns therefore
@@ -54,6 +68,9 @@
 //     NAME/EXPERIENCE/EDUCATION — so this case must degrade to the cosmetic
 //     bare-header bug, never to a truncated CV.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // The professional summary (#5019) is the one optional section held as text
 // rather than as a list of entries, so blank and whitespace-only text count as
@@ -62,6 +79,7 @@
 // take the whole CV with it. Like Skills it stops only at a following marker,
 // and a template with none is left alone.
 import { readFileSync, readdirSync } from 'fs';
+<<<<<<< HEAD
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
 import { stripEmptySections, isEmptySection, isEmptyRenderedSection, stripEmptyRenderedSections } from '../cv-sections-core.mjs';
@@ -75,24 +93,35 @@ const FULL = {
   experience: [{ company: 'E' }],
 =======
 import { readFileSync } from 'fs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { stripEmptySections } from '../cv-sections-core.mjs';
+import { stripEmptySections, isEmptySection, isEmptyRenderedSection, stripEmptyRenderedSections } from '../cv-sections-core.mjs';
 
 console.log('\ncv-sections-core.mjs — optional sections leave no bare header');
 
-const EMPTY = { competencies: [], projects: [], education: [], certifications: [], awards: [], skills: [] };
+const EMPTY = { summary: '', competencies: [], experience: [], projects: [], education: [], certifications: [], awards: [], interests: [], skills: [] };
 const FULL = {
+  summary: 'Summary.',
   competencies: ['Tag'],
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  experience: [{ company: 'E' }],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   projects: [{ name: 'P' }],
   education: [{ degree: 'D' }],
   certifications: [{ title: 'C' }],
   awards: [{ title: 'A' }],
 <<<<<<< HEAD
+<<<<<<< HEAD
   interests: ['Chess'],
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  interests: ['Chess'],
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   skills: [{ category: 'S', items: 'x' }],
 };
 
@@ -109,6 +138,9 @@ function check(label, actual, expected) {
 // (now-strippable) SKILLS marker or its content.
 const TEMPLATES = [
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   { file: 'templates/cv-template.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: true },
   { file: 'templates/resume-template.html', format: 'html', after: '<!-- END -->', hasCertifications: false, hasCompetencies: true, hasInterests: false },
   { file: 'templates/cv-template.zh-minimal.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
@@ -119,6 +151,7 @@ const TEMPLATES = [
   { file: 'templates/cv-template.modern.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
   { file: 'templates/cv-template.tex', format: 'tex', after: '%%%%  END  %%%%', hasCertifications: false, hasCompetencies: false, hasInterests: false },
   { file: 'templates/cv-template.cjk.tex', format: 'tex', after: '%%%%  END  %%%%', hasCertifications: false, hasCompetencies: false, hasInterests: false },
+<<<<<<< HEAD
 ];
 
 // --- Coverage guard: no shipped CV template may sit outside the matrix ------
@@ -160,6 +193,41 @@ for (const { file, format, after, hasCertifications, hasCompetencies, hasInteres
 
 for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLATES) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+];
+
+// --- Coverage guard: no shipped CV template may sit outside the matrix ------
+// The matrix above is hand-written, which is what makes it worth trusting —
+// `hasCertifications: false` is a claim about resume-template.html, not an
+// observation of it, so a template that loses its `<!-- CERTIFICATIONS -->`
+// marker fails instead of being quietly reclassified. The cost of a hand-
+// written list is that it silently goes stale: `cv-template.zh-minimal.html`
+// shipped a full marker set and was never covered here, and #2954 then added
+// five named templates at once. Neither omission could fail a test, because an
+// uncovered template runs no assertions at all.
+//
+// So the list of templates is declared, and membership is checked against
+// disk. A CV template is identified by the `{{EXPERIENCE}}` placeholder that
+// cv-templates.mjs requires of every one (see `required` there), which is why
+// cover-letter-template.html is correctly not swept up. Adding a template
+// without adding it here fails loudly, right here, naming the file.
+const shippedCvTemplates = readdirSync(join(ROOT, 'templates'))
+  .filter((f) => /\.(html|tex)$/.test(f))
+  .filter((f) => readFileSync(join(ROOT, 'templates', f), 'utf-8').includes('{{EXPERIENCE}}'))
+  .map((f) => `templates/${f}`)
+  .sort();
+const covered = new Set(TEMPLATES.map((t) => t.file));
+const uncovered = shippedCvTemplates.filter((f) => !covered.has(f));
+const phantom = [...covered].filter((f) => !shippedCvTemplates.includes(f));
+
+if (uncovered.length === 0) pass(`every shipped CV template is in the matrix (${shippedCvTemplates.length} on disk)`);
+else fail(`shipped CV templates missing from TEMPLATES — they run zero assertions: ${uncovered.join(', ')}`);
+
+if (phantom.length === 0) pass('every template in the matrix exists on disk');
+else fail(`TEMPLATES names templates that are not on disk: ${phantom.join(', ')}`);
+
+for (const { file, format, after, hasCertifications, hasCompetencies, hasInterests } of TEMPLATES) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const template = readFileSync(join(ROOT, file), 'utf-8');
   const name = file.split('/').pop();
   const closingSkeleton = format === 'html' ? '</body>\n</html>' : '\\end{document}';
@@ -171,6 +239,9 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
   const competenciesMarker = '<!-- CORE COMPETENCIES -->'; // html-only; no LaTeX Competencies section exists
   const awardsMarker = format === 'html' ? '<!-- AWARDS -->' : 'AWARDS  %';
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const interestsMarker = '<!-- INTERESTS -->'; // html-only; no LaTeX Interests section exists
   const skillsMarker = format === 'html' ? '<!-- SKILLS -->' : 'Technical Skills  %';
   // The LaTeX banner reads "Experience" while its \section reads "Work
@@ -178,9 +249,12 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
   // string, which is exactly the kind of drift these template-backed
   // assertions exist to catch.
   const experienceMarker = format === 'html' ? '<!-- WORK EXPERIENCE -->' : 'Experience  %';
+<<<<<<< HEAD
 =======
   const skillsMarker = format === 'html' ? '<!-- SKILLS -->' : 'Technical Skills  %';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   check(`${name}: empty payload removes the projects block`, stripped.includes(projectsMarker), false);
   check(`${name}: empty payload removes the education block`, stripped.includes(educationMarker), false);
@@ -191,6 +265,7 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
     check(`${name}: empty payload removes the competencies block`, stripped.includes(competenciesMarker), false);
   }
   check(`${name}: empty payload removes the awards block`, stripped.includes(awardsMarker), false);
+<<<<<<< HEAD
 <<<<<<< HEAD
   if (hasInterests) {
     check(`${name}: empty payload removes the interests block`, stripped.includes(interestsMarker), false);
@@ -210,11 +285,30 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
     check(`${name}: empty payload removes {{SUMMARY_TEXT}} with its block`, stripped.includes('{{SUMMARY_TEXT}}'), false);
   }
 =======
+=======
+  if (hasInterests) {
+    check(`${name}: empty payload removes the interests block`, stripped.includes(interestsMarker), false);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   check(`${name}: empty payload removes the skills block`, stripped.includes(skillsMarker), false);
+  check(`${name}: empty payload removes the work-experience block`, stripped.includes(experienceMarker), false);
   check(`${name}: the trailing sentinel survives`, stripped.includes(after), true);
   check(`${name}: the closing document skeleton survives`, stripped.trimEnd().endsWith(closingSkeleton), true);
+<<<<<<< HEAD
   check(`${name}: {{EXPERIENCE}} is untouched`, stripped.includes('{{EXPERIENCE}}'), true);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  // Removing the block takes its placeholder with it. Note this is about the
+  // *payload* key being empty, not about the template: cv-templates.mjs still
+  // requires `{{EXPERIENCE}}` to exist in any custom template.
+  check(`${name}: empty payload removes {{EXPERIENCE}} with its block`, stripped.includes('{{EXPERIENCE}}'), false);
+  const summaryMarker = '<!-- PROFESSIONAL SUMMARY -->'; // html-only; the LaTeX templates have no summary section
+  if (format === 'html') {
+    check(`${name}: empty payload removes the summary block`, stripped.includes(summaryMarker), false);
+    check(`${name}: empty payload removes the summary heading with its block`, stripped.includes('{{SECTION_SUMMARY}}'), false);
+    check(`${name}: empty payload removes {{SUMMARY_TEXT}} with its block`, stripped.includes('{{SUMMARY_TEXT}}'), false);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // Populated payload must be a no-op — the strip only ever removes.
   check(`${name}: populated payload leaves the template unchanged`,
@@ -251,6 +345,7 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
   if (hasCertifications) {
     check(`${name}: empty awards alone keeps certifications`, onlyAwards.includes(certificationsMarker), true);
   }
+<<<<<<< HEAD
 <<<<<<< HEAD
   if (hasInterests) {
     check(`${name}: empty awards alone keeps interests`, onlyAwards.includes(interestsMarker), true);
@@ -314,6 +409,66 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
 
   // Competencies empty on its own: it is first among the optional sections,
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  if (hasInterests) {
+    check(`${name}: empty awards alone keeps interests`, onlyAwards.includes(interestsMarker), true);
+  }
+
+  // Interests empty on its own: it sits directly between Awards and Skills
+  // (the last section), so a boundary slip here is the one most likely to eat
+  // into Skills or the trailing sentinel — assert both survive.
+  if (hasInterests) {
+    const onlyInterests = stripEmptySections(template, { ...FULL, interests: [] }, format);
+    check(`${name}: empty interests alone keeps awards`, onlyInterests.includes(awardsMarker), true);
+    check(`${name}: empty interests alone drops interests`, onlyInterests.includes(interestsMarker), false);
+    check(`${name}: empty interests alone keeps skills`, onlyInterests.includes(skillsMarker), true);
+    check(`${name}: empty interests alone keeps the closing document skeleton`,
+      onlyInterests.trimEnd().endsWith(closingSkeleton), true);
+
+    // Omitted `interests` key must behave identically to an explicit [].
+    const withoutInterests = { ...FULL };
+    delete withoutInterests.interests;
+    const omittedInterests = stripEmptySections(template, withoutInterests, format);
+    check(`${name}: omitted interests key removes the interests block`, omittedInterests.includes(interestsMarker), false);
+    check(`${name}: omitted interests key keeps skills`, omittedInterests.includes(skillsMarker), true);
+    check(`${name}: omitted interests key keeps the closing document skeleton`,
+      omittedInterests.trimEnd().endsWith(closingSkeleton), true);
+  }
+
+  // Summary empty on its own (#5019). It sits first, between the header and
+  // Core Competencies, so a boundary slip here takes everything below it.
+  // Blank, whitespace-only and omitted all render no text, so all three go.
+  if (format === 'html') {
+    for (const [label, summary] of [['empty', ''], ['whitespace-only', ' \n\t '], ['omitted', undefined]]) {
+      const payload = { ...FULL, summary };
+      if (summary === undefined) delete payload.summary;
+      const onlySummary = stripEmptySections(template, payload, format);
+      check(`${name}: ${label} summary alone drops the summary block`, onlySummary.includes(summaryMarker), false);
+      check(`${name}: ${label} summary alone keeps the header`, onlySummary.includes('<!-- HEADER -->'), true);
+      check(`${name}: ${label} summary alone keeps competencies`, onlySummary.includes(competenciesMarker), true);
+      check(`${name}: ${label} summary alone keeps {{EXPERIENCE}}`, onlySummary.includes('{{EXPERIENCE}}'), true);
+      check(`${name}: ${label} summary alone keeps the closing document skeleton`,
+        onlySummary.trimEnd().endsWith(closingSkeleton), true);
+    }
+
+    // A number renders (escapeHtml prints scalars), so it is content.
+    check(`${name}: a numeric summary keeps the summary block`,
+      stripEmptySections(template, { ...FULL, summary: 2026 }, format).includes(summaryMarker), true);
+    check(`${name}: a summary of 0 keeps the summary block`,
+      stripEmptySections(template, { ...FULL, summary: 0 }, format).includes(summaryMarker), true);
+
+    // Summary and competencies both empty: two adjacent sections, and the
+    // competencies marker is where the summary's boundary stops. Both must go
+    // and Work Experience must survive.
+    const noOpening = stripEmptySections(template, { ...FULL, summary: '', competencies: [] }, format);
+    check(`${name}: empty summary+competencies drops the summary`, noOpening.includes(summaryMarker), false);
+    check(`${name}: empty summary+competencies drops competencies`, noOpening.includes(competenciesMarker), false);
+    check(`${name}: empty summary+competencies keeps the work-experience marker`, noOpening.includes(experienceMarker), true);
+    check(`${name}: empty summary+competencies keeps {{EXPERIENCE}}`, noOpening.includes('{{EXPERIENCE}}'), true);
+  }
+
+  // Competencies empty on its own: it is first among the list sections,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // sitting between Professional Summary and Work Experience, so a boundary
   // slip here would swallow the entire experience section rather than a
   // trailing one.
@@ -328,6 +483,9 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Experience empty on its own — the #2504 case. It sits mid-document with
   // populated sections on both sides, so an over-greedy boundary here does
   // not truncate a tail, it eats Projects (and in the shipped HTML templates,
@@ -377,8 +535,11 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
   check(`${name}: omitted experience key keeps the closing document skeleton`,
     omittedExperience.trimEnd().endsWith(closingSkeleton), true);
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Skills empty on its own: every other populated section survives, and the
   // closing document skeleton is not swallowed with it — Skills is last, so
   // this is the case the sentinel exists for.
@@ -396,6 +557,9 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
     check(`${name}: empty skills alone keeps certifications`, onlySkills.includes(certificationsMarker), true);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (hasInterests) {
     check(`${name}: empty skills alone keeps interests`, onlySkills.includes(interestsMarker), true);
 
@@ -409,8 +573,11 @@ for (const { file, format, after, hasCertifications, hasCompetencies } of TEMPLA
     check(`${name}: empty interests+skills keeps the closing document skeleton`,
       bothEmpty.trimEnd().endsWith(closingSkeleton), true);
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // An omitted `skills` key must behave identically to an explicit empty
   // array — isEmptySection() treats both as empty, but #2515 covered both a
@@ -519,6 +686,9 @@ check('tex: with no sentinel, no half-eaten banner is left behind',
   texWithout.includes('Technical Skills'), true);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- The summary stops only at a following marker ---------------------------
 // A hand-written template may mark its summary and nothing after it. An
 // end-of-input boundary would then strip an empty summary together with the
@@ -566,8 +736,11 @@ check('isEmptySection: a numeric 0 summary is content', isEmptySection({ summary
 check('isEmptySection: null, undefined, an object and blank text are empty',
   [null, undefined, {}, '', '  \n'].every((summary) => isEmptySection({ summary }, 'summary')), true);
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- Skills is not always the last section ---------------------------------
 // A custom template may put Skills above Education. The Skills boundary must
 // then stop at the NEXT section's marker, not run all the way to the trailing
@@ -645,6 +818,9 @@ let threw = false;
 try { stripEmptySections('x', EMPTY, 'pdf'); } catch { threw = true; }
 check('an unknown template format throws', threw, true);
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // --- Rendered HTML: the same strip, driven by content instead of a payload --
 // The web pdf path has no payload. Since #2185 the agent emits finished HTML
@@ -729,5 +905,8 @@ check('stripEmptyRenderedSections: the closing document skeleton survives',
   strippedRendered.includes('</body>\n</html>'), true);
 check('stripEmptyRenderedSections: a CV with nothing empty comes out byte-identical',
   stripEmptyRenderedSections(strippedRendered), strippedRendered);
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

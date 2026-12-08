@@ -1,12 +1,17 @@
 {
   "name": "career-ops",
 <<<<<<< HEAD
+<<<<<<< HEAD
   "version": "1.41.0",
   "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
 =======
   "version": "1.27.0",
   "description": "AI job search command center — evaluate offers, tailor CVs, scan portals, track applications",
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  "version": "1.38.0",
+  "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   "author": {
     "name": "santifer",
     "url": "https://santifer.io"

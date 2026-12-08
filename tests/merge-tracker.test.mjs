@@ -5,10 +5,14 @@
 // integration test via the CAREER_OPS_TRACKER / CAREER_OPS_ADDITIONS env
 // overrides the script already supports for test isolation.
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { pass, fail, NODE, ROOT, isolatedBatchStatePath } from './helpers.mjs';
 =======
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { pass, fail, NODE, ROOT, isolatedBatchStatePath } from './helpers.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { execFileSync } from 'child_process';
@@ -74,10 +78,14 @@ function runMergeDetailed(additions, opts = {}) {
         // and its error text would otherwise land in the suite's own log.
         stdio: ['ignore', 'pipe', 'pipe'],
 <<<<<<< HEAD
+<<<<<<< HEAD
         env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(addsDir) },
 =======
         env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir },
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+        env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(addsDir) },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       });
     } catch (e) {
       output = String(e.stdout ?? '') + String(e.stderr ?? '');
@@ -224,6 +232,9 @@ try {
     fail(`equal-score re-eval mishandled: ${sameRow.trim()} | ${same.output.trim()}`);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // --- Unscoreable re-evals must NOT overwrite a real score (#2803) -----------
   // parseScore() maps every documented no-score sentinel (N/A / — / -, AGENTS.md
@@ -272,8 +283,11 @@ try {
   } else {
     fail(`sentinel re-eval of an unscored row was mishandled: ${naOntoNaRow.trim()} | ${naOntoNa.output.trim()}`);
   }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`merge-tracker.mjs tests crashed: ${e.message}`);
 }
@@ -459,6 +473,9 @@ try {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── #4275: a one-sided req number must not be treated as proof of a duplicate ─
 // The #1524 guard only refused to merge when BOTH sides had an extractable
 // req number and they disagreed. An existing row written before req numbers
@@ -591,8 +608,11 @@ try {
   fail(`merge-tracker #4538 tests crashed: ${e.message}`);
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── #2394: a tracker with no separator row dropped everything, silently ─────
 // The insert point comes from SEPARATOR_ROW_RE. With no match, insertIdx
 // stayed -1, the splice was skipped with no else, and the run went on to write
@@ -774,6 +794,9 @@ try {
   fail(`merge-tracker same-run num collision tests crashed: ${e.message}`);
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // ── PDF-flag synchronization integration ────────────────────────────────────
 console.log('\nmerge-tracker.mjs — PDF-flag synchronization');
@@ -795,7 +818,11 @@ try {
     writeFileSync(join(work, 'output', '1.pdf'), '%PDF-1.4\n');
     
     // Normal run should trigger sync and flip the PDF flag
+<<<<<<< HEAD
     const result = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless'], {
+=======
+    const result = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs')], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_PDF_INDEX: pdfIndex },
     });
@@ -828,7 +855,11 @@ try {
     // Create a pending addition so the merge has something to "dry-run"
     writeFileSync(join(addsDir, '2-globex.tsv'), '2\t2026-01-02\tGlobex\tEng\tEvaluated\t4.0/5\t❌\t[2](reports/2.md)\t\n');
     
+<<<<<<< HEAD
     execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless', '--dry-run'], {
+=======
+    execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--dry-run'], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_PDF_INDEX: pdfIndex },
     });
@@ -865,7 +896,11 @@ try {
       writeFileSync(pdfIndex, '# report\tpdf\thtml\tformat\tdate\n' + manifest);
       for (const [name, line] of Object.entries(additions)) writeFileSync(join(addsDir, name), line);
       for (const pdf of pdfs) writeFileSync(join(workGone, 'output', pdf), '%PDF-1.4\n');
+<<<<<<< HEAD
       execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless', ...(dryRun ? ['--dry-run'] : [])], {
+=======
+      execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), ...(dryRun ? ['--dry-run'] : [])], {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         encoding: 'utf-8',
         env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_PDF_INDEX: pdfIndex, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(addsDir) },
       });
@@ -982,5 +1017,8 @@ try {
 } catch (e) {
   fail(`merge-tracker #4058 tests crashed: ${e.message}`);
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

@@ -109,6 +109,9 @@ try {
   check('Graduate Scheme Analyst', 'intern');
   check('Trainee Program Engineer', 'intern');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // ── Guard (a): `associate` names a RANK, not a junior variant (#3178) ──
   // These fell through the closed noun list to the `associate` matcher at
@@ -177,6 +180,7 @@ try {
   check('Associate Counsel, Office of the General Counsel', 'entry');
   check('Associate Counsel - Office of General Counsel', 'entry');
 
+<<<<<<< HEAD
   // ── "Lead generation" and "senior living" name the work, not the level ──
   check('Lead Generation Specialist', 'mid');
   check('Lead Gen Representative', 'mid');
@@ -194,6 +198,8 @@ try {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (error) {
   fail(`classify-tier.mjs tests could not run: ${error.message}`);
 }

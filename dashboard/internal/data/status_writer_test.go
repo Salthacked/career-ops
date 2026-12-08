@@ -92,6 +92,7 @@ func TestDashboardStatusLifecycleMatchesCLIAndWeb(t *testing.T) {
 }
 
 func TestDashboardStatusReportsLifecycleFailure(t *testing.T) {
+<<<<<<< HEAD
 	t.Run("status-log.tsv", func(t *testing.T) {
 		t.Setenv("CAREER_OPS_TRACKER", "")
 		before := statusTargetHeader + strings.Replace(statusTargetRow, "| Applied |", "| Evaluated |", 1)
@@ -127,6 +128,29 @@ func TestDashboardStatusReportsLifecycleFailure(t *testing.T) {
 }
 
 func TestDashboardStatusRetriesAfterTheLedgerCanBeWritten(t *testing.T) {
+=======
+	for _, sidecar := range []string{"status-log.tsv", "follow-ups.md"} {
+		t.Run(sidecar, func(t *testing.T) {
+			t.Setenv("CAREER_OPS_TRACKER", "")
+			before := statusTargetHeader + strings.Replace(statusTargetRow, "| Applied |", "| Evaluated |", 1)
+			root, tracker := writeTracker(t, before)
+			if err := os.Mkdir(filepath.Join(filepath.Dir(tracker), sidecar), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			err := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7"}, "Applied")
+			if err == nil || !strings.Contains(err.Error(), "status saved, but") {
+				t.Fatalf("missing partial success warning: %v", err)
+			}
+			apps := mustParseApplications(t, root)
+			if len(apps) != 1 || apps[0].Status != "Applied" {
+				t.Fatalf("saved status must stay visible: %+v", apps)
+			}
+		})
+	}
+}
+
+func TestDashboardStatusRepairsMissingAppliedLedger(t *testing.T) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	t.Setenv("CAREER_OPS_TRACKER", "")
 	before := statusTargetHeader + strings.Replace(statusTargetRow, "| Applied |", "| Evaluated |", 1)
 	root, tracker := writeTracker(t, before)
@@ -134,9 +158,14 @@ func TestDashboardStatusRetriesAfterTheLedgerCanBeWritten(t *testing.T) {
 	if err := os.Mkdir(logPath, 0o755); err != nil {
 		t.Fatal(err)
 	}
+<<<<<<< HEAD
 	err := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7"}, "Applied")
 	if err == nil || !strings.Contains(err.Error(), "stays Evaluated") {
 		t.Fatalf("blocked ledger must refuse the change: %v", err)
+=======
+	if err := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7"}, "Applied"); err == nil {
+		t.Fatal("initial partial save must report the missing ledger")
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 	if err := os.Remove(logPath); err != nil {
 		t.Fatal(err)
@@ -144,18 +173,28 @@ func TestDashboardStatusRetriesAfterTheLedgerCanBeWritten(t *testing.T) {
 	if err := os.WriteFile(logPath, []byte("42\t2026-09-01\t-\tEvaluated\timport\t\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+<<<<<<< HEAD
 	if err := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7"}, "Applied"); err != nil {
 		t.Fatalf("retry after the ledger exists should record the transition: %v", err)
+=======
+	if err := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7", Status: "Applied"}, "Applied"); err != nil {
+		t.Fatalf("same-status retry should repair the ledger: %v", err)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 	ledger, err := os.ReadFile(logPath)
 	if err != nil {
 		t.Fatal(err)
 	}
+<<<<<<< HEAD
 	if got := strings.Count(string(ledger), "\tEvaluated\tApplied\tset-status\t"); got != 1 {
 		t.Fatalf("want one Applied transition, got %d: %s", got, ledger)
 	}
 	if strings.Contains(string(ledger), "\tcorrection\t") {
 		t.Fatalf("a rolled-back change is not a ledger repair: %s", ledger)
+=======
+	if got := strings.Count(string(ledger), "\t-\tApplied\tcorrection\t"); got != 1 {
+		t.Fatalf("want one Applied correction, got %d: %s", got, ledger)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 	if err := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7", Status: "Applied"}, "Applied"); err != nil {
 		t.Fatal(err)
@@ -165,11 +204,19 @@ func TestDashboardStatusRetriesAfterTheLedgerCanBeWritten(t *testing.T) {
 		t.Fatal(err)
 	}
 	if string(ledgerAgain) != string(ledger) {
+<<<<<<< HEAD
 		t.Fatalf("repeat Applied appends another row:\nfirst: %s\nretry: %s", ledger, ledgerAgain)
 	}
 }
 
 func TestDashboardStatusRepeatsTheLedgerRefusal(t *testing.T) {
+=======
+		t.Fatalf("repair retry appended duplicate correction:\nfirst: %s\nretry: %s", ledger, ledgerAgain)
+	}
+}
+
+func TestDashboardStatusPropagatesAppliedLedgerRepairFailure(t *testing.T) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	t.Setenv("CAREER_OPS_TRACKER", "")
 	before := statusTargetHeader + strings.Replace(statusTargetRow, "| Applied |", "| Evaluated |", 1)
 	root, tracker := writeTracker(t, before)
@@ -177,6 +224,7 @@ func TestDashboardStatusRepeatsTheLedgerRefusal(t *testing.T) {
 	if err := os.Mkdir(logPath, 0o755); err != nil {
 		t.Fatal(err)
 	}
+<<<<<<< HEAD
 	first := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7"}, "Applied")
 	if first == nil || !strings.Contains(first.Error(), "stays Evaluated") {
 		t.Fatalf("blocked ledger must refuse the change: %v", first)
@@ -192,6 +240,14 @@ func TestDashboardStatusRepeatsTheLedgerRefusal(t *testing.T) {
 	apps := mustParseApplications(t, root)
 	if len(apps) != 1 || apps[0].Status != "Evaluated" {
 		t.Fatalf("refused log must leave the tracker unchanged: %+v", apps)
+=======
+	if err := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7"}, "Applied"); err == nil {
+		t.Fatal("initial partial save must report the missing ledger")
+	}
+	err := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7", Status: "Applied"}, "Applied")
+	if err == nil || !strings.Contains(err.Error(), "status-log repair failed") {
+		t.Fatalf("same-status retry must propagate ledger inspection failure: %v", err)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	}
 }
 
@@ -228,9 +284,18 @@ func TestDashboardStatusReportsBusyTracker(t *testing.T) {
 	t.Setenv("CAREER_OPS_TRACKER_LOCK_RETRY_MS", "5")
 	before := statusTargetHeader + statusTargetRow
 	root, tracker := writeTracker(t, before)
+<<<<<<< HEAD
 	lock := holdNodeTrackerLock(t, tracker)
 	defer lock.release()
 	err := UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7"}, "Interview")
+=======
+	lock, err := acquireTrackerLock(tracker, defaultTrackerLockOptions())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lock.release()
+	err = UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7"}, "Interview")
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 	if err == nil || !strings.Contains(strings.ToLower(err.Error()), "lock") {
 		t.Fatalf("missing lock failure: %v", err)
 	}

@@ -147,6 +147,7 @@ for (const { args, typo } of OTHER_TYPOS) {
   cleanup(sb);
 }
 
+<<<<<<< HEAD
 // ── Test 5b: top-level --help lists every subcommand with its flags, so a
 //    user never has to open the source to find `history --id N`. ──
 {
@@ -162,6 +163,8 @@ for (const { args, typo } of OTHER_TYPOS) {
   cleanup(sb);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── Test 6: an unknown SUBCOMMAND (not a flag) still exits 1, unchanged —
 //    only --help/-h at the top level changed. ──
 {

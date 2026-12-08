@@ -22,7 +22,11 @@ Después de una entrevista real, captura qué se preguntó, evalúa qué funcion
 6. **Banco de historias** en `interview-prep/story-bank.md` — agregar nuevas historias si surgieron
 7. **CV** en `cv.md` + `article-digest.md` (si está presente) — para fundamentar las respuestas sugeridas en la experiencia real
 8. **Afirmaciones retractadas** en `interview-prep/retracted-claims.md` (si está presente) — barrera estricta (hard gate); nunca uses una afirmación retractada en una respuesta sugerida, incluso si el candidato la dijo en la entrevista
+<<<<<<< HEAD
 9. **Archivo de preparación específico del rol** — para adjuntar las notas del análisis (o reemplazar la entrada de esta ronda en una repetición, ver Step 1d); corrige en el lugar cualquier hecho existente que la entrevista contradiga directamente (ver Step 1b)
+=======
+9. **Archivo de preparación específico del rol** — para adjuntar las notas del análisis; corrige en el lugar cualquier hecho existente que la entrevista contradiga directamente (ver Step 1b)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
@@ -53,8 +57,11 @@ Si la memoria está incompleta, haz preguntas dirigidas:
 
 Establece el marcador de fuente explícito: **`input_source: recall`**.
 
+<<<<<<< HEAD
 **Formato y tono (ambas rutas, una pregunta corta, opcional).** Pregunta una sola vez: "Una rápida sobre cómo se sintió la ronda: ¿qué formato tuvo (recruiter screen / 1:1 / panel / group / take-home review), cuántas personas había en la llamada, cómo describirías el tono (relaxed-conversational / structured-formal / rapid-fire / adversarial) y qué tan cómodo te sentiste (1-5, o unas pocas palabras tuyas)?" Si una transcripción muestra el formato, el número de personas o el tono, ofrécelos como sugerencia para que los confirme. **Nunca infieras ni rellenes la comodidad por el candidato**: es su valoración subjetiva, así que regístrala solo con sus propias palabras y omítela si la salta. Si salta toda la pregunta, no escribas ninguno de los cuatro valores.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 Sea cual sea la ruta que produjo los datos de pregunta/respuesta, los Steps 2 en adelante operan sobre ellos de forma idéntica — el análisis honesto, el cierre de carencias y las actualizaciones del banco de preguntas/banco de historias no distinguen entre un análisis con `input_source: transcript` y uno con `input_source: recall`. El marcador en sí se sigue llevando sin cambios para que el Step 9 pueda leerlo.
 
 ---
@@ -78,6 +85,7 @@ Al corregir en el lugar, usa un formato de tachado-más-corrección para que el 
 
 Este paso nunca toca `interview-prep/retracted-claims.md` ni el banco de historias — esos quedan reservados para las afirmaciones propias del candidato, no para hechos sobre el rol. Tampoco reescribe nunca las adiciones de "Gaps to Close" del Step 4; un hecho contradicho se corrige en su ubicación original, no se registra como una carencia.
 
+<<<<<<< HEAD
 ---
 
 ## Step 1c — Capture Interviewer-Stated Priorities
@@ -104,6 +112,8 @@ Antes de guardar nada (Step 8 y Step 9 dependen de la respuesta), comprueba si e
   - **Repetición:** anota el archivo que elija el candidato. El Step 8 reemplaza la entrada de esa ronda en el archivo de preparación en lugar de agregar una segunda, y el Step 9 actualiza en su sitio el archivo elegido según su regla de repetición.
   - **Ronda distinta:** el Step 8 agrega como siempre, y el Step 9 escribe el siguiente contador libre (`-2`, `-3`, ...) antes de `.md`.
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ---
 
 ## Step 2 — Honest Assessment Per Question
@@ -225,7 +235,11 @@ Agrega a `interview-prep/{company-slug}-{role-slug}.md`. **Si el Step 1d confirm
 - Candidate comfort: [1-5, o una frase corta, con las propias palabras del candidato]
 ```
 
+<<<<<<< HEAD
 **Si se declaró verbalmente una cifra de compensación en esta ronda** (el candidato dio una cifra concreta, no solo "se habló de compensación"), añade una línea `stated` a `data/salary-observations.tsv` (crea el archivo si no existe; formato según `docs/SCRIPTS.md` → salary-gap) con el tracker#, la fecha de esta ronda, el monto/moneda, fuente `user`, una nota breve, la etiqueta de la ronda y el nombre del entrevistador. Esto es lo que permite que `interview/plan` se lo recuerde al candidato antes de la siguiente ronda — ver Inputs #9 ahí. En una repetición, omite la línea si el archivo ya tiene una fila `stated` con el mismo tracker#, ronda, fecha, monto y moneda.
+=======
+**Si se declaró verbalmente una cifra de compensación en esta ronda** (el candidato dio una cifra concreta, no solo "se habló de compensación"), añade una línea `stated` a `data/salary-observations.tsv` (crea el archivo si no existe; formato según `docs/SCRIPTS.md` → salary-gap) con el tracker#, la fecha de esta ronda, el monto/moneda, fuente `user`, una nota breve, la etiqueta de la ronda y el nombre del entrevistador. Esto es lo que permite que `interview/plan` se lo recuerde al candidato antes de la siguiente ronda — ver Inputs #9 ahí.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ---
 
@@ -236,6 +250,8 @@ Después del análisis, escribe también una transcripción de la sesión legibl
 **Comprueba el marcador `input_source` establecido en el Step 1.** Si es `input_source: transcript`, omite la reconstrucción: no regeneres la transcripción a partir de la salida del Step 1/Step 2 — eso sería una copia con más pérdida de la fuente real de la que proviene. En su lugar, guarda la transcripción original directamente, ligeramente normalizada para ajustarse al esquema de abajo (etiquetas de hablante, front-matter, etiquetas de competencia de la evaluación del Step 2). Si es `input_source: recall`, reconstruye la transcripción a partir de la salida del Step 1/Step 2 como antes — un archivo nuevo de recuerdo no tiene un original verbatim que preservar.
 
 **Regla de repetición (el Step 1d confirmó una repetición).** El archivo elegido puede contener turnos verbatim de un análisis anterior hecho con transcripción, y nada en él lo indica. Con `input_source: transcript`, la transcripción reemplaza los turnos y `stated_priorities` del archivo. Con `input_source: recall`, conserva los turnos y `stated_priorities` existentes del archivo tal como están, y agrega solo lo que aportó la ejecución de recuerdo: preguntas que le faltan al archivo (como nuevos turnos `## Q` en el orden de la entrevista), etiquetas de competencia en respuestas que no tienen ninguna, y las claves de formato y tono que el candidato dio en esta ejecución. Nunca reescribas un turno existente a partir del recuerdo.
+
+**Comprueba el marcador `input_source` establecido en el Step 1.** Si es `input_source: transcript`, omite la reconstrucción: no regeneres la transcripción a partir de la salida del Step 1/Step 2 — eso sería una copia con más pérdida de la fuente real de la que proviene. En su lugar, guarda la transcripción original directamente, ligeramente normalizada para ajustarse al esquema de abajo (etiquetas de hablante, front-matter, etiquetas de competencia de la evaluación del Step 2). Si es `input_source: recall`, reconstruye la transcripción a partir de la salida del Step 1/Step 2 como antes — el recuerdo nunca tiene un original verbatim que preservar.
 
 Formato:
 

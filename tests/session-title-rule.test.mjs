@@ -1,4 +1,5 @@
 // tests/session-title-rule.test.mjs — the router's host-optional session-title
+<<<<<<< HEAD
 // rule (#5303), and the progress titles that extend it to scans and single
 // evaluations.
 //
@@ -7,6 +8,14 @@
 // LinkedIn job" titles. The router tells an interactive single-posting mode to
 // rename the session `{Role}, {Company}` once the JD is read. A scan or a single
 // evaluation also shows its stage, and a scan a `{remaining}/{found}` counter.
+=======
+// rule (#5303).
+//
+// Hosts that title sessions automatically name them after the invocation, so a
+// week of `/career-ops <url>` runs leaves a sidebar of identical "Career ops
+// LinkedIn job" titles. The router now tells an interactive single-posting mode
+// to rename the session `{Role}, {Company}` once the JD is read.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //
 // These are prompt-contract assertions: they pin the rule's guardrails in the
 // text an agent reads, not proof that any given model obeys it. The guardrails
@@ -22,9 +31,12 @@ console.log('\nRouter session-title rule (#5303)');
 
 const read = (path) => readFileSync(join(ROOT, path), 'utf-8').replace(/\r\n/g, '\n');
 const check = (label, cond) => (cond ? pass(label) : fail(label));
+<<<<<<< HEAD
 // Spelled in pieces: the HOL plugin scanner (hol-plugin-scanner.yml) reads
 // "eval" followed by " (" in one literal as a call to eval.
 const FETCHING_TITLE = '`Career-ops eval' + ' (fetching)`';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const skill = read('.agents/skills/career-ops/SKILL.md');
 const section = skill.split('## Session Title (host-optional, #5303)')[1]?.split('\n---')[0] ?? '';
@@ -39,6 +51,7 @@ check('JD-derived title text is treated as untrusted data',
   section.includes('Untrusted External Content') && /skip the rename/.test(section));
 check('opt-out key is documented in the rule', section.includes('`session_title: off`'));
 
+<<<<<<< HEAD
 const bullet = (name) => section.match(new RegExp(`^- \\*\\*${name}\\*\\*.*(?:\\n  - .*)*`, 'm'))?.[0] ?? '';
 
 const scopeLine = section.match(/^- \*\*Scope:\*\* (.*)$/m)?.[1] ?? '';
@@ -98,6 +111,18 @@ check('an open agency question titles the role alone, never the agency',
 check('the parent renames at the points it can see in a delegated run',
   /a worker cannot rename its parent's session, so the parent renames at the points it can see/.test(section));
 
+=======
+const scopeLine = section.match(/^- \*\*Scope:\*\* (.*)$/m)?.[1] ?? '';
+const [inScope, outOfScope] = scopeLine.split('Skip');
+for (const mode of ['auto-pipeline', 'oferta', 'pdf', 'apply', 'contacto', 'interview-prep']) {
+  check(`\`${mode}\` is in scope`, (inScope ?? '').includes(`\`${mode}\``));
+}
+for (const mode of ['scan', 'pipeline', 'batch', 'ofertas']) {
+  check(`multi-posting \`${mode}\` is skipped`, (outOfScope ?? '').includes(`\`${mode}\``));
+}
+check('delegated/headless workers never rename', /worker never renames anything/.test(outOfScope ?? ''));
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // `apply` is in scope but runs in a worker when Playwright drives the form, so
 // the parent has to get the role and employer back or nothing ever renames.
 const delegated = skill.split('### Modes delegated to subagent')[1]?.split('\n## ')[0] ?? '';
@@ -108,6 +133,7 @@ check('delegated `apply` also returns the agency, and the parent waits for its c
   /and any agency the posting came through/.test(delegated)
     && /parent then applies \*\*Session Title\*\* from those values, after any agency confirmation has resolved/.test(delegated));
 check('delegated `apply` worker never renames', /The worker never renames anything itself/.test(delegated));
+<<<<<<< HEAD
 check('delegated `scan` and `pipeline` workers return their counts to the parent',
   /Ask the worker to return both counts alongside its result/.test(delegated)
     && /Give a `pipeline` worker that follows a scan the scan's `found` and the URLs it counted/.test(delegated)
@@ -127,6 +153,8 @@ check('modes/pipeline.md keeps the scan counter and returns the title counts',
     && /removal of a posting the scan counted/.test(pipelineMode)
     && /An `unreadable` posting the scan counted is an unconfirmed link: it stays in Pending, but it leaves this run's count, once/.test(pipelineMode)
     && /never renames anything/.test(pipelineMode));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // The point in the flow where the role and employer first become known.
 // Each pointer must also keep the agency deferral, or it reads as "title at
@@ -134,9 +162,12 @@ check('modes/pipeline.md keeps the scan counter and returns the title counts',
 for (const mode of ['modes/auto-pipeline.md', 'modes/oferta.md']) {
   const pointer = read(mode).match(/^\*\*Session title:\*\*.*$/m)?.[0] ?? '';
   check(`${mode} points at the router rule`, pointer.includes('**Session Title** rule'));
+<<<<<<< HEAD
   check(`${mode} names the progress titles`,
     pointer.includes(FETCHING_TITLE) && pointer.includes('`{Role}, {Company} (evaluating)`')
       && pointer.includes('`(on hold)`'));
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   check(`${mode} defers an agency title to the confirmation handoff`,
     pointer.includes('`{Role}, via {Agency}`') && pointer.includes('**Agency confirmation handoff**'));
 }

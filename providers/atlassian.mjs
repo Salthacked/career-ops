@@ -49,12 +49,19 @@ function formatLocation(job) {
 // or a javascript: link from the feed is dropped rather than copied into Job.url.
 /** @param {any} job @returns {string|null} */
 function postingUrl(job) {
+<<<<<<< HEAD
   if (!job || typeof job !== 'object') return null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   for (const raw of [job.portalJobPost?.portalUrl, job.applyUrl]) {
     if (typeof raw !== 'string' || !raw.trim()) continue;
     try {
       const u = new URL(raw.trim());
+<<<<<<< HEAD
       if ((u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password) return raw.trim();
+=======
+      if (u.protocol === 'https:' || u.protocol === 'http:') return raw.trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     } catch {
       // relative or malformed — try the next candidate
     }
@@ -67,6 +74,7 @@ export default {
   id: 'atlassian',
 
   detect(entry) {
+<<<<<<< HEAD
     if (!entry || typeof entry !== 'object') return null;
     const url = entry.careers_url;
     if (typeof url !== 'string') return null;
@@ -74,6 +82,12 @@ export default {
       const parsed = new URL(url);
       const host = parsed.hostname.replace(/\.$/, '').toLowerCase();
       if (parsed.protocol === 'https:' && !parsed.username && !parsed.password && host === ALLOWED_HOST && /careers/i.test(parsed.pathname)) {
+=======
+    const url = entry.careers_url || '';
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname === ALLOWED_HOST && /careers/i.test(parsed.pathname)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         return { url: LISTINGS_URL };
       }
     } catch {
@@ -107,7 +121,11 @@ export default {
       out.push({
         title,
         url,
+<<<<<<< HEAD
         company: entry?.name || 'Atlassian',
+=======
+        company: entry.name,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         location: formatLocation(j),
         // No postedAt. The feed's only date is portalJobPost.updatedDate, which
         // is when the posting was last EDITED — Job.postedAt is the publication

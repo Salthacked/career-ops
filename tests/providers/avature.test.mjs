@@ -9,7 +9,11 @@ console.log('\nProvider — avature (career-site SearchJobs parser)');
 try {
   const avatureModule = await import(pathToFileURL(join(ROOT, 'providers/avature.mjs')).href);
   const avature = avatureModule.default;
+<<<<<<< HEAD
   const { parseArticles, countArticles, assertParsedSomething } = avatureModule;
+=======
+  const { parseArticles, assertParsedSomething } = avatureModule;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (avature.id === 'avature') pass('avature.id is "avature"');
   else fail(`avature.id is ${JSON.stringify(avature.id)}`);
@@ -143,6 +147,7 @@ try {
   if (j1 && j1.location === 'Argentina') pass('parseArticles extracts the icon-address location of an "article--jobs" card');
   else fail(`parseArticles article--jobs location wrong: ${JSON.stringify(j1 && j1.location)}`);
 
+<<<<<<< HEAD
   // Query-style links (Macquarie): `/JobDetail?jobId=<id>`, no slug segment.
   // The path-only regex dropped every article, so the board read as empty.
   const queryStyle = `
@@ -178,6 +183,8 @@ try {
   const noJobsPage = '<div class="list-controls list-controls--top"></div><div class="article article--result"><div class="article__header"><h3 class="article__header__text__title">No jobs found</h3></div></div>';
   // A bot-wall or error page served with HTTP 200: no rows, no toolbar.
   const challengePage = '<html><head><title>Just a moment...</title></head><body><div id="challenge-form">Checking your browser before accessing the site.</div></body></html>';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Pagination key — default `jobOffset`, self-heals to `offset` for tenants
   // that ignore it (Siemens). Mock fetchText with an article-less page so
   // fetch() stops after one request and we can read the URL it built.
@@ -272,6 +279,7 @@ try {
   if (shortPageJobs.length === 3 && shortPageCtx.calls.length === 1) pass('avature.fetch() still stops after a short page of valid cards');
   else fail(`avature.fetch() returned ${shortPageJobs.length} jobs after ${shortPageCtx.calls.length} calls, expected 3 after 1`);
 
+<<<<<<< HEAD
   // A full page whose links are all dropped (non-http scheme) is not an empty or
   // repeated page: the walk must go on to the next one instead of stopping there.
   const scriptCard = (id) => `<article class="article article--result"><h3 class="title"><a class="link" href="javascript:void(0)//JobDetail?jobId=${id}">Role ${id}</a></h3></article>`;
@@ -280,6 +288,8 @@ try {
   if (droppedPageJobs.length === 8 && droppedPageCtx.calls.length === 3) pass('avature.fetch() keeps paging past a full page whose links were all dropped');
   else fail(`avature.fetch() returned ${droppedPageJobs.length} jobs after ${droppedPageCtx.calls.length} calls, expected 8 after 3`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Self-heal must fire even when the inert primary key returns an EMPTY page 1
   // (not a repeat of page 0) — the empty-page break must not pre-empt the heal.
   const emptyP1Ctx = {
@@ -305,6 +315,9 @@ try {
   else fail(`avature.fetch() failed to heal empty page 1: ${emptyHealed.length} jobs`);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Facet pass-through (Siemens) — an entry pinned to a pre-narrowed board
   // (e.g. ?42386=[812132]&42390=[102157,102158] — country/experience facets
   // picked in the site's own filter UI) must keep those facets on EVERY
@@ -315,7 +328,11 @@ try {
     const capturedUrls = [];
     const facetCtx = {
       sleep: async () => {},
+<<<<<<< HEAD
       fetchText: async (url) => { capturedUrls.push(url); return emptyListing; },
+=======
+      fetchText: async (url) => { capturedUrls.push(url); return '<div>no articles</div>'; },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     };
     await avature.fetch({ name: 'X', api: facetBase }, facetCtx);
     const firstUrl = capturedUrls[0] ? new URL(capturedUrls[0]) : null;
@@ -331,7 +348,11 @@ try {
     const collideUrls = [];
     const collideCtx = {
       sleep: async () => {},
+<<<<<<< HEAD
       fetchText: async (url) => { collideUrls.push(url); return emptyListing; },
+=======
+      fetchText: async (url) => { collideUrls.push(url); return '<div>no articles</div>'; },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     };
     await avature.fetch({ name: 'X', api: collideBase }, collideCtx);
     const collideUrl = collideUrls[0] ? new URL(collideUrls[0]) : null;
@@ -356,6 +377,7 @@ try {
     if (threw) pass('assertParsedSomething() throws when JobDetail links are present but unparsed');
     else fail('a page still carrying JobDetail links must not be reported as empty');
 
+<<<<<<< HEAD
     let threwQuery = false;
     try {
       assertParsedSomething('<a href="/careers/JobDetail?jobId=123">Some Role</a>', 'https://acme.avature.net/careers/SearchJobs');
@@ -365,6 +387,8 @@ try {
     if (threwQuery) pass('assertParsedSomething() throws on unparsed query-style JobDetail links too');
     else fail('a page carrying query-style JobDetail links must not be reported as empty');
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     let threwOnEmpty = false;
     try {
       assertParsedSomething('<html><body>No open roles right now.</body></html>', 'https://acme.avature.net/careers/SearchJobs');
@@ -395,7 +419,11 @@ try {
 
     const genuinelyEmptyCtx = {
       sleep: async () => {},
+<<<<<<< HEAD
       fetchText: async () => `<html><body>${emptyListing}No open roles right now.</body></html>`,
+=======
+      fetchText: async () => '<html><body>No open roles right now.</body></html>',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     };
     let jobs;
     let threwOnEmpty = false;
@@ -411,6 +439,7 @@ try {
     }
   }
 
+<<<<<<< HEAD
   // The same posting served first as a relative href and then as an absolute one is a repeat,
   // not progress: the inert jobOffset key must still trigger the offset fallback.
   {
@@ -506,6 +535,8 @@ try {
     }
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // fetch(): redirect:'error' pinned on every request the provider issues —
   // list, pagination, self-heal, and facet-filtered alike.
   {
@@ -521,8 +552,11 @@ try {
     else fail(`avature.fetch() redirect pin drift: ${JSON.stringify(opts)}`);
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Regression (#1639 lineage) — a numeric entity above U+10FFFF must not throw
   // RangeError out of the whole parse. The local decodeEntities copy guarded
   // only with Number.isFinite (no `<= 0x10FFFF` / surrogate check), so ONE

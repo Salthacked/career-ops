@@ -33,10 +33,22 @@
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
+ * Relocation purchasing-power (#4694, jurisdiction-compliance-lens umbrella #2026):
+ * a transparent, bracket-tax-only comparison between a candidate's home
+ * province/state and a posting's destination, keyed off
+ * templates/jurisdiction-relocation-tax.yml. Every folded application also
+ * gets a `relocation` field when a posting location, an advertised figure, a
+ * resolvable home location, and the table are all available — absence of any
+ * of those is "not evaluated," never a guessed penalty. NOT financial or tax
+ * advice; see that table's own header for the full disclaimer.
+ *
  * Run: node salary-gap.mjs             (JSON)
  *      node salary-gap.mjs --summary   (human-readable)
  *      node salary-gap.mjs --stated-for <tracker#>   (prior stated-comp observations, JSON)
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *      node salary-gap.mjs --relocation --gross <amount> --posting-location "<city, province>"
  *                          [--home-location "<city, province>"] [--currency <code>]
  *                                                (ad hoc relocation comparison, JSON)
@@ -45,6 +57,7 @@
  *                                                (same, but the posting location is read
  *                                                 from a file instead of a shell argument —
  *                                                 see CWE-78 note below)
+<<<<<<< HEAD
  *      node salary-gap.mjs --relocation --gross <amount> --posting-location-b64 <base64>
  *                          [--home-location "<city, province>"] [--currency <code>]
  *                                                (same, but the posting location arrives as
@@ -53,6 +66,8 @@
  *                                                 A-Z a-z 0-9 + / = — see CWE-78 note below)
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *      node salary-gap.mjs --self-test
  *
  * `--posting-location` vs `--posting-location-file` (#4696 CodeRabbit CWE-78
@@ -81,16 +96,24 @@ import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { getCareerOpsRoot, getProfilePath, resolveTrackerPath } from './path-resolver.mjs';
 import { resolveColumns, parseTrackerRow, extractTrackerReportLinks, extractTrackerReportNumbers } from './tracker-parse.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { machineSummarySection } from './lib/machine-summary-section.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { parseAmount, parseAnnualCompensation, compensationPeriod, compensationCurrency } from './providers/_salary-text.mjs';
 =======
 import * as yaml from 'js-yaml';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { flagValue, hasFlag } from './lib/cli-flags.mjs';
+import { parseAmount, compensationPeriod } from './providers/_salary-text.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CAREER_OPS = getCareerOpsRoot();
 const OBS_PATH = join(CAREER_OPS, 'data/salary-observations.tsv');
@@ -194,7 +217,32 @@ export function decodePostingLocationB64(value) {
 =======
 const statedForFlagIdx = args.indexOf('--stated-for');
 const statedForNum = statedForFlagIdx !== -1 ? args[statedForFlagIdx + 1] : null;
+<<<<<<< HEAD
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+// Relocation purchasing-power (#4694) — ad hoc mode: compute a comparison
+// directly from CLI inputs, without needing a tracker row or a saved report.
+// This is what modes/oferta.md Signal 17 calls during a FRESH evaluation,
+// before anything has been written to reports/ or the tracker.
+const relocationMode = args.includes('--relocation');
+const relocGrossRaw = flagValue(args, '--gross');
+const relocCurrency = flagValue(args, '--currency') ?? null;
+const relocPostingLocation = flagValue(args, '--posting-location') ?? null;
+// File form (#4696 CodeRabbit CWE-78 finding): the posting location is
+// JD-controlled, untrusted text. Reading it from a file the caller already
+// wrote — rather than interpolating it into this process's own argv — means
+// shell metacharacters in the JD text are never given to a shell to expand in
+// the first place. See the file header comment for the full rationale.
+const relocPostingLocationFile = flagValue(args, '--posting-location-file') ?? null;
+// `flagValue` alone cannot distinguish "flag absent" from "flag present but
+// given a missing/invalid operand" — both collapse to `undefined`/`null`
+// above. `hasFlag` sees the token itself, so the two cases can be told apart
+// and a present-but-malformed flag can fail loudly instead of silently
+// falling back to --posting-location or misreading the next flag as a path
+// (#4696 CodeRabbit follow-up finding).
+const relocPostingLocationFileFlagPresent = hasFlag(args, '--posting-location-file');
+const relocHomeLocationFlag = flagValue(args, '--home-location') ?? null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const TRUST = {
   actual: { contract: 3, 'offer-letter': 2, 'recruiter-verbal': 1, user: 0 },
@@ -205,6 +253,7 @@ const TRUST = {
   advertised: { user: 2, 'recruiter-verbal': 1, jd: 0, 'third-party': -1 },
 };
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 // --- Amount parsing ---
@@ -239,6 +288,8 @@ export function parseAmount(raw) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const VALID_TYPES = new Set(['desired', 'advertised', 'actual', 'stated']);
 
 // --- Observation log parsing (TSV) ---
@@ -275,6 +326,7 @@ export function parseObservations(content) {
 // stays visible (a candidate needs the full trail, not just the "best" one).
 export function getStatedObservations(observations, num) {
 <<<<<<< HEAD
+<<<<<<< HEAD
   const want = normalizeId(num);
   return observations
     .filter(o => o.type === 'stated' && normalizeId(o.num) === want)
@@ -282,6 +334,11 @@ export function getStatedObservations(observations, num) {
   return observations
     .filter(o => o.type === 'stated' && o.num === num)
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  const want = normalizeId(num);
+  return observations
+    .filter(o => o.type === 'stated' && normalizeId(o.num) === want)
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
@@ -313,7 +370,11 @@ export function reportToObservation(content, num, date) {
   // comparison (see computeRelocationAdjustment below). null when the JD
   // states no location, same no-invented-data posture as advertised_comp.
   const postingLocation = yamlStr(body, 'posting_location');
+<<<<<<< HEAD
   // Currency = the one ISO-4217 code the value names, upper-case only on
+=======
+  // Currency = first standalone UPPERCASE 3-letter token, case-SENSITIVE on
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // purpose: lowercase 3-letter English words in sloppy values ("per", "and")
   // must not register as currencies. Tradeoff: a lowercase "100k eur" yields
   // UNKNOWN (excluded from gap math, surfaced in currencyMismatches) — acceptable;
@@ -328,7 +389,11 @@ export function reportToObservation(content, num, date) {
     company, role, postingLocation,
     observation: adv === null ? null : {
       num, date, type: 'advertised', amount: adv, currency: currencyGuess,
+<<<<<<< HEAD
       source: 'jd', note: 'from report Machine Summary', parsed: parseAnnualCompensation(adv),
+=======
+      source: 'jd', note: 'from report Machine Summary', parsed: parseAmount(adv),
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       period: compensationPeriod(adv), postingLocation,
     },
   };
@@ -599,11 +664,15 @@ export function computeRelocationAdjustment({ grossAnnual, homeCode, destCode, j
 export function relocationForApplication(a, { jurisdictions, homeLocation }) {
   const postingLocation = a?.advertised?.postingLocation;
   if (!jurisdictions || !homeLocation || !postingLocation || !a?.advertised) return null;
+<<<<<<< HEAD
   // parseAmount() already refuses every explicitly non-annual period. A
   // periodless figure is annual only at annual-scale magnitude, so an
   // unlabelled hourly rate cannot silently become a gross salary.
   if (a.advertised.period && a.advertised.period !== 'annual') return null;
   if (a.advertised.period === null && !(a.advertised.value >= 10000)) return null;
+=======
+  if (a.advertised.period !== 'annual') return null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const homeCode = matchJurisdiction(homeLocation, jurisdictions);
   const destCode = matchJurisdiction(postingLocation, jurisdictions);
   return computeRelocationAdjustment({
@@ -625,16 +694,24 @@ function pickEffective(type, candidates) {
   // check via Object.prototype and poison the trust sort with a function value.
   const usable = candidates.filter(o => o.type === type && o.parsed !== null && Object.hasOwn(tiers, o.source));
   if (!usable.length) return null;
+<<<<<<< HEAD
   const ranked = usable.map((o, i) => ({ o, i }));
   ranked.sort((a, b) => (tiers[b.o.source] - tiers[a.o.source]) || (a.o.date < b.o.date ? 1 : a.o.date > b.o.date ? -1 : 0) || (b.i - a.i));
   const top = ranked[0].o;
+=======
+  usable.sort((a, b) => (tiers[b.source] - tiers[a.source]) || (a.date < b.date ? 1 : -1));
+  const top = usable[0];
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return {
     value: top.parsed.mid, source: top.source, date: top.date,
     currency: top.currency, raw: top.amount,
     period: top.period ?? compensationPeriod(top.amount),
     postingLocation: top.postingLocation ?? null,
+<<<<<<< HEAD
     // only present when true, so output for data without third-party rows is unchanged
     ...(top.source === 'third-party' ? { unverified: true } : {}),
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -682,7 +759,11 @@ export function fold(observations, apps, profileDesired) {
   for (const [num, obs] of byNum) {
     const meta = appsByNum.get(num);
     if (!meta) { orphans.push({ num, count: obs.length }); continue; }
+<<<<<<< HEAD
     const trail = [...obs].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+=======
+    const trail = [...obs].sort((a, b) => (a.date < b.date ? -1 : 1));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const desired = pickEffective('desired', profileObs ? [...obs, profileObs] : obs);
     const advertised = pickEffective('advertised', obs);
     const actual = pickEffective('actual', obs);
@@ -891,6 +972,9 @@ function selfTest() {
   assert(parseAmount('€80,000-€90,000')?.min === 80000, 'EUR range, symbol on both bounds');
   assert(parseAmount('$150,000')?.mid === 150000, 'single value with symbol still works');
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert(parseAmount('€35.000 - €45.000')?.min === 35000 && parseAmount('€35.000 - €45.000')?.max === 45000, 'period-grouped range (#3174)');
   assert(parseAmount('40.000')?.mid === 40000, 'period-grouped single value (#3174)');
   assert(parseAmount('35.000 - 55.000')?.mid === 45000, 'period-grouped range, no currency symbol (#3174)');
@@ -907,8 +991,11 @@ function selfTest() {
   // ...and the US shape it must not have broken to get there.
   assert(parseAmount('$123,684.50')?.mid === 123684.5, 'comma grouping + period decimal');
   assert(parseAmount('1,250')?.mid === 1250, 'lone comma with exactly three following digits stays grouping');
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // parseObservations
   const obs = parseObservations(OBS_FIXTURE);
@@ -1688,9 +1775,13 @@ function printSummary(result) {
       }
       if (a.relocation?.ok) {
         const r = a.relocation;
+<<<<<<< HEAD
         const cur = a.advertised?.currency && a.advertised.currency !== 'UNKNOWN' ? ` ${a.advertised.currency}` : '';
         const prefix = cur ? '' : '$';
         console.log(`      relocation: ~${prefix}${fmtMoney(r.home.takeHome)}${cur} take-home in ${r.home.jurisdiction} vs ~${prefix}${fmtMoney(r.dest.takeHome)}${cur} in ${r.dest.jurisdiction} (bracket-tax estimate only, not financial/tax advice)`);
+=======
+        console.log(`      relocation: ~$${fmtMoney(r.home.takeHome)} take-home in ${r.home.jurisdiction} vs ~$${fmtMoney(r.dest.takeHome)} in ${r.dest.jurisdiction} (bracket-tax estimate only, not financial/tax advice)`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       }
     }
 
@@ -1793,18 +1884,26 @@ function main() {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (relocationMode) {
     // Ad hoc mode (#4694): compute a relocation purchasing-power comparison
     // directly from CLI inputs. This is what a FRESH evaluation uses —
     // before anything has been written to reports/ or the tracker, there is
     // no tracker# to fold against yet.
+<<<<<<< HEAD
     const gross = relocGrossRaw !== undefined ? parseAnnualCompensation(relocGrossRaw)?.mid ?? null : null;
     const grossPeriod = relocGrossRaw !== undefined ? compensationPeriod(relocGrossRaw) : null;
+=======
+    const gross = relocGrossRaw !== undefined ? parseAmount(relocGrossRaw)?.mid ?? null : null;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // --posting-location-file wins when both forms are given (#4696 CWE-78
     // fix): the file is the safe, non-shell-interpolated path, so prefer it
     // over the inline flag rather than silently falling back to the one a
     // caller may have meant to replace.
     let postingLocation = relocPostingLocation;
+<<<<<<< HEAD
     // Base64 form (#4696 follow-up) — the safe path the prompts now use. The
     // file form still wins when both are present, because it is the older
     // documented escape hatch and silently preferring a different operand
@@ -1831,6 +1930,17 @@ function main() {
       // missing operand, `--posting-location-file=`, and a following long
       // flag; this catches a single-dash operand (`-x`) it leaves through, so
       // a flag-shaped token is never read as a path.
+=======
+    if (relocPostingLocationFileFlagPresent) {
+      // The flag is present — require a real operand before ever touching
+      // the filesystem. Missing (`--posting-location-file` as the last
+      // token, or `--posting-location-file=`) and operand-looks-like-another-flag
+      // (`--posting-location-file --home-location "X"`, which would otherwise
+      // silently read `--home-location` as the path) both fail here with a
+      // distinct, specific message — never falling through to
+      // --posting-location or to a confusing "Could not read" error about a
+      // flag name instead of a path.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (!relocPostingLocationFile || relocPostingLocationFile.startsWith('-')) {
         console.error(
           `Usage: --posting-location-file requires a file path operand (got ${
@@ -1847,13 +1957,18 @@ function main() {
       }
     }
     if (gross === null || !postingLocation) {
+<<<<<<< HEAD
       console.error('Usage: node salary-gap.mjs --relocation --gross <amount> (--posting-location "<city, province>" | --posting-location-file <path> | --posting-location-b64 <base64>) [--home-location "<city, province>"] [--currency <code>]');
+=======
+      console.error('Usage: node salary-gap.mjs --relocation --gross <amount> (--posting-location "<city, province>" | --posting-location-file <path>) [--home-location "<city, province>"] [--currency <code>]');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       process.exit(1);
     }
     const jurisdictions = loadRelocationTable();
     const homeLocation = relocHomeLocationFlag ?? loadProfileLocation();
     const homeCode = matchJurisdiction(homeLocation, jurisdictions);
     const destCode = matchJurisdiction(postingLocation, jurisdictions);
+<<<<<<< HEAD
     const inferredRelocCurrency = compensationCurrency(relocGrossRaw);
     const effectiveRelocCurrency = relocCurrency || (inferredRelocCurrency || null);
     const result = grossPeriod === null && !(gross >= 10000)
@@ -1864,6 +1979,14 @@ function main() {
     console.log(JSON.stringify({
       inputs: {
         grossAnnual: gross, currency: effectiveRelocCurrency,
+=======
+    const result = computeRelocationAdjustment({
+      grossAnnual: gross, homeCode, destCode, jurisdictions, currency: relocCurrency,
+    });
+    console.log(JSON.stringify({
+      inputs: {
+        grossAnnual: gross, currency: relocCurrency,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         homeLocation, postingLocation, homeCode, destCode,
       },
       ...result,
@@ -1872,9 +1995,12 @@ function main() {
   }
 
   const { apps, observations, ambiguousIds, sharedReports, mislabeledReports } = collectSources();
+<<<<<<< HEAD
 =======
   const { apps, observations } = collectSources();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const result = fold(observations, apps, loadProfileDesired());
   result.quality.ambiguousIds = ambiguousIds ?? [];
   result.quality.sharedReports = sharedReports ?? [];
@@ -1904,13 +2030,17 @@ function main() {
 // describe an option that does not exist.
 const USAGE = `Usage:
   node salary-gap.mjs [--summary] [--stated-for <tracker#>] [--self-test]
+<<<<<<< HEAD
   node salary-gap.mjs --relocation --gross <amount>
       (--posting-location "<city, province>" | --posting-location-file <path> | --posting-location-b64 <base64>)
       [--home-location "<city, province>"] [--currency <code>]
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   --summary                human-readable table instead of JSON
   --stated-for <tracker#>  prior stated-comp observations for one tracked row
   --self-test              run the built-in checks
+<<<<<<< HEAD
   --relocation             purchasing-power comparison from the flags below
   --gross <amount>         annual gross to compare
   --posting-location <loc> posting location, inline
@@ -1932,5 +2062,17 @@ if (isMainModule(import.meta.url)) {
   // no operand took the next flag as its value (`--posting-location
   // --home-location X` compared against a city named "--home-location").
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
+=======
+  --help, -h               print this and exit`;
+
+if (isMainModule(import.meta.url)) {
+  // BEFORE any work. Unhandled, `--help` fell through to the analysis: this
+  // script printed a full report for it, which is not what the flag asks for
+  // and hides that it was never recognised.
+  if (process.argv.slice(2).some((a) => a === '--help' || a === '-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   main();
 }

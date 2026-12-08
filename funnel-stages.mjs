@@ -9,6 +9,7 @@ export function funnelStageRank(status) {
   return RANKS.get(String(status ?? '').trim().toUpperCase()) || 0;
 }
 
+<<<<<<< HEAD
 /** Parse {num}\t{date}\t{from}\t{to} observations, ignoring torn rows.
  * A `correction` row replaces the latest observation of the same stage, and a
  * `to` of `-` retracts the row's latest observation, as foldObservations() in
@@ -40,6 +41,17 @@ export function parseStatusLogStages(content) {
     else observations[corrected] = observation;
   }
   return [...byNum.values()].flat();
+=======
+/** Parse {num}\t{date}\t{from}\t{to} observations, ignoring torn rows. */
+export function parseStatusLogStages(content) {
+  const out = [];
+  for (const line of String(content ?? '').replace(/\r/g, '').split('\n')) {
+    const [rawNum, date, from, to] = line.split('\t').map(s => s.trim());
+    if (!/^\d+$/.test(rawNum || '') || !date || !from || !to) continue;
+    out.push({ num: Number(rawNum), from, to });
+  }
+  return out;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** Highest observed stage per distinct current tracker identity.

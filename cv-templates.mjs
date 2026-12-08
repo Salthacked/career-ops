@@ -5,6 +5,7 @@
 // templates/cv-template.html (name "standard"), identical to prior behavior.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { readdirSync, readFileSync, existsSync, statSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -36,15 +37,36 @@ export function DEFAULT_USER_TEMPLATES_DIR() {
 }
 =======
 import { readdirSync, readFileSync, existsSync } from 'fs';
+=======
+import { readdirSync, readFileSync, existsSync, statSync } from 'fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import * as yaml from 'js-yaml';
+import { loadYaml } from './lib/yaml-document.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { decodeEntities } from './providers/_html-entities.mjs';
+import { getProfilePath } from './path-resolver.mjs';
+import {
+  parseMeta, PARTIAL_SECTIONS, declaredSections, checkDeclaredSections,
+} from './lib/template-manifest.mjs';
+
+// The manifest block and the section vocabulary live in lib/template-manifest.mjs
+// so build-cv-html.mjs can share them without importing this module (and the
+// js-yaml it pulls in for profile defaults). Re-exported here because this is
+// where callers have always found parseMeta.
+export { parseMeta, PARTIAL_SECTIONS, declaredSections, checkDeclaredSections };
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+// templates/ is System Layer (code root); config/profile.yml is User Layer and
+// follows the data root. CAREER_OPS_PROFILE still wins over both.
 const DEFAULT_TEMPLATES_DIR = resolve(__dirname, 'templates');
+<<<<<<< HEAD
 const DEFAULT_PROFILE_PATH =
   process.env.CAREER_OPS_PROFILE || resolve(__dirname, 'config', 'profile.yml');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+const DEFAULT_PROFILE_PATH = getProfilePath();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 export const KINDS = {
   cv: {
@@ -94,8 +116,13 @@ function parseFilename(prefix, file) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Build the entry a discovered template file contributes.
 function entryFor(parsed, path, pack, layer) {
+=======
+// Build the entry a discovered template file contributes.
+function entryFor(parsed, path, pack) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const meta = parseMeta(path);
   return {
     name: parsed.name,
@@ -104,7 +131,10 @@ function entryFor(parsed, path, pack, layer) {
     format: parsed.format,
     meta,
     pack,
+<<<<<<< HEAD
     layer,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 }
 
@@ -149,7 +179,11 @@ function entryFor(parsed, path, pack, layer) {
 // collisions.
 //
 // Returns Map<name, entry>. A name claimed twice throws — see assertNoCollision.
+<<<<<<< HEAD
 function discoverIn(kind, { dir, format }, layer) {
+=======
+function discover(kind, { dir, format }) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const cfg = KINDS[kind];
   const found = new Map();
   if (!existsSync(dir)) return found;
@@ -158,7 +192,11 @@ function discoverIn(kind, { dir, format }, layer) {
     if (parsed.format !== format) return;
     const prior = found.get(parsed.name);
     if (prior) assertNoCollision(parsed.name, prior.path, path, dir);
+<<<<<<< HEAD
     found.set(parsed.name, entryFor(parsed, path, pack, layer));
+=======
+    found.set(parsed.name, entryFor(parsed, path, pack));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 
   // One listing serves both passes. Reading twice would let the flat pass and
@@ -172,6 +210,7 @@ function discoverIn(kind, { dir, format }, layer) {
   for (const d of top) {
     const parsed = parseFilename(cfg.prefix, d.name);
     if (parsed) claim(parsed, resolve(dir, d.name), null);
+<<<<<<< HEAD
   }
 
   // Packs, one level down.
@@ -251,21 +290,59 @@ export function parseMeta(path) {
     text = readFileSync(path, 'utf-8');
   } catch {
     return {};
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
-  const block = text.match(/<!--\s*career-ops-template\s*([\s\S]*?)-->/);
-  if (!block) return {};
-  const meta = {};
-  for (const line of block[1].split(/\r?\n/)) {
-    const kv = line.match(/^\s*([a-zA-Z_]+)\s*:\s*(.+?)\s*$/);
-    if (kv) meta[kv[1].toLowerCase()] = kv[2];
+
+  // Packs, one level down.
+  for (const d of top) {
+    const packDir = resolve(dir, d.name);
+    if (!d.isDirectory()) {
+      // statSync follows the link; it throws on a broken one, which is not a pack.
+      if (!d.isSymbolicLink()) continue;
+      try {
+        if (!statSync(packDir).isDirectory()) continue;
+      } catch {
+        continue;
+      }
+    }
+    let inner;
+    try {
+      inner = readdirSync(packDir);
+    } catch {
+      continue; // unreadable directory is not a pack
+    }
+    for (const file of inner) {
+      const parsed = parseFilename(cfg.prefix, file);
+      if (parsed) claim(parsed, resolve(packDir, file), d.name);
+    }
   }
-  return meta;
+
+  return found;
+}
+
+// A template name resolves to exactly one file, enforced when it is discovered
+// rather than settled by a precedence rule.
+//
+// Precedence would have to pick a winner while both files exist and both look
+// correct — during a migration from a flat template to a pack, say — and the
+// loser would simply stop being rendered, silently, with nothing in the output
+// naming the file that won. Failing at discovery costs one clear error and
+// makes the ambiguity impossible to ship past.
+function assertNoCollision(name, a, b, dir) {
+  const rel = (p) => p.slice(dir.length + 1) || p;
+  const [x, y] = [rel(a), rel(b)].sort();
+  throw new Error(
+    `Template name "${name}" is claimed by two files: ${x} and ${y}. `
+      + `A name must resolve to one template — rename one, or remove the one you no longer use.`
+  );
 }
 
 export function listTemplates(kind, { dir = DEFAULT_TEMPLATES_DIR, format = 'html' } = {}) {
   const cfg = KINDS[kind];
   if (!cfg) throw new Error(`Unknown template kind: ${kind}`);
   assertFormat(format);
+<<<<<<< HEAD
   if (!existsSync(dir)) return [];
   const out = [];
   for (const file of readdirSync(dir)) {
@@ -283,6 +360,9 @@ export function listTemplates(kind, { dir = DEFAULT_TEMPLATES_DIR, format = 'htm
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  return [...discover(kind, { dir, format }).values()].sort((a, b) => a.name.localeCompare(b.name));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 export function validateTemplate(path, kind) {
@@ -294,6 +374,9 @@ export function validateTemplate(path, kind) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ---- ATS lint (#3109) ----
 //
 // validateTemplate answers "are the required placeholders present". atsLint
@@ -312,12 +395,15 @@ export function validateTemplate(path, kind) {
 
 const DEFAULT_ATS_RULES_PATH = resolve(__dirname, 'templates', 'ats-rules.yml');
 
+<<<<<<< HEAD
 // Whether a rule can be judged on an unrendered template (#4798). `structural`
 // rules read markup and styling, which a template carries. `content` rules need
 // what the render payload fills in, so on a template they have no answer: they
 // are reported under `skipped`, never run, and never read as a pass.
 const ATS_RULE_SCOPES = ['structural', 'content'];
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export function loadAtsRules(path = DEFAULT_ATS_RULES_PATH) {
   const doc = loadYaml(readFileSync(path, 'utf-8')) || {};
   // A missing `rules:` key, a wrongly-typed one and an empty list used to
@@ -351,6 +437,7 @@ export function loadAtsRules(path = DEFAULT_ATS_RULES_PATH) {
     if (!Array.isArray(rule.source) || rule.source.length === 0) {
       throw new Error(`${at} (${rule.id}): needs at least one source quote`);
     }
+<<<<<<< HEAD
     // Own properties only, as for `detect` below: `scope: toString` is not a scope.
     if (!ATS_RULE_SCOPES.some((scope) => scope === rule.scope)) {
       throw new Error(
@@ -358,6 +445,8 @@ export function loadAtsRules(path = DEFAULT_ATS_RULES_PATH) {
           + 'A rule that does not say whether it needs rendered output cannot be dispatched honestly.'
       );
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!rule.must_not_flag) {
       throw new Error(`${at} (${rule.id}): needs must_not_flag, the half that decides whether the rule is worth having`);
     }
@@ -561,8 +650,12 @@ function documentLanguage(html) {
   // `lang` appearing INSIDE another attribute's quoted value cannot be read as
   // the attribute itself. There is no HTML parser here by design, and a walker
   // is the smallest thing that gets quoting right.
+<<<<<<< HEAD
   // A name starts where a run of name characters does, so a long run with no `=` after it is read once, not from every position in it.
   const attr = /(?<![\w:.-])([a-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+=======
+  const attr = /([a-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let m;
   while ((m = attr.exec(open[1])) !== null) {
     if (m[1].toLowerCase() !== 'lang') continue;
@@ -646,13 +739,17 @@ export function atsLint(path, kind, opts = {}) {
           result.skipped.push({
             id: rule.id,
             rule: rule.rule,
+<<<<<<< HEAD
             scope: rule.scope,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
             reason: `document language is "${lang}"; the accepted-header list is English only`,
           });
           continue;
         }
       }
 
+<<<<<<< HEAD
       // A path handed to atsLint is a template, never rendered output, so a
       // content rule has nothing to read. Skipped before its detector is even
       // looked up: a clean result here would be a pass that checked nothing.
@@ -667,12 +764,17 @@ export function atsLint(path, kind, opts = {}) {
         continue;
       }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const detector = rule.detect ? ATS_DETECTORS[rule.detect] : null;
       if (!detector) {
         result.skipped.push({
           id: rule.id,
           rule: rule.rule,
+<<<<<<< HEAD
           scope: rule.scope,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           reason: rule.detect
             ? `no detector registered for "${rule.detect}"`
             : rule.unimplemented_because || 'no detector yet',
@@ -684,7 +786,10 @@ export function atsLint(path, kind, opts = {}) {
           id: rule.id,
           rule: rule.rule,
           severity: rule.severity || 'warning',
+<<<<<<< HEAD
           scope: rule.scope,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           detail,
           source: rule.source || [],
         });
@@ -697,6 +802,7 @@ export function atsLint(path, kind, opts = {}) {
   return result;
 }
 
+<<<<<<< HEAD
 // ---- renderLint (#5941) ----
 //
 // generate-pdf.mjs renders with JavaScript off and aborts every request that is
@@ -1493,14 +1599,28 @@ export function loadProfileDefault(kind, { profilePath = DEFAULT_PROFILE_PATH, s
     }
 =======
 export function loadProfileDefault(kind, { profilePath = DEFAULT_PROFILE_PATH } = {}) {
+=======
+export function loadProfileDefault(kind, { profilePath = DEFAULT_PROFILE_PATH, strict = false } = {}) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const cfg = KINDS[kind];
   if (!cfg) throw new Error(`Unknown template kind: ${kind}`);
   if (!existsSync(profilePath)) return null;
   let doc;
   try {
+<<<<<<< HEAD
     doc = yaml.load(readFileSync(profilePath, 'utf-8')) || {};
   } catch {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    doc = loadYaml(readFileSync(profilePath, 'utf-8')) || {};
+  } catch (err) {
+    if (strict) {
+      throw new Error(
+        `Failed to parse profile YAML at ${profilePath}. Fix the YAML syntax and retry the update. ${err?.message || err}`,
+        { cause: err },
+      );
+    }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return null;
   }
   let node = doc;
@@ -1585,22 +1705,52 @@ export function resolveTemplate(kind, name, opts = {}) {
   let chosen = kebab(explicit ? name : loadProfileDefault(kind, { profilePath }) || 'standard');
   const fileFor = (n) => (n === 'standard' ? `${cfg.prefix}.${format}` : `${cfg.prefix}.${n}.${format}`);
 
-  let path = resolve(dir, fileFor(chosen));
-  if (!existsSync(path)) {
-    if (fallback && chosen !== 'standard') {
-      chosen = 'standard';
-      path = resolve(dir, fileFor(chosen));
-    }
-    if (!existsSync(path)) {
-      throw new Error(`Template not found for kind=${kind} name=${chosen} (${fileFor(chosen)})`);
-    }
+  // Resolution goes through the same discovery as listTemplates, so a name that
+  // lists is a name that resolves. Constructing `dir/fileFor(chosen)` directly
+  // would find flat templates only: a pack would list fine and then throw here,
+  // which is the failure mode that passes review because the demo path works.
+  // Every by-name caller lands here — build-cv-latex.mjs, generate-cover-letter.mjs.
+  const found = discover(kind, { dir, format });
+
+  let entry = found.get(chosen);
+  if (!entry && fallback && chosen !== 'standard') {
+    chosen = 'standard';
+    entry = found.get(chosen);
   }
+  if (!entry) {
+    throw new Error(`Template not found for kind=${kind} name=${chosen} (${fileFor(chosen)})`);
+  }
+  const path = entry.path;
   if (format === 'html') {
+    // Name the file that is actually short, not the flat filename it would
+    // have had. For a pack these differ, and the flat name points at nothing.
+    const where = entry.pack ? `${entry.pack}/${fileFor(chosen)}` : fileFor(chosen);
     const v = validateTemplate(path, kind);
     if (!v.ok) {
       throw new Error(
+<<<<<<< HEAD
         `Template ${fileFor(chosen)} missing required placeholders: ${v.missing.map((m) => `{{${m}}}`).join(', ')}`
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+        `Template ${where} missing required placeholders: ${v.missing.map((m) => `{{${m}}}`).join(', ')}`
+      );
+    }
+    // A template that declares its sections must ship them (#3852). Checked
+    // at resolve for the same reason the placeholders are: every by-name
+    // caller lands here, and a name that resolves and then fails to render is
+    // the failure that passes review because the demo path works.
+    let sections;
+    try {
+      sections = checkDeclaredSections(path);
+    } catch (err) {
+      throw new Error(`Template ${where}: ${err.message}`);
+    }
+    if (sections.missing.length) {
+      throw new Error(
+        `Template ${where} declares sections it does not ship: `
+          + sections.missing.map((n) => `sections/${n}.html`).join(', ')
+          + '. A declared section must have a partial — add the file, or drop it from the manifest\'s "sections" list.'
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       );
     }
   }
@@ -1608,6 +1758,7 @@ export function resolveTemplate(kind, name, opts = {}) {
 }
 
 // ---- CLI ----
+<<<<<<< HEAD
 <<<<<<< HEAD
 const USAGE = `Usage: node cv-templates.mjs <list|resolve|lint> <cv|cover> [name] [flags]
 
@@ -1638,6 +1789,9 @@ if (isMain) {
   const fallback = argv.includes('--fallback');
 =======
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+=======
+const isMain = isMainModule(import.meta.url);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (isMain) {
   const argv = process.argv.slice(2);
   const cmd = argv[0];
@@ -1678,9 +1832,25 @@ if (isMain) {
       process.stderr.write(`${USAGE}\n`);
 =======
       process.stdout.write(resolveTemplate(kind, name, { format, fallback: Boolean(flags.fallback) }) + '\n');
+    } else if (cmd === 'lint') {
+      // Advisory by construction: exit 0 whatever it finds. resolveTemplate is
+      // deliberately left alone — a lint finding must never block a render.
+      //
+      // HTML only, and loudly so. Every detector is an HTML pattern, so a .tex
+      // template would come back with zero findings — a clean bill of health
+      // that means nothing was looked at.
+      if (format !== 'html') {
+        throw new Error(`lint reads HTML templates only; --format=${format} would report "no findings" without checking anything`);
+      }
+      const name = positionals[0];
+      process.stdout.write(JSON.stringify(atsLint(resolveTemplate(kind, name, { format, fallback: Boolean(flags.fallback) }), kind), null, 2) + '\n');
     } else {
+<<<<<<< HEAD
       process.stderr.write('Usage: node cv-templates.mjs <list|resolve> <cv|cover> [name] [--format=html|tex] [--fallback]\n');
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      process.stderr.write('Usage: node cv-templates.mjs <list|resolve|lint> <cv|cover> [name] [--format=html|tex] [--fallback]\n');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       process.exit(2);
     }
   } catch (err) {

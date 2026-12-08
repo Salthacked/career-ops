@@ -14,7 +14,10 @@
 // Each case drives the real CLI against a mock Ollama that captures the request and replies
 // with newline-delimited JSON, the shape the native /api/chat streaming endpoint produces.
 import { createServer } from 'http';
+<<<<<<< HEAD
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { execFile } from 'child_process';
 import { mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -56,7 +59,11 @@ async function run({ env = {}, trailingNewline = true, cleanCwd = false }) {
     });
   });
 
+<<<<<<< HEAD
   await listenOnSafePort(server);
+=======
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const port = server.address().port;
 
   // dotenv reads .env from the child's cwd and does not override values already in the

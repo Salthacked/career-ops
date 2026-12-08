@@ -22,12 +22,16 @@
  * becomes 1.
  *
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Why patch `dns.lookup` rather than configure each HTTP client: providers
  * normally call the global `fetch()`. `net.connect` reads `dns.lookup` at call
  * time, so importing this file once (`_http.mjs` does) covers direct requests
  * without changing their dispatcher. Proxy opt-in uses an undici dispatcher
  * only for provider requests; direct and NO_PROXY requests still need this
  * cache and address guard.
+<<<<<<< HEAD
 =======
  * Why patch `dns.lookup` rather than configure the HTTP client: career-ops
  * depends on no HTTP library — providers call the global `fetch()`. Node
@@ -38,6 +42,8 @@
  * so importing this file once (`_http.mjs` does) covers every provider and
  * every direct `fetch()` in the process.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Scope of the patch — deliberately narrow:
  *   - Only the callback-style `dns.lookup` on the `node:dns` module object.
@@ -60,9 +66,13 @@
 
 import dns from 'node:dns';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { inProviderFetch, isTrustedProxyLookup, isBlockedAddress, blockedAddressError } from './_ip-guard.mjs';
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { inProviderFetch, isTrustedProxyLookup, isBlockedAddress, blockedAddressError } from './_ip-guard.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * DNS failures that mean *the resolver itself refused or failed*, as opposed
@@ -258,6 +268,9 @@ export function createCachedLookup(realLookup, options = {}) {
   const inflight = new Map();
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   /**
    * Wrap a lookup callback so a non-public address never reaches the connector
    * (#3096).
@@ -281,22 +294,33 @@ export function createCachedLookup(realLookup, options = {}) {
         ? rest[0].map((entry) => entry && entry.address)
         : [rest[0]];
       const bad = addresses.find((address) => isBlockedAddress(address));
+<<<<<<< HEAD
       if (bad !== undefined && !isTrustedProxyLookup(hostname)) return callback(blockedAddressError(hostname, bad, addresses));
+=======
+      if (bad !== undefined && !isTrustedProxyLookup(hostname)) return callback(blockedAddressError(hostname, bad));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       return callback(err, ...rest);
     };
   }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   function cachedLookup(hostname, options, callback) {
     if (typeof options === 'function') {
       callback = options;
       options = {};
     }
 <<<<<<< HEAD
+<<<<<<< HEAD
     callback = guarded(hostname, callback);
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    callback = guarded(hostname, callback);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // dns.lookup accepts a bare family number in place of an options object.
     const opts = typeof options === 'number' ? { family: options } : (options ?? {});
     const key = `${hostname}|${opts.family ?? 0}|${opts.all ? 1 : 0}|${opts.hints ?? 0}|${opts.verbatim ?? ''}`;

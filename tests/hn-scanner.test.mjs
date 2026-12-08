@@ -7,7 +7,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractWithAI } from '../scan-hn.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+<<<<<<< HEAD
 import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '../validate-portals.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 test('Hacker News AI Extraction Logic', async (t) => {
   const mockModel = {
@@ -56,6 +59,7 @@ test('Hacker News AI Extraction Logic', async (t) => {
     assert.strictEqual(res.title, '');
     assert.strictEqual(res.location, 'Remote/Unknown');
   });
+<<<<<<< HEAD
 
   // A YAML reply can carry a list or a number where a string is asked for.
   // `.trim()` on it threw, extractWithAI returned null and main() dropped the
@@ -80,6 +84,8 @@ test('Hacker News AI Extraction Logic', async (t) => {
     const mixed = await extractWithAI('post', replyModel('company: Acme\ntitle: Engineer\nlocation: [Berlin, null, {city: Paris}]'));
     assert.strictEqual(mixed.location, 'Berlin');
   });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 });
 
 // Offline fetch fixture for runs of the real scanner. HN is served from canned
@@ -157,7 +163,11 @@ test('scan-hn reports AI errors and exits non-zero when every Gemini call fails'
     assert.match(r.stdout, /AI errors:\s+2 of 2/, `summary line missing:\n${r.stdout}`);
     assert.match(r.stderr, /2 of 2 Gemini extractions failed/);
     assert.match(r.stderr, /API key not valid/);
+<<<<<<< HEAD
     assert.equal(r.status, 1, describeSpawn(r, `expected exit 1 when every Gemini call fails, got ${r.status}\n`));
+=======
+    assert.equal(r.status, 1, `expected exit 1 when every Gemini call fails, got ${r.status}\n${r.stderr}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
@@ -179,7 +189,11 @@ test('scan-hn --help prints usage and an unknown flag is refused, neither runs t
     assert.match(help.stdout, /data\/pipeline\.md/, 'usage should say what the scan writes');
 
     const bogus = runScanHn(dir, preload, ['--dry-run']);
+<<<<<<< HEAD
     assert.equal(bogus.status, 1, describeSpawn(bogus, `expected an unknown flag to exit 1, got ${bogus.status}\n`));
+=======
+    assert.equal(bogus.status, 1, `expected an unknown flag to exit 1, got ${bogus.status}\n${bogus.stdout}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(bogus.stderr, /unrecognized flag\(s\): --dry-run/);
 
     assert.equal(existsSync(unexpected), false, 'a flag-only run reached the network');
@@ -212,7 +226,11 @@ test('scan-hn refuses a portals.yml that does not parse instead of scanning with
     const refused = writeFetchFixture(dir, { serveHn: false });
     writeFileSync(portals, `${keywords}title_filter:\n  positive: ["unclosed\n`);
     const broken = runScanHn(dir, refused.preload, [], { GEMINI_API_KEY: '' });
+<<<<<<< HEAD
     assert.equal(broken.status, 1, describeSpawn(broken, `expected a parse error to exit 1, got ${broken.status}\n`));
+=======
+    assert.equal(broken.status, 1, `expected a parse error to exit 1, got ${broken.status}\n${broken.stdout}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(broken.stderr, /Error: failed to parse .*portals\.yml: /);
     assert.doesNotMatch(broken.stdout, /Match:/);
     assert.equal(existsSync(refused.unexpected), false, 'a run with an unparseable portals.yml reached the network');
@@ -304,6 +322,7 @@ test('scan-hn AI mode admits only keyword matches that pass the blacklist and fi
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
+<<<<<<< HEAD
 
 test('hn_hiring is a registered portals.yml key, so a typo of it is reported', () => {
   // scan-hn reads hn_hiring.keywords. A misspelled `hn_hirng:` validated clean,
@@ -316,3 +335,5 @@ test('hn_hiring is a registered portals.yml key, so a typo of it is reported', (
     [{ key: 'hn_hirng', suggestion: 'hn_hiring' }],
   );
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

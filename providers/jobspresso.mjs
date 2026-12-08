@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 // @ts-check
 import { parseWpJobFeedItems, wpJobFeedItems } from './_wp-job-feed.mjs';
 /** @typedef {import('./_types.js').Provider} Provider */
@@ -34,7 +35,10 @@ const DEFAULT_FEED_URL = buildFeedUrl();
 
 =======
 import { decodeEntities } from './_html-entities.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // @ts-check
+import { decodeEntities } from './_html-entities.mjs';
 /** @typedef {import('./_types.js').Provider} Provider */
 
 // Jobspresso provider - public WordPress jobs feed

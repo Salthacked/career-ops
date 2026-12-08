@@ -24,14 +24,22 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
+<<<<<<< HEAD
 import { execFileSync, spawn } from 'node:child_process';
+=======
+import { spawn } from 'node:child_process';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { tryAcquireDirLockSync } from '../lib/dir-lock.mjs';
 import {
   acquirePipelineLock, LockTimeoutError, OWNERLESS_GRACE_MS,
   lockRecoveryVerdict, RECOVER_STALE, RECOVER_VANISHED, RECOVER_LIVE,
   createLockWaitPolicy,
 } from '../pipeline-lock.mjs';
+<<<<<<< HEAD
 import { trackedFiles } from '../lib/mjs-files.mjs';
+=======
+import { collectMjsFiles } from '../lib/mjs-files.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SELF = fileURLToPath(import.meta.url);
@@ -74,8 +82,12 @@ function churnLock(lockDir, everyMs) {
 // so the waiter never sees a free lock.
 // A remove-then-create swap would leave a gap another thread can slip through.
 // Resolves once the first owner is on disk; stop() is async because it ends the
+<<<<<<< HEAD
 // worker, and resolves to the handoff count, read once nothing is renaming the
 // file.
+=======
+// worker.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 async function churnLockInWorker(lockDir, everyMs) {
   const worker = new Worker(`
     const { mkdirSync, writeFileSync } = require('node:fs');
@@ -112,13 +124,18 @@ async function churnLockInWorker(lockDir, everyMs) {
   return {
     async stop() {
       await worker.terminate();
+<<<<<<< HEAD
       const { token } = JSON.parse(readFileSync(join(lockDir, 'owner.json'), 'utf-8'));
       rmSync(lockDir, { recursive: true, force: true });
       return Number(token.replace('handoff-', ''));
+=======
+      rmSync(lockDir, { recursive: true, force: true });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     },
   };
 }
 
+<<<<<<< HEAD
 // The per-holder window for the tests of the extension rule. A window that sees
 // no handoff reads as wedged, so it has to outlast the longest gap a stalled
 // runner can leave between two handoffs, not just the handoff period. On
@@ -126,6 +143,8 @@ async function churnLockInWorker(lockDir, everyMs) {
 // 150ms, from a worker thread as well.
 const EXTENSION_WINDOW_MS = 500;
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function fixtureRoot() {
   const root = mkdtempSync(join(tmpdir(), 'career-ops-pipeline-lock-'));
   mkdirSync(join(root, 'data'), { recursive: true });
@@ -500,6 +519,7 @@ async function settleOrGiveUp(promise, ms) {
 
 test('acquirePipelineLock: a lock that keeps changing hands does not time out a waiting caller', async () => {
   const root = fixtureRoot();
+<<<<<<< HEAD
   const p = join(root, 'data', 'pipeline.md');
   const churn = await churnLockInWorker(`${p}.lock`, 40);
   // Let the lock change hands for several times the caller's timeout, then
@@ -529,6 +549,28 @@ test('acquirePipelineLock: a lock that keeps changing hands does not time out a 
     assert.ok(handoffs > 5, `only ${handoffs} handoffs — the deadline was never crossed mid-contention`);
   } finally {
     await freeItLater;
+=======
+  try {
+    const p = join(root, 'data', 'pipeline.md');
+    const churn = churnLock(`${p}.lock`, 40);
+    // Let the lock change hands for several times the caller's timeout, then
+    // free it. The caller must still be waiting, not dead.
+    const freeItLater = sleep(600).then(() => churn.stop());
+
+    const startedAt = Date.now();
+    // The old absolute deadline killed this caller at 150ms with
+    // LockTimeoutError even though the lock was healthy and briskly shared —
+    // which for agent-inbox.mjs meant its request was silently dropped. The
+    // timeout is for a WEDGED holder, not for losing the retry lottery.
+    const lock = await acquirePipelineLock(p, { timeoutMs: 150, retryMs: 15 });
+    const elapsed = Date.now() - startedAt;
+    lock.release();
+    await freeItLater;
+
+    assert.ok(elapsed > 400, `acquired after only ${elapsed}ms — the lock was not actually contended`);
+    assert.ok(churn.handoffs() > 5, `only ${churn.handoffs()} handoffs — the deadline was never crossed mid-contention`);
+  } finally {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     rmSync(root, { recursive: true, force: true });
   }
 });
@@ -540,6 +582,7 @@ test('acquirePipelineLock: extended waiting is still bounded by maxWaitMs, so en
     const p = join(root, 'data', 'pipeline.md');
     // Progress must buy patience, never immortality: a lock handed round for
     // ever still has to fail the caller rather than block it indefinitely.
+<<<<<<< HEAD
     const maxWaitMs = EXTENSION_WINDOW_MS * 2.4;
     const startedAt = Date.now();
     await assert.rejects(
@@ -550,6 +593,16 @@ test('acquirePipelineLock: extended waiting is still bounded by maxWaitMs, so en
     assert.ok(elapsed >= maxWaitMs, `gave up after ${elapsed}ms, before the caller's maxWaitMs`);
     // Under the default ceiling of ten windows, so an ignored maxWaitMs fails here.
     assert.ok(elapsed < EXTENSION_WINDOW_MS * 8, `waited ${elapsed}ms — maxWaitMs did not bound the extension`);
+=======
+    const startedAt = Date.now();
+    await assert.rejects(
+      () => acquirePipelineLock(p, { timeoutMs: 100, retryMs: 10, maxWaitMs: 400 }),
+      (err) => err instanceof LockTimeoutError,
+    );
+    const elapsed = Date.now() - startedAt;
+    assert.ok(elapsed >= 400, `gave up after ${elapsed}ms, before the caller's maxWaitMs`);
+    assert.ok(elapsed < 3000, `waited ${elapsed}ms — maxWaitMs did not bound the extension`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } finally {
     await churn.stop();
     rmSync(root, { recursive: true, force: true });
@@ -815,6 +868,7 @@ test('createLockWaitPolicy: a hardDeadline that is not a number is refused, not 
   }
 });
 
+<<<<<<< HEAD
 // Comments are stripped first: naming the parameter while explaining why it is
 // NOT passed is exactly what the three call sites now do, and a guard that fires
 // on prose gets silenced rather than obeyed.
@@ -842,6 +896,8 @@ function hardDeadlineOffenders(root, exclude = []) {
   return { scanned: sources.length, offenders };
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('no lock module re-derives the wait ceiling — the policy holds the only copy (#3895)', () => {
   const policyModule = join(REPO_ROOT, 'lib', 'dir-lock.mjs');
   // The web's copy of the policy module is the policy, not a re-derivation of
@@ -849,18 +905,38 @@ test('no lock module re-derives the wait ceiling — the policy holds the only c
   // scanned like any other file.
   const webMirror = join(REPO_ROOT, 'web', 'src', 'lib', 'core', 'dir-lock.mjs');
   const mirrorIsPolicy = existsSync(webMirror) && readFileSync(webMirror).equals(readFileSync(policyModule));
+<<<<<<< HEAD
   const { scanned, offenders } = hardDeadlineOffenders(
     REPO_ROOT,
     [SELF, policyModule, ...(mirrorIsPolicy ? [webMirror] : [])],
   );
+=======
+  const sources = collectMjsFiles(REPO_ROOT)
+    .filter((f) => f !== SELF && f !== policyModule && !(mirrorIsPolicy && f === webMirror));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // A guard that cannot look must never pass: an empty or tiny scan means the
   // walk failed, not that the repository is clean.
   assert.ok(
+<<<<<<< HEAD
     scanned > 100,
     `only ${scanned} .mjs files scanned — this guard could not inspect the tree`,
   );
 
+=======
+    sources.length > 100,
+    `only ${sources.length} .mjs files scanned — this guard could not inspect the tree`,
+  );
+
+  // Comments are stripped first: naming the parameter while explaining why it
+  // is NOT passed is exactly what the three call sites now do, and a guard that
+  // fires on prose gets silenced rather than obeyed.
+  const withoutComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+  const offenders = sources
+    .filter((f) => withoutComments(readFileSync(f, 'utf-8')).includes('hardDeadline'))
+    .map((f) => f.slice(REPO_ROOT.length + 1).replace(/\\/g, '/'));
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.deepEqual(
     offenders, [],
     'these modules name hardDeadline themselves, which means they are bounding the wait '
@@ -869,6 +945,7 @@ test('no lock module re-derives the wait ceiling — the policy holds the only c
   );
 });
 
+<<<<<<< HEAD
 test('the wait-ceiling guard grades tracked files only, not a plugin in plugins.local/ (#6836)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'co-ceiling-tracked-'));
   try {
@@ -897,6 +974,8 @@ test('the wait-ceiling guard grades tracked files only, not a plugin in plugins.
   }
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ---------------------------------------------------------------------------
 // The backoff is clamped to the per-holder window too, not only to the ceiling
 // ---------------------------------------------------------------------------
@@ -1078,7 +1157,11 @@ test('createLockWaitPolicy: a re-armed per-holder window still sleeps a full jit
 // Its three siblings all read it, and
 // followup-seed.mjs layers a second set on top. This one is a bare constant,
 // so the single window whose budget process startup spends is the one window a
+<<<<<<< HEAD
 // caller cannot widen. tests/followup-seed.test.mjs test 16 backdates a lock 100ms
+=======
+// caller cannot widen. followup-seed-tests.mjs test 16 backdates a lock 100ms
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // into that 1s floor and then hands the rest to execFileSync plus Node startup;
 // on a slow runner the lock reads reclaimable, the child steals it and exits 0,
 // and both of test 16's assertions fail together. That is the macOS CI flake.

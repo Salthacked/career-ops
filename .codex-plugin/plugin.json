@@ -1,11 +1,16 @@
 {
   "name": "career-ops",
+<<<<<<< HEAD
   "version": "1.41.0",
+=======
+  "version": "1.38.0",
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
   "author": {
     "name": "santifer",
     "url": "https://santifer.io"
   },
+<<<<<<< HEAD
   "homepage": "https://career-ops.org",
   "repository": "https://github.com/career-ops-hq/career-ops",
   "license": "MIT",
@@ -20,4 +25,9 @@
     "opencode"
   ],
   "skills": "./.agents/skills/"
+=======
+  "skills": [
+    "./.agents/skills/career-ops"
+  ]
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

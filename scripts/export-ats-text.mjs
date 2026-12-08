@@ -9,7 +9,10 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { loadYaml } from '../lib/yaml-document.mjs';
+<<<<<<< HEAD
 import { parseCompanyHeading, unescapeMarkdownPunctuation, unwrapPandocLine } from '../lib/cv-markdown.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { isMainModule } from '../lib/is-main-module.mjs';
 import { getCareerOpsRoot, getProfilePath, hasProfileOverride } from '../path-resolver.mjs';
 import { validateFlags } from '../lib/cli-flags.mjs';
@@ -29,6 +32,7 @@ export function sanitizeAtsText(text) {
     .trim();
 }
 
+<<<<<<< HEAD
 // A job date line. Year-first ("2020-2024"), a month and a year
 // ("Jan 2020 - Present"), or a numeric month ("09/2021 - Present").
 const YEAR_FIRST_DATE = String.raw`\d{4}(?:[-/]\d{1,2}(?:[-/]\d{1,2})?)?\b`;
@@ -63,6 +67,8 @@ function firstList(primary, fallback) {
   return [];
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Parses markdown CV (e.g. cv.md) into structured sections (experience, education, skills, contact).
  */
@@ -81,8 +87,11 @@ export function parseCvMarkdown(markdown) {
     experience: [],
     education: [],
     skills: [],
+<<<<<<< HEAD
     certifications: [],
     projects: [],
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
 
   // 1. Parse top-level Header for Name
@@ -111,15 +120,24 @@ export function parseCvMarkdown(markdown) {
   while ((match = sectionRegex.exec(markdown)) !== null) {
     sections.push({
       title: match[1].trim(),
+<<<<<<< HEAD
       start: match.index,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       index: match.index + match[0].length,
     });
   }
 
   for (let i = 0; i < sections.length; i++) {
     const current = sections[i];
+<<<<<<< HEAD
     const endIndex = (i + 1 < sections.length) ? sections[i + 1].start : markdown.length;
     const body = markdown.slice(current.index, endIndex).trim();
+=======
+    const endIndex = (i + 1 < sections.length) ? markdown.indexOf('\n## ', current.index) : markdown.length;
+    const actualEnd = endIndex === -1 ? markdown.length : endIndex;
+    const body = markdown.slice(current.index, actualEnd).trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const titleLower = current.title.toLowerCase();
 
     if (titleLower.includes('summary')) {
@@ -131,7 +149,10 @@ export function parseCvMarkdown(markdown) {
       while ((h3Match = h3Regex.exec(body)) !== null) {
         h3Sections.push({
           title: h3Match[1].trim(),
+<<<<<<< HEAD
           start: h3Match.index,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           index: h3Match.index + h3Match[0].length,
         });
       }
@@ -139,6 +160,7 @@ export function parseCvMarkdown(markdown) {
       if (h3Sections.length > 0) {
         for (let j = 0; j < h3Sections.length; j++) {
           const h3Curr = h3Sections[j];
+<<<<<<< HEAD
           const h3End = (j + 1 < h3Sections.length) ? h3Sections[j + 1].start : body.length;
           const h3Body = body.slice(h3Curr.index, h3End).trim();
 
@@ -164,6 +186,26 @@ export function parseCvMarkdown(markdown) {
                 entry = { ...employer, role: '', duration: '', bullets: [] };
               }
               entry.role ||= unescapeMarkdownPunctuation(bold);
+=======
+          const h3End = (j + 1 < h3Sections.length) ? body.indexOf('\n### ', h3Curr.index) : body.length;
+          const h3ActualEnd = h3End === -1 ? body.length : h3End;
+          const h3Body = body.slice(h3Curr.index, h3ActualEnd).trim();
+
+          const entry = {
+            company: h3Curr.title,
+            role: '',
+            duration: '',
+            bullets: [],
+          };
+
+          const lines = h3Body.split('\n').map(l => l.trim()).filter(Boolean);
+          for (const l of lines) {
+            const roleMatch = l.match(/^\*\*(.+?)\*\*$/);
+            if (roleMatch && !entry.role) {
+              entry.role = roleMatch[1].trim();
+            } else if (/^\d{4}/.test(l) && !entry.duration) {
+              entry.duration = l.trim();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
             } else if (l.startsWith('- ') || l.startsWith('* ') || l.startsWith('• ')) {
               entry.bullets.push(l.replace(/^[-*•]\s+/, '').trim());
             }
@@ -199,6 +241,7 @@ export function parseCvMarkdown(markdown) {
           }
         }
       }
+<<<<<<< HEAD
     } else if (titleLower.includes('certification')) {
       result.certifications = bulletItems(body);
     } else if (titleLower.includes('project')) {
@@ -222,6 +265,8 @@ export function parseCvMarkdown(markdown) {
       } else {
         result.projects = bulletItems(body).map(name => ({ name, bullets: [] }));
       }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
 
@@ -275,10 +320,14 @@ export function normalizeProfile(raw = {}, cvData = {}) {
     education = cvData.education;
   }
 
+<<<<<<< HEAD
   const certifications = firstList(raw.certifications, cvData.certifications);
   const projects = firstList(raw.projects, cvData.projects);
 
   return { name, email, phone, location, linkedin, summary, experience, education, skills, certifications, projects };
+=======
+  return { name, email, phone, location, linkedin, summary, experience, education, skills };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -380,6 +429,7 @@ export function formatAtsText(profile = {}, options = {}) {
       .map(e => {
         const role = sanitizeAtsText(e.role || '');
         const company = sanitizeAtsText(e.company || '');
+<<<<<<< HEAD
         const place = sanitizeAtsText(e.location || '');
         const where = [company, place].filter(Boolean).join(', ');
         const headerParts = [];
@@ -387,6 +437,13 @@ export function formatAtsText(profile = {}, options = {}) {
           headerParts.push(`${role} at ${where}`);
         } else if (role || where) {
           headerParts.push(role || where);
+=======
+        const headerParts = [];
+        if (role && company) {
+          headerParts.push(`${role} at ${company}`);
+        } else if (role || company) {
+          headerParts.push(role || company);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         }
         if (e.duration) {
           headerParts.push(`(${sanitizeAtsText(e.duration)})`);
@@ -410,8 +467,12 @@ export function formatAtsText(profile = {}, options = {}) {
       .map(e => {
         const degree = sanitizeAtsText(e.degree || e.degree_name || '');
         const inst = sanitizeAtsText(e.institution || e.school || '');
+<<<<<<< HEAD
         const rawYear = Number.isSafeInteger(e.year) && e.year > 0 ? String(e.year) : e.year;
         const year = rawYear ? `(${sanitizeAtsText(rawYear)})` : '';
+=======
+        const year = e.year ? `(${sanitizeAtsText(e.year)})` : '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         if (degree && inst) {
           return `${degree} - ${inst}${year ? ` ${year}` : ''}`;
         }
@@ -430,6 +491,7 @@ export function formatAtsText(profile = {}, options = {}) {
     }
   }
 
+<<<<<<< HEAD
   if (Array.isArray(normalized.certifications) && normalized.certifications.length > 0) {
     const lines = normalized.certifications.map(item => {
       if (typeof item === 'string') return sanitizeAtsText(item);
@@ -456,6 +518,8 @@ export function formatAtsText(profile = {}, options = {}) {
     if (blocks.length) sections.projects = `--- PROJECTS ---\n${blocks.join('\n\n')}`;
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (sectionFilter) {
     if (sections[sectionFilter]) {
       return sections[sectionFilter];
@@ -477,7 +541,11 @@ if (isMainModule(import.meta.url)) {
 Export profile and CV sections as plain text for ATS forms.
 
 Options:
+<<<<<<< HEAD
   --section <name>  Export personal, summary, skills, experience, education, certifications, or projects only
+=======
+  --section <name>  Export personal, summary, skills, experience or education only
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   --out <path>      Write to a file instead of stdout
   --profile <path>  Profile YAML (default: CAREER_OPS_PROFILE, else config/profile.yml in the data root)
   --cv <path>       CV Markdown (default: CAREER_OPS_CV, else cv.md in the data root, when present)

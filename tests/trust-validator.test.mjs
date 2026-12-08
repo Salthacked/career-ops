@@ -329,6 +329,7 @@ section('buildTrustValidator — Rule 4: ATS allowlist bypasses mismatch');
 }
 
 {
+<<<<<<< HEAD
   // Workday's other posting host: the tenant is in the path, not the hostname.
   const v = buildTrustValidator({ enabled: true });
   const r = v({ url: 'https://wd5.myworkdaysite.com/recruiting/acme/External/job/Remote/Engineer_R-1', company: 'Acme' });
@@ -336,11 +337,14 @@ section('buildTrustValidator — Rule 4: ATS allowlist bypasses mismatch');
 }
 
 {
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const v = buildTrustValidator({ enabled: true });
   const r = v({ url: 'https://acme.ashbyhq.com/jobs', company: 'Acme' });
   assert(!r.flags.includes('company_domain_mismatch'), 'ashbyhq.com → ATS allowlist, no mismatch');
 }
 
+<<<<<<< HEAD
 {
   const v = buildTrustValidator({ enabled: true });
   const r = v({ url: 'https://recruiting.paylocity.com/Recruiting/Jobs/Details/4001', company: 'Acme' });
@@ -390,6 +394,8 @@ section('buildTrustValidator — Rule 4: ATS allowlist bypasses mismatch');
   assert(!r.flags.includes('company_domain_mismatch'), 'wellfound.com → ATS allowlist, no mismatch');
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 section('buildTrustValidator — Rule 4: empty company → no mismatch flag');
 
 {

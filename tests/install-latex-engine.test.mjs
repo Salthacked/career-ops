@@ -269,7 +269,11 @@ test('install-latex-engine --help prints usage and exits 0', () => {
 
 test('install-latex-engine rejects an unrecognized flag before doing anything', () => {
   const result = run(SCRIPT, ['--chekc']);
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result));
+=======
+  assert.equal(result.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.all, /unrecognized flag\(s\): --chekc/i);
   assert.doesNotMatch(result.all, /Downloading/);
 });

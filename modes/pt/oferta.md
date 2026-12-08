@@ -691,10 +691,16 @@ Salvar avaliação completa em `reports/{###}-{company-slug}-{YYYY-MM-DD}.md`.
      fazer é substituir um target que o usuário realmente tem. -->
 **Score:** {X/5}
 **Decisão:** {Candidatar | Considerar | Pesquisar primeiro | Não candidatar}
+<<<<<<< HEAD
 **Legitimacy:** {High Confidence | Proceed with Caution | Suspicious}
 **Work Auth:** {✅ Sponsors | ➖ Not needed | ⚠️ Unstated | ⛔ No sponsorship}
+=======
+**URL:** {URL da vaga}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 **PDF:** {caminho ou pendente}
 **GitHub evidence:** {a `notice` da verificação, traduzida para `language.output`; esta linha só quando stale}
+
+{a frase de candidatar ou não, copiada palavra por palavra}
 
 {a frase de candidatar ou não, copiada palavra por palavra}
 
@@ -795,12 +801,17 @@ Por padrão, isto escaneia o `cv.md` base — leia-o como uma **lista de gaps pr
 
 ### 2. Registrar no tracker
 
+<<<<<<< HEAD
 **SEMPRE** registrar a avaliação no tracker, como um TSV de adição ao tracker que `node merge-tracker.mjs` mescla. Nunca anexe ou edite uma linha em `data/applications.md` você mesmo: uma linha escrita à mão pula o lock do tracker que os outros escritores compartilham e a verificação de duplicata do merge. A regra 9 em `modes/_shared.md` diz onde o TSV vai; AGENTS.md, "TSV Format for Tracker Additions", define sua linha de cabeçalho e campos. Escreva um TSV para esta avaliação, então execute `node merge-tracker.mjs` (uma vez, após a última avaliação, quando várias rodarem em batch).
 
 Se esta empresa+cargo já estiver no tracker, nunca escreva uma segunda linha manualmente. O merge combina uma reavaliação com a linha existente em vez de adicionar outra, e uma mudança de status ou notas em uma linha existente passa por `node set-status.mjs`.
 
 O TSV carrega:
 - Número: o número do report (próximo sequencial). O merge o mantém como o `#` do tracker a menos que esse número já esteja ocupado, caso em que atribui o próximo livre e o imprime (`➕ Add #N`)
+=======
+**SEMPRE** registrar no tracker. Escrever um TSV (regra 9 de `_shared.md`) e mesclá-lo com `node merge-tracker.mjs`; nunca escrever uma linha diretamente em `data/applications.md`. Campos:
+- Próximo número sequencial
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Data atual
 - Empresa — o empregador FINAL. Se o JD for mediado por agência ("nosso cliente", domínio de agência, nenhum empregador nomeado), PERGUNTE ao usuário por qual agência veio, use `?` como Empresa e coloque um descritor distintivo em Notes (ex.: `fintech, Leeds`). Nunca escreva "Confidencial" — o marcador `?` é invariante de locale e não pode colidir com uma empresa real.
 - Via — a agência/recrutador que o usuário confirmou; omita para candidatura direta. No TSV é uma coluna `via` (veja a especificação de formato TSV). O merge só pode armazená-la em um tracker que tenha coluna Via: quando o usuário confirmou uma agência e o tracker não tem, execute `node merge-tracker.mjs --migrate-via` primeiro, caso contrário o merge avisa e descarta o valor.

@@ -8,15 +8,23 @@
  * copies — and every writer excludes every other writer through the same lock.
  */
 
+<<<<<<< HEAD
 import { readFileSync, writeFileSync, rmSync, statSync, lstatSync, existsSync, realpathSync, readlinkSync, accessSync, constants as fsConstants, chmodSync, appendFileSync, openSync, fstatSync, readSync, closeSync, copyFileSync, truncateSync } from 'fs';
 import { join, dirname, basename, resolve, relative, isAbsolute, sep } from 'path';
 import { createHash, randomUUID } from 'crypto';
 import { tmpdir } from 'os';
 <<<<<<< HEAD
+=======
+import { readFileSync, writeFileSync, renameSync, rmSync, statSync, lstatSync, existsSync, realpathSync, readlinkSync, accessSync, constants as fsConstants, chmodSync, appendFileSync, openSync, fstatSync, readSync, closeSync } from 'fs';
+import { join, dirname, basename, resolve, relative, isAbsolute, sep } from 'path';
+import { createHash, randomUUID } from 'crypto';
+import { tmpdir } from 'os';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { loadYaml } from './lib/yaml-document.mjs';
 // The lock protocol is lib/dir-lock.mjs, shared with every other core lock.
 // This module only picks the tracker's lock directory, timing and error.
 import { acquireDirLock } from './lib/dir-lock.mjs';
+<<<<<<< HEAD
 // The Windows rename retry (#3006) lives in a dependency-free module so
 // plugins/_lock.mjs can use it without loading js-yaml through this file.
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
@@ -41,13 +49,24 @@ import * as yaml from 'js-yaml';
 // but EEXIST as fatal, killing a writer and losing its item.
 import { isMkdirContention, isRmContention, rmLockArtifactSync } from './pipeline-lock.mjs';
 import { normalizeTextKey } from './tracker-parse.mjs';
+=======
+import { normalizeTextKey, firstLinkTarget } from './tracker-parse.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Minimum age before directory age alone may condemn an ownerless lock or
- * recover guard. See `lockCanRecover` for why the age check needs a floor.
+ * recover guard. See `lockRecoveryVerdict` for why the age check needs a floor.
+ *
+ * Re-exported rather than redeclared: the floor is applied inside that function
+ * now, so a local copy would be a constant this file no longer enforces — free
+ * to drift from the one that actually decides.
  */
+<<<<<<< HEAD
 export const OWNERLESS_GRACE_MS = 1_000;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+export { OWNERLESS_GRACE_MS } from './lib/dir-lock.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Rebuild a markdown table row from the cells produced by `line.split('|')`.
@@ -71,6 +90,7 @@ export function rebuildRow(parts) {
 }
 
 /**
+<<<<<<< HEAD
  * The path a Report cell's link names under `reportsRoot` — or null when there
  * is no link or the spelling walks out of the root.
  *
@@ -189,6 +209,8 @@ export function reportUrlToken(reportPath) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * The ONE rule for "this Report cell links to a report that is not on disk",
  * shared by verify-pipeline.mjs (Check 3), merge-tracker.mjs (merge-time
  * warning, #4748) and fix-report-links.mjs (#4750) so the three can never
@@ -292,6 +314,7 @@ export const LEGAL_SUFFIXES = [
   'pty', 'pte', 'pvt', 'sdn', 'bhd',
 ];
 
+<<<<<<< HEAD
 // CJK legal forms are glued to the name with no separating space
 // ("株式会社ABC", "ABC株式会社"), so they cannot live in LEGAL_SUFFIXES —
 // that list strips space-delimited tokens. Stripped at either end, chained,
@@ -306,6 +329,8 @@ export const CJK_LEGAL_FORMS = [
   '\u5408\u540D\u4F1A\u793E',   // 合名会社 (gomei-gaisha)
 ];
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Generic business-descriptor words that vary between how a recruiter signs
 // an email and how the tracker recorded the company, but are common enough
 // as substantive parts of a name (e.g. "Data Solutions" vs "Data Corp") that
@@ -366,6 +391,7 @@ export const MIN_STEM_CHARS = 3;
  *
  * @param {string} a - Company cell from one side of the comparison.
  * @param {string} b - Company cell from the other side.
+<<<<<<< HEAD
  * @param {Set<string>} [formWords] - Tokens that may differ. Defaults to legal
  *   suffixes plus generic descriptors. A caller that must not treat "Canada"
  *   as optional passes the legal-suffix set alone.
@@ -426,6 +452,23 @@ function collapseInitialisms(tokens) {
   }
   if (run) out.push(run);
   return out;
+=======
+ * @returns {boolean} True when the two cells name the same employer under a
+ *   different corporate form.
+ */
+export function companiesMatchIgnoringCorporateForm(a, b) {
+  const ta = normalizeTextKey(a, ' ').split(' ').filter(Boolean);
+  const tb = normalizeTextKey(b, ' ').split(' ').filter(Boolean);
+  const [stem, full] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+  // Equal lengths are either the exact tier's business or a genuine
+  // disagreement on a substantive token. An empty stem is the blind-employer
+  // `?` marker and every other punctuation-only cell, which must never match a
+  // named employer.
+  if (stem.length === 0 || stem.length === full.length) return false;
+  if (stem.join('').length < MIN_STEM_CHARS) return false;
+  if (stem.some((token, i) => token !== full[i])) return false;
+  return full.slice(stem.length).every(token => CORPORATE_FORM_WORDS.has(token));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -493,6 +536,7 @@ export function cell(v) {
  * @returns {string} Absolute canonical tracker path.
  */
 export { resolveTrackerPath } from './path-resolver.mjs';
+<<<<<<< HEAD
 
 /**
  * Resolve the workspace root that owns a tracker, i.e. where `reports/` and
@@ -572,6 +616,8 @@ export function resolvePdfIndexPath(trackerPath) {
   return process.env.CAREER_OPS_PDF_INDEX
     || join(resolveWorkspaceRoot(trackerPath), 'data', 'pdf-index.tsv');
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /**
  * Resolve the workspace root that owns a tracker, i.e. where `reports/` and
@@ -591,6 +637,46 @@ export function resolvePdfIndexPath(trackerPath) {
 export function resolveWorkspaceRoot(trackerPath) {
   const trackerDir = dirname(trackerPath);
   return basename(trackerDir) === 'data' ? dirname(trackerDir) : trackerDir;
+}
+
+/**
+ * Workspace root for a script started from `rootDir`, derived from the
+ * *uncanonicalized* tracker path. Unlike `resolveWorkspaceRoot(resolveTrackerPath(rootDir))`,
+ * this does not realpath the tracker first, so a workspace that only symlinks its
+ * `data/` directory (the natural workaround for #524) still resolves to the repo
+ * rather than the symlink's target (#3169). Pointing `CAREER_OPS_TRACKER` at a
+ * genuinely external workspace keeps moving the whole set together (#2471), since
+ * the raw path is then the external tracker itself.
+ *
+ * The returned root is left in its lexical form, exactly as
+ * `resolveWorkspaceRoot(resolveTrackerPath(rootDir))` was, so it keeps the same
+ * spelling the module's containment checks compare against (they realpath both
+ * sides themselves for the symlinked-ancestor case, e.g. /tmp -> /private/tmp).
+ *
+ * @param {string} rootDir - The career-ops data root directory.
+ * @returns {string} Absolute workspace root directory.
+ */
+export function resolveWorkspaceRootFor(rootDir) {
+  return resolveWorkspaceRoot(resolve(rawTrackerPath(rootDir)));
+}
+
+/**
+ * Directories a tracker's relative links can be resolved from, for
+ * findDeadReportLink(). The realpathed tracker's folder comes first, then the
+ * folder of the tracker path as given, deduplicated.
+ *
+ * They differ when the tracker is a symlinked FILE, e.g. `data/applications.md`
+ * linked into a private repo while `reports/` stays in the checkout. Editors
+ * resolve `../reports/...` from the link's own folder, so checking only the
+ * target's folder flagged every live link as missing (#5374). Same raw-path idea
+ * as resolveWorkspaceRootFor (#3169); the lock key keeps the canonical path.
+ *
+ * @param {string} rootDir - The career-ops data root directory.
+ * @returns {string[]} One or two absolute directories.
+ */
+export function trackerLinkDirsFor(rootDir) {
+  const raw = resolve(rawTrackerPath(rootDir));
+  return [...new Set([dirname(canonicalizeTrackerPath(raw)), dirname(raw)])];
 }
 
 /**
@@ -744,6 +830,7 @@ export function trackerLockDirFor(appsFile) {
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
  * Pause the async lock flow for a fixed number of milliseconds.
  *
@@ -843,6 +930,8 @@ function lockCanRecover(lockDir, staleMs) {
 
 /**
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Acquire an exclusive filesystem lock for one tracker mutation.
  *
  * The critical section must cover the full read/modify/write/move sequence, not
@@ -891,6 +980,7 @@ export async function acquireTrackerLock(lockDir, options = {}) {
       { code: 'LOCK_TIMEOUT' },
     ),
   });
+<<<<<<< HEAD
 }
 
 /**
@@ -1087,6 +1177,8 @@ export async function openTrackerTransaction(appsFile, options = {}) {
   timeoutErr.code = 'LOCK_TIMEOUT';
   throw timeoutErr;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -1148,7 +1240,7 @@ export const RENAME_RETRY_DELAYS_MS = [1, 2, 5, 10, 25, 50, 100];
 /**
  * Is this error Windows saying "the destination is busy right now"?
  *
- * Exported for the same reason `pipeline-lock.mjs` exports `isMkdirContention`
+ * Exported for the same reason `lib/dir-lock.mjs` exports `isMkdirContention`
  * and `isRmContention`: one definition, testable, and no second copy to drift.
  *
  * @param {unknown} err - Error thrown by a rename attempt.
@@ -1181,7 +1273,7 @@ function sleepSync(ms) {
  * `readFileSync` from a reporting script. The handle is released in
  * milliseconds, so a short backoff converts a lost write into a completed one.
  *
- * This mirrors `isMkdirContention` / `isRmContention` in pipeline-lock.mjs.
+ * This mirrors `isMkdirContention` / `isRmContention` in lib/dir-lock.mjs.
  * Same reasoning as #2777: treating portable-looking contention as fatal is how
  * a write gets LOST, and the tracker is the canonical store.
  *
@@ -1219,6 +1311,11 @@ export function renameSyncWithRetry(tmpPath, path, rename = renameSync) {
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
  *
+ * The replacement is a NEW file, so it takes the process umask rather than the
+ * original's permissions. Pass `mode` to carry them over: it is applied to the
+ * temporary file before the rename, so the destination is never observable with
+ * wider permissions than it had.
+ *
  * @param {string} path - Final file path to replace.
  * @param {string} content - Complete file content to write.
  * @param {{mode?: number}} [options] - `mode`: permission bits for the replacement.
@@ -1228,6 +1325,9 @@ export function writeFileAtomic(path, content, { mode } = {}) {
   const tmpPath = join(dirname(path), `.${basename(path)}.${process.pid}.${Date.now()}.${randomUUID()}.tmp`);
   try {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // flush: fsync before the rename, so a write error that surfaces only at
     // sync time (ENOSPC on some filesystems), or a crash, cannot leave the
     // rename durable and the data not.
@@ -1239,9 +1339,12 @@ export function writeFileAtomic(path, content, { mode } = {}) {
       writeFileSync(tmpPath, content, { mode, flush: true });
       chmodSync(tmpPath, mode);
     }
+<<<<<<< HEAD
 =======
     writeFileSync(tmpPath, content);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     renameSyncWithRetry(tmpPath, path);
   } catch (err) {
     rmSync(tmpPath, { force: true });
@@ -1250,6 +1353,7 @@ export function writeFileAtomic(path, content, { mode } = {}) {
 }
 
 /**
+<<<<<<< HEAD
  * Copy `filePath` onto `filePath.bak` without exposing a partial backup.
  *
  * A direct copy onto `.bak` truncates that file first. A failure mid-copy
@@ -1273,6 +1377,8 @@ export function backupFileAtomically(filePath) {
 }
 
 /**
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Replace a hand-edited user file (cv.md, article-digest.md, portals.yml)
  * atomically, keeping what an in-place write kept.
  *
@@ -1306,7 +1412,11 @@ export function replaceUserFile(path, content) {
  * @param {string} path
  * @returns {string}
  */
+<<<<<<< HEAD
 export function userFileWriteTarget(path) {
+=======
+function userFileWriteTarget(path) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let current = canonicalizeTrackerPath(path);
   for (let hops = 0; hops < 40; hops++) {
     let stat;
@@ -1337,6 +1447,7 @@ export function userFileWriteTarget(path) {
  */
 export function appendLedgerRows(path, text) {
   let lead = '';
+<<<<<<< HEAD
   let before = 0;
   let existed = false;
   let fd;
@@ -1349,11 +1460,21 @@ export function appendLedgerRows(path, text) {
     // missing would truncate the real file to empty when the append then fails.
     if (err?.code !== 'ENOENT') throw err;
     fd = null;
+=======
+  let fd;
+  try {
+    fd = openSync(path, 'r');
+  } catch {
+    fd = null; // no file yet: the append below creates it
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   if (fd !== null) {
     try {
       const { size } = fstatSync(fd);
+<<<<<<< HEAD
       before = size;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (size > 0) {
         const last = Buffer.alloc(1);
         readSync(fd, last, 0, 1, size - 1);
@@ -1363,6 +1484,7 @@ export function appendLedgerRows(path, text) {
       closeSync(fd);
     }
   }
+<<<<<<< HEAD
   // appendFileSync can throw after the new bytes are already in the file, for
   // example when the close fails. The caller reports the failure and may retry,
   // which would record the same row again. Put the file back to the size it
@@ -1384,6 +1506,9 @@ export function appendLedgerRows(path, text) {
     }
     throw err;
   }
+=======
+  appendFileSync(path, lead + text, 'utf-8');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**
@@ -1578,6 +1703,28 @@ export function resolveCanonicalStateId(input, states) {
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
+ * Resolve a raw tracker status CELL to its canonical lowercase state id.
+ *
+ * The read-side twin of resolveCanonicalState(): scripts that bucket or compare
+ * tracker rows (analyze-patterns, tracker-sync-check) work in ids
+ * (`interview`), not labels (`Interview`), and read cells that legacy trackers
+ * left with a date appended (`Rejected 2026-06-01`). Both steps live here so no
+ * reader needs its own alias table. The hand-copied ones had drifted: a
+ * `Mülakat` row counted as "pending" in the pattern analysis and as an
+ * unrecognized status in the sync check.
+ *
+ * @param {*} input - Raw status cell from applications.md.
+ * @param {{id:string,label:string,aliases:string[]}[]} states - From loadCanonicalStates().
+ * @returns {string|null} Canonical id (e.g. "interview"), or null when unknown.
+ */
+export function resolveCanonicalStateId(input, states) {
+  const cell = String(input ?? '').replace(/\*\*/g, '').replace(/\s+\d{4}-\d{2}-\d{2}.*$/, '');
+  const label = resolveCanonicalState(cell, states);
+  if (label === null) return null;
+  return states.find(s => s.label === label).id.toLowerCase();
+}
+
+/**
  * Canonical process-exit codes shared by every locked, single-purpose
  * tracker-writer CLI (set-status.mjs, mark-pdf-ready.mjs, ...) — one source
  * so a new script can't drift from the numbering an existing one already
@@ -1608,6 +1755,9 @@ export function makeCliFailWith(json) {
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Build a failUsage(message) bound to raw argv and a USAGE string, shared by
  * every canonical tracker-writer CLI so the usage-error contract can't drift
  * between them. The copies differ only in defaultMessage.
@@ -1643,8 +1793,11 @@ export function makeCliFailUsage({ argv, usage, defaultMessage }) {
 }
 
 /**
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * Acquire the shared tracker lock for a locked read-modify-write CLI,
  * routing any failure through the caller's failWith so every canonical
  * writer surfaces lock errors identically (LOCK_TIMEOUT → CLI_EXIT.LOCK_TIMEOUT,

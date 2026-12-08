@@ -122,9 +122,13 @@ Applied drops can also be removed; their tracker receipts preserve deduplication
 ## Data paths
 
 The drop directory follows `getCareerOpsRoot()`: `CAREER_OPS_ROOT`, then
+<<<<<<< HEAD
 `CAREER_OPS_DATA_DIR`, then the `.career-ops-data` marker, then
 `~/career-ops-data` when the code runs from a Claude Code plugin install, then
 the code root.
+=======
+`CAREER_OPS_DATA_DIR`, then the `.career-ops-data` marker, then the code root.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 It is user-layer data under the existing `data/*` ignore/protection rules.
 An explicit `CAREER_OPS_TRACKER` still requires a matching `tracker_path` in
 every proposal; it does not change the drop directory. Paths in proposals

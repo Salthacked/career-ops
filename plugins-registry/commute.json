@@ -13,7 +13,10 @@
     "nominatim.openstreetmap.org",
     "localhost"
   ],
+<<<<<<< HEAD
   "allowsLocalhost": true,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   "skill": true,
   "license": "MIT",
   "version": "0.2.0",

@@ -15,14 +15,21 @@
  */
 
 import { createHash, randomBytes } from 'node:crypto';
+<<<<<<< HEAD
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+=======
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { join, relative, resolve, sep } from 'node:path';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { acquireDirLock, releaseOrWarn } from './lib/dir-lock.mjs';
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { scanHeadings, SECTIONS } from './lib/personalization.mjs';
+<<<<<<< HEAD
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CUSTOM = 'modes/_custom.md';
 const PROFILE = 'modes/_profile.md';
@@ -196,9 +203,13 @@ function applyChange(text, c) {
   let body;
   if (c.change.op === 'add') {
     const kept = text.slice(sec.start, sec.end).replace(/\s+$/, '');
+<<<<<<< HEAD
     // A CRLF rule file gets CRLF lines, so the added rule does not leave a bare LF among them.
     const eol = text.includes('\r\n') ? '\r\n' : '\n';
     body = `${kept}${eol}- ${c.change.text}${eol}${sec.end < text.length ? eol : ''}`;
+=======
+    body = `${kept}\n- ${c.change.text}\n${sec.end < text.length ? '\n' : ''}`;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else {
     const raw = text.slice(sec.start, sec.end).split('\n');
     const i = sec.lines.indexOf(c.change.oldLine);
@@ -371,7 +382,11 @@ async function apply(root, pendingPath, args) {
       const tmp = join(root, 'data/learning', `${file.replace(/\W/g, '_')}.tmp`);
       copyFileSync(abs, `${abs}.bak`);
       writeFileSync(tmp, next[file]);
+<<<<<<< HEAD
       renameSyncWithRetry(tmp, abs);
+=======
+      renameSync(tmp, abs);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       written.push(file);
     }
     const at = new Date().toISOString();

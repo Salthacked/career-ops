@@ -2,7 +2,10 @@
 /** @typedef {import('./_types.js').Provider} Provider */
 import { decodeEntities } from './_html-entities.mjs';
 import { fetchTextWithRetry, sleep } from './_http.mjs';
+<<<<<<< HEAD
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Deutsche Bahn provider — single-company (pattern: ibm/dassault/rheinmetall).
 // DB's postings live in an Avature tenant (jobs.deutschebahngroup.careers,
@@ -227,7 +230,11 @@ export default {
     // an exit below names another reason.
     let stopReason = 'cap';
     let lastHtml = '';
+<<<<<<< HEAD
     for (let page = 0; page < pagesToFetch; page++) {
+=======
+    for (let page = 0; page < maxPages; page++) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       if (page > 0) await sleep(PAGE_DELAY_MS, ctx);
       const url = `${cfg.searchBase}?qli=true&query=&sort=${SORT}&itemsPerPage=${ITEMS_PER_PAGE}&pageNum=${page}`;
       let html;
@@ -259,7 +266,10 @@ export default {
           const count = parseResultCount(html);
           if (count !== null && page * ITEMS_PER_PAGE < count) {
             console.warn(`deutschebahn: ${entry.name}: page ${page} came back empty with ${count} postings reported — keeping the ${jobs.length} collected so far`);
+<<<<<<< HEAD
             stopReason = 'source-reports-more';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           }
         }
         break; // past the last page
@@ -288,6 +298,18 @@ export default {
         stopReason = 'complete'; // short page: the board ended
         break;
       }
+<<<<<<< HEAD
+=======
+    }
+    // max_pages ran out on a full page: warn so a truncated board doesn't
+    // pass as complete, unless the reported total shows the walk already
+    // covered the whole board.
+    if (stopReason === 'cap') {
+      const count = parseResultCount(lastHtml);
+      if (count === null || maxPages * ITEMS_PER_PAGE < count) {
+        console.warn(`deutschebahn: ${entry.name}: stopped at ${maxPages} pages (${jobs.length} postings); raise max_pages on this entry`);
+      }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
     // max_pages ran out on a full page: warn so a truncated board doesn't
     // pass as complete, unless the reported total shows the walk already

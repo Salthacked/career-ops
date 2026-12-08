@@ -63,7 +63,10 @@
 import { htmlToText } from './_html-to-text.mjs';
 import { fetchJsonWithRetry, fetchTextWithRetry, sleep } from './_http.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
+<<<<<<< HEAD
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const SITE_ORIGIN = 'https://www.techinasia.com';
 const SEARCH_PAGE_URL = `${SITE_ORIGIN}/jobs/search`;
@@ -359,8 +362,11 @@ export default {
     // reported more pages. Never set by a ctx.maxPages cap nor by a fetch error,
     // so the advice to raise `max_pages` cannot misfire.
     let truncated = false;
+<<<<<<< HEAD
     // Set when a later page failed and the walk kept what it had.
     let fetchFailed = false;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     for (let page = 0; page < maxPages; page++) {
       if (page > 0) await sleep(INTER_PAGE_DELAY_MS, ctx);
@@ -395,7 +401,10 @@ export default {
         // was already collected.
         if (page === 0) throw err;
         console.warn(`techinasia: page ${page} failed after retries — ${err.message}`);
+<<<<<<< HEAD
         fetchFailed = true;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         break;
       }
 
@@ -445,11 +454,14 @@ export default {
       out.push(normalized);
     }
 
+<<<<<<< HEAD
     // Both cuts mark the result too, so scan.mjs logs the board partial instead
     // of reachable (lib/board-truncation.mjs). Never while probing, like the
     // warning.
     if (truncated && !probing) markTruncated(out, 'page-cap', { fetched: out.length });
     if (fetchFailed) markTruncated(out, 'fetch-error', { fetched: out.length });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return out;
   },
 };

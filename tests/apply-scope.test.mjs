@@ -15,7 +15,10 @@ import { tmpdir } from 'node:os';
 import { join, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listTree } from '../lib/walk-tree.mjs';
+<<<<<<< HEAD
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NODE = process.execPath;
@@ -110,10 +113,15 @@ test('allowed roots are this checkout and the configured data root only', async 
   const previousData = process.env.CAREER_OPS_DATA_DIR;
   const data = scratch();
   try {
+<<<<<<< HEAD
     // Named rather than cleared: with both variables empty, a .career-ops-data
     // marker in the checkout still names a data root.
     process.env.CAREER_OPS_ROOT = '';
     process.env.CAREER_OPS_DATA_DIR = ROOT;
+=======
+    process.env.CAREER_OPS_ROOT = '';
+    process.env.CAREER_OPS_DATA_DIR = '';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.deepEqual(allowedRoots(), [ROOT]);
 
     process.env.CAREER_OPS_DATA_DIR = data;
@@ -131,10 +139,16 @@ test('allowed roots are this checkout and the configured data root only', async 
 });
 
 test('freshLaunchOptions starts a new browser and refuses an attached one', async () => {
+<<<<<<< HEAD
   const { freshLaunchOptions, ApplyScopeError, HEADED_APPLY_LAUNCH, BUNDLED_HEADED_LAUNCH, defaultLaunchOptions } = await import('../apply-scope.mjs');
   const { chromiumSandboxStatus } = await import('../lib/browser-launch.mjs');
   const fresh = freshLaunchOptions({ headless: false });
   assert.deepEqual(fresh, { chromiumSandbox: chromiumSandboxStatus().enabled, headless: false });
+=======
+  const { freshLaunchOptions, ApplyScopeError, HEADED_APPLY_LAUNCH } = await import('../apply-scope.mjs');
+  const fresh = freshLaunchOptions({ headless: false });
+  assert.deepEqual(fresh, { headless: false });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(JSON.stringify(fresh).includes('remote-debugging'), false);
   assert.equal(Object.hasOwn(fresh, 'userDataDir'), false);
 
@@ -150,6 +164,7 @@ test('freshLaunchOptions starts a new browser and refuses an attached one', asyn
     assert.throws(() => freshLaunchOptions(options), ApplyScopeError);
   }
 
+<<<<<<< HEAD
   // A form is a third-party page: no launch goes without the sandbox, and no
   // caller can ask for one, since the key is refused like any attach option.
   // The headed launch names the chrome channel, whose setuid helper can start
@@ -160,6 +175,8 @@ test('freshLaunchOptions starts a new browser and refuses an attached one', asyn
   }
   assert.throws(() => freshLaunchOptions({ chromiumSandbox: false }), ApplyScopeError);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(HEADED_APPLY_LAUNCH.channel, 'chrome');
   assert.equal(HEADED_APPLY_LAUNCH.headless, false);
   assert.equal(JSON.stringify(HEADED_APPLY_LAUNCH).includes('remote-debugging'), false);
@@ -284,18 +301,29 @@ test('apply instructions name the scope guard and stop telling agents to attach 
 test('check-path and launch-options stay inside the project browser', () => {
   const rootRun = spawnSync(NODE, [join(ROOT, 'apply-scope.mjs'), 'root'], {
     cwd: ROOT,
+<<<<<<< HEAD
     // The data root is named for the same reason as in the allowedRoots test above.
     env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: ROOT },
     encoding: 'utf8',
   });
   assert.equal(rootRun.status, 0, describeSpawn(rootRun));
+=======
+    env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: '' },
+    encoding: 'utf8',
+  });
+  assert.equal(rootRun.status, 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.equal(rootRun.stdout.trim(), ROOT);
 
   const launch = spawnSync(NODE, [join(ROOT, 'apply-scope.mjs'), 'launch-options'], {
     cwd: ROOT,
     encoding: 'utf8',
   });
+<<<<<<< HEAD
   assert.equal(launch.status, 0, describeSpawn(launch));
+=======
+  assert.equal(launch.status, 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const options = JSON.parse(launch.stdout);
   assert.equal(options.headless, false);
   assert.equal(Object.hasOwn(options, 'channel'), false);
@@ -306,7 +334,11 @@ test('check-path and launch-options stay inside the project browser', () => {
     env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: '' },
     encoding: 'utf8',
   });
+<<<<<<< HEAD
   assert.equal(help.status, 0, describeSpawn(help));
+=======
+  assert.equal(help.status, 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(help.stdout, /^Usage:/);
   assert.equal(help.stdout.includes(ROOT), false);
 
@@ -318,7 +350,11 @@ test('check-path and launch-options stay inside the project browser', () => {
       env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: '' },
       encoding: 'utf8',
     });
+<<<<<<< HEAD
     assert.equal(checked.status, 1, describeSpawn(checked));
+=======
+    assert.equal(checked.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(checked.stderr, /outside the project/);
 
     const link = join(data, 'link');
@@ -328,7 +364,11 @@ test('check-path and launch-options stay inside the project browser', () => {
       env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: data },
       encoding: 'utf8',
     });
+<<<<<<< HEAD
     assert.equal(escaped.status, 1, describeSpawn(escaped));
+=======
+    assert.equal(escaped.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(escaped.stderr, /outside the project/);
 
     const dangling = join(data, 'dangling');
@@ -338,7 +378,11 @@ test('check-path and launch-options stay inside the project browser', () => {
       env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: data },
       encoding: 'utf8',
     });
+<<<<<<< HEAD
     assert.equal(danglingCheck.status, 1, describeSpawn(danglingCheck));
+=======
+    assert.equal(danglingCheck.status, 1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(danglingCheck.stderr, /outside the project/);
   } finally {
     rmSync(outside, { recursive: true, force: true });

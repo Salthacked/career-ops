@@ -20,7 +20,10 @@ import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+<<<<<<< HEAD
 import { TRUNCATION_NOTICE, capJdText, markCappedAtsText } from '../lib/jd-page-fetch.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = readFileSync(join(ROOT, 'batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
@@ -36,6 +39,7 @@ const apiBlock = (() => {
 if (apiBlock) pass('batch-runner.sh has the ATS API fallback block');
 else fail('ATS API fallback block is missing from batch-runner.sh');
 
+<<<<<<< HEAD
 // ── the runner's truncation marker is the real producer's ───────────────────
 // The functional stub below only proves the runner reacts to a marker it was
 // handed. This pins that the marker the runner greps for is the one the real
@@ -54,6 +58,8 @@ else fail('ATS API fallback block is missing from batch-runner.sh');
   }
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // ── static checks ───────────────────────────────────────────────────────────
 
 // The fallback has to run after the curl prefetch, or it would be overwritten.
@@ -99,8 +105,11 @@ if (!bash || !apiBlock) {
       "appendFileSync(process.env.STUB_TRACE, JSON.stringify(process.argv.slice(2)) + '\\n');",
       "const mode = process.env.STUB_MODE;",
       "if (mode === 'miss') process.exitCode = 1;",
+<<<<<<< HEAD
       "else if (mode === 'truncated') process.stdout.write(" + JSON.stringify(long + '\n\n[Job description truncated here: the posting is longer than 20000 characters. This text is NOT the complete job description.]') + ");",
       "else if (mode === 'closed') { process.stdout.write('CLOSED_POSTING page text: this job is closed'); process.exitCode = 3; }",
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       `else process.stdout.write(mode === 'short' ? ${JSON.stringify(short)} : ${JSON.stringify(long)});`,
       '',
     ].join('\n'));
@@ -118,13 +127,19 @@ if (!bash || !apiBlock) {
         `jd_file=${JSON.stringify(jd)}`,
         `PROJECT_DIR=${JSON.stringify(withStub ? projectDir : join(work, 'no-such-project'))}`,
         'prefetch_min_words=80',
+<<<<<<< HEAD
         'jd_closed_note=""',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         'url="$OFFER_URL"',
         'runFallback() {',
         apiBlock,
         '}',
         'runFallback',
+<<<<<<< HEAD
         'echo "closed=$jd_closed_note"',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       ].join('\n'));
       const out = execFileSync(bash, [script], {
         encoding: 'utf-8', timeout: 30000, cwd: work,
@@ -137,6 +152,7 @@ if (!bash || !apiBlock) {
     if (hit.jd === long && /words from the ATS API/.test(hit.out)) pass('empty JD file + API hit: the API text becomes the JD file');
     else fail(`empty JD file + API hit: JD file not filled (len=${hit.jd.length})`);
 
+<<<<<<< HEAD
     const closedRun = run({ mode: 'closed', url: 'https://careers.example.com/job/1' });
     if (closedRun.jd === '' && /closed=posting closed \(fetch-jd\): page text: this job is closed/.test(closedRun.out)) pass('fetch-jd exit 3: JD file stays empty and a closure note is set for the terminal skip');
     else fail(`fetch-jd exit 3 not recorded as closure: ${closedRun.out.trim().split('\n').pop()}`);
@@ -164,6 +180,8 @@ if (!bash || !apiBlock) {
     if (truncated.jd === '' && /truncated JD/.test(truncated.out)) pass('a fetch-jd result marked truncated is not written as the full JD');
     else fail(`truncated fetch-jd result was accepted (len=${truncated.jd.length})`);
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const miss = run({ mode: 'miss', url: 'https://jobs.example.com/eng-42' });
     if (miss.jd === '' && miss.trace.trim() !== '') pass('API miss (exit 1): JD file stays empty, the worker falls back to WebFetch');
     else fail(`API miss: expected an empty JD file after one call, got len=${miss.jd.length}`);

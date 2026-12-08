@@ -34,6 +34,7 @@
 // `assertParsedSomething` below.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { BROWSER_LIKE_USER_AGENT, fetchTextWithRetry, sleep } from './_http.mjs';
 import { decodeEntities } from './_html-entities.mjs';
 import { visibleText } from './_html-to-text.mjs';
@@ -41,6 +42,9 @@ import { visibleText } from './_html-to-text.mjs';
 export { visibleText } from './_html-to-text.mjs';
 =======
 import { BROWSER_LIKE_USER_AGENT, fetchTextWithRetry } from './_http.mjs';
+=======
+import { BROWSER_LIKE_USER_AGENT, fetchTextWithRetry, sleep } from './_http.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { decodeEntities } from './_html-entities.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 
@@ -71,6 +75,7 @@ const POSTING_ANCHOR_RE =
 const HIDDEN_ISO_DATE_RE = /display:\s*none;?\s*"?>\s*(\d{4}-\d{2}-\d{2})\s*</i;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 /** @param {any} ctx @param {number} ms */
 function sleep(ctx, ms) {
@@ -79,6 +84,8 @@ function sleep(ctx, ms) {
 }
 
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** @param {string} url */
 function assertSenjobUrl(url) {
   let parsed;
@@ -220,10 +227,14 @@ export default {
 
     for (let page = 1; page <= maxPages; page++) {
 <<<<<<< HEAD
+<<<<<<< HEAD
       if (page > 1) await sleep(INTER_PAGE_DELAY_MS, ctx);
 =======
       if (page > 1) await sleep(ctx, INTER_PAGE_DELAY_MS);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+      if (page > 1) await sleep(INTER_PAGE_DELAY_MS, ctx);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
       const url = assertSenjobUrl(buildListUrl(page));
       const html = await fetchTextWithRetry(ctx, url, {

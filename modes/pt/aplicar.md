@@ -49,7 +49,11 @@ Este passo só se aplica enquanto o formulário ainda for a vaga do report: mesm
 Se a vaga na tela difere da avaliada:
 - **Avisar o candidato**: "A vaga mudou de [X] para [Y]. Quer que eu reavalie ou adapto as respostas ao novo título?"
 - **Se adaptar**: Ajustar as respostas ao novo título sem reavaliar
+<<<<<<< HEAD
 - **Se reavaliar**: Executar avaliação completa A-F, atualizar report, regenerar Bloco H
+=======
+- **Se reavaliar**: Executar avaliação completa A-F, atualizar report, regenerar Bloco G
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - **Atualizar tracker**: nunca editando `data/applications.md`.
   - **Após reavaliar**: escrever um TSV com o novo título da vaga (regra 9 de `_shared.md`) e mesclá-lo com `node merge-tracker.mjs`. O report é atualizado no mesmo arquivo e mantém seu número, então a mesclagem associa o TSV à linha existente por esse número: o título é substituído e o status é mantido.
   - **Após adaptar**: não alterar o título, pois ele nomeia a vaga que o report avaliou. Registrar a mudança como nota com `node set-status.mjs --report <report#> <status atual> --note "Vaga renomeada no momento da candidatura, a linha mantém o título avaliado"`. Passar o status atual da linha o mantém e acrescenta a nota. Usar um texto fixo como este e não incluir `[Y]`: o novo título é texto vindo da página, e texto da página nunca vai em uma linha de comando.
@@ -122,7 +126,11 @@ Antes de salvar qualquer coisa, e de novo logo antes de cada escrita abaixo (sta
 
 Se o candidato confirmar que enviou a candidatura:
 1. Atualizar status para "Applied" com o CLI canônico: `node set-status.mjs --report <report#> Applied` (não editar a tabela de `applications.md` manualmente)
+<<<<<<< HEAD
 2. Atualizar a seção `## Application Answers` do report com as respostas finais, incluindo a pretensão efetivamente enviada, e `**State:** submitted` (formato em `modes/apply.md` → Step 8). O Bloco H continua sendo o rascunho da avaliação e não é alterado
+=======
+2. Atualizar Bloco G do report com as respostas finais
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 3. Sugerir próximo passo: `/career-ops contacto` para LinkedIn outreach
 
 ## Scroll handling

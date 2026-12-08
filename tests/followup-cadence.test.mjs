@@ -245,7 +245,10 @@ eq(
     responded_initial: 2,
     responded_subsequent: 9,
     interview_thankyou: 4,
+<<<<<<< HEAD
     interview_followups: true,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 );
 eq(

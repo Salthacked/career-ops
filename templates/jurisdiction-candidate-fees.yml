@@ -54,11 +54,14 @@
 # for a candidate in Great Britain may say the rule applies to them. Northern
 # Ireland has its own regime and is not covered by that row.
 #
+<<<<<<< HEAD
 # NORWAY (key "NO", quoted): arbeidsmarkedsloven ss. 26 and 27 protect the job
 # seeker and the hired-out worker whatever their immigration status, so the
 # note for a candidate in Norway may say the rule applies to them. The row
 # states no fee rule for parties other than placement and staffing businesses.
 #
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 # CANDIDATE ROWS FOR CONTRIBUTORS (comments only — NOT seeds; do NOT add as
 # rows until each has an official source, an effective date, and an as_of
 # date read first-hand):
@@ -148,6 +151,7 @@ jurisdictions:
       - "legislation.gov.uk — Employment Agencies Act 1973, section 6 (legislation.gov.uk/ukpga/1973/35/section/6)"
       - "legislation.gov.uk — Conduct of Employment Agencies and Employment Businesses Regulations 2003, regulation 26 (legislation.gov.uk/uksi/2003/3319/regulation/26)"
     as_of: "2026-10-19"
+<<<<<<< HEAD
 
   # Key quoted: a YAML 1.1 parser reads a bare NO as boolean false.
   # "effective" is the date the latest amendment to a cited section (s. 25) took effect; s. 26
@@ -181,3 +185,5 @@ jurisdictions:
     sources:
       - "Lovdata — arbeidsmarkedsloven chapter 8 (lovdata.no/dokument/NL/lov/2004-12-10-76/KAPITTEL_8)"
     as_of: "2026-11-06"
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

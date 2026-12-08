@@ -14,7 +14,10 @@ const SCRIPT = join(ROOT, 'analyze-patterns.mjs');
 const VALID_FLAGS = [
   '--min-threshold',
   '--min-vendor-n',
+<<<<<<< HEAD
   '--min-family-n',
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   '--self-test',
   '--summary',
   '--help',
@@ -54,7 +57,11 @@ function runAnalyze(...args) {
 test('analyze-patterns rejects an unrecognized flag and lists the valid flags', () => {
   const result = runAnalyze('--no-such-flag');
 
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `exited ${result.status}, want 1`));
+=======
+  assert.equal(result.status, 1, `exited ${result.status}, want 1`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.all, /unrecognized flag\(s\): --no-such-flag/i);
   for (const flag of VALID_FLAGS) {
     assert.ok(result.all.includes(flag), `valid flag ${flag} was not listed`);
@@ -75,7 +82,11 @@ test('analyze-patterns help exits before reading application data', () => {
 test('analyze-patterns rejects an unrecognized flag before handling help', () => {
   const result = runAnalyze('--help', '--no-such-flag');
 
+<<<<<<< HEAD
   assert.equal(result.status, 1, describeSpawn(result, `exited ${result.status}, want 1`));
+=======
+  assert.equal(result.status, 1, `exited ${result.status}, want 1`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   assert.match(result.all, /unrecognized flag\(s\): --no-such-flag/i);
   assert.doesNotMatch(result.stdout, /Usage:/i, 'help hid the unrecognized flag error');
 });
@@ -92,6 +103,7 @@ test('analyze-patterns preserves valid value flags in spaced and equals forms', 
   assert.equal(spacedResult.vendorAnalysis.minSampleForClaim, 12);
   assert.equal(equalsResult.vendorAnalysis.minSampleForClaim, 12);
 });
+<<<<<<< HEAD
 
 test('analyze-patterns accepts --min-family-n in spaced and equals forms', () => {
   const spaced = runAnalyze('--min-threshold', '1', '--min-family-n', '5');
@@ -110,3 +122,5 @@ test('analyze-patterns rejects a non-numeric or zero --min-family-n', () => {
     assert.match(r.all, /--min-family-n requires a positive integer/);
   }
 });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

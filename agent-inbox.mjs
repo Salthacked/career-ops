@@ -36,6 +36,7 @@
 import {
   readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync,
 <<<<<<< HEAD
+<<<<<<< HEAD
   openSync, fstatSync, readSync, closeSync, realpathSync, statSync,
 } from 'fs';
 import { dirname, join, resolve as resolvePath } from 'path';
@@ -51,6 +52,13 @@ import { getCareerOpsRoot } from './path-resolver.mjs';
 import { dirname } from 'path';
 import { withPipelineLock } from './pipeline-lock.mjs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+  openSync, fstatSync, readSync, closeSync, realpathSync, statSync,
+} from 'fs';
+import { dirname } from 'path';
+import { withPipelineLock } from './pipeline-lock.mjs';
+import { writeFileAtomic } from './tracker-utils.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_REL = 'data/agent-inbox.md';
@@ -123,6 +131,9 @@ function ensureFile() {
   // just the header. 'wx' makes only one of them win the create — the loser
   // gets EEXIST and does nothing, same as if it had seen existsSync === true.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   //
   // 'wx' settles the two-creator case and nothing else. It makes the CREATE
   // atomic, not the INITIALISATION: writeFileSync is open() then write(), and
@@ -136,8 +147,11 @@ function ensureFile() {
   // Its item is gone, with no error anywhere; the write below simply lands on
   // top of it. That is why the caller holds the lock across this function
   // rather than around the append alone.
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   try {
     writeFileSync(PATH, HEADER, { flag: 'wx' });
   } catch (err) {
@@ -204,6 +218,7 @@ function writeQueue(lines) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // The request part of an item's text, without the "<stamp> — " prefix `add`
 // writes. A hand-written item with no stamp is matched on its whole text.
 function requestOf(text) {
@@ -231,10 +246,22 @@ function optAll(name) {
       const v = process.argv[i + 1];
       values.push(v && !v.startsWith('--') ? v : '');
     }
+=======
+// Every value given for a repeatable flag, in argv order. An occurrence with no
+// value yields '' rather than being dropped, so the caller can reject it:
+// opt() reads only the first occurrence and would never see a later bare one.
+function optAll(name) {
+  const values = [];
+  process.argv.forEach((arg, i) => {
+    if (arg !== '--' + name) return;
+    const v = process.argv[i + 1];
+    values.push(v && !v.startsWith('--') ? v : '');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
   return values;
 }
 
+<<<<<<< HEAD
 async function add() {
   // `--supersede <prefix>` is a flag of `add`, not part of the request, so it is
   // taken out of the arguments before they are joined into the item text. Both
@@ -264,6 +291,11 @@ async function add() {
   if (!text) fail('add needs a request, e.g. node agent-inbox.mjs add "evaluate https://..."');
   ensureFile();
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+async function add() {
+  const text = oneLine(process.argv.slice(3).join(' '));
+  if (!text) fail('add needs a request, e.g. node agent-inbox.mjs add "evaluate https://..."');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Append rather than rewrite. This is the queue's concurrent path — anything
   // running in the background can drop an item in — and a read-whole-file /
   // write-whole-file cycle loses every request that lands between the two. With
@@ -298,6 +330,9 @@ async function add() {
   // fix. 30s gives ~375 rounds of headroom, well past the herd's worst case,
   // while the critical section itself is a single sub-millisecond append.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   //
   // ensureFile() is INSIDE the lock, not before it. Seeding the file is a
   // check-create-initialise sequence, and run unlocked it loses items the same
@@ -312,6 +347,7 @@ async function add() {
   // narrow: no writer can observe the file until the creator has released, and
   // the creator writes the header before it releases. 'wx' above stays as the
   // guard against writers that are not this function.
+<<<<<<< HEAD
   //
   // --supersede is for a scheduled job that re-queues the same alert on every
   // run, which otherwise leaves one pending copy per run. Inside the same lock,
@@ -346,7 +382,10 @@ async function add() {
   }, { timeoutMs: 30_000 });
   for (const it of superseded) process.stdout.write(`Superseded #${it.num}: ${requestOf(it.text)}\n`);
 =======
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   await withPipelineLock(PATH, () => {
+    ensureFile();
     const separator = needsLeadingNewline(PATH) ? '\n' : '';
     appendFileSync(PATH, `${separator}- [ ] ${stamp()} — ${text}\n`);
   }, { timeoutMs: 30_000 });
@@ -373,6 +412,7 @@ function list() {
 async function resolve() {
   const n = Number(process.argv[3]);
   if (!Number.isInteger(n) || n < 1) fail('resolve needs a 1-based item number (see `list`)');
+<<<<<<< HEAD
   // Before the lock and before anything is written: a flag resolve does not
   // know (a mistyped --expect among them) was skipped, so the item was
   // resolved with the guard the caller meant to set turned off. A flag with no
@@ -381,6 +421,8 @@ async function resolve() {
     valueFlags: ['--expect', '--result'],
     requireOperand: true,
   });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const outcome = await withPipelineLock(PATH, () => {
     // The item snapshot, line lookup, and rewrite are one transaction. An
     // add between the old read and write was acknowledged, then overwritten by
@@ -415,11 +457,17 @@ async function resolve() {
     }
     const result = oneLine(opt('result'));
     const lines = readFileSync(PATH, 'utf8').split('\n');
+<<<<<<< HEAD
     // The line's CR belongs after the result, not before it.
     const cr = lines[target.line].endsWith('\r') ? '\r' : '';
     let updated = lines[target.line].replace(/\r$/, '').replace('[ ]', '[x]');
     if (result && !/→ result:/.test(updated)) updated += ` → result: ${result}`;
     lines[target.line] = updated + cr;
+=======
+    let updated = lines[target.line].replace('[ ]', '[x]');
+    if (result && !/→ result:/.test(updated)) updated += ` → result: ${result}`;
+    lines[target.line] = updated;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Replace, don't rewrite in place. The lock serialises writers, but `list`
     // and anything reading the file by hand do not take it, and writeFileSync
     // truncates before it writes: a reader in that window, or a crash inside
@@ -431,7 +479,12 @@ async function resolve() {
     // for: write THROUGH a symlinked inbox (rename over the link would swap it
     // for a regular file and leave its target stale), and keep the queue's
     // permissions (a 0600 inbox must not come back 0644 under the umask).
+<<<<<<< HEAD
     writeQueue(lines);
+=======
+    const real = realpathSync(PATH);
+    writeFileAtomic(real, lines.join('\n'), { mode: statSync(real).mode & 0o7777 });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return { target };
   }, { timeoutMs: 30_000 });
   // Fail only after withPipelineLock has released. process.exit() inside the
@@ -461,10 +514,24 @@ const cmd = process.argv[2];
 if (cmd === 'add') await add();
 else if (cmd === 'list') list();
 else if (cmd === 'resolve') await resolve();
+<<<<<<< HEAD
 else if (cmd === undefined || cmd === '--help' || cmd === '-h') process.stdout.write(USAGE);
 else {
   // A word that is not a subcommand (`ad` for `add`) queued nothing, so it must
   // not exit 0: the callers that check the status read 0 as "queued".
   process.stderr.write(`agent-inbox.mjs: unknown command "${cmd}"\n${USAGE}`);
   process.exit(1);
+=======
+else {
+  process.stdout.write(
+    'Usage:\n' +
+    '  node agent-inbox.mjs add "evaluate https://acme.com/jobs/42"\n' +
+    '  node agent-inbox.mjs list [--all]\n' +
+    '  node agent-inbox.mjs resolve <n> [--expect "substring"] [--result "..."]\n' +
+    '\n' +
+    'Numbers are stable file positions: `list` shows gaps once items are\n' +
+    'resolved, and a batch of resolves read off one `list` stays correct.\n' +
+    '--expect aborts unless the target item contains that substring.\n',
+  );
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }

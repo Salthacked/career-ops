@@ -15,6 +15,7 @@ nothing leaves your machine until you press Submit yourself).
 
 <!-- ENTRIES -->
 
+<<<<<<< HEAD
 <!-- hire n=25 level=role role="Information Technology Engineer" sector="MSP" geo="Colorado" weeks=12 link="https://github.com/career-ops-hq/career-ops/issues/4918" -->
 ### Hire #25
 
@@ -57,6 +58,8 @@ nothing leaves your machine until you press Submit yourself).
 
 <a href="https://github.com/bluezeb12"><img src="https://github.com/bluezeb12.png?size=64" width="28" height="28" align="top" alt="@bluezeb12"> **@bluezeb12**</a> · Database Systems Engineer · remote US · 9 weeks · [story →](https://github.com/career-ops-hq/career-ops/issues/5921)
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 <!-- hire n=19 level=role role="Project Manager" sector="Mid Size Tech - Health" geo="Hibrid - Brazil" link="https://github.com/career-ops-hq/career-ops/issues/5786" -->
 ### Hire #19
 

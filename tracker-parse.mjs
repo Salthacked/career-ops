@@ -96,6 +96,21 @@ export function parseScore(s) {
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
 /**
+ * Parse numeric score from a Score cell string.
+ *
+ * Extracts the first number (including decimals), stripping markdown bold syntax.
+ * Normalizes European decimal comma to dot. Returns 0 when no numeric value is
+ * present, preserving the documented tracker 'no score' sentinel (#2803).
+ *
+ * @param {string} [s] - Raw score cell such as `4.2/5` or `**4.2/5**`.
+ * @returns {number} Parsed score, or 0 when no numeric value is present.
+ */
+export function parseScore(s) {
+  const m = String(s ?? '').replace(/\*\*/g, '').match(/(\d+(?:[.,]\d+)?)/);
+  return m ? parseFloat(m[1].replace(',', '.')) : 0;
+}
+
+/**
  * A markdown table separator row: `|---|------|...|`, optionally with alignment
  * colons.
  *
@@ -303,6 +318,7 @@ export function splitTrackerCells(line) {
 export function detectColumns(lines, { allowTabs = false, allowIndentation = false } = {}) {
   for (const line of lines) {
 <<<<<<< HEAD
+<<<<<<< HEAD
     if (!(allowIndentation ? line.trimStart() : line).startsWith('|')) continue;
     const cells = allowTabs ? splitTrackerCells(line) : line.split('|');
     const map = headerSchemaMap(cells.map(s => s.trim().toLowerCase()));
@@ -310,6 +326,11 @@ export function detectColumns(lines, { allowTabs = false, allowIndentation = fal
     if (!line.startsWith('|')) continue;
     const map = headerSchemaMap(line.split('|').map(s => s.trim().toLowerCase()));
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    if (!(allowIndentation ? line.trimStart() : line).startsWith('|')) continue;
+    const cells = allowTabs ? splitTrackerCells(line) : line.split('|');
+    const map = headerSchemaMap(cells.map(s => s.trim().toLowerCase()));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (map) return map;
   }
   return null;
@@ -379,6 +400,7 @@ export function parseTrackerRow(line, colmap = LEGACY_COLMAP, { allowTabs = fals
 }
 
 /**
+<<<<<<< HEAD
 <<<<<<< HEAD
  * Hash of every parsed cell of a tracker row except Status.
  *
@@ -454,15 +476,71 @@ export function extractReqNumber(notes) {
  * @returns {string|null} The destination, or null when there is none.
 =======
  * Extract report IDs referenced by one tracker Report cell.
+=======
+ * Hash of every parsed cell of a tracker row except Status.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
- * Both the numeric markdown label and the local report filename are returned.
- * Keeping both makes tracker drift visible instead of silently trusting one
- * side of a malformed link. External URLs are ignored even when their path
- * happens to contain a reports/ segment.
+ * A reviewer that shows a row, asks a human, and then hands the write to
+ * set-status.mjs (`--expect-row`) needs to know the row it writes is still the
+ * one that was shown. Status is left out because it has its own guard
+ * (`--expect-status`), and `raw` because it repeats the status cell.
  *
+<<<<<<< HEAD
  * @param {string} reportCell - Raw Report cell value.
  * @returns {number[]} Unique positive report IDs in encounter order.
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+ * @param {object} row - parseTrackerRow output (extra keys such as lineIdx are ignored).
+ * @returns {string} Lowercase SHA-256 hex digest.
+ */
+export function trackerRowIdentity(row) {
+  const cells = ['num', 'date', 'company', 'role', 'score', 'pdf', 'report', 'notes', 'url', 'location', 'via']
+    .map(key => [key, row[key] ?? null]);
+  return createHash('sha256').update(JSON.stringify(cells), 'utf8').digest('hex');
+}
+
+// Matches the req/job-number labels actually seen in this tracker's free-text
+// Notes column: `R_1488728`, `Req PRACT011038`, `Req #1311`, `REQ-2026-32061`,
+// `Job 202606-116491`, `Job ID 65136`, `Posting ID 5340`, `JR00124259`,
+// `Ref R2857957`. The label is required so we don't grab an unrelated number
+// (a salary figure, a date fragment) — only text explicitly tagged as a
+// req/job/posting/reference id counts.
+export const REQ_NUMBER_RE = /\b(?:job\s*id|posting\s*id|requisition|req|jr|job|posting|ref(?:erence)?|r_)[\s:#_-]*([a-z][a-z0-9-]*\d[a-z0-9-]*|\d[a-z0-9-]*)\b/i;
+
+/**
+ * Extract a req/job/posting number from a tracker Notes cell, if present.
+ *
+ * Tier-3 duplicate detection (company + fuzzy role match) has no awareness of
+ * req numbers on its own, which lets two distinct postings at the same company
+ * with similarly-worded titles collapse into one row (#1524 — e.g. two TD Bank
+ * L&D postings distinguished only by `R_1494379` vs `R_1488728`). This helper
+ * pulls out that number so the caller can treat a confirmed mismatch as proof
+ * the rows are NOT duplicates, without touching cases where no number is
+ * present on either side. Shared by merge-tracker.mjs (tracker merge) and
+ * scan.mjs (company+role scan dedupe).
+ *
+ * @param {string} notes - Raw Notes cell from a tracker row or TSV addition.
+ * @returns {string|null} Uppercased req/job number, or null when none is found.
+ */
+export function extractReqNumber(notes) {
+  if (!notes) return null;
+  const m = String(notes).match(REQ_NUMBER_RE);
+  return m ? m[1].toUpperCase() : null;
+}
+
+/**
+ * The destination of one markdown link, given everything between `](` and the
+ * matching `)`.
+ *
+ * Deliberately not a `\(([^)]+)\)` one-liner: a destination may be wrapped in
+ * angle brackets, may contain balanced parentheses, and may escape either.
+ * Getting that wrong truncates the destination — and for the URL cell a
+ * truncated href is worse than none at all, because normalizeUrl() still parses
+ * it and it becomes a WRONG dedup key rather than an absent one.
+ *
+ * @param {string} raw - Text after `](`, up to the closing paren.
+ * @returns {string|null} The destination, or null when there is none.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  */
 function markdownLinkDestination(raw) {
   const value = String(raw).trimStart();
@@ -496,6 +574,9 @@ function markdownLinkDestination(raw) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Every markdown link in a string, as `{label, target}` in encounter order.
  *
@@ -542,9 +623,12 @@ export function soleMarkdownLink(value) {
 
 // parseMarkdownLinks plus each link's span in `value` (`end` exclusive).
 function scanMarkdownLinks(value) {
+<<<<<<< HEAD
 =======
 function parseMarkdownLinks(value) {
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const links = [];
   let cursor = 0;
   while (cursor < value.length) {
@@ -597,16 +681,23 @@ function parseMarkdownLinks(value) {
 
     const target = markdownLinkDestination(value.slice(labelEnd + 2, linkEnd));
 <<<<<<< HEAD
+<<<<<<< HEAD
     if (target != null) links.push({ label: value.slice(labelStart + 1, labelEnd), target, start: labelStart, end: linkEnd + 1 });
 =======
     if (target != null) links.push({ label: value.slice(labelStart + 1, labelEnd), target });
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    if (target != null) links.push({ label: value.slice(labelStart + 1, labelEnd), target, start: labelStart, end: linkEnd + 1 });
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     cursor = linkEnd + 1;
   }
   return links;
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * The posting URL a tracker `URL` cell points at, in either written form.
  *
@@ -642,6 +733,7 @@ export function extractCellUrl(cellValue) {
   return value;
 }
 
+<<<<<<< HEAD
 // URL cells that say "no URL" in words: the tracker's em-dash and hyphen
 // empty-cell markers and N/A.
 const URL_PLACEHOLDER_RE = /^(?:—|-|n\/a)$/i;
@@ -660,6 +752,8 @@ export function isUnsetUrlCell(cell) {
   return value === '' || URL_PLACEHOLDER_RE.test(value);
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 function reportNumberFromTarget(rawTarget) {
   const target = String(rawTarget).trim().replace(/^<|>$/g, '');
   if (!target || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) return null;
@@ -696,6 +790,7 @@ function reportNumberFromTarget(rawTarget) {
  *   link, in cell order. `label` is null when absent or non-numeric.
  */
 export function extractTrackerReportLinks(reportCell, notesCell = '') {
+<<<<<<< HEAD
   const value = String(reportCell ?? '').trim();
   if (!value || value === '-' || value === '—') return scanNotesForReportLinks(notesCell);
 
@@ -739,42 +834,63 @@ export function extractTrackerReportNumbers(reportCell, notesCell = '') {
     numbers.add(target);
 =======
 export function extractTrackerReportNumbers(reportCell) {
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const value = String(reportCell ?? '').trim();
-  if (!value || value === '-' || value === '—') return [];
+  if (!value || value === '-' || value === '—') return scanNotesForReportLinks(notesCell);
 
-  const numbers = new Set();
-  const numberFromTarget = (rawTarget) => {
-    const target = String(rawTarget).trim().replace(/^<|>$/g, '');
-    if (!target || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) return null;
-    const pathname = target.split(/[?#]/, 1)[0];
-    const match = pathname.match(/(?:^|[\\/])reports[\\/]0*(\d+)-/i)
-      || pathname.match(/(?:^|[\\/])0*(\d+)-[^\\/]*\.md$/i);
-    if (!match) return null;
-    const num = parseInt(match[1], 10);
-    return Number.isInteger(num) && num > 0 ? num : null;
-  };
-
+  const links = [];
   const markdownLinks = parseMarkdownLinks(value);
   for (const link of markdownLinks) {
-    const pathNum = numberFromTarget(link.target);
-    if (pathNum == null) continue;
-    const label = link.label.trim();
-    if (/^\d+$/.test(label)) {
-      const labelNum = parseInt(label, 10);
-      if (labelNum > 0) numbers.add(labelNum);
-    }
-    numbers.add(pathNum);
+    const target = reportNumberFromTarget(link.target);
+    if (target == null) continue;
+    const rawLabel = link.label.trim();
+    const labelNum = /^\d+$/.test(rawLabel) ? parseInt(rawLabel, 10) : null;
+    links.push({ target, label: labelNum != null && labelNum > 0 ? labelNum : null });
   }
 
   if (markdownLinks.length === 0) {
+<<<<<<< HEAD
     const pathNum = numberFromTarget(value);
     if (pathNum != null) numbers.add(pathNum);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    const target = reportNumberFromTarget(value);
+    if (target != null) links.push({ target, label: null });
+  }
+  // A layout with a Report column that simply has no link yet still falls back
+  // to Notes, so a customized tracker behaves the same whether its Report cell
+  // is absent or empty.
+  return links.length > 0 ? links : scanNotesForReportLinks(notesCell);
+}
+
+/**
+ * Extract report IDs referenced by one tracker Report cell.
+ *
+ * Both the numeric markdown label and the local report filename are returned.
+ * Keeping both makes tracker drift visible instead of silently trusting one
+ * side of a malformed link. External URLs are ignored even when their path
+ * happens to contain a reports/ segment.
+ *
+ * @param {string} reportCell - Raw Report cell value.
+ * @returns {number[]} Unique positive report IDs in encounter order.
+ */
+export function extractTrackerReportNumbers(reportCell, notesCell = '') {
+  const numbers = new Set();
+  for (const { target, label } of extractTrackerReportLinks(reportCell, notesCell)) {
+    // Label first, then target: a mismatched link reports the number it claims
+    // before the number it points at, which is the order callers already saw.
+    if (label != null) numbers.add(label);
+    numbers.add(target);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
   return [...numbers];
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 export function linkedReportNumbers(reportCell, notesCell) {
   // Link syntax decides the Notes fallback, not a parsed target: `[1](<missing)`
   // is a present-but-invalid link and must not borrow a number from Notes. The
@@ -831,8 +947,11 @@ function scanNotesForReportLinks(notesCell) {
   return links;
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Unicode-aware key for Via (agency) comparison.
  *
@@ -966,4 +1085,40 @@ export function reportUrlForNumbers(reportNumbers, reportsRoot, accept) {
   return null;
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+}
+
+/**
+ * Strip trailing punctuation and a markdown autolink wrapper from a raw
+ * `**URL:**` token. Punctuation first: `<https://…/job>,` must become the bare
+ * URL, not `https://…/job>` (angle-first leaves the `>` when a comma follows).
+ *
+ * @param {string} token
+ * @returns {string}
+ */
+export function unwrapReportUrlToken(token) {
+  return String(token).replace(/[),.;]+$/, '').replace(/^<|>$/g, '');
+}
+
+/**
+ * The posting URL recorded in the first of `reportNumbers` whose report file in
+ * `reportsRoot` has a `**URL:**` line that `accept` takes. Lives here, not in
+ * history-ats-seeds.mjs, because liveness-core.mjs needs it and the web app
+ * loads liveness-core: it must not pull in tracker-utils.mjs and its npm
+ * dependencies, which the web install does not have.
+ */
+export function reportUrlForNumbers(reportNumbers, reportsRoot, accept) {
+  if (!reportsRoot || !existsSync(reportsRoot) || reportNumbers.length === 0) return null;
+  let filenames;
+  try { filenames = readdirSync(reportsRoot); } catch { return null; }
+  for (const reportNum of reportNumbers) {
+    const reportName = filenames.find((name) => new RegExp(`^0*${reportNum}-.*\\.md$`, 'i').test(name));
+    if (!reportName) continue;
+    let report;
+    try { report = readFileSync(join(reportsRoot, reportName), 'utf-8'); } catch { continue; }
+    const match = report.match(/\*\*URL:\*\*[ \t]*(\S+)/);
+    if (!match) continue;
+    const url = unwrapReportUrlToken(match[1]);
+    if (accept(url)) return url;
+  }
+  return null;
 }

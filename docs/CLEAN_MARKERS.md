@@ -23,6 +23,7 @@ node clean-markers.mjs audit  output/*.html output/*.md        # globs OK
   normal typography and are not flagged or replaced.
 - **`--ascii`** (clean, text only) additionally converts curly quotes → straight, em/en-dash → hyphen,
   ellipsis → `...` — handy for plain-text cover letters or emails.
+<<<<<<< HEAD
 - **`--keep-script-joiners`** (audit and clean) keeps the zero-width joiners that some text needs to be
   spelled right, so a Persian cover letter or a CV with an emoji can pass `audit`.
 
@@ -50,6 +51,8 @@ exception stays visible.
 
 One single joiner in a qualifying position can still carry one bit, for example between two Persian
 letters. That is why the flag is off by default: leave it off when you need zero tolerance.
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## When to run
 

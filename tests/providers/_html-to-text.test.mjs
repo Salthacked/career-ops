@@ -13,7 +13,11 @@ try {
   const mod = await import(pathToFileURL(join(ROOT, 'providers/_html-to-text.mjs')).href);
   const { htmlToText, DESCRIPTION_CAP } = mod;
 
+<<<<<<< HEAD
   if (DESCRIPTION_CAP === 4000) pass('DESCRIPTION_CAP is 4000 (alibaba precedent)');
+=======
+  if (DESCRIPTION_CAP === 4000) pass('DESCRIPTION_CAP is 4000 (greenhouse/alibaba precedent)');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   else fail(`DESCRIPTION_CAP = ${JSON.stringify(DESCRIPTION_CAP)}, expected 4000`);
 
   // Non-string and empty inputs degrade to "" — never a thrown error.
@@ -103,6 +107,7 @@ try {
     fail(`incomplete double-encoded markup = ${JSON.stringify(incompleteEncodedMarkup)}`);
   }
 
+<<<<<<< HEAD
   // A comparison in prose is text, not a tag. Decoded, `&lt;10` is `<10`, and
   // a tag matcher that accepted any `<` read it as a tag opener and deleted
   // everything up to the next `>`: here `&gt;150k`, a paragraph later, with
@@ -136,6 +141,8 @@ try {
     fail(`decoded img tag = ${JSON.stringify(encodedHandler)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // A keyword split across a tag boundary must survive stripping, since
   // visa/content filters substring-match over the result.
   const split = htmlToText('<p>No sponsorship is <span>provided</span> for this role</p>');
@@ -167,6 +174,7 @@ try {
   } else {
     fail(`cap Infinity: length=${uncapped.length}`);
   }
+<<<<<<< HEAD
 
   // Linear-time guard: text with many `<` openers and no closing `>` must not
   // backtrack quadratically (10k openers took ~7 s before the tag body class
@@ -242,6 +250,8 @@ try {
   const afterUnclosed = htmlToText('<b>ok</b> <i never closed, then plain text');
   if (afterUnclosed === 'ok i never closed, then plain text') pass('htmlToText() keeps text after an unclosed tag opener');
   else fail(`unclosed opener = ${JSON.stringify(afterUnclosed)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`_html-to-text tests crashed: ${e.message}`);
 }

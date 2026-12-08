@@ -8,6 +8,9 @@
  */
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { readFileSync, existsSync, rmSync, realpathSync } from 'fs';
 import { execFileSync, spawnSync } from 'child_process';
 import { dirname, join, sep } from 'path';
@@ -17,9 +20,12 @@ import {
   consumeReexecMarker,
   isSafeManifestPath,
 } from './update-system.mjs';
+<<<<<<< HEAD
 =======
 import { readFileSync, existsSync } from 'fs';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 let passed = 0;
 let failed = 0;
@@ -147,6 +153,9 @@ const userPaths = extractArray('USER_PATHS');
 const bootstrapPaths = extractArray('BOOTSTRAP_PATHS');
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 if (/const updateConfirmed = process\.argv\.includes\('--confirm'\)[\s\S]{0,160}isReexec/.test(source) &&
     /Installation requires explicit confirmation/.test(source) &&
     /'apply',\s*'--confirm'/.test(source) &&
@@ -261,8 +270,11 @@ try {
   rmSync(dirname(marker.path), { recursive: true, force: true });
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // Every concrete (non-directory) manifest entry (SYSTEM_PATHS or
 // BOOTSTRAP_PATHS) must exist in the working tree. A path deleted upstream
 // but left in the manifest survives as a permanent `error: pathspec ...` in
@@ -271,6 +283,9 @@ try {
 // inside it. Add an entry to ALLOWED_MISSING_ENTRIES only with a comment
 // justifying why it may legitimately be absent.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 const ALLOWED_MISSING_ENTRIES = new Set([
   // Retired by #3765, which moved these four suites into tests/. They are kept
   // in SYSTEM_PATHS deliberately so `staleSystemFiles` can still prune an
@@ -291,9 +306,12 @@ const ALLOWED_MISSING_ENTRIES = new Set([
   // Same reason: moved to tests/tracker-writer-lock.test.mjs (#4759).
   'tracker-writer-lock-tests.mjs',
 ]);
+<<<<<<< HEAD
 =======
 const ALLOWED_MISSING_ENTRIES = new Set([]);
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 for (const [listName, entries] of [['SYSTEM_PATHS', systemPaths], ['BOOTSTRAP_PATHS', bootstrapPaths]]) {
   for (const entry of entries) {
     if (entry.endsWith('/')) continue;
@@ -326,10 +344,13 @@ const requiredSystemPaths = [
   '.antigravitycli/skills/',
   '.grok/skills/',
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
   '.cursor/skills/',
   'tracker-columns-tests.mjs',
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   'updater-migration-tests.mjs',
   'README.ar.md',
   'README.de.md',
@@ -346,7 +367,6 @@ const requiredSystemPaths = [
 
 const requiredBootstrapPaths = [
   '.agents/',
-  '.cursor/skills/',
   '.opencode/skills/',
   '.antigravitycli/skills/',
   '.grok/skills/',
@@ -396,10 +416,36 @@ const twoPassManifestChecks = [
     name: 'apply pins the fetched target to an immutable SHA, with no fallback (#3052)',
     pattern: /const targetCommit = inheritedTarget\s*\n?\s*\? pinInheritedTarget\(inheritedTarget\)\s*\n?\s*: pinRefToCommit\('FETCH_HEAD'\);/,
   },
+<<<<<<< HEAD
   // #3052's direction and identity refusals, the "Update incomplete" exit
   // (#1998), the WIP stash ref (#915) and a kept local edit staying out of the
   // update commit (#2337) are not pinned here. tests/updater-apply-e2e-guards.test.mjs
   // runs a real apply for each and checks what the user sees and what lands.
+=======
+  {
+    // Verifying the version direction is not verifying the target's identity:
+    // a rogue tree shipping a high VERSION passes the downgrade guard. apply()
+    // must consume the authoritative SHA check() has always resolved.
+    name: 'apply cross-checks the pinned target against the requested upstream ref (#3052)',
+    pattern: /const identity = targetIdentityRefusal\(targetCommit,\s*authoritativeCommit,\s*targetRefspec\);\s*\n\s*if \(identity\) throw new Error\(/,
+  },
+  {
+    // #3052: compareVersions() was only ever called from check(), which decides
+    // whether to NOTIFY. apply() installed whatever the fetch produced.
+    //
+    // The call SHAPE is pinned, not just the call: `versionAtRef('HEAD')` would
+    // compare the installed tree with itself, always return null, and otherwise
+    // survive every test in this repo. The guard is only a guard when it reads
+    // the same pinned commit the checkout will install from.
+    name: 'apply refuses a target older than the installed version (#3052)',
+    pattern: /const targetVersion = versionAtRef\(targetCommit\);\s*\n\s*const refusal = downgradeRefusal\(local, targetVersion\);\s*\n\s*if \(refusal\) \{\s*\n\s*throw new Error\(/,
+  },
+  {
+    // A guard whose refusal is unreachable is not a guard. Pin the throw.
+    name: 'a refused target aborts apply instead of being logged (#3052)',
+    pattern: /if \(refusal\) \{\s*\n\s*throw new Error\(refusalMessage\(targetCommit, refusal, isReexec\)\);\s*\n\s*\}/,
+  },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   {
     // #3052's reported symptom is the banner: `v1.26.0 -> v1.26.0`. Re-reading
     // VERSION off disk reports the target only when the checkout reached
@@ -507,6 +553,7 @@ const twoPassManifestChecks = [
     pattern: /\b(?:git|runGit)\('checkout',\s*'HEAD',\s*'--'/,
   },
   {
+<<<<<<< HEAD
     // A collision refusal is a verdict about the manifest, not a batch
     // failure: the per-path loop would write the entries listed before the
     // colliding one and then refuse the same path, and its restore would
@@ -522,6 +569,29 @@ const twoPassManifestChecks = [
     // left byte-identical.
     name: 'the failed-checkout restore excludes pre-update-dirty paths, not just preserved ones',
     pattern: /restoreExclusions = mergePathLists\(preservedPaths, \[\.\.\.initialStatusPaths\]\)/,
+=======
+    name: 'apply commit is scoped to expanded update files, not directories (#3504)',
+    // Through commitPathspecs, which keeps the list off argv (#5103).
+    pattern: /commitPathspecs\(`chore: auto-update system files to v\$\{remote\}`,\s*expandedPathsToStage\)/,
+  },
+  {
+    name: 'rollback expands backup and target manifests to safe concrete tree files',
+    pattern: /const backupFiles = manifestTreeFiles\(restoreCandidates, latest,[\s\S]{0,1400}?targetFiles = manifestTreeFiles\(safeTargetPaths, targetRef/,
+  },
+  {
+    name: 'rollback restores and stages only concrete backup files',
+    pattern: /if \(restored\.length > 0\) addPaths\(restored\)/,
+  },
+  {
+    name: 'rollback removes only concrete target files absent from the complete backup tree',
+    pattern: /const backupTreeFiles = targetPairAvailable[\s\S]{0,800}?gitRaw\([^)]*'ls-tree'[^)]*latest[\s\S]{0,3000}?const conflict = backupTreeConflict\(file\);[\s\S]{0,300}?removalCandidates\.push\(file\)/,
+  },
+  {
+    name: 'rollback commit is scoped to concrete restore/removal files under literal pathspecs (#3504)',
+    // An index commit only when nothing unrelated is staged; otherwise scoped
+    // to the staged rollback paths, read from a file. Never a path list on argv.
+    pattern: /const scoped = stagedPathsOutside\(concreteRollbackPaths\)\.length > 0;[\s\S]{0,40}if \(!scoped\)\s*\{\s*git\('commit',\s*'-m',\s*message\);\s*\}\s*else\s*\{\s*commitPathspecs\(message,\s*stagedRollbackPaths,\s*\{\s*literal:\s*true\s*\}\)/,
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
   {
     name: 'the user-violation abort restores with the same pre-update-dirty exclusions',
@@ -646,7 +716,12 @@ const twoPassManifestChecks = [
     // paths, so everything added upstream since is silently absent and apply
     // still printed "Update complete" (#1998).
     name: 'apply verifies the target manifest materialized before claiming success (#1998)',
-    pattern: /missingFromTargetManifest\(remoteSystemPaths\)/,
+    // The TARGET manifest is what must be verified — verifying the local one
+    // would re-introduce #1998, since a client whose manifest predates the
+    // target's is exactly the case this check exists for. Which entries are
+    // subtracted before the comparison is pinned separately below; the tree it
+    // is compared against must be the pinned target, not FETCH_HEAD.
+    pattern: /missingFromTargetManifest\(\s*remoteSystemPaths[\s\S]{0,160}?,\s*targetCommit,?\s*\)/,
   },
   {
     name: 'an incomplete apply exits non-zero instead of reporting success (#1998)',
@@ -658,17 +733,19 @@ const twoPassManifestChecks = [
     // The trailing spread is the #2337 preserve-exclusions; the property this
     // pins is the runner (gitQuiet, not git) and the ref, not the arity.
     name: 'per-path checkout pipes stderr so expected skips stay quiet (#1998)',
-    pattern: /gitQuiet\('checkout',\s*'FETCH_HEAD',\s*'--',\s*path(?:,\s*\.\.\.\w+)?\)/,
+    pattern: /gitQuiet\('checkout',\s*targetCommit,\s*'--',\s*path(?:,\s*\.\.\.\w+)?\)/,
   },
   {
     // #2337: a system file this install edited must be listed and backed up
     // before the checkout, not overwritten in silence.
     name: 'locally edited system files are detected before checkout (#2337)',
-    pattern: /const atRisk = locallyModifiedSystemFiles\(updatePaths, 'FETCH_HEAD'\)/,
+    pattern: /const atRisk = locallyModifiedSystemFiles\(updatePaths, targetCommit\)/,
   },
   {
     name: 'the local copy is saved as .bak before any overwrite (#2337)',
-    pattern: /copyFileSync\([\s\S]{0,80}?backup\)/,
+    // backupSystemFiles owns the byte copy for both the normal update and the
+    // earlier self-bootstrap overwrite (#3207); pin the normal call site here.
+    pattern: /backupSystemFiles\(atRisk\)/,
   },
   {
     name: 'overwriting a locally edited system file requires --force (#2337)',
@@ -687,16 +764,29 @@ const twoPassManifestChecks = [
   {
     // existsSync on a pre-existing directory (docs/) would call it materialized
     // even when the target added files under it — the verification must recurse
-    // into directory entries against FETCH_HEAD (#1998 CodeRabbit review).
+    // into directory entries against the target tree (#1998 CodeRabbit review).
     name: 'manifest verification recurses into directory entries via ls-tree (#1998)',
-    pattern: /ls-tree', '-r', '--name-only', 'FETCH_HEAD'[\s\S]{0,400}?treeFiles\.some\(f => !existsSync/,
+    pattern: /ls-tree', '-r', '--name-only', targetRef[\s\S]{0,400}?treeFiles\.some\(f => !existsSync/,
   },
   {
-    // A checkout failure is only an expected skip when the path is truly absent
-    // from FETCH_HEAD; timeouts/permission errors must rethrow, not report
-    // success (#1998 CodeRabbit review).
-    name: 'a checkout failure only skips when the path is absent upstream, else rethrows (#1998)',
-    pattern: /catch \{ absentUpstream = true; \}\s*if \(!absentUpstream\) throw err;/,
+    // A checkout failure is an expected skip only when `probeAbsentUpstream`
+    // returns true (a SUCCESSFUL empty `ls-tree` — the path is truly gone from
+    // the pinned target), or — for a directory whose upstream content could not be
+    // enumerated (#3824) — when the exclusions cancelled the pathspec out. A
+    // thrown probe, a timeout or a permission error must rethrow, not report
+    // success (#1998). The catch must NOT set `absentUpstream` any other way:
+    // an inline `catch { absentUpstream = true }` is exactly the regression.
+    // The rethrow sits in a block because the paths already checked out are
+    // restored first; the branch must still end in `throw err`.
+    name: 'the checkout catch derives absentUpstream only from probeAbsentUpstream (#1998, #3824)',
+    pattern: /const absentUpstream = probeAbsentUpstream\(spec, targetCommit\);\s*if \(!checkoutErrorIsBenign\(err, \{ absentUpstream, preservedState \}\)\) \{[\s\S]{0,1200}?\n\s*throw err;\s*\n\s*\}/,
+  },
+  {
+    name: 'the checkout catch never assigns absentUpstream = true directly (#1998 regression)',
+    // The old blanket `catch { absentUpstream = true }` — must not reappear in
+    // the per-path checkout loop.
+    pattern: /absentUpstream = true;?\s*\}/,
+    expectAbsent: true,
   },
   {
     // `git checkout HEAD -- docs/` restores tracked content but never removes
@@ -716,8 +806,10 @@ const twoPassManifestChecks = [
     pattern: /if \(protectedPaths\.has\(file\)\) continue;/,
   },
   {
-    name: 'revertPaths receives the pre-update snapshot at its call sites (#2015)',
-    pattern: /revertPaths\(updated, initialStatusPaths\)/,
+    // The preserved files ride along: a bare `git checkout HEAD -- <dir>` would
+    // reset an uncommitted edit the update had kept out of its checkout (#2337).
+    name: 'revertPaths receives the pre-update snapshot and the preserved files at its call sites (#2015)',
+    pattern: /revertPaths\(updated, initialStatusPaths, \{ exclude: preservedPaths \}\)/,
   },
   {
     // -z output is NUL-delimited/unquoted, so a path with spaces or newlines is
@@ -840,6 +932,7 @@ if (appearsInOrder(rollbackSource, [
   fail('rollback can derive target removals from a mutable or unpaired ref');
 }
 
+<<<<<<< HEAD
 const completeBackupTree = /const backupTreeFiles = targetPairAvailable\s*\? gitRaw\('--literal-pathspecs', 'ls-tree', '-r', '--name-only', '-z', latest, '--'\)/;
 const conflictFreeRemovals = /for \(const file of targetFiles\) \{\s*const conflict = backupTreeConflict\(file\);\s*if \(!conflict\) \{\s*removalCandidates\.push\(file\)/;
 if (completeBackupTree.test(rollbackSource) && conflictFreeRemovals.test(rollbackSource)) {
@@ -848,6 +941,8 @@ if (completeBackupTree.test(rollbackSource) && conflictFreeRemovals.test(rollbac
   fail('rollback removes only concrete target files absent from the complete backup tree');
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // #1706: update-system.mjs must be self-loading — no static (top-level) relative
 // imports. A pre-#1245 client's apply() self-reexec checks out ONLY
 // update-system.mjs before re-execing it, so any top-level `import ... from
@@ -867,12 +962,16 @@ for (const userPath of ['cv.md', 'config/profile.yml', 'modes/_profile.md', 'por
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 for (const overlap of MANIFEST_USER_PATH_OVERLAPS) {
   if (systemPaths.includes(overlap)) pass(`SYSTEM_PATHS includes documented user-layer scaffold ${overlap}`);
   else fail(`SYSTEM_PATHS missing documented user-layer scaffold ${overlap}`);
 }
 
 let hasUnsafeSystemPath = false;
+<<<<<<< HEAD
 =======
 const allowedSystemUserOverlap = new Set([
   'writing-samples/README.md',
@@ -887,6 +986,8 @@ const allowedSystemUserOverlap = new Set([
 ]);
 let hasSystemUserCollision = false;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 for (const systemPath of systemPaths) {
   if (!isSafeManifestPath(systemPath, userPaths)) {
     hasUnsafeSystemPath = true;

@@ -503,6 +503,7 @@ try {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   // ── a board cut short by max_pages says so (lib/board-truncation.mjs) ──
   {
     const cut = await oc.fetch(
@@ -544,6 +545,8 @@ try {
       : fail(`oraclecloud probe: ${probeRequests} requests, ${probe.length} jobs, truncated=${JSON.stringify(probe.truncated)}`);
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // ── pagination: a SHORT page is not the end when a total says otherwise ──
   // American Express (egug pod, CX_1) reports TotalJobsCount 454 and serves
   // 200, 199, 54 — the middle page is one row short because ORC filters a row
@@ -587,8 +590,11 @@ try {
       },
     },
   );
+<<<<<<< HEAD
   if (pastTotal.truncated) fail(`a board read to its total was flagged truncated: ${JSON.stringify(pastTotal.truncated)}`);
   else pass('oraclecloud.fetch() leaves a board read to its total unflagged');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   if (pastTotalRequests === 2 && pastTotal.length === 400) {
     pass('oraclecloud.fetch() stops once offset+PAGE_SIZE reaches the reported total');
   } else {
@@ -640,6 +646,7 @@ try {
   } else {
     fail(`empty-page stop: ${emptyRequests} requests, ${emptyStop.length} jobs, expected 2 and 200`);
   }
+<<<<<<< HEAD
   // ── truncation warning + opt-in page cap ─────────────────────────────
   // JPMorgan Chase has 7118 postings; 25 pages x 200 = 5000, so a default scan
   // used to return 5000 with no word that 2118 were never read.
@@ -826,6 +833,9 @@ try {
 
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } catch (e) {
   fail(`oraclecloud provider tests crashed: ${e.message}`);
 }

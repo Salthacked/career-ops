@@ -5,7 +5,10 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { pass, fail } from './helpers.mjs';
 import { applyPatches, buildManifest } from '../lib/latex-content.mjs';
+<<<<<<< HEAD
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const sourceText = String.raw`\documentclass{article}
 \newcommand{\resumeSubheading}[4]{}
@@ -41,7 +44,11 @@ for (const destination of ['new', 'existing', 'source']) {
         cwd: new URL('..', import.meta.url), encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root },
       });
       assert.equal(result.error, undefined);
+<<<<<<< HEAD
       assert.ok(exitedNonZero(result), describeSpawn(result, 'expected a non-zero exit'));
+=======
+      assert.notEqual(result.status, 0, result.stdout);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       assert.match(result.stderr, /duplicate patch/i);
       assert.equal(readFileSync(source, 'utf8'), sourceText);
       if (destination === 'new') assert.ok(!existsSync(output));

@@ -15,8 +15,12 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
+<<<<<<< HEAD
 import { parseTrackerRow, resolveColumns, trackerRowIdentity } from '../tracker-parse.mjs';
 import { matchInvite, normalizeCompanyName, companySimilarity, extractCompany, extractInterviewer, extractDate, extractInterviewDate, formatInviteNote, extractReqId, extractPlatform, isAIInterviewerPlatform, classifyEmail, analyzeInvite, applyStatusUpdate, applyRejectionStatus, applyInviteStatus, selectApplyTarget } from '../invite-match.mjs';
+=======
+import { matchInvite, normalizeCompanyName, companySimilarity, extractCompany, extractDate, extractReqId, extractPlatform, isAIInterviewerPlatform, classifyEmail, analyzeInvite, applyRejectionStatus, selectApplyTarget } from '../invite-match.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { pass, fail } from './helpers.mjs';
 
 console.log('\ninvite-match.mjs — interview invite matching');
@@ -292,6 +296,7 @@ function makeSandboxTracker(rows) {
   rmSync(sb.dir, { recursive: true, force: true });
 }
 
+<<<<<<< HEAD
 // --- #1960: --apply-to-Interview path (applyInviteStatus, real sandboxed tracker) ---
 
 {
@@ -328,6 +333,8 @@ function makeSandboxTracker(rows) {
   rmSync(sb.dir, { recursive: true, force: true });
 }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // --- #2100 CodeRabbit major finding: --apply's sole-candidate branch must
 // require a confidence gate, not auto-select any single fuzzy match ---
 
@@ -510,8 +517,12 @@ eq('strips chained suffixes', normalizeCompanyName('Acme Technologies Inc.'), 'a
 eq('drops parenthetical branding', normalizeCompanyName('Acme (Example Group)'), 'acme');
 eq('"&" normalizes the same as "and"', normalizeCompanyName('Acme & Co') === normalizeCompanyName('Acme and Co'), true);
 eq('trims and lowercases whitespace-padded input', normalizeCompanyName('  ACME   '), 'acme');
+<<<<<<< HEAD
 eq('a Japanese company name survives normalization, minus its trailing legal form', normalizeCompanyName('アクメ株式会社'), 'アクメ');
 eq('a Japanese name with no legal form is unchanged', normalizeCompanyName('アクメ'), 'アクメ');
+=======
+eq('a Japanese company name survives normalization', normalizeCompanyName('アクメ株式会社'), 'アクメ株式会社');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 eq('a Cyrillic company name survives normalization and case-folds', normalizeCompanyName('Яндекс'), 'яндекс');
 eq('two different non-Latin companies keep distinct keys', normalizeCompanyName('北京字节跳动') !== normalizeCompanyName('アクメ株式会社'), true);
 eq('NFKC folds full-width to half-width', normalizeCompanyName('ＡＣＭＥ') === normalizeCompanyName('ACME'), true);
@@ -547,6 +558,7 @@ eq('returns null when nothing plausible is found', extractCompany('no company si
 eq('extracts ISO date', extractDate('Interview scheduled for 2026-07-09 at 4pm'), '2026-07-09');
 eq('extracts named-month date', extractDate('See you on July 9, 2026'), '2026-07-09');
 eq('returns null when no date is present', extractDate('no date mentioned'), null);
+<<<<<<< HEAD
 // A day the calendar does not have is never reported as the interview date.
 eq('skips an impossible named-month date', extractDate('Interview on February 31, 2026'), null);
 eq('skips a 31st in a 30-day month', extractDate('See you June 31, 2026'), null);
@@ -556,6 +568,8 @@ eq('keeps Feb 29 in a leap year', extractDate('Interview on February 29, 2028'),
 eq('a bad ISO date does not hide a real one after it', extractDate('Ref 2026-02-30. Interview on 2026-07-09'), '2026-07-09');
 eq('a bad ISO date does not hide a real named date', extractDate('Ref 2026-02-30. See you on July 9, 2026'), '2026-07-09');
 eq('reads a lower-case month name', extractDate('see you on july 9, 2026'), '2026-07-09');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // extractReqId: labels, separator guards, and ReDoS probe
 eq('extracts "Req ID:" token', extractReqId('Req ID: R260013984'), 'R260013984');
@@ -649,7 +663,11 @@ eq('rejection language wins when both invite and rejection phrasing appear (refe
 
 // classifyEmail phraseStrength & demoted phrases
 eq('a strong rejection phrase reports phraseStrength "strong"', classifyEmail('We are sorry to inform you that we have decided not to move forward with your application.').phraseStrength, 'strong');
+<<<<<<< HEAD
 eq('an interview-specific invite reports strong phraseStrength', classifyEmail('We would like to invite you to schedule your phone screen.').phraseStrength, 'strong');
+=======
+eq('an invite classification reports phraseStrength null', classifyEmail('We would like to invite you to schedule your phone screen.').phraseStrength, null);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 eq('an unknown classification reports phraseStrength null', classifyEmail('Thanks for your recent purchase.').phraseStrength, null);
 eq('"not successful" alone (demoted phrase, unrelated context) does not classify as rejection', classifyEmail('We are sorry to report the negotiation was not successful.').classification !== 'rejection', true);
 eq('"regret to inform" alone (demoted phrase, non-candidate-directed context) does not classify as rejection', classifyEmail('We regret to inform all staff that the downtown office lease will not be renewed.').classification !== 'rejection', true);
@@ -688,6 +706,7 @@ eq('"unable to offer you" alone (demoted phrase, non-rejection context) does not
   eq('selectApplyTarget exposes the ranked candidate list on an ambiguous refusal', Array.isArray(ambiguousSelection.candidates) && ambiguousSelection.candidates.length === 2, true);
 }
 
+<<<<<<< HEAD
 // --- #1960: extractInterviewer & formatInviteNote ---
 
 eq('extractInterviewer: "Interviewer: Jane Doe"', extractInterviewer('Interviewer: Jane Doe'), 'Jane Doe');
@@ -853,3 +872,5 @@ for (const status of ['**Rejected**', 'Rejected 2026-06-20', '**Discarded**', 'S
   const result = { classification: 'invite', phraseStrength: 'strong', candidates: [{ appNumber: 900, nameScore: 1, status }] };
   eq(`closed display status ${status} needs explicit confirmation`, selectApplyTarget(result, null).code, 2);
 }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

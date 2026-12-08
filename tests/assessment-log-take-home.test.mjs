@@ -7,7 +7,10 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+<<<<<<< HEAD
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 const mod = await import(pathToFileURL(join(ROOT, 'assessment-log.mjs')).href);
@@ -100,6 +103,7 @@ ok('a submitted assignment is not listed or flagged, even when submission is a l
   assert.deepEqual(openTakeHomes(rows, { tz: 'UTC', now: NOW }).map(o => o.company), ['OpenCo']);
 });
 
+<<<<<<< HEAD
 ok('a padded and an unpadded report number close the same assignment', () => {
   const rows = [
     mk({ company: 'DoneCo', report: '042', subject: 'task', deadline: '2026-11-02T12:00:00Z' }),
@@ -109,6 +113,8 @@ ok('a padded and an unpadded report number close the same assignment', () => {
   assert.deepEqual(openTakeHomes(rows, { tz: 'UTC', now: NOW }).map(o => o.reportNum), ['420']);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 ok('timezone resolution: --tz wins, invalid --tz throws, abbreviation in profile is ignored', () => {
   assert.deepEqual(resolveTimeZone('Europe/London', '/nonexistent'), { tz: 'Europe/London', source: '--tz' });
   assert.throws(() => resolveTimeZone('Nowhere/City', '/nonexistent'), /IANA/);
@@ -133,15 +139,26 @@ ok('CLI: add take-home, submit appends a row (append-only), open lists then drop
     writeFileSync(log, '2026-07-01\tFakeCo\t-\teSkill\tExcel\t70\t90\t\n');
     let r = cli('add', '--kind', 'take-home', '--company', 'ExampleCorp', '--platform', 'portal', '--subject', 'Demo',
       '--deadline', '2099-01-01T17:00:00-08:00', '--deliverable', 'video');
+<<<<<<< HEAD
     assert.equal(r.status, 0, describeSpawn(r));
     const before = readFileSync(log, 'utf-8');
     r = cli('open', '--tz', 'America/Toronto', '--json');
     assert.equal(r.status, 0, describeSpawn(r));
+=======
+    assert.equal(r.status, 0, r.stderr);
+    const before = readFileSync(log, 'utf-8');
+    r = cli('open', '--tz', 'America/Toronto', '--json');
+    assert.equal(r.status, 0, r.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     const out = JSON.parse(r.stdout);
     assert.equal(out.open.length, 1);
     assert.equal(out.open[0].deadlineLocal, '2099-01-01 20:00 EST');
     r = cli('submit', '--company', 'ExampleCorp', '--subject', 'Demo', '--submitted-at', '2098-12-30', '--proof', 'on-screen thanks');
+<<<<<<< HEAD
     assert.equal(r.status, 0, describeSpawn(r));
+=======
+    assert.equal(r.status, 0, r.stderr);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.ok(readFileSync(log, 'utf-8').startsWith(before), 'earlier rows untouched');
     assert.equal(JSON.parse(cli('open', '--tz', 'UTC', '--json').stdout).open.length, 0);
     assert.notEqual(cli('submit', '--company', 'Ghost', '--subject', 'x', '--submitted-at', '2098-12-30').status, 0);
@@ -181,7 +198,11 @@ ok('open --tz with no value fails instead of falling back silently', () => {
     const r = spawnSync(NODE, [join(ROOT, 'assessment-log.mjs'), 'open', '--tz'], {
       cwd: root, encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: root },
     });
+<<<<<<< HEAD
     assert.ok(exitedNonZero(r), describeSpawn(r, 'expected a non-zero exit'));
+=======
+    assert.notEqual(r.status, 0);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     assert.match(r.stderr, /--tz requires/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

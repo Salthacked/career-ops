@@ -75,15 +75,21 @@ function resolveBase() {
 }
 const USER_AGENT = 'career-ops-plugin-h1b-sponsor/1.0';
 const DEFAULT_TIMEOUT_MS = 10_000;
+<<<<<<< HEAD
 const MAX_TIMER_MS = 2_147_483_647;
 const MAX_RETRY_WAIT_MS = 10_000;
 const MAX_REDIRECTS = 3;
 const MAX_REDIRECTS_CAP = 10;
+=======
+const MAX_RETRY_WAIT_MS = 10_000;
+const MAX_REDIRECTS = 3;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 // The largest real employer profile this API serves is about 13 KB and a search
 // page is about 4 KB, so a megabyte is ~80x headroom for future growth while
 // still refusing to buffer a runaway or hostile body.
 const MAX_READ_BYTES = 1024 * 1024;
 
+<<<<<<< HEAD
 function normalizeTimeoutMs(raw) {
   return Number.isFinite(raw) && raw > 0 && raw <= MAX_TIMER_MS ? Math.ceil(raw) : DEFAULT_TIMEOUT_MS;
 }
@@ -94,6 +100,11 @@ function buildHeaders(token) {
     if (/[\r\n\0]/.test(token)) {
       throw new Error('H1B_API_TOKEN contains invalid control characters');
     }
+=======
+function buildHeaders(token) {
+  const h = { 'Accept': 'application/json', 'User-Agent': USER_AGENT };
+  if (typeof token === 'string' && token.trim()) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     h['Authorization'] = `Bearer ${token.trim()}`;
   }
   return h;
@@ -135,12 +146,17 @@ function sleep(ms) {
 // must pass consume; the no-consume form returns the raw Response and is only
 // safe when the body is never read.
 export async function fetchWithTimeout(url, { headers = {}, timeoutMs = DEFAULT_TIMEOUT_MS, method = 'GET', body, maxRedirects = MAX_REDIRECTS, allowedOrigins } = {}, consume) {
+<<<<<<< HEAD
   const safeTimeoutMs = normalizeTimeoutMs(timeoutMs);
   const safeMaxRedirects = Number.isInteger(maxRedirects) && maxRedirects >= 0
     ? Math.min(maxRedirects, MAX_REDIRECTS_CAP)
     : MAX_REDIRECTS;
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), safeTimeoutMs);
+=======
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), timeoutMs);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const allowed = (Array.isArray(allowedOrigins) && allowedOrigins.length > 0 ? allowedOrigins : [apiBase()])
     .map(o => new URL(o));
   try {
@@ -160,6 +176,7 @@ export async function fetchWithTimeout(url, { headers = {}, timeoutMs = DEFAULT_
       // back to the caller unchanged.
       if (!loc) return consume ? await consume(res) : res;
 
+<<<<<<< HEAD
       // Drain/cancel the unread redirect response stream before throwing or hopping.
       await res.body?.cancel?.().catch(() => {});
 
@@ -173,12 +190,23 @@ export async function fetchWithTimeout(url, { headers = {}, timeoutMs = DEFAULT_
       }
       // Reject embedded credentials as well as scheme/host changes on redirects.
       if (next.username || next.password || !allowed.some(a => a.host === next.host && a.protocol === next.protocol)) {
+=======
+      const next = new URL(loc, requestUrl);
+      // Host AND scheme must match: an http:// downgrade on the same host
+      // would resend the Authorization header in cleartext.
+      if (!allowed.some(a => a.host === next.host && a.protocol === next.protocol)) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         const e = new Error(`H-1B API redirected off-host: ${next.protocol}//${next.host}`);
         e.code = 'REDIRECT_OFF_HOST';
         throw e;
       }
+<<<<<<< HEAD
       if (hop >= safeMaxRedirects) {
         const e = new Error(`H-1B API exceeded ${safeMaxRedirects} redirects: ${url}`);
+=======
+      if (hop >= maxRedirects) {
+        const e = new Error(`H-1B API exceeded ${maxRedirects} redirects: ${url}`);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         e.code = 'REDIRECT_LOOP';
         throw e;
       }
@@ -266,13 +294,18 @@ export async function readBoundedText(res, maxBytes) {
 
 async function requestJson(url, opts, { allow404 } = {}) {
   const token = opts.token;
+<<<<<<< HEAD
   const timeoutMs = normalizeTimeoutMs(opts.timeoutMs);
+=======
+  const timeoutMs = Number.isFinite(opts.timeoutMs) ? opts.timeoutMs : DEFAULT_TIMEOUT_MS;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const headers = buildHeaders(token);
 
   // Every body read happens inside the fetch timer via consume, so a server
   // that sends headers and then stalls the body times out instead of hanging.
   // What comes back is a plain outcome object, never a live Response.
   const attempt = () => fetchWithTimeout(url, { headers, timeoutMs }, async res => {
+<<<<<<< HEAD
     if (res.status === 429) {
       await res.body?.cancel?.().catch(() => {});
       return { kind: 'rate', waitMs: parseRetryAfter(res) };
@@ -281,6 +314,10 @@ async function requestJson(url, opts, { allow404 } = {}) {
       await res.body?.cancel?.().catch(() => {});
       return { kind: 'missing' };
     }
+=======
+    if (res.status === 429) return { kind: 'rate', waitMs: parseRetryAfter(res) };
+    if (allow404 && res.status === 404) return { kind: 'missing' };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (!res.ok) {
       // An oversized error body is not worth reporting verbatim; the status
       // still tells the caller what happened, so drop the excerpt and continue.

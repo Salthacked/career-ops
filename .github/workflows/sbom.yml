@@ -12,7 +12,11 @@ jobs:
     # repository-wide SBOM attached to it described the wrong thing. Since
     # releases are created with the release App's token (release.yml), they
     # trigger this workflow; with GITHUB_TOKEN they never did.
+<<<<<<< HEAD
     if: ${{ github.repository == 'career-ops-hq/career-ops' && startsWith(github.event.release.tag_name, 'career-ops-v') }}
+=======
+    if: ${{ startsWith(github.event.release.tag_name, 'career-ops-v') }}
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

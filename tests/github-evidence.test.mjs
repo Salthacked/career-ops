@@ -10,7 +10,10 @@ import {
   collectCommits, searchAuthoredCommits, countAuthoredCommits, COMMIT_PAGE_PAUSE_MS,
   normalizeGithubUser, readPrivateAllowlist, cleanTitle, cvMention, buildEvidence,
   checkGh, collect, renderMarkdown, runCli, SEARCH_LIMIT, EXIT_GH_UNAVAILABLE, EXIT_GH_QUERY_FAILED,
+<<<<<<< HEAD
   cleanReadme, MAX_README_LENGTH,
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 } from '../github-evidence.mjs';
 
 console.log('\ngithub-evidence.mjs — authored-PR and commit evidence + cv.md claim check');
@@ -312,11 +315,14 @@ function fakeGh(f = fixture(), { failSearch = false, failRepo = [] } = {}) {
       if (args.includes('--merged')) return ok(JSON.stringify(f.merged));
       return ok(JSON.stringify(args.includes('open') ? f.open : f.closed));
     }
+<<<<<<< HEAD
     if (args[0] === 'api' && args[1].endsWith('/readme')) {
       const text = f.readmes?.[args[1].slice('repos/'.length, -'/readme'.length).toLowerCase()];
       if (text == null) return { status: 1, stdout: '', stderr: 'HTTP 404', notFound: false };
       return ok(text);
     }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (args[0] === 'api') {
       const name = args[1].replace(/^repos\//, '');
       const meta = f.repoMeta.get(name.toLowerCase());
@@ -348,6 +354,7 @@ function fakeGh(f = fixture(), { failSearch = false, failRepo = [] } = {}) {
   check(data.truncated.merged === true && data.truncated.open === false, `collect: ${SEARCH_LIMIT} results flags the list as possibly truncated`);
 }
 
+<<<<<<< HEAD
 // ── 4b. READMEs of allowlisted repos (#5426) ────────────────────────
 
 function readmeFixture() {
@@ -417,12 +424,20 @@ check(cleanReadme(`before${Array.from({ length: 32 }, (_, i) => String.fromCharC
 // ── 5. CLI: fallback, errors, and the written report ────────────────
 
 function sandbox({ github = 'github.com/jane-doe', cv = CV, allowlist = ['clientco/app'], readReadmes = false } = {}) {
+=======
+// ── 5. CLI: fallback, errors, and the written report ────────────────
+
+function sandbox({ github = 'github.com/jane-doe', cv = CV, allowlist = ['clientco/app'] } = {}) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const root = mkdtempSync(join(tmpdir(), 'co-gh-evidence-'));
   mkdirSync(join(root, 'config'), { recursive: true });
   const lines = ['candidate:', `  full_name: "Jane Doe"`];
   if (github !== null) lines.push(`  github: "${github}"`);
   if (allowlist) lines.push('github_evidence:', '  private_allowlist:', ...allowlist.map((r) => `    - "${r}"`));
+<<<<<<< HEAD
   if (readReadmes) lines.push('  read_readmes: true');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   writeFileSync(join(root, 'config', 'profile.yml'), `${lines.join('\n')}\n`);
   if (cv !== null) writeFileSync(join(root, 'cv.md'), cv);
   return root;
@@ -438,9 +453,13 @@ function cli(root, runGh, args = ['--json']) {
   return { code, out, err };
 }
 
+<<<<<<< HEAD
 // Run files land in output/diagnostics/ (#7006); "nothing written" must hold for output/ too.
 const outputFiles = (root) => (existsSync(join(root, 'output', 'diagnostics')) ? readdirSync(join(root, 'output', 'diagnostics')) : []);
 const legacyFiles = (root) => (existsSync(join(root, 'output')) ? readdirSync(join(root, 'output')).filter((n) => n.endsWith('.json') || n.endsWith('.md')) : []);
+=======
+const outputFiles = (root) => (existsSync(join(root, 'output')) ? readdirSync(join(root, 'output')) : []);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 {
   const root = sandbox();
@@ -507,6 +526,7 @@ const legacyFiles = (root) => (existsSync(join(root, 'output')) ? readdirSync(jo
   const root = sandbox();
   const cvBefore = readFileSync(join(root, 'cv.md'), 'utf8');
   try {
+<<<<<<< HEAD
     const { runner, calls } = fakeGh(readmeFixture());
     const res = cli(root, runner);
     check(res.code === 0, res.code === 0 ? 'success -> exit 0' : `success -> exit 0 (got ${res.code}: ${res.err.trim()})`);
@@ -520,11 +540,23 @@ const legacyFiles = (root) => (existsSync(join(root, 'output')) ? readdirSync(jo
     check(written.contributions.some((c) => c.repo === 'ClientCo/App'), 'the profile allowlist reaches the report');
     check(!calls.some((a) => String(a[1]).endsWith('/readme')) && written.readmes.length === 0,
       'CLI: README reads stay off by default, despite an allowlisted repo');
+=======
+    const res = cli(root, fakeGh().runner);
+    check(res.code === 0, res.code === 0 ? 'success -> exit 0' : `success -> exit 0 (got ${res.code}: ${res.err.trim()})`);
+    const files = outputFiles(root).sort();
+    check(JSON.stringify(files) === JSON.stringify(['github-evidence-2026-10-16.json', 'github-evidence-2026-10-16.md']),
+      `writes output/github-evidence-{date}.{json,md} under the data root (got ${files})`);
+    const written = JSON.parse(readFileSync(join(root, 'output', 'github-evidence-2026-10-16.json'), 'utf8'));
+    const printed = JSON.parse(res.out);
+    check(written.status === 'ok' && printed.user === 'jane-doe', '--json prints the same report on stdout');
+    check(written.contributions.some((c) => c.repo === 'ClientCo/App'), 'the profile allowlist reaches the report');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     check(readFileSync(join(root, 'cv.md'), 'utf8') === cvBefore, 'cv.md is never modified');
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
 {
+<<<<<<< HEAD
   const root = sandbox({ readReadmes: true });
   try {
     const { runner, calls } = fakeGh(readmeFixture());
@@ -536,6 +568,8 @@ const legacyFiles = (root) => (existsSync(join(root, 'output')) ? readdirSync(jo
 }
 
 {
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const script = join(ROOT, 'github-evidence.mjs');
   const help = spawnSync(NODE, [script, '--help'], { encoding: 'utf8', timeout: 30000 });
   check(help.status === 0 && help.stdout.includes('Usage:'), '--help prints usage and exits 0');
@@ -815,7 +849,11 @@ const countTarget = (a) => /^repos\/([^/]+\/[^/?]+)\/commits\?/.exec(String(a[1]
     });
     const res = cli(root, runner);
     check(res.code === 0, res.code === 0 ? 'CLI with commits -> exit 0' : `CLI with commits -> exit 0 (got ${res.code}: ${res.err.trim()})`);
+<<<<<<< HEAD
     const written = JSON.parse(readFileSync(join(root, 'output', 'diagnostics', 'github-evidence-2026-10-16.json'), 'utf8'));
+=======
+    const written = JSON.parse(readFileSync(join(root, 'output', 'github-evidence-2026-10-16.json'), 'utf8'));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     check(written.claimCheck.commitsNotNamed.some((c) => c.repo === 'pushco/service') && written.commitSearch.status === 'ok',
       'CLI: a commits-only repo reaches claimCheck.commitsNotNamed in the written JSON');
     check(written.privateNotAllowlisted.some((r) => r.repo === 'orgco/internal' && r.commits.count === 1 && !('first' in r.commits)),

@@ -30,6 +30,7 @@ const ASSET_EXT_RE =
 /** Subdomains that only ever serve static files. */
 const ASSET_HOST_PREFIXES = ['cdn.', 'static.', 'assets.', 'img.', 'images.', 'media.'];
 
+<<<<<<< HEAD
 /**
  * Mail-vendor and ad-network domains. Matched anywhere in the hostname: a
  * posting is never hosted on one of these.
@@ -56,6 +57,8 @@ const NON_POSTING_PATHS = [
   'github.com/login', 'linkedin.com/help', 'linkedin.com/legal', 'linkedin.com/settings',
 ];
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * Is a URL clean and relevant (not a click tracker, unsubscribe link, or pixel)?
  * The query string is never read for tracker words: ATS postings routinely
@@ -66,6 +69,7 @@ const NON_POSTING_PATHS = [
 export function isCleanUrl(url) {
   try {
     const u = new URL(url);
+<<<<<<< HEAD
     const host = u.hostname.toLowerCase();
     const path = u.pathname.toLowerCase();
     if (TRACKER_HOST_PARTS.some(part => host.includes(part))) return false;
@@ -81,12 +85,26 @@ export function isCleanUrl(url) {
     }).map(seg => seg.toLowerCase().replace(/\.[a-z0-9]+$/, ''));
     if (segments.some(seg => TRACKER_WORDS.has(seg))) return false;
     if (NON_POSTING_PATHS.some(prefix => `${host}${path}`.includes(prefix))) return false;
+=======
+    const lowerUrl = url.toLowerCase();
+    const badKeywords = [
+      'click', 'track', 'openpixel', 'sendgrid', 'unsubscribe', 'optout',
+      'newsletter', 'subscribe', 'w3.org', 'doubleclick', 'googlesyndication',
+      'googleadservices', 'mailgun', 'mandrill', 'mjml', 'github.com/login',
+      'linkedin.com/legal', 'linkedin.com/help', 'linkedin.com/settings',
+    ];
+    if (badKeywords.some(kw => lowerUrl.includes(kw))) return false;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     // Page assets, not postings. Job-alert emails embed one company logo per job,
     // and those URLs pass every check above: https, no tracker keyword, hosted on
     // the board's own domain. They land in the pipeline as untitled "job leads" you
     // have to click to discover are 160x160 PNGs. Extension check first (query
     // string included, since CDNs append cache-busters), then the CMS upload paths
     // and asset subdomains that serve files without one.
+<<<<<<< HEAD
+=======
+    const host = u.hostname.toLowerCase();
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     if (ASSET_EXT_RE.test(u.pathname + u.search)) return false;
     if (/\/(wp-content|wp-includes)\//i.test(u.pathname)) return false;
     if (host === 'fonts.googleapis.com' || host === 'fonts.gstatic.com') return false;
@@ -96,11 +114,14 @@ export function isCleanUrl(url) {
     // file. Only reachable since quoted-printable parts are decoded — before that
     // the URL arrived cut at the fold (`https://subscriptio=`).
     if (/^subscriptions?\./.test(host)) return false;
+<<<<<<< HEAD
     // A board's homepage (alert footers link it, often with utm_ or language tags)
     // is never a posting; a root URL carrying a real query such as `?gh_jid=` is kept,
     // and so is a hash-routed posting such as `/#/jobs/123`.
     if (path === '/' && !fragmentPostingId(u.hash)
       && [...u.searchParams.keys()].every(k => /^(utm_|lang$|locale$|hl$)/i.test(k))) return false;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return u.protocol === 'https:';
   } catch {
     return false;
@@ -257,6 +278,7 @@ const partHeader = (part, name) =>
   (part?.headers || []).find(h => h.name?.toLowerCase() === name)?.value || '';
 
 /**
+<<<<<<< HEAD
  * Whether text still reads as quoted-printable: it has an `=`, and every `=`
  * opens an escape (two uppercase hex digits, RFC 2045 §6.7) or a soft line
  * break. Encoded text can hold no other `=`, since a literal one is written
@@ -285,6 +307,17 @@ export function stillQuotedPrintable(text) {
  * happens to follow an `=` as a byte, so `jk=2e3cae2d81bbe264` loses its `jk`
  * parameter and the posting URL is gone. A declared part is therefore decoded
  * only while it still reads as encoded (stillQuotedPrintable).
+=======
+ * Decode one MIME part's own body: base64url off the wire, then its declared
+ * transfer encoding.
+ *
+ * Only a part that *declares* quoted-printable is decoded. Sniffing the content
+ * for a trailing-`=` fold looks tempting and is wrong in the common case: RFC 2045
+ * makes 7bit the default, plenty of senders omit the header entirely, and an
+ * ordinary 7bit body that happens to wrap after `?gh_src=` would then have the
+ * fold eaten and `=ab` read as a byte. Gmail's `format=full` gives every part its
+ * headers, so a part that really is quoted-printable says so.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * @param {any} part
  * @returns {string}
  */
@@ -293,7 +326,11 @@ function decodePartText(part) {
   const base64 = part.body.data.replace(/-/g, '+').replace(/_/g, '/');
   const text = Buffer.from(base64, 'base64').toString('utf-8');
   const encoding = partHeader(part, 'content-transfer-encoding').trim().toLowerCase();
+<<<<<<< HEAD
   return encoding === 'quoted-printable' && stillQuotedPrintable(text) ? decodeQuotedPrintable(text) : text;
+=======
+  return encoding === 'quoted-printable' ? decodeQuotedPrintable(text) : text;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /**

@@ -1,7 +1,10 @@
 // @ts-check
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
 import { resolveProfileKeywords } from './_profile-keywords.mjs';
+<<<<<<< HEAD
 import { markTruncated } from '../lib/board-truncation.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** @typedef {import('./_types.js').Provider} Provider */
 
@@ -26,9 +29,13 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 //     page, free to read and apply to. A confidential posting carries
 //     "Confidencial" where the employer goes and is dropped. The portal
 //     endpoint no longer flags it with isConfidentialCareerPage, so the label
+<<<<<<< HEAD
 //     is what identifies it (4 rows of a 500-row sample), together with
 //     Gupy's placeholder logo and a tenant subdomain that says so, for the
 //     confidential pages whose name is free text.
+=======
+//     is what identifies it (4 rows of a 500-row sample).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 //   - Rule 2: jobUrl is the posting on the employer's own <tenant>.gupy.io
 //     career page, the shortest path to the employer the payload offers.
 //   - Rule 3: results are ordered publishedDate-descending; the payload
@@ -107,6 +114,7 @@ const EARLY_STOP_MARGIN_MS = 2 * 86_400_000;
 // the word is kept.
 const CONFIDENTIAL_EMPLOYER = /^(?:empresa\s+)?confidencial$/i;
 
+<<<<<<< HEAD
 // A confidential career page (careerPage.visibility "confidential" on the
 // posting page) is not flagged in the search payload, and its name is free
 // text ("Vagas Confidenciais", "Escritório de Advocacia"). Two signals the row
@@ -115,6 +123,8 @@ const CONFIDENTIAL_EMPLOYER = /^(?:empresa\s+)?confidencial$/i;
 const CONFIDENTIAL_LOGO_SUFFIX = '/confidencial_logo.png';
 const CONFIDENTIAL_TENANT = /confidencia/i;
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /** Hosts a Gupy posting URL is allowed to live on. */
 function isSafeGupyUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return false;
@@ -294,10 +304,15 @@ export function buildGupyLocation(j) {
  *                  the cross-listing fingerprint work without a second request.
  *   - postedAt:    `publishedDate` ISO → epoch ms (omitted when unparseable).
  *
+<<<<<<< HEAD
  * A confidential posting (flagged `isConfidentialCareerPage`, labelled
  * "Confidencial" where the employer goes, carrying Gupy's placeholder
  * `careerPageLogo`, or on a tenant whose subdomain says "confidencial") or one
  * with a blank
+=======
+ * A confidential posting (flagged `isConfidentialCareerPage`, or labelled
+ * "Confidencial" where the employer goes) or one with a blank
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  * `careerPageName` names no employer and is dropped (Source Indexing Policy
  * rule 1). scan.mjs copies `company` into the pipeline as-is, so an empty one
  * would reach it unattributed.
@@ -317,10 +332,13 @@ export function normalizeGupyApiJob(j) {
 
   const company = typeof j.careerPageName === 'string' ? j.careerPageName.trim() : '';
   if (!company || CONFIDENTIAL_EMPLOYER.test(company)) return null;
+<<<<<<< HEAD
   const logo = typeof j.careerPageLogo === 'string' ? j.careerPageLogo.trim() : '';
   if (logo.endsWith(CONFIDENTIAL_LOGO_SUFFIX)) return null;
   // rawUrl passed isSafeGupyUrl above, so this parse cannot throw.
   if (CONFIDENTIAL_TENANT.test(new URL(rawUrl).hostname.split('.')[0])) return null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   /** @type {{ title: string, url: string, company: string, location: string, description?: string, postedAt?: number }} */
   const job = {
@@ -339,10 +357,13 @@ export function normalizeGupyApiJob(j) {
 export default {
   id: 'gupy',
 
+<<<<<<< HEAD
   fetchHost() {
     return API_HOST;
   },
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   detect(entry) {
     if (entry?.provider === 'gupy') return { url: API_BASE };
     for (const candidate of [entry?.careers_url, entry?.api]) {
@@ -412,9 +433,12 @@ export default {
     // freshest N pages of this keyword".
     let firstError = null;
     let succeededOnce = false;
+<<<<<<< HEAD
     // Why part of the board went unread, first cause first; null while it is
     // whole. Set beside each warning below, so the two never disagree.
     let partialReason = null;
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
     for (const keyword of keywords) {
       if (pagesAttempted >= pageBudget) break;
@@ -442,7 +466,10 @@ export default {
           if (probing) throw err;
           if (firstError === null) firstError = err;
           console.error(`⚠️  gupy: sweep "${keyword}" stopped at page ${page}: ${err?.message || String(err)}`);
+<<<<<<< HEAD
           partialReason ??= 'fetch-error';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           break;
         }
         succeededOnce = true;
@@ -473,14 +500,21 @@ export default {
         // either this entry's max_pages or the API's own ceiling stopped us.
         // Not warned when ctx.maxPages did the cutting; a probe is not a
         // misconfiguration.
+<<<<<<< HEAD
         if (page + 1 >= maxPages && !probing) {
+=======
+        if (page + 1 >= maxPages) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           const remedy = maxPages < MAX_PAGES_CAP
             ? 'raise max_pages on this entry for more'
             : `the API serves no deeper, so split "${keyword}" into narrower keywords`;
           console.error(
             `⚠️  gupy: "${keyword}" truncated at max_pages=${maxPages} (${maxPages * PER_PAGE} postings read, feed has more); ${remedy}`,
           );
+<<<<<<< HEAD
           partialReason ??= 'page-cap';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         }
       }
     }
@@ -490,9 +524,12 @@ export default {
     // a quiet zero. Rethrows the ORIGINAL error: verify-portals reads
     // err.status and err.name to classify it.
     if (!succeededOnce && firstError !== null) throw firstError;
+<<<<<<< HEAD
     // A partly read board says so in the return value, so scan.mjs logs it
     // `partial` instead of `reachable` (lib/board-truncation.mjs).
     if (partialReason) markTruncated(out, partialReason, { fetched: out.length });
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     return out;
   },
 };

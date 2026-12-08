@@ -2,6 +2,7 @@
 
 Kullanıcı açık bir alt komut (sub-command) olmadan bir İş Tanımı (JD) (metin veya URL) yapıştırdığında, TÜM süreci sırasıyla yürütün:
 
+<<<<<<< HEAD
 **Gözetimsiz çalıştırmalar** (`modes/_shared.md` → **Unattended runs**): asla soru sormayın ve asla beklemeyin. Kara liste eşleşmesi Adım 1'den önce durur, hiçbir şey yazmaz ve `needs_confirmation: blacklist "{company}" - rerun with "evaluate anyway" to evaluate` satırıyla biter. Doğrulanmış kapanma kanıtı `needs_confirmation: posting_closed {url} - share a live posting to evaluate` satırıyla biter. Kontrolün okuyamadığı bir ilan `needs_confirmation: jd_unavailable {url} - paste the JD text to evaluate it` satırıyla biter. Ajans aracılı bir ilan **Agency confirmation handoff** çıktısını döndürür ve `needs_confirmation: agency {url or company/role} - rerun with the same posting and the agency it came through` satırıyla biter. Bunların her biri Adım 1–Adım 5'i de atlar.
 
 ## Adım 0 — JD'yi Çıkar
@@ -27,6 +28,15 @@ Gerçek JD metni içeren bir `.md`/`.txt`/`.html` yakalaması dönerse, Read ara
 1. **Playwright (tercih edilen):** Çoğu iş portalı (Lever, Ashby, Greenhouse, Workday) SPA'dır (Tek Sayfalık Uygulama). JD'yi oluşturmak ve okumak için `browser_navigate` + `browser_snapshot` kullanın.
    - **İsteğe bağlı — CLI çıkarıcı (`config/profile.yml` içinde `scan.extractor: cli`):** bunun yerine `node browser-extract.mjs <url>` çalıştırın (varsayılan `--mode jd`); tüm sayfanın erişilebilirlik ağacı yerine yalnızca damıtılmış JD ana metnini içeren kompakt `{ "url", "title", "text" }` döndürür, böylece model daha az token işler (kazanç panoya göre değişir — temiz panolarda mütevazı, kalabalık SPA'larda daha büyük). JD olarak `text` alanını kullanın. Hata verirse veya yoksa **sessizce** `browser_navigate` + `browser_snapshot` yoluna dönün. Salt okunurdur (git + oku, tıklama/doldurma yok), bu yüzden aşağıdaki başvuru formu adımına asla uygulanmaz.
    - CLI çıkarıcı yalnızca dış belgeyi okur. Çıktısında gerçek bir JD veya başvuru yolu yoksa, çıkarıcı başarıyla dönmüş olsa bile, kapanma kararı vermeden önce gömülü bir iframe olup olmadığını Playwright ile kontrol edin.
+=======
+## Adım 0 — JD'yi Çıkar
+
+Girdi bir **URL** ise (yapıştırılmış JD metni değilse), içeriği çıkarmak için şu stratejiyi izleyin:
+
+**Öncelik sırası:**
+
+1. **Playwright (tercih edilen):** Çoğu iş portalı (Lever, Ashby, Greenhouse, Workday) SPA'dır (Tek Sayfalık Uygulama). JD'yi oluşturmak ve okumak için `browser_navigate` + `browser_snapshot` kullanın.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 2. **WebFetch (yedek):** Statik sayfalar için (ZipRecruiter, WeLoveProduct, şirket kariyer sayfaları).
 3. **WebSearch (son çare):** JD'yi statik HTML'de dizine ekleyen ikincil portallarda rol başlığı + şirket araması yapın.
 
@@ -34,6 +44,7 @@ Gerçek JD metni içeren bir `.md`/`.txt`/`.html` yakalaması dönerse, Read ara
 
 **Girdi JD metni ise** (URL değilse): getirmeye gerek kalmadan doğrudan kullanın.
 
+<<<<<<< HEAD
 **Oturum başlığı:** ana makine izin verdiğinde, etkileşimli bir oturumda yönlendiricinin **Session Title** kuralını (`SKILL.md`, #5303) uygulayın. Bu adım JD'yi okurken oturum adı `Career-ops eval (fetching)` olur. Gerçek bir JD rolü ve işvereni verdiğinde adı `{Role}, {Company} (evaluating)` yapın, Adım 3'te `{Role}, {Company} (CV)` yapın ve Adım 5'ten sonra yalın `{Role}, {Company}` ile bitirin. Süreci durduran bir kapı (Adım 0.5–0.7 veya Adım 1'in ajans sorusu) bunun yerine adı `(on hold)` ile bitirir. İşvereni açıklanmamış bir ajans ilanı Adım 1'in **Agency confirmation handoff** adımını bekler, ardından `{Role}, via {Agency}` olur. Bir taramanın `pipeline` çalıştırması içinde, tek bir ilan kalana kadar taramanın sayaç başlığı geçerlidir.
 
 ## Adım 0.5 — Geçerlilik (Liveness) Kontrolü
@@ -71,18 +82,42 @@ Adım 1'den önce `modes/oferta.md` → **Dealbreaker gate** kuralını uygulay�
 **GitHub kanıt güncelliği:** yukarıdaki kapılar ve ajans onayı çözüldükten sonra, Blok A'dan önce `modes/oferta.md` → **GitHub evidence freshness** kontrolünü bir kez çalıştırın. Eski (stale) bildirirse, `language.output` diline çevrilmiş bildirimi yanıtın ilk satırıdır; ardından "Run `expand`, then re-evaluate?" sorusunun o dildeki karşılığı gelir ve süreç beklemeden Adım 5'e kadar devam eder; gözetimsiz bir çalıştırmada sormayın. Süreci asla durdurmaz, asla `expand` çalıştırmaz ve hiçbir puanı asla değiştirmez; rapor bunu kaydeder (Machine Summary `evidence_freshness` alanı, eskiyse ayrıca `**GitHub evidence:**` başlık satırı).
 
 Değerlendirme, `is-ilani` modunun sınırlı araştırma bütçesini devralır. Şirket, ücret ve işe alım sinyali aramaları `deep-research` çağırmamalı, alt ajan başlatmamalı ve açık uçlu araştırmaya tırmanmak yerine ortak sorgu sınırında durmalıdır.
+=======
+## Adım 0.5 — Geçerlilik (Liveness) Kontrolü
+
+Herhangi bir değerlendirme yapmadan önce ilanın hala yayında olduğunu onaylayın. Adım 0'daki Playwright anlık görüntüsü kanıtı barındırır — bunu şimdi, A-G değerlendirmesine, rapora veya PDF'ye token harcamadan önce yargılayın. Aksi halde statik bir yedek olarak sessizce sunulan ("pozisyon dolduruldu", boş sayfa) 404/süresi dolmuş bir sayfa, hayalet içeriğe karşı tam bir değerlendirme puanı alır.
+
+1. Adım 0'daki anlık görüntü/getirilen içerikten ilanı sınıflandırın:
+   - **Aktif ilan kanıtı:** başlık/rol + gerçek bir iş tanımı veya başvuru/uygulama yolu
+   - **Kapanmış ilan kanıtı:** süresi dolmuş/kapanmış/"artık başvuru kabul edilmiyor", sadece gezinme menüsü/alt bilgi (nav/footer) içeren eksik JD, genel kariyer/arama sayfasına zorunlu yönlendirme veya 404/410
+2. İlan kapanmış görünüyorsa veya sayfa ölü/yedek bir kabuksa, **burada durun**: Adım 1–Adım 4'ü çalıştırmayın. Adaya bağlantının ölü olduğunu söyleyin ve giriş `data/pipeline.md` konumundan geliyorsa, `- [x] ~~Şirket | Rol~~ — ilan aktif değil` (aktif olmayan ilan) olarak işaretleyin.
+3. Sadece JD metni yapıştırıldıysa (URL yoksa), doğrulanacak bir bağlantı yoktur — bu kontrolü atlayıp devam edin.
+
+Bu kontrol çözülene kadar Adım 1'e geçmeyin.
+
+## Adım 1 — A-G Değerlendirmesi
+
+`is-ilani` modundaki gibi yürütün (tüm A-F blokları + Blok G İlan Meşruiyeti için `modes/tr/is-ilani.md` dosyasını okuyun).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Adım 2 — Raporu Kaydet .md
 
 Tam değerlendirmeyi `reports/{###}-{sirket-kisa-adi}-{YYYY-AA-GG}.md` konumuna kaydedin (format için `modes/tr/is-ilani.md` dosyasına bakın).
+<<<<<<< HEAD
 Kaydedilen rapora G Blok'u ekleyin. Rapor başlığına **URL:** {url} ve **Legitimacy:** {tier} ekleyin.
+=======
+Kaydedilen rapora G Blok'u ekleyin. Rapor başlığına **URL:** {url} ve **Meşruiyet:** {tier} ekleyin.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ## Adım 3 — PDF Oluştur
 
 `config/profile.yml` dosyasını okuyun. `cv.output_format` alanını kontrol edin:
 
 - `"latex"` ise, tam süreci `modes/latex.md` üzerinden yürütün
+<<<<<<< HEAD
 - `"text"` ise, tam süreci `modes/text.md` üzerinden yürütün
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 - Değilse (varsayılan), tam süreci `modes/pdf.md` üzerinden yürütün
 
 ## Adım 4 — Başvuru Yanıtları Taslağı (yalnızca puan >= 4.5 ise)
@@ -91,9 +126,13 @@ Eğer final puanı >= 4.5 ise, başvuru formu için yanıt taslakları oluşturu
 
 1. **Form sorularını çıkarın**: Playwright kullanarak forma gidin ve anlık görüntü alın. Çıkarılamazlarsa, genel soruları kullanın.
 2. **Yanıtları oluşturun**, ses tonunu (tone) takip ederek (aşağıya bakın).
+<<<<<<< HEAD
 3. **Rapora kaydedin**, `## H) Başvuru Formu Taslak Yanıtları (draft)` bölümü olarak. Sondaki
    `(draft)`, `application-answers.mjs --read-draft` komutunun bloğu her dilde ilk önce bulduğu
    işarettir: başlığın geri kalanı çevrilse bile onu koruyun.
+=======
+3. **Rapora kaydedin**, `## H) Taslak Başvuru Yanıtları` bölümü olarak.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 ### Genel Sorular (formdan çıkarılamazsa kullanın)
 
@@ -121,6 +160,7 @@ Eğer final puanı >= 4.5 ise, başvuru formu için yanıt taslakları oluşturu
 - **Neden iyi uyum?** → "[A] ve [B]'nin kesişim noktasındayım, ki bu rol tam da burada yer alıyor."
 - **Nasıl duydunuz?** → Dürüstçe: "[Portal/tarama] aracılığıyla buldum, kriterlerime göre değerlendirdim ve en yüksek puanı aldı."
 
+<<<<<<< HEAD
 **Dil**: JD hangi dilde olursa olsun, daima `language.output` dilinde (ayarlanmamışsa EN).
 
 ## Adım 5 — Takipçiyi Güncelle
@@ -130,3 +170,12 @@ Takipçiye `is-ilani` modunun yaptığı gibi kaydedin ("Takipçiye Kaydet"): `n
 **JD ve kapılar çözüldükten sonra bir yapay ürün (artifact) oluşturma adımı başarısız olursa**, sonraki adımlarla devam edin ve başarısız olan adımı takipçide beklemede (pending) olarak işaretleyin. Ulaşılamayan bir JD veya çözülmemiş bir geçerlilik/onay kapısı, süreci değerlendirmeden ve tüm yapay ürün/takipçi yazımlarından önce durdurur. Tek istisna: gözetimsiz bir çalıştırmada, ajans aracılı olmayan bir ilandaki dealbreaker eşleşmesi yalnızca kontrolün SKIP takipçi satırını yazar (Adım 0.7). Ajans aracılı bir ilanda hiçbir şey yazılmaz.
 
 **Son adım: topluluk isteği (yalnızca etkileşimli çalıştırmalar).** `auto-pipeline` tek başına çalıştığında (`pipeline` içinde değil; o, çalıştırmasının sonunda bir kez sorar) ve bu çalıştırma değerlendirme raporunu kaydettiyse, `node community-asks.mjs next` ile bitirin ve `modes/_community-asks.md` dosyasını izleyin.
+=======
+**Dil**: JD hangi dilde olursa olsun, daima `language.output` dilinde (ayarlanmamışsa EN). `/tech-translate` uygulayın.
+
+## Adım 5 — Takipçiyi Güncelle
+
+Takipçiyi güncellemek için doğrudan `data/applications.md` dosyasına yazmayın. Değişiklikleri bir TSV satırı olarak `batch/tracker-additions/` içine ekleyin ve `node merge-tracker.mjs` komutunu kullanarak takipçiyi güncelleyin.
+
+**JD ve kapılar çözüldükten sonra bir yapay ürün (artifact) oluşturma adımı başarısız olursa**, bağımsız sonraki adımlarla devam edin ve başarısız olan adımı takipçide beklemede (pending) olarak işaretleyin. Ancak ulaşılamayan bir JD veya çözülememiş geçerlilik (liveness)/onay kapısı, değerlendirmeden ve tüm yapay ürün/takipçi yazımlarından önce süreci durdurur; girdisi eksik olan bağımlı adımları çalıştırmayın.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)

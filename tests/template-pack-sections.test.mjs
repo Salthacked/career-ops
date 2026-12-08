@@ -22,7 +22,12 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, run, NODE, ROOT, lastRunFailure } from './helpers.mjs';
 import {
+<<<<<<< HEAD
   PARTIAL_SECTIONS, parseMeta, declaredSections, checkDeclaredSections, listTemplates, resolveTemplate, DEFAULT_TEMPLATES_DIR } from '../cv-templates.mjs';
+=======
+  PARTIAL_SECTIONS, parseMeta, declaredSections, checkDeclaredSections, listTemplates, resolveTemplate,
+} from '../cv-templates.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 console.log('\nCV template packs — declared sections and completeness (#3852)');
 
@@ -316,7 +321,11 @@ function build(dir, template, payload = PAYLOAD) {
 // checked claim — and every pack that declares anything must be complete.
 
 {
+<<<<<<< HEAD
   const shipped = listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR }).filter((t) => t.pack);
+=======
+  const shipped = listTemplates('cv').filter((t) => t.pack);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const ats = shipped.find((t) => t.name === 'ats');
   if (!ats) {
     fail('the shipped ATS pack (templates/ats/) is missing');

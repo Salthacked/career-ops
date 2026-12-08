@@ -32,6 +32,7 @@ process.env.CAREER_OPS_ROOT = tmp;
 
 const { archiveUrl } = await import('../archive-posting.mjs');
 
+<<<<<<< HEAD
 function fixturePdf(text) {
   const escaped = text.replace(/[^\x20-\x7e]/g, ' ').replace(/[\\()]/g, '\\$&');
   const lines = escaped.match(/.{1,80}(?:\s|$)|\S{1,80}/g) ?? [''];
@@ -46,6 +47,9 @@ function fixturePdf(text) {
 }
 
 function makeFakeBrowser({ bodyText, pdfText = bodyText, title = 'Backend Engineer | Acme', h1 = 'Backend Engineer', httpStatus = 200, evaluateRejects = false }) {
+=======
+function makeFakeBrowser({ bodyText, title = 'Backend Engineer | Acme', h1 = 'Backend Engineer', httpStatus = 200, evaluateRejects = false }) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let pdfCalled = false;
   const page = {
     _landedUrl: null,
@@ -69,8 +73,12 @@ function makeFakeBrowser({ bodyText, pdfText = bodyText, title = 'Backend Engine
       if (evaluateRejects) throw new Error('fake: page.evaluate() failed (simulated extraction failure)');
       return bodyText;
     },
+<<<<<<< HEAD
     async emulateMedia({ media }) { assert.equal(media, 'screen'); },
     async pdf() { pdfCalled = true; return fixturePdf(pdfText); },
+=======
+    async pdf() { pdfCalled = true; return Buffer.from('%PDF-fake'); },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   };
   const context = {
     async newPage() { return page; },
@@ -137,6 +145,7 @@ test('a real posting is archived normally (control)', async () => {
   assert.ok(jdsFiles().includes(result.filename), 'the file was actually written to jds/');
 });
 
+<<<<<<< HEAD
 test('a Workday service interruption is refused before rendering', async () => {
   const { browser, pdfCalled } = makeFakeBrowser({ bodyText: 'English Workday is currently unavailable. We are experiencing a service interruption. Your service will be restored as quickly as possible.' });
   await assert.rejects(() => archiveUrl(browser, 'https://boards.greenhouse.io/acme/jobs/outage', {}), /refusing to archive.*service interruption/i);
@@ -159,6 +168,8 @@ test('the generated PDF must retain the posting text seen by Playwright', async 
   await assert.rejects(() => archiveUrl(browser, 'https://boards.greenhouse.io/acme/jobs/wrong-pdf', {}), /refusing to archive.*PDF/i);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 test('a real extraction FAILURE (page.evaluate rejects) fails CLOSED — refuses to archive blind', async () => {
   // Fail closed, not open: a rejected evaluate() means the page's actual
   // content is UNKNOWN, not confirmed empty. Coercing that to '' (as an
@@ -237,6 +248,7 @@ test('a real posting that ALSO carries an incidental "sign in" prompt is still a
   assert.match(result.filename, /\.pdf$/);
 });
 
+<<<<<<< HEAD
 // A live Cloudflare managed challenge (#6713): HTTP 403, title "Just a
 // moment...", and a site-branded body that is longer than
 // NON_CONTENT_PAGE_MAX_CHARS and carries none of the challenge phrases, so the
@@ -291,4 +303,6 @@ test('a 200 page titled "Just a moment..." is not treated as a challenge', async
   assert.equal(pdfCalled(), true);
 });
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 process.on('exit', () => rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }));

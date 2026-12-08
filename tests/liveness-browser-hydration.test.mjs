@@ -16,15 +16,23 @@ const isControlsRead = (fn) => String(fn).includes('querySelectorAll');
 
 // `render(n)` returns what the n-th read (0-based) of the top-level document
 // sees: { text, controls }, or throws to model a DOM being rebuilt mid-read.
+<<<<<<< HEAD
 const scriptedPage = ({ status = 200, render, frames, documentText }) => {
+=======
+const scriptedPage = ({ status = 200, render, frames }) => {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   let reads = 0;
   let current = null;
   const page = {
     waits: [],
     get reads() { return reads; },
+<<<<<<< HEAD
     async goto() {
       return { status: () => status, ...(documentText === undefined ? {} : { text: async () => documentText }) };
     },
+=======
+    async goto() { return { status: () => status }; },
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     async waitForTimeout(ms) { page.waits.push(ms); },
     url() { return POSTING_URL; },
     async evaluate(fn) {
@@ -83,6 +91,7 @@ const live = { text: POSTING, controls: ['Apply for this job'] };
   }
 }
 
+<<<<<<< HEAD
 // A 2xx whose document body is itself empty has nothing to read or render:
 // uncertain/empty_document. A 404 with the same empty body stays empty_page.
 {
@@ -103,6 +112,14 @@ const live = { text: POSTING, controls: ['Apply for this job'] };
   const verdict = await checkUrlLiveness(page, POSTING_URL);
   if (verdict.result === 'uncertain' && verdict.code === 'insufficient_content' && page.waits.length === 16) {
     pass('a short page that is not empty reads uncertain/insufficient_content when the poll ends');
+=======
+// Any text at all keeps insufficient_content: a short page can be a closure page.
+{
+  const page = scriptedPage({ render: () => ({ text: 'Careers', controls: [] }) });
+  const verdict = await checkUrlLiveness(page, POSTING_URL);
+  if (verdict.result === 'expired' && verdict.code === 'insufficient_content' && page.waits.length === 16) {
+    pass('a short page that is not empty still reads insufficient_content when the poll ends');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   } else {
     fail(`short page: ${JSON.stringify(verdict)}, waits=${page.waits.length}`);
   }
@@ -160,7 +177,11 @@ const live = { text: POSTING, controls: ['Apply for this job'] };
 }
 
 // An unrendered first read followed only by failing reads must not be
+<<<<<<< HEAD
 // reported from that stale snapshot as insufficient_content.
+=======
+// reported from that stale snapshot as insufficient_content (expired).
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 {
   const page = scriptedPage({
     render: (n) => {

@@ -1,8 +1,12 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { loadYaml } from './lib/yaml-document.mjs';
 =======
 import * as yaml from 'js-yaml';
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+import { loadYaml } from './lib/yaml-document.mjs';
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 const DEFAULT_OUTPUT_LANGUAGE = 'en';
 
@@ -16,6 +20,9 @@ function normalizeOutputLanguage(value) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 /**
  * language.output, plus WHY that is the answer.
  *
@@ -37,6 +44,7 @@ function normalizeOutputLanguage(value) {
  */
 export function describeOutputLanguage(profileYaml) {
   let profile;
+<<<<<<< HEAD
   try {
     profile = loadYaml(String(profileYaml ?? '')) || {};
   } catch {
@@ -77,13 +85,35 @@ export function parseModesDir(profileYaml) {
 =======
 /** Parse language.output from profile YAML, falling back to English. */
 export function parseOutputLanguage(profileYaml) {
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   try {
-    const profile = yaml.load(String(profileYaml ?? '')) || {};
-    return normalizeOutputLanguage(profile?.language?.output);
+    profile = loadYaml(String(profileYaml ?? '')) || {};
   } catch {
+<<<<<<< HEAD
     return DEFAULT_OUTPUT_LANGUAGE;
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+    return { language: DEFAULT_OUTPUT_LANGUAGE, source: 'unparseable' };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   }
+  const raw = profile?.language?.output;
+  const language = normalizeOutputLanguage(raw);
+  // 'configured' only when the file actually asked for what it got — a value
+  // that normalizes away (too long, embedded newline) is a default, not a
+  // setting the user made.
+  const configured = typeof raw === 'string' && raw.trim() === language;
+  return { language, source: configured ? 'configured' : 'default' };
+}
+
+/**
+ * Parse language.output from profile YAML, falling back to English.
+ *
+ * Contract unchanged — returns the language string. Use describeOutputLanguage
+ * when the reason matters.
+ */
+export function parseOutputLanguage(profileYaml) {
+  return describeOutputLanguage(profileYaml).language;
 }
 
 /** Build the canonical output-language rule injected into every model prompt. */

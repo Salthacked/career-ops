@@ -27,13 +27,19 @@ import { withPortalHealthLock } from '../portal-health-lock.mjs';
  */
 export async function applyScriptDirGuard({ path, existedBefore, marker, headerOnlyContent }) {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   // Look before locking. `path` is the developer's live file, and the lock is
   // a directory created beside it: taking it on every run wrote into the real
   // data directory to confirm there was nothing to clean, and an interrupted
   // run left the lock there (#5113). The check is repeated under the lock.
   if (!existsSync(path) || !readFileSync(path, 'utf-8').includes(marker)) return;
+<<<<<<< HEAD
 =======
 >>>>>>> 01b0f77d (chore: auto-update system files to v1.27.0)
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   await withPortalHealthLock(path, async () => {
     if (!existsSync(path)) return; // never touched -- the expected, fixed case
     const current = readFileSync(path, 'utf-8');

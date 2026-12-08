@@ -65,8 +65,11 @@ import { mergeProviderPlugins } from './plugins/_engine.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+<<<<<<< HEAD
 import { applyEntryResponseCap } from './lib/entry-response-cap.mjs';
 import { applyEntryTimeout } from './lib/entry-timeout.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 import { DEFAULT_SMALL_THRESHOLD, isSmallBoard, smallBoardDetail } from './lib/small-board.mjs';
 
 // Anchored, not cwd-relative. Both paths below used to be bare relative
@@ -233,6 +236,7 @@ export async function auditCompanies(companies, {
       if (providers && providers.size > 0) {
         resolved = resolveProvider(entry, providers, { skipIds: ['local-parser'] });
       }
+<<<<<<< HEAD
       const careersUrl = typeof entry.careers_url === 'string' ? entry.careers_url : '';
       // An explicit provider id that does not exist used to fall through the
       // null-provider check, so a typo and a URL nothing claims printed the
@@ -267,15 +271,21 @@ export async function auditCompanies(companies, {
           continue;
         }
       }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
       const providerId = resolved?.provider?.id || null;
 
       let result = { provider: providerId, scanMethod: entry.scan_method || null };
       if (providerId) {
         try {
+<<<<<<< HEAD
           // Same per-entry response cap scan.mjs applies, so a board that sets
           // max_response_mb is audited with the limit it is scanned with. The ctx is
           // copied because the cap and the timeout replace its fetchers, and httpCtx is shared.
           const ctx = applyEntryTimeout(applyEntryResponseCap({ ...(httpCtx || { ...makeHttpCtx(), maxPages: AUDIT_MAX_PAGES }) }, entry), entry);
+=======
+          const ctx = httpCtx || { ...makeHttpCtx(), maxPages: AUDIT_MAX_PAGES };
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
           result.jobs = (await resolved.provider.fetch(entry, ctx)) || [];
         } catch (err) {
           result.error = err?.message || String(err);
@@ -286,7 +296,11 @@ export async function auditCompanies(companies, {
       rows.push({
         name,
         provider: providerId || '—',
+<<<<<<< HEAD
         careers_url: careersUrl,
+=======
+        careers_url: typeof entry.careers_url === 'string' ? entry.careers_url : '',
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
         verdict,
         count,
         detail,
@@ -429,6 +443,7 @@ async function main() {
   // entirely — each of them silently, at exit 0, reporting on inputs nobody
   // asked for. `--small-threshold` keeps its own SHAPE check below (a
   // non-negative number); this only adds the presence check it lacked.
+<<<<<<< HEAD
   // An empty value (`--file ""`, a shell variable that expanded to nothing)
   // passes requireOperand, which refuses only `--file=` and a swallowed flag.
   // Read as absent, it did what the trailing flag did before requireOperand:
@@ -443,6 +458,8 @@ async function main() {
       process.exit(1);
     }
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
 
   const filePath = flagValue(args, '--file') || DEFAULT_PORTALS_PATH;
@@ -482,6 +499,7 @@ async function main() {
     return; // advisory even with --strict; no providers loaded or network calls
   }
 
+<<<<<<< HEAD
   // Read the --baseline file before any board is fetched. It used to be read
   // after the audit, so a wrong path cost one request per board and then threw
   // the audit away: 200 requests and 35 s on templates/portals.example.yml
@@ -510,6 +528,8 @@ async function main() {
     }
   }
 
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const providers = await loadProviders(PROVIDERS_DIR);
   // Fold in enabled provider plugins as scan.mjs does (#4026). Without them
   // every `provider: <plugin-id>` entry audits as `no-provider` while the
@@ -517,6 +537,7 @@ async function main() {
   await mergeProviderPlugins(providers, { root: CODE_ROOT, dataRoot: ROOT });
   const rows = await auditCompanies(companies, { providers, smallThreshold });
 
+<<<<<<< HEAD
   // From here on, a failure sets process.exitCode instead of calling
   // process.exit(1). On Windows, Node 24 aborts when process.exit()
   // runs right after a request (nodejs/node#56645): it prints a libuv assertion
@@ -525,6 +546,23 @@ async function main() {
   // that does not exist aborted 4 times out of 4. The process then exits 1
   // once the event loop drains.
   const drops = baseline ? diffAgainstBaseline(rows, baseline, {}) : [];
+=======
+  let drops = [];
+  const baselinePath = flagValue(args, '--baseline');
+  if (baselinePath) {
+    if (!existsSync(baselinePath)) {
+      console.error(`Error: baseline file not found: ${baselinePath}`);
+      process.exit(1);
+    }
+    try {
+      const prev = JSON.parse(readFileSync(baselinePath, 'utf-8'));
+      drops = diffAgainstBaseline(rows, Array.isArray(prev) ? prev : prev.rows, {});
+    } catch (err) {
+      console.error(`Error: could not read baseline ${baselinePath}: ${err.message}`);
+      process.exit(1);
+    }
+  }
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   if (asJson) {
     console.log(JSON.stringify(drops.length ? { rows, drops } : rows, null, 2));
@@ -565,7 +603,11 @@ async function main() {
         if (drops.length > 0) reasons.push(`${drops.length} board(s) below baseline`);
         console.log(`\n🔴 ${reasons.join(' and ')} (--strict).`);
       }
+<<<<<<< HEAD
       process.exitCode = 1;
+=======
+      process.exit(1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     }
   }
 }
@@ -579,6 +621,10 @@ async function main() {
 if (isMainModule(import.meta.url)) {
   main().catch((err) => {
     console.error(`audit-portals failed: ${err.message}`);
+<<<<<<< HEAD
     process.exitCode = 1; // not process.exit(1), for the reason given after auditCompanies() in main()
+=======
+    process.exit(1);
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   });
 }

@@ -194,7 +194,11 @@ try {
     Code: 200,
     Data: { Count: 500, Posts: Array.from({ length: 100 }, (_, i) => mkPost(3000 + i, `岗位C${i}`)) },
   }));
+<<<<<<< HEAD
   const { result: cappedJobs, errors: cappedErrors } = await captureConsoleErrors(() =>
+=======
+  const { errors: cappedErrors } = await captureConsoleErrors(() =>
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
     tencent.fetch({ name: '腾讯', careers_url: TENCENT_URL, keywords: ['AI'], max_pages: 1 }, capped.ctx));
   if (capped.calls.length === 1) {
     pass('tencent.fetch() honors entry.max_pages');
@@ -207,6 +211,7 @@ try {
   } else {
     fail(`tencent.fetch() truncation warnings = ${JSON.stringify(cappedErrors)}`);
   }
+<<<<<<< HEAD
   // The warned cut is also marked, so scan.mjs logs the board partial, not reachable.
   if (cappedJobs.truncated?.reason === 'page-cap' && cappedJobs.truncated.fetched === 100) {
     pass('tencent.fetch() marks the board page-cap when max_pages truncates it');
@@ -241,6 +246,8 @@ try {
   } else {
     fail(`tencent.fetch() no Count walk: ${noTotalShort.calls.length} requests, ${noTotalShortJobs.length} jobs, truncated = ${JSON.stringify(noTotalShortJobs.truncated)}`);
   }
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   const probe = mkCtx(() => ({
     Code: 200,
@@ -260,8 +267,11 @@ try {
   } else {
     fail(`tencent.fetch() ctx.maxPages=1 warned: ${JSON.stringify(probeErrors)}`);
   }
+<<<<<<< HEAD
   if (probeJobs.truncated === undefined) pass('tencent.fetch() leaves the ctx.maxPages probe unmarked');
   else fail(`tencent.fetch() probe was marked: ${JSON.stringify(probeJobs.truncated)}`);
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
   // The live whole board (2257 postings on 2026-10-12) outgrew the old 20-page default.
   const BOARD_SIZE = 2257;

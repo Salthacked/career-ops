@@ -2,11 +2,14 @@
 /** @typedef {import('./_types.js').Provider} Provider */
 import { coerceId } from './_ids.mjs';
 import { htmlToText } from './_html-to-text.mjs';
+<<<<<<< HEAD
 import { fetchJsonWithRetry, sleep } from './_http.mjs';
 import { departmentTeamFields } from './_department-team.mjs';
 import { employmentTypeField } from './_employment-type.mjs';
 import { workplaceField } from './_workplace-type.mjs';
 import { isWorkModelOnly } from './greenhouse.mjs';
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 // Lever provider — hits the public postings endpoint.
 // Auto-detects from careers_url via jobs.(eu.)?lever.co/<slug>.
@@ -18,8 +21,12 @@ const ALLOWED_LEVER_HOSTS = new Set(['api.lever.co', 'api.eu.lever.co']);
 // description inlined, so a large board outgrows _http.mjs's 10s default:
 // jobgether is 42.8 MB and aborted at 10s on its own (#4177). Same value and
 // reasoning as ASHBY_TIMEOUT_MS, the other one-response board-wide ATS feed.
+<<<<<<< HEAD
 // verify-portals.mjs probes Lever boards with it too, so both read the same board.
 export const LEVER_TIMEOUT_MS = 30_000;
+=======
+const LEVER_TIMEOUT_MS = 30_000;
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 
 /** @param {string} url */
 function assertLeverUrl(url) {
@@ -60,11 +67,22 @@ function resolveApiUrl(entry) {
   return `https://api.${host[1]}/v0/postings/${slug}`;
 }
 
+<<<<<<< HEAD
 // Same word edges as scan.mjs compileLocationKeyword, so "Remotely in Europe"
 // does not count as already saying Remote.
 const REMOTE_WORD_RE = /(?<![\p{L}\p{M}\p{N}])remote(?![\p{L}\p{M}\p{N}])/iu;
 
 function resolveRawPlaces(categories) {
+=======
+/** Fold `categories.location` together with any extra `categories.allLocations`
+ *  into one string. Lever puts a SINGLE primary city in `location`, and exposes
+ *  the full set on multi-location postings in `allLocations` — reading only the
+ *  former silently hides every other eligible location from scan.mjs's
+ *  location_filter (e.g. a req open in Barcelona AND Montevideo looks
+ *  Barcelona-only). Mirrors resolveLocation() in providers/remotli.mjs.
+ *  @param {any} categories */
+function resolveLocation(categories) {
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   const primary = typeof categories?.location === 'string' ? categories.location.trim() : '';
   const all = Array.isArray(categories?.allLocations)
     ? categories.allLocations.filter(l => typeof l === 'string' && l.trim()).map(l => l.trim())
@@ -73,6 +91,7 @@ function resolveRawPlaces(categories) {
   for (const l of [primary, ...all]) {
     if (l && !merged.some(m => m.toLowerCase() === l.toLowerCase())) merged.push(l);
   }
+<<<<<<< HEAD
   return merged;
 }
 
@@ -105,6 +124,8 @@ function resolveLocation(categories, workplaceType) {
   const merged = resolveRawPlaces(categories);
   const remote = typeof workplaceType === 'string' && workplaceType.trim().toLowerCase() === 'remote';
   if (remote && !merged.some(m => REMOTE_WORD_RE.test(m))) merged.push('Remote');
+=======
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   return merged.join('; ');
 }
 
@@ -113,9 +134,15 @@ function resolveLocation(categories, workplaceType) {
  * gates, visa_filter) match against: the same three parts browser-extract's
  * normalizeLeverJob() builds a JD from, in page order. `descriptionPlain` alone
  * is the intro only; the requirements live in `lists` and the trailing copy in
+<<<<<<< HEAD
  * `additionalPlain`, both already in this board-wide payload. Lever can leave
  * a plain-text field empty while still providing its HTML counterpart
  * (`description` for the intro, `additional` for the closing copy).
+=======
+ * `additionalPlain`, both already in this board-wide payload. Lever also leaves
+ * `descriptionPlain` empty while `description` holds the HTML (3817 of 3933
+ * jobgether postings on 2026-10-10), so the intro falls back to that HTML.
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
  *
  * Exported for tests.
  *
@@ -128,6 +155,7 @@ export function leverDescription(j) {
   const lists = Array.isArray(j?.lists)
     ? j.lists.map((/** @type {any} */ l) => [str(l?.text), htmlToText(l?.content)].filter(Boolean).join('\n'))
     : [];
+<<<<<<< HEAD
   const closing = str(j?.additionalPlain) || htmlToText(j?.additional);
   return [intro, ...lists, closing].filter(Boolean).join('\n\n');
 }
@@ -197,6 +225,9 @@ export function leverSalary(j) {
     max: Math.max(resolvedMin, resolvedMax),
     currency,
   };
+=======
+  return [intro, ...lists, str(j?.additionalPlain)].filter(Boolean).join('\n\n');
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
 }
 
 /** @type {Provider} */
@@ -216,6 +247,7 @@ export default {
     const apiUrl = resolveApiUrl(entry);
     if (!apiUrl) throw new Error(`lever: cannot derive API URL for ${entry.name}`);
     assertLeverUrl(apiUrl);
+<<<<<<< HEAD
     // A very large board (Shield AI: 10.7 MB with full descriptions) exceeds the
     // body cap in one response. The v0 API pages with limit/skip, so read it in
     // slices instead of giving the board up. A one-page probe (ctx.maxPages === 1)
@@ -376,5 +408,26 @@ export default {
     });
     if (/** @type {any} */ (json).leverTruncated) /** @type {any} */ (mapped).leverTruncated = /** @type {any} */ (json).leverTruncated;
     return mapped;
+=======
+    const json = await ctx.fetchJson(apiUrl, { redirect: 'error', timeoutMs: LEVER_TIMEOUT_MS });
+    if (!Array.isArray(json)) return [];
+    const boardSlug = new URL(apiUrl).pathname.match(/^\/v0\/postings\/([^/]+)\/?$/)?.[1] || '';
+    return json.map(j => ({
+      title: j.text || '',
+      url: j.hostedUrl || '',
+      company: entry.name,
+      listingIdentity: boardSlug && typeof j.id === 'string' && j.id.trim()
+        ? { ats_provider: 'lever', board_slug: boardSlug, posting_id: j.id }
+        : undefined,
+      location: resolveLocation(j.categories),
+      // Lever's v0 postings list ships the full description for free (same
+      // payload, no per-job request) — enables scan.mjs content_filter.
+      description: leverDescription(j),
+      postedAt: typeof j.createdAt === 'number' ? j.createdAt : undefined,
+      // Lever's posting uuid; the v0 board API exposes no employer requisition
+      // field, so requisitionId stays unset rather than being inferred.
+      externalId: coerceId(j.id),
+    }));
+>>>>>>> 0487963b (chore: auto-update system files to v1.38.0)
   },
 };
